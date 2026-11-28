@@ -6,111 +6,226 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>NFL Prop Board</title>
+<script>try { const kept = localStorage.getItem("theme"); if (kept === "light" || kept === "dark") document.documentElement.dataset.theme = kept; } catch (e) { /* private window */ }</script>
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #14181f; --muted: #5b6472; --line: #e1e5eb;
-    --accent: #1f5fd1; --a-tier: #17733a; --a-bg: #e3f4e8; --b-tier: #8a5a00; --b-bg: #fbf0d4;
-    --flag: #a8261c; --flag-bg: #fdeceb; --tag: #5b36b8; --tag-bg: #efe9fb; --warn-bg: #fff3cf; --warn-line: #e8c33c;
-    --good: #17733a;
+    --bg: #f3f4f6; --card: #ffffff; --text: #12161c; --muted: #5d6675; --line: #e2e5ea; --soft: #eef0f3;
+    --accent: #1d5fd0; --on-accent: #ffffff; --a: #0f7a45; --a-tint: #f1f9f4; --b: #8a5a00;
+    --warn: #8a5300; --warn-bg: #fff3cf; --warn-line: #e8c33c; --flag: #a8261c; --flag-bg: #fdeceb;
+    --tag: #5b36b8; --tag-bg: #efe9fb; --good: #0f7a45; --star: #c98a00; --head: 104px;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0e1116; --card: #171b22; --text: #e8ebf0; --muted: #9aa4b2; --line: #2a313c;
-      --accent: #7fb0ff; --a-tier: #5fd083; --a-bg: #15301e; --b-tier: #e6b94a; --b-bg: #332a10;
-      --flag: #ff9d94; --flag-bg: #3a1c1a; --tag: #c9b3ff; --tag-bg: #2a2143; --warn-bg: #342c0f; --warn-line: #7d6a1d;
-      --good: #5fd083;
+    :root:not([data-theme="light"]) {
+      --bg: #0d1014; --card: #161a20; --text: #e9ecf1; --muted: #9aa3b0; --line: #272d37; --soft: #1e232b;
+      --accent: #7dadff; --on-accent: #0d1014; --a: #55cc8a; --a-tint: #13231a; --b: #e3b655;
+      --warn: #f0c264; --warn-bg: #2e2710; --warn-line: #6f5f1c; --flag: #ff9d94; --flag-bg: #3a1c1a;
+      --tag: #c9b3ff; --tag-bg: #2a2143; --good: #55cc8a; --star: #f0b93a;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1014; --card: #161a20; --text: #e9ecf1; --muted: #9aa3b0; --line: #272d37; --soft: #1e232b;
+    --accent: #7dadff; --on-accent: #0d1014; --a: #55cc8a; --a-tint: #13231a; --b: #e3b655;
+    --warn: #f0c264; --warn-bg: #2e2710; --warn-line: #6f5f1c; --flag: #ff9d94; --flag-bg: #3a1c1a;
+    --tag: #c9b3ff; --tag-bg: #2a2143; --good: #55cc8a; --star: #f0b93a;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
-  .top { padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .refresh { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
-  .refresh[disabled] { color: var(--muted); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  button, input { font: inherit; color: inherit; }
+  header { position: sticky; top: 0; z-index: 6; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .top { padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   h1 { font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
-  .updated { color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
-  nav { display: flex; margin-top: 8px; }
-  nav button { flex: 1; min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+  .meta { color: var(--muted); font-size: 0.8rem; }
+  #meta { padding-top: 4px; display: flex; flex-wrap: wrap; gap: 0 14px; }
+  #meta span { white-space: nowrap; }
+  .acts { display: flex; gap: 6px; flex: none; }
+  .hbtn { min-width: 44px; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-weight: 650; font-size: 0.86rem; cursor: pointer; }
+  .hbtn.strong { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .hbtn[disabled] { color: var(--muted); }
+  nav { display: flex; margin-top: 4px; }
+  nav button { flex: 1; min-width: 0; min-height: 44px; padding: 0 2px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 650; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
   nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  main { padding: 14px 0 48px; }
+  #tray-n { color: var(--star); font-size: 0.78rem; }
+  main.wrap { padding: 12px 16px 56px; }
   section[hidden] { display: none; }
-  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 24px 0 8px; }
+  h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 22px 0 8px; }
   h2 .count { font-weight: 400; }
+  a { color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-  .banner { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.93rem; }
-  .summary { font-weight: 650; font-size: 1.02rem; margin: 2px 0 10px; }
-  .meta { color: var(--muted); font-size: 0.84rem; }
-  .game { font-size: 0.93rem; padding: 3px 0 7px; }
-  .game span { display: block; }
-  .game b { font-weight: 650; }
-  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card.flush { padding: 0; }
+  .banner { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-size: 0.92rem; }
+  .summary { font-weight: 650; margin: 2px 0 8px; }
+  .info { color: var(--muted); font-size: 0.86rem; margin: 0 2px 10px; }
+  .empty { color: var(--muted); font-size: 0.9rem; padding: 12px 14px; }
   .who { font-weight: 650; }
-  .bet { font-size: 1.02rem; margin: 4px 0 8px; }
   .price { white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .tier { display: inline-block; min-width: 1.5em; text-align: center; border-radius: 6px; font-size: 0.78rem; font-weight: 700; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
-  .tier.A { color: var(--a-tier); background: var(--a-bg); }
-  .tier.B { color: var(--b-tier); background: var(--b-bg); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
-  .stat { background: var(--bg); border-radius: 8px; padding: 6px 4px; text-align: center; }
-  .stat span { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .stat b { font-variant-numeric: tabular-nums; font-size: 0.98rem; }
-  .stat.edge b { color: var(--good); }
-  .chip { display: inline-block; border-radius: 999px; font-size: 0.76rem; font-weight: 600; padding: 2px 9px; margin: 4px 6px 0 0; }
-  .chip.tag { color: var(--tag); background: var(--tag-bg); }
-  .chip.status { color: var(--b-tier); background: var(--b-bg); }
-  .flag { color: var(--flag); background: var(--flag-bg); border-radius: 8px; padding: 6px 9px; font-size: 0.85rem; margin-top: 6px; }
-  details { margin-top: 8px; }
-  summary { color: var(--accent); font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 4px 0; }
-  details p { margin: 6px 0 0; font-size: 0.92rem; }
-  .ticket ul, .plain { list-style: none; margin: 6px 0 0; padding: 0; }
-  .ticket li { padding: 3px 0; font-size: 0.93rem; display: flex; justify-content: space-between; gap: 10px; }
+
+  /* filter bar */
+  .fbar { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+  .frow { display: flex; gap: 8px; }
+  .search { flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; padding: 0 12px; }
+  .fbtn { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-weight: 650; white-space: nowrap; cursor: pointer; }
+  .fpanel { display: none; padding: 4px 2px 0; }
+  .fbar.open .fpanel { display: block; }
+  .fgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .flabel { flex: 0 0 100%; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .chip { min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  /* game cards */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fbar.open .fpanel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    .flabel { flex: 0 0 84px; }
+  }
+  .game { background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-width: 0; scroll-margin-top: calc(var(--head) + 8px); }
+  .game.next { border-color: var(--accent); }
+  .game.started { opacity: 0.55; }
+  .g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px 5px; font-size: 0.82rem; color: var(--muted); background: var(--card); border-radius: 14px 14px 0 0; cursor: pointer; }
+  .game.open .g-top { position: sticky; top: var(--head); z-index: 3; box-shadow: 0 1px 0 var(--line); }
+  .g-when b { color: var(--text); font-weight: 650; }
+  .g-vs, .game.open .g-date { display: none; }
+  .game.open .g-vs { display: inline; }
+  .g-right { display: flex; align-items: center; gap: 6px; flex: none; }
+  .g-count { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-head { padding: 0 14px 8px; cursor: pointer; }
+  .g-head:focus-visible, .leg-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  .g-team { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 38px; }
+  .pill { display: inline-flex; justify-content: center; align-items: center; height: 26px; border-radius: 6px; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.03em; border: 1px solid rgba(128, 128, 128, 0.45); }
+  .g-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-rec { color: var(--muted); font-size: 0.8rem; font-weight: 400; margin-left: 7px; font-variant-numeric: tabular-nums; }
+  .g-num { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .g-venue { color: var(--muted); font-size: 0.78rem; padding-top: 3px; }
+  .g-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .g-acts button { min-height: 44px; padding: 0 2px; background: none; border: 0; border-right: 1px solid var(--line); color: var(--accent); font-size: 0.84rem; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .g-acts button:last-child { border-right: 0; }
+  .g-acts button[aria-selected="true"] { background: var(--soft); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+  .g-acts .n { color: var(--muted); font-weight: 400; font-size: 0.76rem; }
+  .g-body { border-top: 1px solid var(--line); padding-bottom: 6px; }
+  .inj { background: var(--soft); font-size: 0.82rem; padding: 8px 14px; }
+  .inj-row { margin: 1px 0; }
+  .inj details { margin-top: 0; }
+  .inj summary { color: var(--muted); font-size: 0.8rem; font-weight: 400; padding: 8px 0 4px; }
+  .tier-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; padding: 10px 14px 4px; color: var(--b); }
+  .tier-h.A { color: var(--a); }
+
+  /* one leg */
+  .leg { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 2px; align-items: start; padding: 5px 12px 6px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .leg.A { background: var(--a-tint); box-shadow: inset 3px 0 0 var(--a); }
+  .star { width: 44px; height: 44px; padding: 0; background: none; border: 0; font-size: 1.2rem; line-height: 1; color: var(--muted); cursor: pointer; }
+  .star[aria-pressed="true"] { color: var(--star); }
+  .leg-main { min-width: 0; padding-top: 3px; }
+  .l1 { font-weight: 650; }
+  .tp { color: var(--muted); font-weight: 400; font-size: 0.78rem; margin-left: 6px; white-space: nowrap; }
+  .l2 { font-size: 0.94rem; }
+  .l3 { color: var(--muted); font-size: 0.76rem; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 2px; }
+  .leg-px { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 3px 0 0 8px; }
+  .leg-px b { display: block; font-size: 1rem; }
+  .leg-px .alt { display: block; color: var(--muted); font-size: 0.76rem; }
+  .leg-px .edge { display: block; color: var(--good); font-weight: 700; font-size: 0.86rem; }
+  .bd { display: inline-block; border-radius: 5px; padding: 0 5px; font-size: 0.68rem; font-weight: 700; line-height: 1.55; background: var(--soft); color: var(--muted); white-space: nowrap; }
+  .bd.tA { background: none; border: 1px solid var(--a); color: var(--a); }
+  .bd.tB { background: none; border: 1px solid var(--b); color: var(--b); }
+  .bd.w { background: var(--warn-bg); color: var(--warn); }
+  .bd.tag { background: var(--tag-bg); color: var(--tag); }
+  .bd.new { background: var(--accent); color: var(--on-accent); margin-left: 6px; vertical-align: 2px; }
+  .leg-more { grid-column: 1 / -1; padding: 4px 2px 4px 44px; font-size: 0.88rem; cursor: default; }
+  .leg-more p { margin: 4px 0; }
+  .flag { color: var(--flag); background: var(--flag-bg); border-radius: 8px; padding: 5px 9px; font-size: 0.82rem; margin: 5px 0; }
+
+  /* tickets, skips, changes */
+  .ticket { border-top: 1px solid var(--line); padding: 8px 12px 10px 0; }
+  .card > .ticket:first-child, .tickets > .ticket:first-child { border-top: 0; }
+  .ticket > .meta, .ticket > .bd { margin-left: 14px; }
+  .t-head { display: flex; justify-content: space-between; gap: 10px; padding-left: 14px; }
+  .t-leg { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; font-size: 0.92rem; }
+  .skip, .chg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; padding: 8px 12px 8px 14px; border-top: 1px solid var(--line); font-size: 0.9rem; }
+  .chg { grid-template-columns: 58px minmax(0, 1fr) auto; }
+  .chg > .bd { justify-self: start; }
+  .skip { grid-template-columns: 44px minmax(0, 1fr) auto; padding-left: 0; }
+  .skip .bd, .chg .bd { margin-top: 2px; }
+  .chg-who { font-weight: 600; }
+  .chg-move { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chg-move .old { color: var(--muted); }
+  .tray-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding: 4px 0; font-size: 0.92rem; }
+  .x { width: 44px; height: 44px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* shared with the Re-run tab */
+  .plain { list-style: none; margin: 6px 0 0; padding: 0; }
   .plain li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
   .plain li:last-child { border-bottom: 0; }
-  .kind { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-right: 6px; }
-  .toggle { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); margin: 10px 0 0; min-height: 44px; }
-  .toggle input { width: 20px; height: 20px; }
-  .button { display: block; width: 100%; text-align: center; background: var(--accent); color: var(--card); font: inherit; font-weight: 700; text-decoration: none; border: 1px solid var(--accent); border-radius: 12px; padding: 14px; margin: 10px 0; cursor: pointer; }
+  details { margin-top: 8px; }
+  summary { color: var(--accent); font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 12px 0; }
+  details p { margin: 6px 0 0; font-size: 0.92rem; }
+  .button { display: block; width: 100%; text-align: center; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 700; text-decoration: none; border: 1px solid var(--accent); border-radius: 12px; padding: 14px; margin: 10px 0; cursor: pointer; }
   .button.secondary { background: none; color: var(--accent); border-color: var(--line); font-weight: 600; }
   .button[disabled] { opacity: 0.5; cursor: default; }
   .field { display: block; width: 100%; font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); margin: 8px 0; }
-  .linklike { background: none; border: 0; color: var(--accent); font: inherit; font-size: 0.88rem; padding: 10px 0; cursor: pointer; }
+  .linklike { background: none; border: 0; color: var(--accent); font: inherit; font-size: 0.88rem; padding: 10px 0; min-height: 44px; cursor: pointer; }
   .run-status { margin: 8px 0; font-size: 0.95rem; min-height: 1.4em; font-weight: 600; }
   ol { padding-left: 1.3em; margin: 8px 0; }
   ol li { margin: 4px 0; }
   code { background: var(--bg); border-radius: 6px; padding: 1px 5px; font-size: 0.86em; word-break: break-word; }
-  a { color: var(--accent); }
-  footer { color: var(--muted); font-size: 0.78rem; margin-top: 28px; }
+  footer { color: var(--muted); font-size: 0.78rem; margin-top: 20px; }
 </style>
 </head>
 <body>
-<header>
+<header id="head">
   <div class="wrap">
     <div class="top">
-      <div>
-        <h1>NFL Prop Board</h1>
-        <div class="updated" id="updated">Loading…</div>
+      <h1>NFL Props</h1>
+      <div class="acts">
+        <button id="refresh" class="hbtn" type="button" aria-label="Refresh" title="Refresh">&#8635;</button>
+        <button id="theme" class="hbtn" type="button" aria-label="Switch between light and dark">Dark</button>
+        <button id="go-rerun" class="hbtn strong" type="button">Re-run</button>
       </div>
-      <button id="refresh" class="refresh" type="button">Refresh</button>
     </div>
+    <div class="meta" id="meta">Loading…</div>
     <nav role="tablist">
-      <button role="tab" id="t-board" data-tab="board" aria-selected="true">Board</button>
+      <button role="tab" id="t-games" data-tab="games" aria-selected="true">Games</button>
+      <button role="tab" id="t-tickets" data-tab="tickets" aria-selected="false">Tickets<span id="tray-n"></span></button>
       <button role="tab" id="t-changes" data-tab="changes" aria-selected="false">Changes</button>
+      <button role="tab" id="t-history" data-tab="history" aria-selected="false">History</button>
       <button role="tab" id="t-rerun" data-tab="rerun" aria-selected="false">Re-run</button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <section id="board" role="tabpanel" aria-labelledby="t-board"></section>
+  <section id="games" role="tabpanel" aria-labelledby="t-games"></section>
+  <section id="tickets" role="tabpanel" aria-labelledby="t-tickets" hidden></section>
   <section id="changes" role="tabpanel" aria-labelledby="t-changes" hidden></section>
+  <section id="history" role="tabpanel" aria-labelledby="t-history" hidden></section>
   <section id="rerun" role="tabpanel" aria-labelledby="t-rerun" hidden></section>
 </main>
 
 <script>
 "use strict";
-const state = { picks: null, changes: null, hideConflicts: false, tab: "board" };
+// Data comes from picks.json and changes.json, written by src/board.py. One naming rule keeps this file
+// honest about them: a variable that holds a piece of those files always has the same short name
+// (p = picks.json, g = a slate game, leg, tk = a ticket, tl = a ticket leg, sk = a skip, bo = a boost,
+// c = changes.json, ci = one change, and so on). tests/test_site.py reads every "name.key" below and checks
+// that the key exists in the published files, so a typo or a renamed field fails a test instead of a card.
+const TABS = ["games", "tickets", "changes", "history", "rerun"];
+const FILTERS = { tier: "both", sides: [], markets: [], book: "both", agree: false, noRoot: false, noQ: false, q: "", sort: "kickoff" };
+const MARKETS = [["player_rush_attempts", "Attempts"], ["player_rush_yds", "Rush yards"], ["player_receptions", "Receptions"],
+  ["player_reception_yds", "Receiving yards"], ["player_anytime_td", "TD"]];
+const KINDS = [["line_moved", "Line"], ["price_moved", "Price"], ["status_changed", "Status"], ["added", "Added"], ["removed", "Dropped"], ["tier_changed", "Tier"]];
+const TEAMS = {
+  ARI: ["Cardinals", "#97233F"], ATL: ["Falcons", "#A71930"], BAL: ["Ravens", "#241773"], BUF: ["Bills", "#00338D"],
+  CAR: ["Panthers", "#0085CA"], CHI: ["Bears", "#0B162A"], CIN: ["Bengals", "#FB4F14"], CLE: ["Browns", "#311D00"],
+  DAL: ["Cowboys", "#003594"], DEN: ["Broncos", "#FB4F14"], DET: ["Lions", "#0076B6"], GB: ["Packers", "#203731"],
+  HOU: ["Texans", "#03202F"], IND: ["Colts", "#002C5F"], JAX: ["Jaguars", "#006778"], KC: ["Chiefs", "#E31837"],
+  LA: ["Rams", "#003594"], LAC: ["Chargers", "#0080C6"], LV: ["Raiders", "#000000"], MIA: ["Dolphins", "#008E97"],
+  MIN: ["Vikings", "#4F2683"], NE: ["Patriots", "#002244"], NO: ["Saints", "#D3BC8D"], NYG: ["Giants", "#0B2265"],
+  NYJ: ["Jets", "#125740"], PHI: ["Eagles", "#004C54"], PIT: ["Steelers", "#FFB612"], SEA: ["Seahawks", "#002244"],
+  SF: ["49ers", "#AA0000"], TB: ["Buccaneers", "#D50A0A"], TEN: ["Titans", "#0C2340"], WAS: ["Commanders", "#5A1414"],
+};
+const state = { picks: null, changes: null, notices: [], record: undefined, tab: "games", f: { ...FILTERS }, open: {}, changesShut: {},
+  expanded: new Set(), tray: [], before: null, panel: false };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, cls, text) {
@@ -120,11 +235,14 @@ function el(tag, cls, text) {
   return node;
 }
 function add(parent, ...children) { children.forEach((child) => child && parent.appendChild(child)); return parent; }
-const pct = (x, digits = 1) => (x * 100).toFixed(digits) + "%";
-const signed = (n) => (n > 0 ? "+" : "") + n;
-const betText = (leg) => (leg.side === "yes" ? leg.market : `${leg.side} ${leg.line} ${leg.market}`);
+const pct = (x, digits = 0) => (x * 100).toFixed(digits) + "%";
+const signed = (n) => (Math.round(n) > 0 ? "+" : "") + Math.round(n);
+const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* private window */ } }
 function recall(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function forget(key) { try { localStorage.removeItem(key); } catch (e) { /* private window */ } }
+function saved(key, fallback) { try { const raw = recall(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; } }
+function save(key, value) { remember(key, JSON.stringify(value)); }
 
 function ago(utc) {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(utc).getTime()) / 60000));
@@ -132,6 +250,28 @@ function ago(utc) {
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
   return hours < 48 ? `${hours} h ${minutes % 60} min ago` : `${Math.floor(hours / 24)} days ago`;
+}
+// Arizona is UTC-7 all year, so its clock is worked out here instead of trusting the phone's time zone.
+function arizona(utc) {
+  const d = new Date(new Date(utc).getTime() - 7 * 3600000), h = d.getUTCHours();
+  return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()],
+    date: `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCDate()}`,
+    time: `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}` };
+}
+const when = (utc) => { const at = arizona(utc); return `${at.day} ${at.time}`; };
+const kick = (utc) => new Date(utc).getTime();
+const teamName = (code) => (TEAMS[code] || [code])[0];
+function pill(code) {
+  const color = (TEAMS[code] || [])[1] || "#555555", n = parseInt(color.slice(1), 16);
+  const node = el("span", "pill", code);
+  node.style.background = color;
+  node.style.color = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? "#111111" : "#ffffff";
+  return node;
+}
+function heading(text, count) {
+  const h = el("h2", null, text);
+  if (count !== undefined) add(h, el("span", "count", ` · ${count}`));
+  return h;
 }
 
 // The repo is read from the page address (owner.github.io/name), so no account name is written in this file.
@@ -143,17 +283,21 @@ function repo() {
   return state.picks && state.picks.repo;
 }
 
+// ---------------------------------------------------------------- loading
+async function getJson(name, bust) {
+  try {
+    const answer = await fetch(`${name}${bust}`, { cache: "no-store" });
+    return answer.ok ? await answer.json() : null;
+  } catch (error) {
+    return null;
+  }
+}
 // Notices come from the pregame check when a run after inactives was given up on. They live in their own
 // small file because no board can be built at that moment. The board still shows if the file is missing.
 async function loadNotices(bust) {
-  try {
-    const answer = await fetch(`notices.json${bust}`, { cache: "no-store" });
-    if (!answer.ok) return [];
-    const stillCurrent = (notice) => Date.now() < new Date(notice.kickoff_utc).getTime() + 12 * 3600000;
-    return ((await answer.json()).notices || []).filter((notice) => notice && notice.text && stillCurrent(notice));
-  } catch (error) {
-    return [];
-  }
+  const file = await getJson("notices.json", bust);
+  const stillCurrent = (notice) => Date.now() < kick(notice.kickoff_utc) + 12 * 3600000;
+  return ((file && file.notices) || []).filter((notice) => notice && notice.text && stillCurrent(notice));
 }
 
 async function load() {
@@ -163,156 +307,487 @@ async function load() {
     const picks = await fetch(`picks.json${bust}`, { cache: "no-store" });
     if (!picks.ok) throw new Error(`picks.json answered ${picks.status}`);
     state.picks = await picks.json();
-    const changes = await fetch(`changes.json${bust}`, { cache: "no-store" });
-    state.changes = changes.ok ? await changes.json() : null;
+    state.changes = await getJson("changes.json", bust);
     state.notices = await loadNotices(bust);
+    lookedAt();
     render();
   } catch (error) {
-    $("updated").textContent = "Could not load";
-    const box = add(el("div", "card"), el("div", "who", "The board could not be loaded."), el("p", "meta", String(error.message || error)));
+    $("meta").textContent = "Could not load";
+    const box = add(el("div", "card"), el("div", "who", "The board could not be loaded."), el("div", "meta", String(error.message || error)));
     const retry = el("a", "button", "Try again");
     retry.href = "#"; retry.onclick = (event) => { event.preventDefault(); load(); };
-    $("board").replaceChildren(add(box, retry));
+    $("games").replaceChildren(add(box, retry));
   } finally {
     $("refresh").disabled = false;
   }
 }
 
-function stat(label, value, cls) {
-  return add(el("div", "stat" + (cls ? " " + cls : "")), el("span", null, label), el("b", null, value));
-}
-
-function legCard(leg) {
-  const card = el("div", "card");
-  const left = add(el("div"), add(el("div", "who"), el("span", "tier " + leg.tier, leg.tier), document.createTextNode(leg.player)),
-    el("div", "meta", `${leg.team} ${leg.position} · ${leg.game}`));
-  add(card, add(el("div", "row"), left, el("div", "price", `${leg.book} ${signed(leg.price)}`)));
-  add(card, el("div", "bet", betText(leg)));
-  add(card, add(el("div", "stats"), stat("Model", pct(leg.model_prob)), stat("Book", pct(leg.implied_prob)),
-    stat("Edge", "+" + pct(leg.edge), "edge"), stat("As written", pct(leg.literal_prob))));
-  const chips = el("div");
-  (leg.tags || []).forEach((tag) => add(chips, el("span", "chip tag", tag)));
-  if (leg.status && leg.status !== "active") add(chips, el("span", "chip status", leg.status));
-  if (chips.childNodes.length) add(card, chips);
-  (leg.flags || []).forEach((flag) => add(card, el("div", "flag", flag)));
-  const why = add(el("details"), el("summary", null, "Why"), el("p", null, leg.reasoning));
-  const books = Object.entries(leg.books || {}).map(([book, o]) =>
-    o.yes !== undefined ? `${book} ${signed(o.yes)}` : `${book} ${o.line}: over ${signed(o.over)}, under ${signed(o.under)}`).join(" · ");
-  add(why, el("p", "meta", `Game script: ${leg.correlation_group}. Typical game: ${leg.projection}. ${books}`));
-  return add(card, why);
-}
-
-function legNote(leg) {
-  if (leg.moneyline) return leg.anchor ? " (anchor, the book's own odds)" : " (the book's own odds)";
-  return (leg.anchor ? " (anchor)" : "") + (leg.flagged ? " (flagged)" : "");
-}
-
-function ticketCard(ticket, heading, boostedPrice) {
-  const card = el("div", "card ticket");
-  if (heading) add(card, el("div", "meta", heading));
-  add(card, add(el("div", "row"), el("div", "who", `${ticket.book} about ${signed(ticket.price)}`),
-    el("div", "price", boostedPrice !== undefined ? `boosted ${signed(boostedPrice)}` : "")));
-  const list = el("ul");
-  ticket.legs.forEach((leg) => add(list, add(el("li"), el("span", null, `${leg.player} ${leg.bet}${legNote(leg)}`), el("span", "price", signed(leg.price)))));
-  add(card, list, el("div", "meta", `Model ${pct(ticket.model_prob, 0)} against ${pct(ticket.implied_prob, 0)} implied · ${ticket.group}`));
-  if (ticket.rooting_conflict) add(card, el("span", "chip tag", "rooting conflict"));
-  return card;
-}
-
-function heading(text, count) {
-  const h = el("h2", null, text);
-  if (count !== undefined) add(h, el("span", "count", ` · ${count}`));
-  return h;
-}
-
-function renderBoard() {
-  const p = state.picks, root = $("board"), out = [];
-  const hidden = (item) => state.hideConflicts && item.rooting_conflict;
-  const ageHours = (Date.now() - new Date(p.generated_utc).getTime()) / 3600000;
-  if (ageHours > 6) out.push(el("div", "banner", `This board is ${Math.round(ageHours)} hours old. Lines and injuries may have moved; see the Re-run tab.`));
-  const notices = (state.notices || []).map((notice) => notice.text);
-  notices.forEach((text) => out.push(el("div", "banner", text)));
-  out.push(el("div", "summary", p.summary.line));
-  if (p.summary.warning) out.push(el("div", "banner", p.summary.warning));
-
-  const slate = el("div", "card");
-  if (!p.slate.length) add(slate, el("div", "meta", `No games with posted odds kick off in the next ${p.window_hours} hours.`));
-  p.slate.forEach((g) => add(slate, add(el("div", "game"), add(el("span"), el("b", null, g.game), document.createTextNode(`  ${g.kickoff_arizona}`)),
-    el("span", "meta", `${g.home} ${signed(g.home_spread)}, total ${g.total}${g.blowout ? " · blowout rule" : ""}`))));
-  const credits = p.credits.remaining === null ? "Odds API credits not recorded"
-    : `Odds API credits: ${p.credits.this_run} this run, ${p.credits.used.toLocaleString()} used, ${p.credits.remaining.toLocaleString()} left`;
-  add(slate, el("div", "meta", credits));
-  out.push(slate);
-
-  const conflicts = p.legs.filter((leg) => leg.rooting_conflict).length;
-  if (conflicts) {
-    const box = el("input"); box.type = "checkbox"; box.checked = state.hideConflicts;
-    box.onchange = () => { state.hideConflicts = box.checked; remember("hideConflicts", box.checked ? "1" : ""); renderBoard(); };
-    out.push(add(el("label", "toggle"), box, document.createTextNode(`Hide the ${conflicts} rooting-conflict legs (${(p.rooting_teams || []).join(", ")})`)));
+// "New since you looked": the board this browser showed last time is kept, and legs are compared with it.
+function lookedAt() {
+  const p = state.picks;
+  let seen = saved("seen", {});
+  if (!seen.now || seen.now.utc !== p.generated_utc) {
+    const legs = {};
+    p.legs.forEach((leg) => { legs[leg.id] = [leg.line, leg.price, leg.book]; });
+    seen = { before: seen.now || null, now: { utc: p.generated_utc, legs } };
+    save("seen", seen);
   }
+  state.before = seen.before;
+}
+function freshness(leg) {
+  if (!state.before) return null;
+  const was = state.before.legs[leg.id];
+  if (!was) return ["new", `Not on the board you last looked at (${when(state.before.utc)})`];
+  if (was[0] !== leg.line || was[1] !== leg.price) {
+    return ["moved", `Was ${was[0] === null ? "" : was[0] + " at "}${was[2]} ${signed(was[1])} on the board you last looked at (${when(state.before.utc)})`];
+  }
+  return null;
+}
 
-  out.push(heading("Boosts"));
-  if (p.anchor_rule === true) out.push(el("div", "meta", "Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD or a team moneyline, then adds legs on the same game script. A moneyline is priced at the book's own odds, so the model claims no edge on it."));
-  if (p.anchor_rule === false) out.push(el("div", "meta", "Anchor rule off: a ticket can be any legs that share a game script."));
-  p.boosts.forEach((boost) => {
-    const label = `${boost.name} · $${boost.max_stake} max · ${boost.legs} legs priced ${boost.range} · ${boost.pick}`;
-    if (boost.ticket && !hidden(boost.ticket)) out.push(ticketCard(boost.ticket, label, boost.ticket.boosted_price));
-    else if (boost.ticket && boost.alternative) out.push(ticketCard(boost.alternative, label, boost.alternative.boosted_price));
-    else out.push(add(el("div", "card"), el("div", "meta", label), el("div", null, boost.ticket ? "The only ticket in range has a rooting conflict." : boost.note)));
-    if (boost.ticket && boost.alternative && !hidden(boost.ticket)) out.push(ticketCard(boost.alternative, "If you skip that one for the rooting conflict", boost.alternative.boosted_price));
+// ---------------------------------------------------------------- header
+function paintHead() {
+  const p = state.picks, cr = p.credits;
+  const next = (p.next_runs || []).find((nr) => kick(nr.utc) > Date.now());
+  const bits = [`Updated ${p.generated_arizona.replace(" MST", "")} · ${ago(p.generated_utc)}`,
+    cr.remaining === null ? null : `${cr.remaining.toLocaleString()} credits left`, next ? `next run ${when(next.utc)}` : null];
+  $("meta").replaceChildren(...bits.filter(Boolean).map((text) => el("span", null, text)));
+  $("tray-n").textContent = state.tray.length ? ` ★${state.tray.length}` : "";
+  document.documentElement.style.setProperty("--head", `${$("head").offsetHeight}px`);
+}
+const themeNow = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function paintTheme() { $("theme").textContent = themeNow() === "dark" ? "Light" : "Dark"; }
+
+// ---------------------------------------------------------------- filters
+function activeFilters() {
+  const f = state.f;
+  return (f.tier !== "both") + f.sides.length + f.markets.length + (f.book !== "both") + f.agree + f.noRoot + f.noQ + (f.q.trim() ? 1 : 0);
+}
+function passes(leg) {
+  const f = state.f, q = f.q.trim().toLowerCase();
+  if (f.tier !== "both" && leg.tier !== f.tier) return false;
+  if (f.sides.length && !f.sides.includes(leg.side === "yes" ? "td" : leg.side)) return false;
+  if (f.markets.length && !f.markets.includes(leg.market_key)) return false;
+  if (f.book !== "both" && leg.book !== f.book) return false;
+  if (f.agree && leg.literal_agrees === false) return false;
+  if (f.noRoot && leg.rooting_conflict) return false;
+  if (f.noQ && leg.status === "questionable") return false;
+  return !q || `${leg.player} ${leg.team} ${teamName(leg.team)}`.toLowerCase().includes(q);
+}
+function sorted(legs) {
+  if (state.f.sort === "edge") return legs.slice().sort((x, y) => y.edge - x.edge);
+  if (state.f.sort === "price") return legs.slice().sort((x, y) => y.price - x.price);
+  return legs;  // the board's own order: A tier first, biggest edge first
+}
+function filtersChanged() {
+  save("filters", state.f);
+  paintFilters();
+  drawGames();
+  renderTickets();
+}
+function paintFilters() {
+  document.querySelectorAll("[data-f]").forEach((b) => {
+    const now = state.f[b.dataset.f], value = b.dataset.v;
+    b.setAttribute("aria-pressed", String(Array.isArray(now) ? now.includes(value) : value === undefined ? now === true : now === value));
+  });
+  const n = activeFilters() - (state.f.q.trim() ? 1 : 0);
+  $("f-more").textContent = n ? `Filters · ${n}` : "Filters";
+}
+function filterBar() {
+  const bar = el("div", "fbar" + (state.panel ? " open" : ""));
+  const search = el("input", "search");
+  search.id = "q"; search.type = "search"; search.placeholder = "Search player or team"; search.value = state.f.q;
+  search.autocomplete = "off"; search.setAttribute("aria-label", "Search player or team");
+  search.oninput = () => { state.f.q = search.value; save("filters", state.f); drawGames(); };
+  const more = el("button", "fbtn", "Filters");
+  more.id = "f-more"; more.type = "button"; more.setAttribute("aria-expanded", String(state.panel));
+  more.onclick = () => {
+    state.panel = !state.panel; remember("panel", state.panel ? "1" : "0");
+    bar.classList.toggle("open", state.panel); more.setAttribute("aria-expanded", String(state.panel));
+  };
+  const chip = (key, value, label, tap) => {
+    const b = el("button", "chip", label);
+    b.type = "button"; b.dataset.f = key; if (value !== undefined) b.dataset.v = value; b.onclick = () => { tap(); filtersChanged(); };
+    return b;
+  };
+  const one = (key, options) => options.map(([value, label]) => chip(key, value, label, () => { state.f[key] = value; }));
+  const many = (key, options) => options.map(([value, label]) => chip(key, value, label, () => {
+    state.f[key] = state.f[key].includes(value) ? state.f[key].filter((x) => x !== value) : state.f[key].concat(value);
+  }));
+  const flag = (key, label) => chip(key, undefined, label, () => { state.f[key] = !state.f[key]; });
+  const group = (label, chips) => add(el("div", "fgroup"), el("span", "flabel", label), ...chips);
+  const reset = el("button", "chip", "Reset");
+  reset.type = "button"; reset.id = "f-reset";
+  reset.onclick = () => { state.f = { ...FILTERS, sides: [], markets: [] }; search.value = ""; filtersChanged(); };
+  const panel = add(el("div", "fpanel"),
+    group("Tier", one("tier", [["A", "A"], ["B", "B"], ["both", "Both"]])),
+    group("Side", many("sides", [["over", "Over"], ["under", "Under"], ["td", "TD"]])),
+    group("Market", many("markets", MARKETS)),
+    group("Best price", one("book", [["DK", "DK"], ["FD", "FD"], ["both", "Both"]])),
+    group("Show", [flag("agree", "Both halves agree only"), flag("noRoot", "Hide rooting conflicts"), flag("noQ", "Hide questionable")]),
+    group("Sort", one("sort", [["kickoff", "Kickoff"], ["edge", "Edge"], ["price", "Price"]]).concat(reset)));
+  return add(bar, add(el("div", "frow"), search, more), panel);
+}
+
+// ---------------------------------------------------------------- "My ticket"
+const starred = (id) => state.tray.some((snap) => snap.id === id);
+function starButton(snap) {
+  const b = el("button", "star", starred(snap.id) ? "★" : "☆");
+  b.type = "button"; b.dataset.star = snap.id;
+  b.setAttribute("aria-pressed", String(starred(snap.id))); b.setAttribute("aria-label", `My ticket: ${snap.player}`);
+  b.onclick = (event) => {
+    event.stopPropagation();
+    const at = state.tray.findIndex((x) => x.id === snap.id);
+    if (at >= 0) state.tray.splice(at, 1); else state.tray.push(snap);
+    save("tray", state.tray);
+    paintStars();
+  };
+  return b;
+}
+function paintStars() {
+  document.querySelectorAll("[data-star]").forEach((b) => {
+    b.textContent = starred(b.dataset.star) ? "★" : "☆"; b.setAttribute("aria-pressed", String(starred(b.dataset.star)));
+  });
+  $("tray-n").textContent = state.tray.length ? ` ★${state.tray.length}` : "";
+  drawTray();
+}
+const snapLeg = (leg) => ({ id: leg.id, player: leg.player, team: leg.team, market: leg.market, side: leg.side, line: leg.line,
+  price: leg.price, book: leg.book, game: leg.game });
+const snapSkip = (sk) => ({ id: sk.id, player: sk.player, team: sk.team, market: sk.market, side: sk.side, line: sk.line,
+  price: sk.price, book: sk.book, game: sk.game });
+function snapTicketLeg(tl, tk) {  // a ticket prices its legs at its own book, whose line can differ from the leg's best book
+  const parts = /^(over|under) ([\d.]+) (.+)$/.exec(tl.bet);
+  return { id: tl.id, player: tl.player, team: tl.team, market: parts ? parts[3] : tl.bet, side: parts ? parts[1] : null,
+    line: parts ? Number(parts[2]) : null, price: tl.price, book: tk.book, game: tk.game };
+}
+const trayBet = (snap) => (snap.line === null || snap.line === undefined ? snap.market : `${snap.side} ${snap.line} ${snap.market}`);
+const trayLine = (snap) => [snap.player, snap.market, snap.line === null || snap.line === undefined ? null : `${snap.side} ${snap.line}`,
+  signed(snap.price), snap.book].filter((x) => x !== null).join(", ");
+async function copyTray() {
+  const text = state.tray.map(trayLine).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {  // older phones, or a page that is not allowed the clipboard: select and copy the old way
+    const box = add(document.body, el("textarea", null, text)).lastChild;
+    box.select(); document.execCommand("copy"); box.remove();
+  }
+  $("tray-said").textContent = `Copied ${state.tray.length} leg${state.tray.length === 1 ? "" : "s"}.`;
+}
+function drawTray() {
+  const box = $("tray");
+  if (!box) return;
+  const p = state.picks, out = [];
+  if (!state.tray.length) out.push(el("div", "meta", "Tap the star on any leg to collect it here. It stays on this phone."));
+  state.tray.forEach((snap) => {
+    const leg = p.legs.find((x) => x.id === snap.id);
+    const note = !leg ? "no longer on the board" : leg.line !== snap.line || (leg.book === snap.book && leg.price !== snap.price)
+      ? `now ${leg.line === null ? "" : leg.line + " at "}${leg.book} ${signed(leg.price)}` : null;
+    const drop = el("button", "x", "×");
+    drop.type = "button"; drop.setAttribute("aria-label", `Remove ${snap.player}`);
+    drop.onclick = () => { state.tray = state.tray.filter((x) => x.id !== snap.id); save("tray", state.tray); paintStars(); };
+    out.push(add(el("div", "tray-row"), add(el("div"), el("div", "who", snap.player), el("div", null, cap(trayBet(snap))),
+      el("div", "meta", [snap.game, note].filter(Boolean).join(" · "))), el("span", "price", `${snap.book} ${signed(snap.price)}`), drop));
+  });
+  if (state.tray.length) {
+    const copy = el("button", "button", "Copy as text"), clear = el("button", "button secondary", "Clear");
+    copy.type = "button"; copy.id = "tray-copy"; copy.onclick = copyTray;
+    clear.type = "button"; clear.onclick = () => { state.tray = []; save("tray", state.tray); paintStars(); };
+    const said = el("div", "meta"); said.id = "tray-said"; said.setAttribute("aria-live", "polite");
+    out.push(add(el("div", "two"), copy, clear), said);
+  }
+  box.replaceChildren(...out);
+}
+
+// ---------------------------------------------------------------- one leg
+const legBet = (leg) => (leg.line === null ? leg.market : `${leg.side} ${leg.line} ${leg.market}`);
+const skipBet = (sk) => (sk.line === null ? sk.market : `${sk.side} ${sk.line} ${sk.market}`);
+function otherPrice(leg) {
+  const other = leg.book === "DK" ? "FD" : "DK", bk = (leg.books || {})[other];
+  const price = bk ? bk[leg.side] : null;
+  if (price === null || price === undefined) return `not at ${other}`;
+  return `${other} ${leg.line !== null && bk.line !== null && bk.line !== leg.line ? bk.line + " at " : ""}${signed(price)}`;
+}
+function flagBadge(flag) {
+  const short = [["calibration flips", "flip", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
+    ["books differ", "books differ", ""], ["role change", "role", ""], ["only ", "thin history", ""], ["did not play", "missed games", ""],
+    ["no status data", "no status", "w"], ["blowout", "alt line", ""]].find(([start]) => flag.startsWith(start));
+  return short ? [short[1], short[2], flag] : [flag.split(/[:(]/)[0].trim().slice(0, 16), "", flag];
+}
+function legRow(leg) {
+  const open = state.expanded.has(leg.id), fresh = freshness(leg);
+  const row = el("div", `leg ${leg.tier}`);
+  row.dataset.id = leg.id; row.dataset.tier = leg.tier; row.dataset.side = leg.side; row.dataset.market = leg.market_key; row.dataset.book = leg.book;
+  const first = add(el("div", "l1"), document.createTextNode(leg.player), el("span", "tp", `${leg.team} ${leg.position}`));
+  if (fresh) { const mark = el("span", "bd new", fresh[0]); mark.title = fresh[1]; add(first, mark); }
+  const last = add(el("div", "l3"), document.createTextNode(`Model ${pct(leg.model_prob)} · Book ${pct(leg.implied_prob)}`), el("span", `bd t${leg.tier}`, leg.tier));
+  const marks = (leg.flags || []).map(flagBadge);
+  if (leg.rooting_conflict) marks.push(["rooting", "tag", "Wins when a team you root for does badly"]);
+  if (leg.status !== "active" && !marks.some((mark) => mark[0] === "Q")) marks.push([leg.status === "questionable" ? "Q" : leg.status, "w", `Listed as ${leg.status}`]);
+  marks.forEach(([text, cls, title]) => { const mark = el("span", `bd ${cls}`, text); mark.title = title; add(last, mark); });
+  const main = add(el("div", "leg-main"), first, el("div", "l2", cap(legBet(leg))), last);
+  main.tabIndex = 0; main.setAttribute("role", "button"); main.setAttribute("aria-expanded", String(open));
+  add(row, starButton(snapLeg(leg)), main, add(el("div", "leg-px"), el("b", null, `${leg.book} ${signed(leg.price)}`),
+    el("span", "alt", otherPrice(leg)), el("span", "edge", `+${pct(leg.edge, 1)}`)));
+  if (open) {
+    const unit = { player_rush_attempts: "carries", player_rush_yds: "rush yards in a typical game", player_receptions: "catches",
+      player_reception_yds: "receiving yards in a typical game", player_anytime_td: "touchdowns expected" }[leg.market_key] || "";
+    const books = Object.keys(leg.books || {}).map((name) => {
+      const bk = leg.books[name];
+      return bk.yes !== undefined ? `${name} ${signed(bk.yes)}` : `${name} ${bk.line}: over ${signed(bk.over)}, under ${signed(bk.under)}`;
+    }).join(" · ");
+    const more = add(el("div", "leg-more"), el("p", null, leg.reasoning),
+      el("p", "meta", `Projection: ${leg.projection} ${unit}. Rules as written give this side ${pct(leg.literal_prob)}${leg.literal_agrees === false ? ", which leans the other way" : ""}.`));
+    if (fresh) add(more, el("p", "meta", fresh[1] + "."));
+    (leg.flags || []).forEach((flag) => add(more, el("div", "flag", flag)));
+    add(row, add(more, el("p", "meta", `${books}. Game script: ${leg.correlation_group}.`)));
+  }
+  const flip = () => { if (open) state.expanded.delete(leg.id); else state.expanded.add(leg.id); row.replaceWith(legRow(leg)); };
+  row.onclick = (event) => { if (!event.target.closest(".star, .leg-more")) flip(); };
+  main.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); } };
+  return row;
+}
+
+// ---------------------------------------------------------------- tickets
+function legNote(tl) {
+  if (tl.moneyline) return tl.anchor ? " (anchor, the book's own odds)" : " (the book's own odds)";
+  return (tl.anchor ? " (anchor)" : "") + (tl.flagged ? " (flagged)" : "");
+}
+function ticketBox(tk, title, boosted) {
+  const box = el("div", "ticket");
+  if (title) add(box, el("div", "meta", title));
+  add(box, add(el("div", "t-head"), el("span", "who", `${tk.legs.length} legs · ${tk.book} about ${signed(tk.price)}`),
+    el("span", "price", boosted !== undefined ? `boosted ${signed(boosted)}` : "")));
+  tk.legs.forEach((tl) => add(box, add(el("div", "t-leg"), starButton(snapTicketLeg(tl, tk)),
+    el("span", null, `${tl.player} ${tl.bet}${legNote(tl)}`), el("span", "price", signed(tl.price)))));
+  add(box, el("div", "meta", `Model ${pct(tk.model_prob)} against ${pct(tk.implied_prob)} implied · ${tk.group}`));
+  if (tk.rooting_conflict) add(box, el("span", "bd tag", "rooting conflict"));
+  return box;
+}
+const hiddenTicket = (tk) => state.f.noRoot && tk.rooting_conflict;
+function ticketsOf(g) {
+  const p = state.picks, gs = (p.game_sgps || {})[g.game], sg = p.sgps;
+  const mine = gs ? gs.two_leg.concat(gs.three_leg) : sg.two_leg.concat(sg.three_leg).filter((tk) => tk.game === g.game);
+  return mine.filter((tk) => !hiddenTicket(tk));
+}
+function renderTickets() {
+  const p = state.picks, sg = p.sgps, root = $("tickets"), out = [heading("Boosts")];
+  out.push(el("div", "meta", p.anchor_rule === false ? "Anchor rule off: a ticket can be any legs that share a game script."
+    : "Anchor rule: every ticket starts from an RB rush over, an anytime TD or a moneyline, then adds legs on the same game script."));
+  p.boosts.forEach((bo) => {
+    const label = `${bo.name} · $${bo.max_stake} max · ${bo.legs} legs priced ${bo.range} · ${bo.pick}`, card = el("div", "card flush tickets");
+    const pick = bo.ticket && !hiddenTicket(bo.ticket) ? bo.ticket : bo.ticket ? bo.alternative : null;
+    if (pick) add(card, ticketBox(pick, label, pick.boosted_price));
+    else add(card, add(el("div", "empty"), el("div", "meta", label), el("div", null, bo.ticket ? "The only ticket in range has a rooting conflict." : bo.note)));
+    if (bo.ticket && bo.alternative && pick === bo.ticket) add(card, ticketBox(bo.alternative, "If you skip that one for the rooting conflict", bo.alternative.boosted_price));
+    out.push(card);
   });
   out.push(el("div", "meta", "Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than that when the legs move together, so check the real price is still in range before using a boost."));
-
-  [["Same-game parlays, 2 legs", p.sgps.two_leg], ["Same-game parlays, 3 legs", p.sgps.three_leg]].forEach(([title, tickets]) => {
-    const shown = tickets.filter((ticket) => !hidden(ticket));
+  [["Same-game parlays, 2 legs", sg.two_leg], ["Same-game parlays, 3 legs", sg.three_leg]].forEach(([title, list]) => {
+    const shown = list.filter((tk) => !hiddenTicket(tk));
     out.push(heading(title, shown.length));
-    if (!shown.length) out.push(el("div", "meta", "None on this board."));
-    shown.forEach((ticket) => out.push(ticketCard(ticket)));
+    out.push(shown.length ? add(el("div", "card flush tickets"), ...shown.map((tk) => ticketBox(tk, tk.game))) : el("div", "meta", "None on this board."));
   });
+  out.push(heading("Multi-game parlays"), el("div", "meta", "None on this board. The model only builds tickets inside one game, where it knows which legs move together."));
+  const tray = el("div", "card");
+  tray.id = "tray";
+  out.push(heading("My ticket"), tray);
+  root.replaceChildren(...out);
+  drawTray();
+}
 
-  [["A", "A tier · edge 8% or more, no flags"], ["B", "B tier · edge 5% to 8%, or any flag"]].forEach(([tier, title]) => {
-    const legs = p.legs.filter((leg) => leg.tier === tier && !hidden(leg));
-    out.push(heading(title, legs.length));
-    if (!legs.length) out.push(el("div", "meta", "None on this board."));
-    legs.forEach((leg) => out.push(legCard(leg)));
+// ---------------------------------------------------------------- changes
+function gameOfChange(ci) {
+  if (ci.game) return ci.game;
+  const leg = state.picks.legs.find((x) => x.id === ci.id);  // change logs written before the pieces were added
+  return leg ? leg.game : null;
+}
+function changesOf(game) {
+  const c = state.changes, out = [];
+  if (c) KINDS.forEach(([kind, label]) => (c[kind] || []).forEach((ci) => { if (gameOfChange(ci) === game) out.push([label, ci]); }));
+  return out;
+}
+function changeRow(label, ci) {
+  const row = add(el("div", "chg"), el("span", "bd", label));
+  if (!ci.player) return add(row, el("div", null, ci.text));
+  add(row, add(el("div"), el("div", "chg-who", `${ci.player}${ci.bet ? " " + ci.bet : ""}`), ci.why ? el("div", "meta", cap(ci.why)) : null));
+  const move = el("div", "chg-move");
+  if (ci.old && ci.new) add(move, el("span", "old", ci.old), document.createTextNode(" → "), el("b", null, ci.new));
+  else if (ci.new) add(move, el("b", null, ci.new));
+  else if (ci.old) add(move, el("span", "old", `was ${ci.old}`));
+  return add(row, move);
+}
+function renderChanges() {
+  const c = state.changes, p = state.picks, root = $("changes"), out = [], grid = el("div", "grid"), rest = [], known = new Set();
+  if (!c) { root.replaceChildren(el("div", "card", "No change log has been written yet.")); return; }
+  out.push(el("div", "summary", c.headline));
+  if (c.previous_arizona) out.push(el("div", "info", `Comparing ${c.generated_arizona} with ${c.previous_arizona}.`));
+  p.slate.forEach((g) => {
+    known.add(g.game);
+    const moves = changesOf(g.game);
+    if (moves.length) add(grid, gameCard(g, [], { tab: "changes", moves, section: state.changesShut[g.game] ? "" : "changes", started: kick(g.kickoff_utc) <= Date.now() }));
   });
-
-  out.push(heading("Skips", p.skips.length));
-  if (p.skips.length) {
-    const list = el("ul", "plain card");
-    p.skips.forEach((skip) => add(list, add(el("li"), el("span", "kind", skip.kind),
-      document.createTextNode(`${skip.player} ${betText(skip)} (${skip.book} ${signed(skip.price)}). ${skip.reason}`))));
-    out.push(list);
-  } else out.push(el("div", "meta", "No popular props to warn about."));
-
-  const notes = notices.filter((text) => !p.notes.includes(text)).concat(p.notes);  // a later board repeats a notice in its own notes
-  if (notes.length) {
-    out.push(heading("Notes"));
-    const list = el("ul", "plain card");
-    notes.forEach((note) => add(list, el("li", null, note)));
-    out.push(list);
-  }
-  const s = p.sources;
-  out.push(el("footer", null, `Odds pulled ${s.odds_pulled_utc ? ago(s.odds_pulled_utc) : "never"} from The Odds API (DraftKings, FanDuel). ` +
-    `Player status ${s.status_generated_utc ? ago(s.status_generated_utc) : "not available"} (${s.status_source || "none"}). ` +
-    `Usage data from nflverse through week ${s.last_completed_week}. Calibration ${p.calibration}. Model output for personal use, not advice.`));
+  KINDS.forEach(([kind, label]) => (c[kind] || []).forEach((ci) => { if (!known.has(gameOfChange(ci))) rest.push(changeRow(label, ci)); }));
+  out.push(grid);
+  if (rest.length) out.push(heading("Games no longer on the board", rest.length), add(el("div", "card flush"), ...rest));
+  if (!grid.childNodes.length && !rest.length) out.push(el("div", "meta", "Nothing changed since the previous run."));
   root.replaceChildren(...out);
 }
 
-function renderChanges() {
-  const c = state.changes, root = $("changes"), out = [];
-  if (!c) { root.replaceChildren(el("div", "card", "No change log has been written yet.")); return; }
-  out.push(el("div", "summary", c.headline));
-  if (c.previous_arizona) out.push(el("div", "meta", `Comparing ${c.generated_arizona} with ${c.previous_arizona}.`));
-  [["Ruled out and status", c.status_changed], ["Removed", c.removed], ["Added", c.added], ["Line moved", c.line_moved],
-    ["Price moved", c.price_moved], ["Tier changed", c.tier_changed]].forEach(([title, items]) => {
-    if (!items || !items.length) return;
-    out.push(heading(title, items.length));
-    const list = el("ul", "plain card");
-    items.forEach((item) => add(list, el("li", null, item.text)));
-    out.push(list);
+// ---------------------------------------------------------------- game cards
+const gameKey = (g) => `${g.away}-${g.home}`;
+function hurt(g) {
+  const listed = (g.injuries || []).filter((inj) => inj.designation !== "Injured Reserve");
+  return { out: listed.filter((inj) => inj.status !== "questionable"), q: listed.filter((inj) => inj.status === "questionable"),
+    reserve: (g.injuries || []).filter((inj) => inj.designation === "Injured Reserve") };
+}
+function injuryStrip(g) {
+  const who = hurt(g), box = el("div", "inj");
+  const name = (inj) => `${inj.player} (${inj.team} ${inj.position}${inj.status === "doubtful" ? ", doubtful" : ""}${inj.injury ? ", " + inj.injury.toLowerCase() : ""})`;
+  if (who.out.length) add(box, add(el("div", "inj-row"), el("b", null, "Out: "), document.createTextNode(who.out.map(name).join("; "))));
+  if (who.q.length) add(box, add(el("div", "inj-row"), el("b", null, "Questionable: "), document.createTextNode(who.q.map(name).join("; "))));
+  if (who.reserve.length) add(box, add(el("details"), el("summary", null, `On injured reserve: ${who.reserve.length}`), el("div", "meta", who.reserve.map(name).join("; "))));
+  return box.childNodes.length ? box : null;
+}
+function teamRow(code, record, number, label) {
+  const figure = el("span", "g-num", number);
+  figure.title = label;
+  return add(el("div", "g-team"), pill(code), add(el("span", "g-name"), document.createTextNode(teamName(code)), record ? el("span", "g-rec", record) : null), figure);
+}
+function openSection(g, section) {
+  state.open[g.game_id || g.game] = section;
+  save("open", state.open);
+  history.replaceState(null, "", section ? `#${gameKey(g)}` : location.pathname + location.search);
+  drawGames();
+}
+function gameCard(g, legs, o) {
+  const p = state.picks, at = arizona(g.kickoff_utc), who = hurt(g), onGames = o.tab === "games";
+  const card = el("article", "game" + (o.next ? " next" : "") + (o.started ? " started" : "") + (o.section ? " open" : ""));
+  card.dataset.game = g.game;
+  if (onGames) card.id = gameKey(g);
+  const right = el("span", "g-right");
+  const sore = [who.out.length ? `${who.out.length} out` : null, who.q.length ? `${who.q.length} Q` : null].filter(Boolean).join(" · ");
+  if (sore) { const mark = el("span", "bd w", sore); mark.title = "Skill players out or questionable, not counting injured reserve"; add(right, mark); }
+  if (o.started) add(right, el("span", "bd", "kicked off"));
+  add(right, el("span", "g-count", onGames ? `A ${legs.filter((leg) => leg.tier === "A").length} · B ${legs.filter((leg) => leg.tier === "B").length}`
+    : `${o.moves.length} change${o.moves.length === 1 ? "" : "s"}`));
+  const top = add(el("div", "g-top"), add(el("span", "g-when"), el("b", null, `${at.day} ${at.time}`), el("span", "g-date", ` · ${at.date}`),
+    el("span", "g-vs", ` · ${g.away} @ ${g.home}`)), right);
+  const venue = [g.stadium, g.roof, g.temp === null || g.temp === undefined ? null : `${g.temp}°F`,
+    g.wind === null || g.wind === undefined ? null : `wind ${g.wind} mph`, g.blowout ? "blowout rule on" : null].filter(Boolean).join(" · ");
+  const head = add(el("div", "g-head"), teamRow(g.away, g.away_record, `o${g.total}`, "Game total"),
+    teamRow(g.home, g.home_record, g.home_spread === 0 ? "PK" : (g.home_spread > 0 ? "+" : "") + g.home_spread, `${g.home} spread`),
+    venue ? el("div", "g-venue", venue) : null);
+  head.tabIndex = 0; head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(Boolean(o.section)));
+  head.setAttribute("aria-label", `${teamName(g.away)} at ${teamName(g.home)}, ${at.day} ${at.time}`);
+  const toggle = onGames ? () => openSection(g, o.section ? "" : "picks")
+    : () => { state.changesShut[g.game] = Boolean(o.section); renderChanges(); };
+  top.onclick = toggle; head.onclick = toggle;
+  head.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } };
+  add(card, top, head);
+
+  const tickets = onGames ? ticketsOf(g) : [], skips = onGames ? p.skips.filter((sk) => sk.game === g.game) : [];
+  const moves = onGames ? changesOf(g.game) : o.moves;
+  if (onGames) {
+    const acts = el("div", "g-acts");
+    acts.setAttribute("role", "tablist");
+    [["picks", "Picks", legs.length], ["parlays", "Parlays", tickets.length], ["skips", "Skips", skips.length], ["changes", "Changes", moves.length]].forEach(([key, label, n]) => {
+      const b = add(el("button", null, label), el("span", "n", ` ${n}`));
+      b.type = "button"; b.dataset.sec = key; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(o.section === key));
+      b.onclick = () => openSection(g, o.section === key ? "" : key);
+      add(acts, b);
+    });
+    add(card, acts);
+  }
+  if (!o.section) return card;
+
+  const body = el("div", "g-body");
+  if (onGames) add(body, injuryStrip(g));
+  if (o.section === "picks") {
+    if (!legs.length) add(body, el("div", "empty", activeFilters() ? "No legs in this game match the filters." : "No legs with an edge in this game."));
+    [["A", "A tier"], ["B", "B tier"]].forEach(([tier, title]) => {
+      const rows = legs.filter((leg) => leg.tier === tier);
+      if (rows.length) add(body, el("div", `tier-h ${tier}`, `${title} · ${rows.length}`), ...rows.map(legRow));
+    });
+  } else if (o.section === "parlays") {
+    if (!tickets.length) add(body, el("div", "empty", "No same-game parlay could be built for this game."));
+    add(body, ...tickets.map((tk) => ticketBox(tk)));
+  } else if (o.section === "skips") {
+    if (!skips.length) add(body, el("div", "empty", "Nothing to fade in this game."));
+    const words = { popular: "fade", "not trusted": "too big", blowout: "blowout", injury: "injury" };
+    skips.forEach((sk) => add(body, add(el("div", "skip"), starButton(snapSkip(sk)),
+      add(el("div"), add(el("div", "chg-who"), document.createTextNode(`${sk.player} ${skipBet(sk)} `), el("span", "bd", words[sk.kind] || sk.kind)), el("div", "meta", sk.reason)),
+      el("span", "price", `${sk.book} ${signed(sk.price)}`))));
+  } else {
+    if (!moves.length) add(body, el("div", "empty", "Nothing changed in this game since the previous run."));
+    add(body, ...moves.map(([label, ci]) => changeRow(label, ci)));
+  }
+  return add(card, body);
+}
+
+function drawGames() {
+  const p = state.picks, sm = p.summary, now = Date.now(), active = activeFilters(), list = $("g-list");
+  const ahead = p.slate.filter((g) => kick(g.kickoff_utc) > now);
+  const soonest = ahead.length ? Math.min(...ahead.map((g) => kick(g.kickoff_utc))) : null;
+  const firstUp = ahead.find((g) => kick(g.kickoff_utc) === soonest);
+  let games = p.slate.map((g, place) => {
+    const legs = sorted(p.legs.filter((leg) => leg.game === g.game && passes(leg)));
+    const kept = state.open[g.game_id || g.game], found = state.f.q.trim() ? "picks" : "";  // a search shows what it found
+    return { g, place, legs, started: kick(g.kickoff_utc) <= now, next: kick(g.kickoff_utc) === soonest,
+      section: kept || found || (kept === undefined && firstUp && firstUp.game === g.game ? "picks" : ""),
+      best: legs.length ? Math.max(...legs.map((leg) => (state.f.sort === "price" ? leg.price : leg.edge))) : -Infinity };
   });
-  root.replaceChildren(...out);
+  const hidden = active ? games.filter((x) => !x.legs.length).length : 0;
+  if (active) games = games.filter((x) => x.legs.length);
+  games.sort((x, y) => x.started - y.started || (state.f.sort === "kickoff" ? 0 : y.best - x.best) || x.place - y.place);
+  list.replaceChildren(...games.map((x) => gameCard(x.g, x.legs, { tab: "games", next: x.next, started: x.started, section: x.section })));
+  if (!games.length) list.replaceChildren(el("div", "empty", p.slate.length ? "No legs match the filters." : `No games with posted odds kick off in the next ${p.window_hours} hours.`));
+
+  const shown = games.reduce((sum, x) => sum + x.legs.length, 0), marks = p.legs.map(freshness).filter(Boolean);
+  const fresh = marks.filter((mark) => mark[0] === "new").length, moved = marks.length - fresh;
+  $("g-info").textContent = [active ? `${shown} of ${p.legs.length} legs match the filters` + (hidden ? `, ${hidden} game${hidden === 1 ? "" : "s"} hidden` : "") : sm.line,
+    marks.length ? `Since you last looked (${when(state.before.utc)} board): ${fresh} new, ${moved} moved` : null].filter(Boolean).join(" · ");
+}
+
+function renderGames() {
+  const p = state.picks, sm = p.summary, so = p.sources, root = $("games");
+  if (!$("g-list")) {
+    const part = (id, cls) => { const node = el("div", cls); node.id = id; return node; };
+    root.replaceChildren(part("g-banners"), filterBar(), part("g-info", "info"), part("g-list", "grid"), part("g-foot"));
+    paintFilters();
+  }
+  const banners = [], ageHours = (Date.now() - kick(p.generated_utc)) / 3600000;
+  if (ageHours > 6) banners.push(el("div", "banner", `This board is ${Math.round(ageHours)} hours old. Lines and injuries may have moved; see the Re-run tab.`));
+  const notices = (state.notices || []).map((notice) => notice.text);
+  notices.forEach((text) => banners.push(el("div", "banner", text)));
+  if (sm.warning) banners.push(el("div", "banner", sm.warning));
+  $("g-banners").replaceChildren(...banners);
+  drawGames();
+  const notes = notices.filter((text) => !p.notes.includes(text)).concat(p.notes);  // a later board repeats a notice in its own notes
+  const foot = [];
+  if (notes.length) foot.push(add(el("details"), el("summary", null, `Notes from this run (${notes.length})`), add(el("ul", "plain card"), ...notes.map((note) => el("li", null, note)))));
+  foot.push(el("footer", null, `Odds pulled ${so.odds_pulled_utc ? ago(so.odds_pulled_utc) : "never"} from The Odds API (DraftKings, FanDuel). ` +
+    `Player status ${so.status_generated_utc ? ago(so.status_generated_utc) : "not available"} (${so.status_source || "none"}). ` +
+    `Usage data from nflverse through week ${so.last_completed_week}. Calibration ${p.calibration}. Model output for personal use, not advice.`));
+  $("g-foot").replaceChildren(...foot);
+}
+
+// ---------------------------------------------------------------- history
+async function renderHistory(again) {
+  const root = $("history");
+  if (state.record === undefined || again) {
+    root.replaceChildren(el("div", "meta", "Loading…"));
+    state.record = await getJson("record.json", `?t=${Date.now()}`);
+  }
+  const record = state.record;
+  if (!record) {
+    root.replaceChildren(add(el("div", "card"), el("div", "who", "Grader not built yet"),
+      el("div", "meta", "This tab fills in once docs/record.json exists. Until then every recommended leg is saved in logs/picks_log.csv, ready to be graded.")));
+    return;
+  }
+  const rows = Object.keys(record).map((name) => {
+    const value = record[name];
+    return el("li", null, `${name}: ${Array.isArray(value) ? value.length + " rows" : value !== null && typeof value === "object" ? Object.keys(value).length + " entries" : value}`);
+  });
+  root.replaceChildren(heading("History"), add(el("ul", "plain card"), ...rows));
 }
 
 // ---- one-tap run: a token kept only in this browser starts the workflow through GitHub's API
@@ -320,7 +795,6 @@ const TOKEN_KEY = "boardRunToken";
 const run = { busy: false, message: "", link: null };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function token() { return recall(TOKEN_KEY) || ""; }
-function forget(key) { try { localStorage.removeItem(key); } catch (e) { /* private window */ } }
 
 function github(path, options = {}, withToken = token()) {
   const headers = { Accept: "application/vnd.github+json" };
@@ -417,8 +891,8 @@ function renderRerun() {
   const status = el("div", "run-status"); status.id = "run-status"; status.setAttribute("aria-live", "polite");
   const cost = "Each run costs about 3 credits plus 5 to 7 per game in the window, and takes about a minute.";
   // the automatic runs' look-ahead comes with the board; the first button uses the same one so a tap does not shrink the board
-  const jobs = p.schedule || {};
-  const usual = Number(jobs.board_hours) || 60, other = usual === 36 ? 60 : 36;
+  const sc = p.schedule || {};
+  const usual = Number(sc.board_hours) || 60, other = usual === 36 ? 60 : 36;
   const card = el("div", "card");
   add(card, el("div", "who", "Run the board now"));
   if (!name) {
@@ -459,9 +933,9 @@ function renderRerun() {
 
   out.push(heading("Next runs"));
   const runs = el("ul", "plain card");
-  (p.next_runs || []).forEach((item) => add(runs, el("li", null, item.arizona + (item.why ? ` · ${item.why}` : ""))));
+  (p.next_runs || []).forEach((nr) => add(runs, el("li", null, nr.arizona + (nr.why ? ` · ${nr.why}` : ""))));
   if (!(p.next_runs || []).length) add(runs, el("li", null, "No runs could be worked out."));
-  const daily = (jobs.board_runs || []).join(", "), checks = (jobs.check_minutes || []).map((m) => `:${String(m).padStart(2, "0")}`).join(", ");
+  const daily = (sc.board_runs || []).join(", "), checks = (sc.check_minutes || []).map((m) => `:${String(m).padStart(2, "0")}`).join(", ");
   out.push(runs, el("div", "meta", `An outside scheduler starts every run; GitHub starts none by itself. It builds the board each day at ${daily || "set times"} Arizona time, and at ${checks || "regular minutes"} of every hour it checks the kickoffs: the first check after a game's inactives are due starts a run, 70 to 85 minutes before kickoff. If the scheduler stops, nothing runs until you tap Run now.`));
 
   out.push(heading("By hand on your PC"));
@@ -474,28 +948,52 @@ function renderRerun() {
   paintRun();
 }
 
+// ---------------------------------------------------------------- tabs and addresses
 function render() {
-  const p = state.picks;
-  $("updated").textContent = `Updated ${p.generated_arizona} · ${ago(p.generated_utc)}`;
-  renderBoard(); renderChanges(); renderRerun();
+  paintHead();
+  renderGames(); renderTickets(); renderChanges(); renderRerun();
+  if (state.tab === "history") renderHistory(true);
+  if (!state.routed) { state.routed = true; route(true); }  // a link to one game is followed once, not on every reload
 }
-
-function show(tab) {
+function show(tab, keepAddress) {
   state.tab = tab;
   document.querySelectorAll("nav button").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
-  ["board", "changes", "rerun"].forEach((id) => { $(id).hidden = id !== tab; });
-  history.replaceState(null, "", tab === "board" ? location.pathname : `#${tab}`);
-  window.scrollTo(0, 0);
+  TABS.forEach((id) => { $(id).hidden = id !== tab; });
+  if (!keepAddress) { history.replaceState(null, "", tab === "games" ? location.pathname + location.search : `#${tab}`); window.scrollTo(0, 0); }
+  if (tab === "history") renderHistory();
+}
+// #tickets, #changes, #history and #rerun are tabs. Anything else is tried as a game, like #KC-BUF.
+function route(firstLoad) {
+  const hash = decodeURIComponent(location.hash.slice(1)), p = state.picks;
+  if (TABS.includes(hash)) return show(hash, true);
+  const g = p && hash ? p.slate.find((x) => gameKey(x) === hash.toUpperCase()) : null;
+  if (!g) { if (!firstLoad) show("games", true); return; }
+  const id = g.game_id || g.game;
+  if (!state.open[id]) { state.open[id] = "picks"; save("open", state.open); drawGames(); }
+  show("games", true);
+  requestAnimationFrame(() => { const card = $(gameKey(g)); if (card) card.scrollIntoView(); });
 }
 
-const tabFromAddress = () => (["changes", "rerun"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "board");
 document.querySelectorAll("nav button").forEach((button) => { button.onclick = () => show(button.dataset.tab); });
-window.addEventListener("hashchange", () => show(tabFromAddress()));
+window.addEventListener("hashchange", () => route(false));
+window.addEventListener("resize", () => document.documentElement.style.setProperty("--head", `${$("head").offsetHeight}px`));
 $("refresh").onclick = load;
-state.hideConflicts = recall("hideConflicts") === "1";
-if (tabFromAddress() !== "board") show(tabFromAddress());
+$("go-rerun").onclick = () => show("rerun");
+$("theme").onclick = () => {
+  const next = themeNow() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; remember("theme", next); paintTheme();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintTheme);
+paintTheme();
+
+state.f = { ...FILTERS, ...saved("filters", {}) };
+if (recall("hideConflicts") === "1") { state.f.noRoot = true; forget("hideConflicts"); }  // the old page's one switch
+state.open = saved("open", {});
+state.tray = saved("tray", []);
+state.panel = recall("panel") === null ? matchMedia("(min-width: 900px)").matches : recall("panel") === "1";
+if (TABS.includes(location.hash.slice(1))) show(location.hash.slice(1), true);
 load();
-setInterval(() => { if (state.picks) $("updated").textContent = `Updated ${state.picks.generated_arizona} · ${ago(state.picks.generated_utc)}`; }, 60000);
+setInterval(() => { if (state.picks) paintHead(); }, 60000);
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>

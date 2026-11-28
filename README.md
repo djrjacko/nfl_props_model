@@ -21,9 +21,12 @@ run is started with: 60 for every automatic run):
 
 Outputs:
 
-- `docs/picks.json` everything the Board tab shows
+- `docs/picks.json` everything the site shows: the slate (each game with its lines, both teams' records, the
+  stadium and roof, and the skill players who are out or questionable), the legs, the skips, the same-game
+  tickets for the whole slate and for each game, and the boosts
 - `docs/board.txt` the same board as plain text
-- `docs/changes.json` what changed since the previous run, in plain words
+- `docs/changes.json` what changed since the previous run: each change as a sentence, and the same change in
+  pieces (game, player, bet, old, new) so the site can file it under its game
 - `docs/notices.json` written by the pregame check, not by a run: a notice when a run after inactives was
   given up on (usually empty)
 - `logs/picks_log.csv` one row per recommended leg per run, for grading against box scores later
@@ -131,10 +134,42 @@ section 3), and so was a log normal, which did worse than either:
 
 ## The website
 
-`docs/index.html` is a single file with three tabs: Board, Changes and Re-run. It reads `picks.json` and
-`changes.json` with a fresh address every time so a phone never shows a stale board. Times are Arizona
-time. The top of the board counts overs, unders and TDs and warns when more than 75% of the legs are
-unders. The Re-run tab starts a run with one tap and lists the next runs.
+`docs/index.html` is a single file of plain HTML, CSS and JavaScript: no build step and no framework. It
+reads `picks.json` and `changes.json` with a fresh address every time, so a phone never shows a stale board.
+Times are Arizona time. It follows the phone's light or dark setting until the switch in the header is
+tapped.
+
+**Games** is one card per game, in kickoff order. A card shows the kickoff, the count of A and B legs, both
+teams with their records, the total and the home spread, the stadium, and a badge when a skill player is
+out or questionable. The next kickoff has an accent border; games that have kicked off go grey and move to
+the bottom. Four buttons open a card in place:
+
+- **Picks** A tier, then B tier, one row per leg: the best price and its book, the other book's price, the
+  model's chance against the book's, the edge, and badges for the tier and each flag. Tap a row for the
+  reasoning. Tap its star to put it in "My ticket".
+- **Parlays** that game's best same-game tickets of two and three legs.
+- **Skips** the popular props the model does not like, each with its reason.
+- **Changes** what moved in that game since the previous run, drawn old to new.
+
+Only the next kickoff starts open. What you open and close is remembered on that phone, and every card has
+its own address (the page address followed by `#KC-BUF`, away team first) so a game can be linked.
+
+The filter bar above the cards is remembered too: tier, side, market, which book has the best price, "both
+halves agree only" (hides legs flagged "calibration flips the literal lean"), hide rooting conflicts, hide
+questionable players, a search by player or team, and a sort. The counts on each card follow the filters
+and a card with nothing left is hidden. Sorting by edge or price also moves the best card to the top.
+
+**Tickets** has the two boost suggestions, the board's best same-game parlays and "My ticket": every
+starred leg, with a button that copies them as plain text, one per line (player, market, line, price,
+book). The model builds no multi-game parlays, so that part says so.
+
+**Changes** shows the same cards with only what changed. **History** is for graded results and says
+"Grader not built yet" until `docs/record.json` exists. **Re-run** starts a run with one tap and lists the
+next runs.
+
+A leg that is new, or whose line or price moved, since the board that phone last showed is marked "new" or
+"moved". All of this memory (filters, open cards, starred legs, the last board seen, the theme) is kept in
+that browser only.
 
 ## Re-running by hand
 
@@ -183,6 +218,18 @@ Copy `.env.example` to `.env` and put your Odds API key after `ODDS_API_KEY=`. T
 Add `--hours 60` to the last three to look further ahead. Commit and push `docs/` and `logs/` to publish.
 
 Tests: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
+
+The tests for the page (`tests/test_site.py`) check that `index.html` reads only keys that exist in the
+published `picks.json` and `changes.json`, that it stays under 100 KB, and, in a real browser, that every
+game gets a card and the filters hide and show rows. The browser part needs one more package and uses the
+Edge or Chrome already on the PC:
+
+```
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Without it that part is skipped. None of the page tests run inside GitHub Actions, so a problem with the
+page can never stop a board run.
 
 ## Schedule
 

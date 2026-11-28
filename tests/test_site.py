@@ -1,0 +1,371 @@
+"""Tests for the website, docs/index.html.
+
+    python -m unittest discover -s tests -v
+
+1. Every key the page reads from picks.json or changes.json exists in the published files.
+2. The page stays under 100 KB.
+3. A smoke test in a real browser (Playwright): every slate game gets a card, the filters hide and show
+   rows, a game can be linked by its address, stars fill "My ticket", and nothing scrolls sideways on a phone.
+
+All of this is skipped inside GitHub Actions. run.yml runs the tests before every board run, and a problem
+with the page must never stop a board. The browser test also needs the playwright package
+(pip install -r requirements-dev.txt) and Edge or Chrome on the machine; without them it is skipped.
+
+How the key check works. index.html keeps one rule: a variable that holds a piece of the published files
+always has the same short name (p for picks.json, g for a slate game, leg, tk for a ticket, and so on; NAMES
+below is the full list). This test reads every "name.key" in the page's script and looks the key up in the
+real files. So a typo, or a field that board.py renames or stops writing, fails here.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+PAGE = DOCS / "index.html"
+SIZE_LIMIT = 100_000
+IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def published() -> tuple[dict, dict]:
+    picks = json.loads((DOCS / "picks.json").read_text(encoding="utf-8"))
+    changes = json.loads((DOCS / "changes.json").read_text(encoding="utf-8"))
+    return picks, changes
+
+
+def held_by(picks: dict, changes: dict) -> dict[str, list[dict]]:
+    """For each variable name the page uses, the objects in the published files that it stands for."""
+    tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
+    for game in picks.get("game_sgps", {}).values():
+        tickets = tickets + game["two_leg"] + game["three_leg"]
+    for boost in picks["boosts"]:
+        tickets = tickets + [ticket for ticket in (boost["ticket"], boost["alternative"]) if ticket]
+    lists = ("added", "removed", "line_moved", "price_moved", "status_changed", "tier_changed")
+    return {
+        "p": [picks], "sm": [picks["summary"]], "cr": [picks["credits"]], "so": [picks["sources"]], "sc": [picks["schedule"]],
+        "nr": picks["next_runs"], "g": picks["slate"], "inj": [entry for game in picks["slate"] for entry in game.get("injuries", [])],
+        "leg": picks["legs"], "bk": [offer for leg in picks["legs"] for offer in leg["books"].values()], "sk": picks["skips"],
+        "tk": tickets, "tl": [leg for ticket in tickets for leg in ticket["legs"]], "bo": picks["boosts"],
+        "sg": [picks["sgps"]], "gs": list(picks.get("game_sgps", {}).values()),
+        "c": [changes], "ci": [item for name in lists for item in changes.get(name, [])],
+    }
+
+
+def script_text() -> str:
+    """The page's main script with its comments taken out."""
+    script = re.findall(r"<script>(.*?)</script>", PAGE.read_text(encoding="utf-8"), flags=re.DOTALL)[-1]
+    script = re.sub(r"/\*.*?\*/", "", script, flags=re.DOTALL)
+    return re.sub(r"(^|\s)//[^\n]*", r"\1", script)  # "//" after a space or at a line start; the one in https:// stays
+
+
+def references(names) -> set[tuple[str, str]]:
+    pattern = r"(?<![\w.$])(" + "|".join(sorted(names, key=len, reverse=True)) + r")\.([A-Za-z_]\w*)"
+    return set(re.findall(pattern, script_text()))
+
+
+@unittest.skipIf(IN_ACTIONS, "a problem with the page must never stop a board run")
+class PageTests(unittest.TestCase):
+    def test_the_page_reads_only_keys_that_the_published_files_have(self):
+        held = held_by(*published())
+        found = references(held)
+        self.assertGreater(len(found), 100, "the page's data references were not found; has the naming rule changed?")
+        missing, unjudged = [], set()
+        for name, key in sorted(found):
+            if not held[name]:
+                unjudged.add(name)  # nothing of this kind is on the current board (no tickets, say), so it cannot be judged
+                continue
+            if not any(key in thing for thing in held[name]):
+                missing.append(f"{name}.{key}")
+        self.assertEqual(missing, [], "index.html reads keys that are not in the published files")
+        self.assertLess(len(unjudged), len(held) // 2, f"too little on the current board to judge the page: {sorted(unjudged)}")
+
+    def test_every_kind_of_data_the_page_is_meant_to_use_is_used(self):
+        used = {name for name, _ in references(held_by(*published()))}
+        self.assertEqual(used, set(held_by(*published())), "a name in NAMES is not used by the page, or the page uses another")
+
+    def test_the_page_is_under_100_kb(self):
+        self.assertLess(PAGE.stat().st_size, SIZE_LIMIT)
+
+    def test_the_page_is_one_file_with_no_outside_scripts_or_styles(self):
+        html = PAGE.read_text(encoding="utf-8")
+        self.assertNotRegex(html, r"<script[^>]+src=")
+        self.assertNotRegex(html, r"<link[^>]+stylesheet")
+        self.assertNotIn("innerHTML", html)  # everything from the JSON goes in as text, never as markup
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args) -> None:  # the server's request log is noise in a test run
+        pass
+
+
+@unittest.skipIf(IN_ACTIONS, "a problem with the page must never stop a board run")
+class BrowserTests(unittest.TestCase):
+    """The page in a real browser at a phone's size, with the board that is published right now."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("playwright is not installed: pip install -r requirements-dev.txt") from None
+        cls.picks, cls.changes = published()
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(DOCS)))
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.address = f"http://127.0.0.1:{cls.server.server_address[1]}/"
+        cls.playwright = sync_playwright().start()
+        cls.browser = None
+        for channel in ("msedge", "chrome", None):  # a browser already on the machine, else Playwright's own if it was installed
+            try:
+                cls.browser = cls.playwright.chromium.launch(channel=channel) if channel else cls.playwright.chromium.launch()
+                break
+            except Exception:  # noqa: BLE001 - any failure to start just means "try the next one"
+                continue
+        if cls.browser is None:
+            cls.tearDownClass()
+            raise unittest.SkipTest("no browser could be started (Edge, Chrome or Playwright's Chromium)")
+
+    @classmethod
+    def tearDownClass(cls):
+        if getattr(cls, "browser", None):
+            cls.browser.close()
+        cls.playwright.stop()
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def setUp(self):
+        self.context = self.browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="light")
+        self.page = self.context.new_page()
+        self.errors: list[str] = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.open()
+
+    def tearDown(self):
+        self.context.close()
+        self.assertEqual(self.errors, [], "the page raised an error")
+
+    def open(self, tail: str = "") -> None:
+        self.page.goto(self.address + tail)
+        self.page.wait_for_selector("#g-list", state="attached")  # on another tab the game list is there but hidden
+        self.page.wait_for_function("() => state.picks !== null")
+
+    def games(self) -> list[dict]:
+        return self.picks["slate"]
+
+    def legs_of(self, game: dict) -> list[dict]:
+        return [leg for leg in self.picks["legs"] if leg["game"] == game["game"]]
+
+    def rows(self, game: dict):
+        return self.page.locator(f"#{game['away']}-{game['home']} .leg")
+
+    def show_picks(self, game: dict) -> None:
+        card = f"#{game['away']}-{game['home']}"
+        if "open" not in (self.page.locator(card).get_attribute("class") or "").split():
+            self.page.click(f"{card} [data-sec='picks']")
+
+    def tap_filter(self, key: str, value: str | None = None) -> None:
+        if not self.page.locator(".fbar.open").count():
+            self.page.click("#f-more")
+        self.page.click(f"[data-f='{key}'][data-v='{value}']" if value else f"[data-f='{key}']:not([data-v])")
+
+    # ---- the cards
+
+    def test_every_slate_game_renders_a_card(self):
+        cards = self.page.locator("#games .game")
+        self.assertEqual(cards.count(), len(self.games()))
+        self.assertEqual(set(cards.evaluate_all("nodes => nodes.map(n => n.dataset.game)")), {game["game"] for game in self.games()})
+        for game in self.games():
+            with self.subTest(game=game["game"]):
+                card = self.page.locator(f"#{game['away']}-{game['home']}")
+                text = card.inner_text()
+                a_tier = sum(1 for leg in self.legs_of(game) if leg["tier"] == "A")
+                self.assertIn(f"A {a_tier} · B {len(self.legs_of(game)) - a_tier}", text)
+                self.assertIn(f"o{game['total']:g}", text)
+                self.assertEqual(card.locator(".pill").all_inner_texts(), [game["away"], game["home"]])
+                self.assertEqual(card.locator(".g-acts button").count(), 4)
+                if game.get("stadium"):
+                    self.assertIn(game["stadium"], text)
+                for record in (game.get("away_record"), game.get("home_record")):
+                    if record:
+                        self.assertIn(record, text)
+
+    def test_only_the_next_kickoff_starts_open_and_the_choice_is_remembered(self):
+        if not self.games():
+            self.skipTest("no games on the current board")
+        opened = self.page.locator("#games .game.open")
+        first = self.games()[0]
+        self.assertEqual(opened.evaluate_all("nodes => nodes.map(n => n.dataset.game)"), [first["game"]])
+        self.assertTrue(self.page.locator("#games .game.next").count() >= 1)
+        self.page.click(f"#{first['away']}-{first['home']} .g-head")  # close it
+        self.assertEqual(self.page.locator("#games .game.open").count(), 0)
+        if len(self.games()) > 1:
+            other = self.games()[-1]
+            self.page.click(f"#{other['away']}-{other['home']} [data-sec='skips']")
+            self.open()  # a fresh load of the page in the same browser
+            self.assertEqual(self.page.locator("#games .game.open").evaluate_all("nodes => nodes.map(n => n.dataset.game)"), [other["game"]])
+            self.assertEqual(self.page.locator(f"#{other['away']}-{other['home']} [aria-selected='true']").inner_text().split()[0], "Skips")
+
+    def test_a_game_can_be_linked_by_its_address(self):
+        if len(self.games()) < 2:
+            self.skipTest("needs two games on the current board")
+        game = self.games()[-1]
+        self.open(f"#{game['away']}-{game['home']}")
+        card = self.page.locator(f"#{game['away']}-{game['home']}")
+        self.page.wait_for_function("id => document.getElementById(id).classList.contains('open')", arg=f"{game['away']}-{game['home']}")
+        self.assertTrue(card.is_visible())
+        self.assertEqual(self.rows(game).count(), len(self.legs_of(game)))
+
+    def test_each_section_of_a_card_opens_in_place(self):
+        if not self.games():
+            self.skipTest("no games on the current board")
+        game = max(self.games(), key=lambda g: len(self.legs_of(g)))
+        card = f"#{game['away']}-{game['home']}"
+        for section in ("parlays", "skips", "changes", "picks"):
+            self.page.click(f"{card} [data-sec='{section}']")
+            self.assertEqual(self.page.locator(f"{card} [data-sec='{section}']").get_attribute("aria-selected"), "true")
+            self.assertTrue(self.page.locator(f"{card} .g-body").is_visible())
+            self.assertTrue(self.page.locator(f"{card} .g-top").is_visible())  # the kickoff line stays
+        skips = [skip for skip in self.picks["skips"] if skip["game"] == game["game"]]
+        self.page.click(f"{card} [data-sec='skips']")
+        self.assertEqual(self.page.locator(f"{card} .skip").count(), len(skips))
+
+    # ---- the filters
+
+    def test_the_filters_hide_and_show_rows(self):
+        both = [g for g in self.games() if {leg["tier"] for leg in self.legs_of(g)} == {"A", "B"}]
+        if not both:
+            self.skipTest("no game on the current board has legs in both tiers")
+        game = max(both, key=lambda g: len(self.legs_of(g)))
+        legs = self.legs_of(game)
+        self.show_picks(game)
+        self.assertEqual(self.rows(game).count(), len(legs))
+
+        self.tap_filter("tier", "A")
+        a_tier = [leg for leg in legs if leg["tier"] == "A"]
+        self.assertEqual(self.rows(game).count(), len(a_tier))
+        self.assertEqual(set(self.rows(game).evaluate_all("nodes => nodes.map(n => n.dataset.tier)")), {"A"})
+        hidden = [g for g in self.games() if not any(leg["tier"] == "A" for leg in self.legs_of(g))]
+        self.assertEqual(self.page.locator("#games .game").count(), len(self.games()) - len(hidden))  # cards with nothing left are hidden
+        self.tap_filter("tier", "both")
+        self.assertEqual(self.rows(game).count(), len(legs))
+        self.assertEqual(self.page.locator("#games .game").count(), len(self.games()))
+
+        unders = [leg for leg in legs if leg["side"] == "under"]
+        self.tap_filter("sides", "under")
+        self.assertEqual(self.rows(game).count(), len(unders))
+        self.tap_filter("sides", "under")
+
+        agreed = [leg for leg in legs if leg["literal_agrees"] is not False]
+        self.tap_filter("agree")
+        self.assertEqual(self.rows(game).count(), len(agreed))
+        self.assertIn(f"{sum(1 for leg in self.picks['legs'] if leg['literal_agrees'] is not False)} of {len(self.picks['legs'])} legs", self.page.inner_text("#g-info"))
+        self.tap_filter("agree")
+        self.assertEqual(self.rows(game).count(), len(legs))
+
+    def test_search_finds_a_player_and_an_empty_search_brings_everything_back(self):
+        if not self.picks["legs"]:
+            self.skipTest("no legs on the current board")
+        name = self.picks["legs"][0]["player"]
+        expected = [leg for leg in self.picks["legs"] if name.lower() in f"{leg['player']} {leg['team']}".lower()]
+        self.page.fill("#q", name)
+        self.assertEqual(self.page.locator("#games .leg").count(), len(expected))  # the cards a search finds open by themselves
+        self.assertEqual(self.page.locator("#games .game").count(), len({leg["game"] for leg in expected}))
+        self.page.fill("#q", "zzzz no such player")
+        self.assertEqual(self.page.locator("#games .game").count(), 0)
+        self.assertIn("No legs match the filters.", self.page.inner_text("#g-list"))
+        self.page.fill("#q", "")
+        self.assertEqual(self.page.locator("#games .game").count(), len(self.games()))
+
+    def test_filters_are_remembered(self):
+        self.tap_filter("sort", "edge")
+        self.tap_filter("noQ")
+        self.open()
+        self.assertEqual(self.page.locator("[data-f='sort'][data-v='edge']").get_attribute("aria-pressed"), "true")
+        self.assertEqual(self.page.locator("[data-f='noQ']").get_attribute("aria-pressed"), "true")
+        self.page.click("#f-reset")
+        self.assertEqual(self.page.locator("[data-f='sort'][data-v='kickoff']").get_attribute("aria-pressed"), "true")
+        self.assertEqual(self.page.locator("[data-f='noQ']").get_attribute("aria-pressed"), "false")
+
+    # ---- the rest of the page
+
+    def test_a_star_puts_a_leg_in_my_ticket_and_copy_writes_it_out(self):
+        if not self.picks["legs"]:
+            self.skipTest("no legs on the current board")
+        game = next(g for g in self.games() if self.legs_of(g))
+        self.show_picks(game)
+        row = self.rows(game).first
+        leg = next(item for item in self.picks["legs"] if item["id"] == row.get_attribute("data-id"))
+        row.locator(".star").click()
+        self.assertEqual(row.locator(".star").get_attribute("aria-pressed"), "true")
+        self.assertIn("1", self.page.inner_text("#tray-n"))
+        self.open("#tickets")  # the tray is kept in the browser, so it is still there after a reload
+        self.assertIn(leg["player"], self.page.inner_text("#tray"))
+        line = ", ".join(part for part in (leg["player"], leg["market"], None if leg["line"] is None else f"{leg['side']} {leg['line']:g}",
+                                           f"{leg['price']:+d}", leg["book"]) if part)
+        self.assertEqual(self.page.evaluate("() => state.tray.map(trayLine)"), [line])
+        self.page.click("#tray-copy")
+        self.page.wait_for_function("() => document.getElementById('tray-said').textContent.includes('Copied 1 leg')")
+        self.page.click("#tray .x")
+        self.assertEqual(self.page.evaluate("() => state.tray.length"), 0)
+
+    def test_the_other_tabs_show_what_they_should(self):
+        self.page.click("#t-tickets")
+        tickets = self.page.inner_text("#tickets")
+        for boost in self.picks["boosts"]:
+            self.assertIn(boost["name"], tickets)
+        self.assertIn("Anchor rule", tickets)
+        self.assertIn("My ticket", tickets.title().replace("My Ticket", "My ticket"))
+        self.page.click("#t-changes")
+        self.assertIn(self.changes["headline"], self.page.inner_text("#changes"))
+        moved = [item for item in self.changes["line_moved"] if item.get("old") and item.get("new")]
+        if moved:
+            self.assertIn(f"{moved[0]['old']} → {moved[0]['new']}", self.page.inner_text("#changes"))
+        self.page.click("#t-history")
+        self.page.wait_for_function("() => document.getElementById('history').textContent.length > 20")
+        if not (DOCS / "record.json").exists():
+            self.assertIn("Grader not built yet", self.page.inner_text("#history"))
+        self.page.click("#go-rerun")
+        rerun = self.page.inner_text("#rerun")
+        self.assertIn("Run the board now", rerun)
+        self.assertIn("NEXT RUNS", rerun.upper())
+        self.assertEqual(self.page.locator("#rerun").get_attribute("hidden"), None)
+
+    def test_the_theme_follows_the_system_until_it_is_switched(self):
+        dark = self.browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")
+        try:
+            page = dark.new_page()
+            page.goto(self.address)
+            page.wait_for_selector("#g-list", state="attached")
+            background = "() => getComputedStyle(document.body).backgroundColor"
+            self.assertEqual(page.evaluate(background), "rgb(13, 16, 20)")  # dark, because the system is
+            page.click("#theme")
+            self.assertEqual(page.evaluate(background), "rgb(243, 244, 246)")
+            page.reload()
+            page.wait_for_selector("#g-list", state="attached")
+            self.assertEqual(page.evaluate(background), "rgb(243, 244, 246)")  # the switch is remembered
+        finally:
+            dark.close()
+        self.assertEqual(self.page.evaluate("() => getComputedStyle(document.body).backgroundColor"), "rgb(243, 244, 246)")
+
+    def test_nothing_scrolls_sideways_on_a_phone_and_buttons_are_big_enough(self):
+        wide = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+        for game in self.games():
+            self.show_picks(game)
+        self.assertLessEqual(self.page.evaluate(wide), 0)
+        self.page.click("#f-more")
+        small = self.page.evaluate("""() => [...document.querySelectorAll('header button, .fbar button, .g-acts button, .star')]
+            .filter(n => n.offsetParent !== null && (n.offsetHeight < 44 || n.offsetWidth < 44)).map(n => n.textContent + ' ' + n.offsetWidth + 'x' + n.offsetHeight)""")
+        self.assertEqual(small, [])
+        for tab in ("tickets", "changes", "history", "rerun"):
+            self.page.click(f"#t-{tab}")
+            self.assertLessEqual(self.page.evaluate(wide), 0, tab)
+
+
+if __name__ == "__main__":
+    unittest.main()

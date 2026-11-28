@@ -15,6 +15,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -336,6 +338,29 @@ class ChangeTests(unittest.TestCase):
         self.assertIn("ruled out: hurt is out", changes["removed"][0]["text"])
         self.assertTrue(any("Ruled out: hurt is out" in item["text"] for item in changes["status_changed"]))
 
+    def test_each_change_also_comes_in_pieces_for_the_site(self):
+        before = make_board([leg("stays"), leg("moves", line=44.5), leg("cheaper", price=-110), leg("gone"), leg("q")], when=NOW - timedelta(hours=3))
+        after = make_board([leg("stays"), leg("moves", line=49.5), leg("cheaper", price=-140, book="FD"), leg("new"),
+                            leg("q", status="questionable", tier="B", flags=["questionable (Ankle; practice: limited Fri)"])],
+                           gated=[{"id": "hurt|rush yards|over", "player": "hurt", "team": "BBB", "market": "rush yards", "reason": "hurt is out"}])
+        after["slate"] = [{"game": "AAA@BBB", "away": "AAA", "home": "BBB"}]
+        changes = board.diff(before, after, [], NOW)
+        pieces = lambda kind: {key: changes[kind][0][key] for key in ("game", "player", "bet", "old", "new")}  # noqa: E731
+        self.assertEqual(pieces("line_moved"), {"game": "AAA@BBB", "player": "moves", "bet": "over 49.5 rush yards", "old": "44.5", "new": "49.5"})
+        self.assertEqual(pieces("price_moved"), {"game": "AAA@BBB", "player": "cheaper", "bet": "over 20.5 rush yards", "old": "DK -110", "new": "FD -140"})
+        self.assertEqual(pieces("added"), {"game": "AAA@BBB", "player": "new", "bet": "over 20.5 rush yards", "old": None, "new": "DK -150"})
+        self.assertEqual(pieces("removed"), {"game": "AAA@BBB", "player": "gone", "bet": "over 20.5 rush yards", "old": "DK -150", "new": None})
+        self.assertEqual(changes["removed"][0]["why"], "the books no longer offer it")
+        self.assertEqual(pieces("tier_changed"), {"game": "AAA@BBB", "player": "q", "bet": "over 20.5 rush yards", "old": "A", "new": "B"})
+        status = {item["id"]: item for item in changes["status_changed"]}
+        self.assertEqual((status["q|rush yards|over"]["old"], status["q|rush yards|over"]["new"]), ("active", "questionable"))
+        self.assertEqual({key: status[None][key] for key in ("game", "player", "why")}, {"game": "AAA@BBB", "player": "hurt", "why": "hurt is out"})
+        for kind in ("added", "removed", "line_moved", "price_moved", "status_changed", "tier_changed"):
+            for item in changes[kind]:  # every line has the same keys, and the sentence is still there
+                self.assertEqual(sorted(item), ["bet", "game", "id", "new", "old", "player", "text", "why"])
+                self.assertTrue(item["text"])
+        json.dumps(changes)
+
     def test_a_dropped_quarterback_touchdown_says_why(self):
         old = {**leg("qb", "yes"), "position": "QB"}
         changes = board.diff(make_board([old], when=NOW - timedelta(hours=3)), make_board([]), [], NOW)
@@ -409,6 +434,93 @@ class NextRunsTests(unittest.TestCase):
                                                         "check_minutes": [0, 15, 30, 45]})
 
 
+SCHEDULE = pd.DataFrame([
+    # game_id, season, type, away, home, away score, home score, stadium, roof, temp, wind
+    ("2026_01_AAA_BBB", 2026, "REG", "AAA", "BBB", 20.0, 27.0, "Bee Field", "outdoors", 61.0, 9.0),
+    ("2026_02_BBB_CCC", 2026, "REG", "BBB", "CCC", 17.0, 17.0, "Sea Dome", "dome", None, None),
+    ("2026_03_CCC_AAA", 2026, "REG", "CCC", "AAA", 10.0, 3.0, "Ay Park", "", None, None),
+    ("2026_13_AAA_BBB", 2026, "REG", "AAA", "BBB", None, None, "Bee Field", "outdoors", None, None),  # not played yet
+    ("2026_19_AAA_BBB", 2026, "WC", "AAA", "BBB", 30.0, 0.0, "Bee Field", "outdoors", None, None),  # a playoff game
+    ("2025_01_AAA_BBB", 2025, "REG", "AAA", "BBB", 40.0, 0.0, "Bee Field", "outdoors", None, None),  # last season
+], columns=["game_id", "season", "game_type", "away_team", "home_team", "away_score", "home_score", "stadium", "roof", "temp", "wind"])
+
+STATUS = {"players": [
+    {"name": "Hurt Back", "team": "BBB", "position": "RB", "status": "questionable", "designation": "Questionable", "injury": "Ankle"},
+    {"name": "Gone Receiver", "team": "BBB", "position": "WR", "status": "out", "designation": "Injured Reserve", "injury": None},
+    {"name": "Away End", "team": "AAA", "position": "TE", "status": "out", "designation": "Out", "injury": "Knee"},
+    {"name": "Doubtful Passer", "team": "AAA", "position": "QB", "status": "doubtful", "designation": "Doubtful", "injury": "Thumb"},
+    {"name": "Big Tackle", "team": "AAA", "position": "OT", "status": "out", "designation": "Out", "injury": "Back"},  # not a skill position
+    {"name": "Other Game", "team": "CCC", "position": "WR", "status": "out", "designation": "Out", "injury": "Toe"},  # not in this game
+    {"name": "Fine Now", "team": "AAA", "position": "WR", "status": "active", "designation": None, "injury": None},
+]}
+
+
+class CardDetailTests(unittest.TestCase):
+    """The site's game cards show each team's record, the stadium and roof, and who is hurt. board.py adds
+    those to the slate. They are decoration, so nothing here may ever stop a board."""
+
+    def game(self) -> dict:
+        return {"game": "AAA@BBB", "game_id": "2026_13_AAA_BBB", "away": "AAA", "home": "BBB"}
+
+    def test_records_come_from_finished_regular_season_games(self):
+        this_season = SCHEDULE[SCHEDULE["season"] == 2026]
+        self.assertEqual(board.team_records(this_season), {"AAA": "0-2", "BBB": "1-0-1", "CCC": "1-0-1"})
+        self.assertEqual(board.team_records(this_season.iloc[0:0]), {})
+
+    def test_a_card_gets_records_venue_and_injuries(self):
+        game = self.game()
+        with mock.patch.object(board.nfl, "load", return_value=SCHEDULE):
+            board.add_card_details([game], STATUS, 2026)
+        self.assertEqual((game["away_record"], game["home_record"]), ("0-2", "1-0-1"))
+        self.assertEqual((game["stadium"], game["roof"], game["temp"], game["wind"]), ("Bee Field", "outdoors", None, None))
+        self.assertEqual([(entry["player"], entry["status"]) for entry in game["injuries"]],
+                         [("Away End", "out"), ("Gone Receiver", "out"), ("Doubtful Passer", "doubtful"), ("Hurt Back", "questionable")])
+        self.assertEqual(game["injuries"][1], {"player": "Gone Receiver", "team": "BBB", "position": "WR", "status": "out",
+                                               "designation": "Injured Reserve", "injury": None})
+        json.dumps(game)  # nothing from pandas is left in it
+
+    def test_weather_is_kept_when_the_schedule_has_it_and_a_blank_roof_is_nothing(self):
+        played = {"game": "AAA@BBB", "game_id": "2026_01_AAA_BBB", "away": "AAA", "home": "BBB"}
+        blank = {"game": "CCC@AAA", "game_id": "2026_03_CCC_AAA", "away": "CCC", "home": "AAA"}
+        with mock.patch.object(board.nfl, "load", return_value=SCHEDULE):
+            board.add_card_details([played, blank], None, 2026)
+        self.assertEqual((played["temp"], played["wind"]), (61, 9))
+        self.assertEqual((blank["stadium"], blank["roof"]), ("Ay Park", None))
+        self.assertEqual(blank["injuries"], [])  # no status file: an empty strip
+
+    def test_missing_data_leaves_blanks_and_never_raises(self):
+        unknown = {"game": "XXX@YYY", "game_id": None, "away": "XXX", "home": "YYY"}
+        with mock.patch.object(board.nfl, "load", return_value=SCHEDULE):
+            board.add_card_details([unknown], STATUS, 2026)
+        self.assertEqual({key: unknown[key] for key in ("away_record", "home_record", "stadium", "roof", "temp", "wind", "injuries")},
+                         {"away_record": None, "home_record": None, "stadium": None, "roof": None, "temp": None, "wind": None, "injuries": []})
+        bare = SCHEDULE[["game_id", "season", "away_team", "home_team", "away_score", "home_score"]]  # the venue columns are gone
+        game = self.game()
+        with mock.patch.object(board.nfl, "load", return_value=bare):
+            board.add_card_details([game], STATUS, 2026)
+        self.assertEqual((game["stadium"], game["roof"], game["temp"]), (None, None, None))
+        self.assertEqual(game["home_record"], "1-1-1")  # with no game type column every finished game counts, the playoff loss too
+        game = self.game()
+        with mock.patch.object(board.nfl, "load", side_effect=FileNotFoundError("no nflverse data")):
+            board.add_card_details([game], STATUS, 2026)
+        self.assertEqual((game["away_record"], game["stadium"]), (None, None))
+        self.assertEqual(len(game["injuries"]), 4)  # the status file is still used
+
+    def test_each_game_gets_its_own_best_tickets(self):
+        def ticket(game: str, value: float, name: str, group: str | None = None) -> dict:
+            return {"game": game, "value": value, "group": group or f"{game}: script", "leg_ids": [name, name + "2"]}
+
+        tickets = {2: [ticket("AAA@BBB", 0.30, "a"), ticket("AAA@BBB", 0.20, "b"), ticket("AAA@BBB", 0.10, "c"), ticket("CCC@DDD", 0.05, "d")],
+                   3: [ticket("CCC@DDD", 0.40, "e")]}
+        slate_games = [{"game": "AAA@BBB"}, {"game": "CCC@DDD"}, {"game": "EEE@FFF"}]
+        mine = board.game_tickets(tickets, slate_games)
+        self.assertEqual(sorted(mine), ["AAA@BBB", "CCC@DDD", "EEE@FFF"])
+        self.assertEqual([t["value"] for t in mine["AAA@BBB"]["two_leg"]], [0.30, 0.20])  # the best two, best first
+        self.assertEqual(mine["AAA@BBB"]["three_leg"], [])
+        self.assertEqual([t["value"] for t in mine["CCC@DDD"]["three_leg"]], [0.40])
+        self.assertEqual(mine["EEE@FFF"], {"two_leg": [], "three_leg": []})
+
+
 class MissedRunNoteTests(unittest.TestCase):
     """The pregame check writes a notice when a run after inactives was given up on. Boards built after that
     game has kicked off repeat it in their notes for twelve hours."""
@@ -460,6 +572,26 @@ class TextTests(unittest.TestCase):
         self.assertIn("5 legs: 0 overs, 5 unders, 0 TDs", text)
         self.assertIn("WARNING: 100% of this board is unders", text)
         self.assertIn("[rooting conflict]", text)
+
+    def test_the_facts_added_for_the_site_do_not_change_the_text_board(self):
+        legs = [leg("a"), leg("b", "under", market="receiving yards"), leg("c", "yes")]
+        lines = board.moneyline_legs(slate())
+        tickets = {size: board.ticket_candidates(legs, size, lines, True) for size in (2, 3)}
+        game = {"game": "AAA@BBB", "kickoff_arizona": "Sun Nov 29 11:00 AM MST", "home": "BBB", "away": "AAA", "home_spread": -3.0,
+                "total": 44.0, "blowout": False}
+        plain = {**make_board(legs), "window_hours": 60.0, "calibration": "on", "summary": board.summarise(legs), "slate": [dict(game)],
+                 "sgps": {"two_leg": board.suggest(tickets[2]), "three_leg": board.suggest(tickets[3])},
+                 "boosts": board.allocate_boosts(tickets, RULES, True), "anchor_rule": True,
+                 "credits": {"this_run": 7, "used": 7, "remaining": 19993}, "notes": ["a note"]}
+        before = make_board([leg("a", line=18.5), leg("gone")], when=NOW - timedelta(hours=3))
+        changes = board.diff(before, plain, [], NOW)
+        text_before = board.render_text(plain, {key: ([{"id": item["id"], "text": item["text"]} for item in value] if isinstance(value, list) else value)
+                                                for key, value in changes.items()})  # the change log as it was: id and text only
+        rich = {**plain, "slate": [{**game, "away_record": "8-3", "home_record": "6-5-1", "stadium": "Bee Field", "roof": "dome", "temp": 40,
+                                    "wind": 12, "injuries": [{"player": "Hurt Back", "team": "BBB", "position": "RB", "status": "out",
+                                                              "designation": "Out", "injury": "Ankle"}]}],
+                "game_sgps": board.game_tickets(tickets, [game])}
+        self.assertEqual(board.render_text(rich, changes), text_before)
 
     def test_board_text_marks_the_anchor_and_says_which_rule_is_on(self):
         legs = [leg(str(i), "under", market="receiving yards") for i in range(4)]

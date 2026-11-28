@@ -39,6 +39,8 @@ import sys
 import textwrap
 from datetime import datetime, timedelta
 
+import pandas as pd
+
 import fetch_nflverse as nfl
 import fetch_odds
 import fetch_status
@@ -62,6 +64,9 @@ LEG_FIELDS = ["id", "game", "game_id", "kickoff_utc", "player", "player_id", "po
               "literal_prob", "literal_agrees", "tier", "flags", "tags", "rooting_conflict", "status", "correlation_group",
               "correlation_role", "reasoning"]
 MONEYLINE = "moneyline"
+SKILL_POSITIONS = ("QB", "RB", "WR", "TE")
+LISTED = ("out", "doubtful", "inactive", "questionable")  # who a game card's injury strip names, in this order
+GAME_TICKETS = 2  # same-game tickets kept per size for each game's own Parlays section on the site
 ANCHOR_RUSH_MARKETS = ("player_rush_attempts", "player_rush_yds")  # only running backs are priced in these
 ANCHOR_RULE = "an RB rush attempts or rush yards over, an anytime TD or a team moneyline"
 
@@ -138,6 +143,75 @@ def missed_run_notes(now: datetime) -> list[str]:
         if kick < now <= kick + pregame.NOTICE_LIFE:
             out.append(str(notice["text"]))
     return out
+
+
+def team_records(games: pd.DataFrame) -> dict[str, str]:
+    """Each team's record so far, like '8-3' or '8-3-1', from the finished regular-season games in the schedule."""
+    done = games[games["home_score"].notna() & games["away_score"].notna()]
+    if "game_type" in done.columns:
+        done = done[done["game_type"] == "REG"]
+    tally: dict[str, list[int]] = {}
+    for row in done.itertuples():
+        home, away = tally.setdefault(row.home_team, [0, 0, 0]), tally.setdefault(row.away_team, [0, 0, 0])
+        if row.home_score > row.away_score:
+            home[0] += 1
+            away[1] += 1
+        elif row.home_score < row.away_score:
+            away[0] += 1
+            home[1] += 1
+        else:
+            home[2] += 1
+            away[2] += 1
+    return {team: f"{won}-{lost}" + (f"-{tied}" if tied else "") for team, (won, lost, tied) in tally.items()}
+
+
+def game_injuries(game: dict, status: dict | None) -> list[dict]:
+    """Skill-position players on either team who are out, doubtful, inactive or questionable, for the card's
+    injury strip: the worst news first, the away team before the home team."""
+    if not status:
+        return []
+    order = {state: place for place, state in enumerate(LISTED)}
+    found = [{"player": person["name"], "team": person["team"], "position": person["position"], "status": person["status"],
+              "designation": person.get("designation"), "injury": person.get("injury")}
+             for person in status.get("players", [])
+             if person.get("team") in (game["away"], game["home"]) and person.get("position") in SKILL_POSITIONS
+             and person.get("status") in order]
+    return sorted(found, key=lambda entry: (order[entry["status"]], entry["team"] != game["away"], entry["player"]))
+
+
+def add_card_details(slate: list[dict], status: dict | None, season: int) -> None:
+    """Add to each game what its card on the site shows beside the lines: both teams' records, the stadium, the
+    roof, the weather when the schedule has it (it rarely does before a game) and the injury strip.
+
+    These are decoration. A missing column or game leaves the value empty; it never stops a board.
+    """
+    try:
+        games = nfl.load("schedules")
+        games = games[games["season"] == season]
+        records = team_records(games)
+        rows = {row["game_id"]: row for row in games.to_dict("records")}
+    except (FileNotFoundError, KeyError):
+        records, rows = {}, {}
+
+    def text(value) -> str | None:
+        return None if value is None or pd.isna(value) or not str(value).strip() else str(value).strip()
+
+    def number(value) -> int | None:
+        return None if value is None or pd.isna(value) else int(value)
+
+    for game in slate:
+        row = rows.get(game.get("game_id"), {})
+        game.update(away_record=records.get(game["away"]), home_record=records.get(game["home"]),
+                    stadium=text(row.get("stadium")), roof=text(row.get("roof")), temp=number(row.get("temp")),
+                    wind=number(row.get("wind")), injuries=game_injuries(game, status))
+
+
+def game_tickets(tickets: dict[int, list[dict]], slate: list[dict]) -> dict[str, dict]:
+    """The best few same-game tickets for each game, for that game's Parlays section on the site. The board's
+    own list ("sgps", which board.txt prints) is unchanged: the best few across the whole slate."""
+    return {game["game"]: {"two_leg": suggest([t for t in tickets[2] if t["game"] == game["game"]], GAME_TICKETS),
+                           "three_leg": suggest([t for t in tickets[3] if t["game"] == game["game"]], GAME_TICKETS)}
+            for game in slate}
 
 
 def schedule_summary() -> dict:
@@ -315,6 +389,14 @@ def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], r
 # -------------------------------------------------------------- what changed
 
 
+def change(leg_id: str | None, text: str, leg: dict | None = None, old: str | None = None, new: str | None = None,
+           why: str | None = None, game: str | None = None, player: str | None = None) -> dict:
+    """One line of the change log. `text` is the sentence, which is all board.txt prints. The other keys are the
+    same change in pieces, so the site can put it under its game and draw old -> new."""
+    return {"id": leg_id, "text": text, "game": leg["game"] if leg else game, "player": leg["player"] if leg else player,
+            "bet": bet_text(leg) if leg else None, "old": old, "new": new, "why": why}
+
+
 def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) -> dict:
     """Compare this board with the previous one and say what happened in plain words."""
     changes = {"generated_utc": board["generated_utc"], "generated_arizona": board["generated_arizona"],
@@ -339,7 +421,8 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
             continue
         why = ("its game is now inside the window" if leg["game"] not in old_games
                else f"the edge is now {leg['edge']:.1%}")
-        changes["added"].append({"id": leg_id, "text": f"Added: {leg_text(leg)}, {leg['tier']} tier, because {why}."})
+        changes["added"].append(change(leg_id, f"Added: {leg_text(leg)}, {leg['tier']} tier, because {why}.", leg,
+                                       new=f"{leg['book']} {leg['price']:+d}", why=why))
 
     for leg_id, leg in old.items():
         if leg_id in new:
@@ -364,31 +447,41 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
             why = f"line moved {leg['line']:g} to {current['line']:g} and the edge is now {current['edge']:.1%}"
         else:
             why = f"the edge fell from {leg['edge']:.1%} to {current['edge']:.1%}"
-        changes["removed"].append({"id": leg_id, "text": f"Removed: {leg_text(leg)}, {why}."})
+        changes["removed"].append(change(leg_id, f"Removed: {leg_text(leg)}, {why}.", leg,
+                                         old=f"{leg['book']} {leg['price']:+d}", why=why))
 
     for leg_id in old.keys() & new.keys():
         before, after = old[leg_id], new[leg_id]
         name = f"{after['player']} {after['market']}"
         if before["line"] != after["line"] and before["line"] is not None and after["line"] is not None:
-            changes["line_moved"].append({"id": leg_id, "text": (
+            changes["line_moved"].append(change(leg_id, (
                 f"Line moved: {name} {before['line']:g} to {after['line']:g} ({after['book']}); "
-                f"still {after['side']}, edge {after['edge']:.1%}.")})
+                f"still {after['side']}, edge {after['edge']:.1%}."), after, old=f"{before['line']:g}", new=f"{after['line']:g}"))
         elif before["book"] != after["book"] or abs(before["price"] - after["price"]) >= PRICE_MOVE:
-            changes["price_moved"].append({"id": leg_id, "text": (
+            changes["price_moved"].append(change(leg_id, (
                 f"Price moved: {after['player']} {bet_text(after)} was {before['book']} {before['price']:+d}, "
-                f"now {after['book']} {after['price']:+d}; edge {after['edge']:.1%}.")})
+                f"now {after['book']} {after['price']:+d}; edge {after['edge']:.1%}."), after,
+                old=f"{before['book']} {before['price']:+d}", new=f"{after['book']} {after['price']:+d}"))
         if before.get("status") != after.get("status"):
-            changes["status_changed"].append({"id": leg_id, "text": (
-                f"Status changed: {after['player']} was {before.get('status')}, now {after.get('status')}.")})
+            changes["status_changed"].append(change(leg_id, (
+                f"Status changed: {after['player']} was {before.get('status')}, now {after.get('status')}."), after,
+                old=before.get("status"), new=after.get("status")))
         if before["tier"] != after["tier"]:
             fresh = [flag for flag in after["flags"] if flag not in before["flags"]]
             why = f"new flag: {'; '.join(fresh)}" if fresh else f"edge {before['edge']:.1%} to {after['edge']:.1%}"
-            changes["tier_changed"].append({"id": leg_id, "text": (
-                f"Tier changed: {after['player']} {bet_text(after)} went from {before['tier']} to {after['tier']} ({why}).")})
+            changes["tier_changed"].append(change(leg_id, (
+                f"Tier changed: {after['player']} {bet_text(after)} went from {before['tier']} to {after['tier']} ({why})."),
+                after, old=before["tier"], new=after["tier"], why=why))
 
     was_gated = {g["reason"] for g in previous.get("gated", [])}
+    game_of = {team: game["game"] for game in board["slate"] for team in (game.get("away"), game.get("home"))}
+    first = {}
+    for entry in board["gated"]:
+        first.setdefault(entry["reason"], entry)  # the first leg each reason took off the board says whose game it is
     for reason in sorted({g["reason"] for g in board["gated"]} - was_gated):
-        changes["status_changed"].append({"id": None, "text": f"Ruled out: {reason}. Legs that depend on it are off the board."})
+        changes["status_changed"].append(change(None, f"Ruled out: {reason}. Legs that depend on it are off the board.",
+                                                game=game_of.get(first[reason].get("team")), player=first[reason].get("player"),
+                                                why=reason))
 
     counts = [(len(changes["added"]), "added"), (len(changes["removed"]), "removed"),
               (len(changes["line_moved"]), "line moved"), (len(changes["price_moved"]), "price moved"),
@@ -436,6 +529,7 @@ def build(hours: float) -> tuple[dict, dict]:
         age = (now - datetime.fromisoformat(pull["pulled_utc"])).total_seconds() / 3600
         if age > STALE_HOURS:
             notes.append(f"The odds on this board were pulled {age:.0f} hours ago.")
+    status = None
     try:
         status = fetch_status.load()
         sources.update(status_generated_utc=status["generated_utc"], status_source=status["source"])
@@ -448,12 +542,14 @@ def build(hours: float) -> tuple[dict, dict]:
         notes.append("No player status file was found, so nobody could be checked against the injury gate.")
     if not slate:
         notes.append(f"No games with posted odds kick off in the next {hours:g} hours.")
+    add_card_details(slate, status, result["season"])
 
     board = {
         "generated_utc": now.isoformat(timespec="seconds"), "generated_arizona": az(now), "repo": repo_name(),
         "window_hours": hours, "season": result["season"], "slate": slate, "summary": summarise(legs),
         "legs": [{k: leg.get(k) for k in LEG_FIELDS} for leg in legs], "skips": skips, "gated": gated,
         "sgps": {"two_leg": suggest(tickets[2]), "three_leg": suggest(tickets[3])},
+        "game_sgps": game_tickets(tickets, slate),
         "boosts": allocate_boosts(tickets, config["boosts"], require_anchor),
         "anchor_rule": require_anchor,
         "credits": credits, "sources": sources, "notes": notes, "next_runs": next_runs(now),

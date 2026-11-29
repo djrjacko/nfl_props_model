@@ -23,6 +23,7 @@ import os
 import re
 import threading
 import unittest
+from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -195,11 +196,40 @@ class BrowserTests(unittest.TestCase):
                     if record:
                         self.assertIn(record, text)
 
+    def kickoffs(self, games: list[dict] | None = None) -> dict[str, datetime]:
+        """Kickoff of each game, skipping the test when one is so close to now that the page and this test could
+        disagree about whether it has started."""
+        kicks = {g["game"]: datetime.fromisoformat(g["kickoff_utc"]) for g in (games or self.games())}
+        now = datetime.now(timezone.utc)
+        if any(abs((kick - now).total_seconds()) < 120 for kick in kicks.values()):
+            self.skipTest("a game is kicking off right now")
+        return kicks
+
+    def in_page_order(self, kicks: dict[str, datetime]) -> list[str]:
+        """Kickoff order, games that have started at the bottom, games with one kickoff time in the file's order."""
+        now = datetime.now(timezone.utc)
+        return sorted(kicks, key=lambda game: (kicks[game] <= now, kicks[game]))
+
+    def test_cards_come_in_kickoff_order_even_when_the_file_does_not(self):
+        if len({g["kickoff_utc"] for g in self.games()}) < 2:
+            self.skipTest("needs two kickoff times on the current board")
+        order = "nodes => nodes.map(n => n.dataset.game)"
+        self.assertEqual(self.page.locator("#games .game").evaluate_all(order), self.in_page_order(self.kickoffs()))
+        shuffled = dict(self.picks, slate=list(reversed(self.picks["slate"])))
+        self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                      body=json.dumps(shuffled)))
+        self.open()
+        self.assertEqual(self.page.locator("#games .game").evaluate_all(order), self.in_page_order(self.kickoffs(shuffled["slate"])))
+
     def test_only_the_next_kickoff_starts_open_and_the_choice_is_remembered(self):
-        if not self.games():
-            self.skipTest("no games on the current board")
+        # the first game still to kick off: a board built in the morning can hold games that have started by now
+        kicks = self.kickoffs()
+        now = datetime.now(timezone.utc)
+        ahead = [g for g in self.games() if kicks[g["game"]] > now]
+        if not ahead:
+            self.skipTest("every game on the current board has kicked off")
+        first = min(ahead, key=lambda g: kicks[g["game"]])  # min keeps the file's order among games with one kickoff time
         opened = self.page.locator("#games .game.open")
-        first = self.games()[0]
         self.assertEqual(opened.evaluate_all("nodes => nodes.map(n => n.dataset.game)"), [first["game"]])
         self.assertTrue(self.page.locator("#games .game.next").count() >= 1)
         self.page.click(f"#{first['away']}-{first['home']} .g-head")  # close it

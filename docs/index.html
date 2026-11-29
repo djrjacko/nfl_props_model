@@ -620,7 +620,7 @@ function renderChanges() {
   if (!c) { root.replaceChildren(el("div", "card", "No change log has been written yet.")); return; }
   out.push(el("div", "summary", c.headline));
   if (c.previous_arizona) out.push(el("div", "info", `Comparing ${c.generated_arizona} with ${c.previous_arizona}.`));
-  p.slate.forEach((g) => {
+  p.slate.slice().sort((a, b) => kick(a.kickoff_utc) - kick(b.kickoff_utc)).forEach((g) => {
     known.add(g.game);
     const moves = changesOf(g.game);
     if (moves.length) add(grid, gameCard(g, [], { tab: "changes", moves, section: state.changesShut[g.game] ? "" : "changes", started: kick(g.kickoff_utc) <= Date.now() }));
@@ -737,7 +737,8 @@ function drawGames() {
   });
   const hidden = active ? games.filter((x) => !x.legs.length).length : 0;
   if (active) games = games.filter((x) => x.legs.length);
-  games.sort((x, y) => x.started - y.started || (state.f.sort === "kickoff" ? 0 : y.best - x.best) || x.place - y.place);
+  games.sort((x, y) => x.started - y.started || (state.f.sort === "kickoff" ? 0 : y.best - x.best)
+    || kick(x.g.kickoff_utc) - kick(y.g.kickoff_utc) || x.place - y.place);
   list.replaceChildren(...games.map((x) => gameCard(x.g, x.legs, { tab: "games", next: x.next, started: x.started, section: x.section })));
   if (!games.length) list.replaceChildren(el("div", "empty", p.slate.length ? "No legs match the filters." : `No games with posted odds kick off in the next ${p.window_hours} hours.`));
 

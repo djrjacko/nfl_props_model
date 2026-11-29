@@ -400,6 +400,41 @@ class CachedGameTests(unittest.TestCase):
         self.assertFalse([l for l in result["legs"] if l["player"] == "Kyren Williams"])
         self.assertTrue(any("has not practised" in g["reason"] for g in result["gated"]))
 
+    def officially_inactive(self, name: str, **changes) -> dict:
+        """The fixture's status with one player put on the official inactives, as fetch_status marks him."""
+        status = copy.deepcopy(self.status)
+        found = [p for p in status["players"] if p["name"] == name]
+        if found:
+            found[0].update(status="out", designation="Inactive", source="official inactives", official_inactive=True,
+                            was=found[0]["status"], **changes)
+        else:
+            status["players"].append({"player_key": self.ids[name], "gsis_id": self.ids[name], "espn_id": None, "name": name,
+                                      "team": "LA", "position": "RB", "status": "out", "designation": "Inactive", "injury": None,
+                                      "note_utc": None, "source": "official inactives", "official_inactive": True, "was": "active",
+                                      "practice": {"seen": [], "latest": None, "none_this_week": None}, **changes})
+        return status
+
+    def test_the_official_inactives_turn_may_return_into_out(self):
+        # Wednesday 2026-11-25: Josh Jacobs was on the official list at 4:30 PM and the 4:45 PM board still said "may return"
+        def jacobs(result):
+            return sorted({flag for leg in result["legs"] for flag in leg["flags"] if "Josh Jacobs" in flag})
+
+        self.assertEqual(jacobs(self.result), ["role change: Josh Jacobs missed the last 1 and may return"])
+        inactive = self.price(status=self.officially_inactive("Josh Jacobs"))
+        self.assertEqual(jacobs(inactive), ["role change: Josh Jacobs is out but played in 2 of the last 3 games"])
+        # the same when the status file could only match him by name (no nflverse id)
+        by_name = self.price(status=self.officially_inactive("Josh Jacobs", gsis_id=None, player_key="espn:4047365"))
+        self.assertEqual(jacobs(by_name), ["role change: Josh Jacobs is out but played in 2 of the last 3 games"])
+
+    def test_a_player_on_the_official_inactives_has_his_legs_dropped_and_the_reason_says_so(self):
+        self.assertTrue([l for l in self.result["legs"] if l["player"] == "Kyren Williams"])
+        result = self.price(status=self.officially_inactive("Kyren Williams"))
+        self.assertFalse([l for l in result["legs"] if l["player"] == "Kyren Williams"])
+        reasons = {g["reason"] for g in result["gated"] if g["player"] == "Kyren Williams"}
+        self.assertEqual(reasons, {"Kyren Williams is on the official inactives list"})
+        self.assertEqual(model._availability({"status": "out", "official_inactive": True}), ("is on the official inactives list", None))
+        self.assertEqual(model._availability({"status": "out"}), ("is out", None))  # any other "out" reads as before
+
     def test_questionable_with_practice_is_kept_but_marked(self):
         limited = {"seen": [{"date": "2026-11-24", "level": "limited", "source": "espn_note"}], "latest": "limited",
                    "none_this_week": False}

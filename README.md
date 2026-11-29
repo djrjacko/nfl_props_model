@@ -16,7 +16,7 @@ run is started with: 60 for every automatic run):
 |---|---|---|
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
-| 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. |
+| 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also reads the official inactives; anyone on them is out. |
 | 4 | `src/board.py` | Runs `src/model.py` and writes the board files. |
 
 Outputs:
@@ -62,7 +62,9 @@ QB anytime touchdowns.
    flips the literal lean", which puts it in B tier and keeps it out of every ticket and boost.
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
-   flagged.
+   flagged. A player on the official inactives is out, whatever the injury report said: his legs drop, his
+   teammates' role flags count him as out instead of "may return", and What Changed has a line saying so
+   (see "The official inactives" under Schedule).
 8. **Blowout rule.** With a spread of 10 or more, the favourite's starters do not get the main yardage
    line; the board offers a lower alt line if one has an edge, and says so. TD legs are unaffected.
 9. **Game scripts.** Legs are grouped by which team being ahead helps them, and same-game tickets are built
@@ -123,9 +125,6 @@ section 3), and so was a log normal, which did worse than either:
 
 ### What is still unverified
 
-- How ESPN shows game-day inactives before kickoff. Until that has been seen live, "inactive" comes from an
-  ESPN note saying so on game day, and `fetch_status.py` records what the game-day roster shows without
-  acting on it.
 - The blowout rule has only run in a unit test with a made-up alt line.
 - Same-game ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price before using a boost.
@@ -260,6 +259,33 @@ prop board", which puts the run 70 to 85 minutes before kickoff. Nothing waits f
 | 2:25 PM | 12:55 PM | 1:00 PM |
 | 6:00 PM | 4:30 PM | 4:45 PM |
 | 6:15 PM or 6:20 PM | 4:45 PM or 4:50 PM | 5:00 PM |
+
+### The official inactives
+
+The run after inactives reads them from ESPN's game-day roster for each team, the same unofficial ESPN JSON
+the status step already uses. One entry per player carries `didNotPlay`. This is what ten teams' runs
+showed from 2026-11-25 to 27:
+
+- The day before a game the roster answers 404. A few hours before kickoff it is up, and already marks some
+  players `didNotPlay`: ESPN's working list. At 3:37 PM on 2026-11-25 it named six Packers, Josh Jacobs
+  among them.
+- By the first run after the official list was due, it was the official list: seven Packers at 4:45 PM,
+  Jacobs still on it.
+
+So from 90 minutes before kickoff, a player marked `didNotPlay` is on the official inactives. He is marked
+out (designation "Inactive"), whatever the injury report said. Before that, the working list is only
+written to the run's log. The list is read no sooner than 10 minutes after it is due, because it was still
+growing then. A run that gets there sooner, such as the 1:00 PM run for a 2:25 PM kickoff, waits in its
+status step until 1:05.
+
+What Changed then has one line per skill player the list newly marks out, for example:
+
+> Inactive: Josh Jacobs (GB RB) is on the official inactives list for GB@LA, so he is marked out and his
+> 2 legs are off the board.
+
+A player who was already out on the previous board gets no line, because nothing changed. If a list that
+was due could not be read, the board's notes say so. The game cards show these players on their own
+"Inactive (official list)" line.
 
 **No second run since inactives.** Once a board run that started inside a game's window has finished
 successfully, every later check leaves that game alone, so a kickoff time gets one good run however many

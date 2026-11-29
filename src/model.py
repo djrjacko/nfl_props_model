@@ -639,6 +639,8 @@ def _availability(entry: dict | None) -> tuple[str | None, str | None]:
     if not entry:
         return None, None
     state, practice = entry["status"], entry.get("practice") or {}
+    if entry.get("official_inactive"):
+        return "is on the official inactives list", None
     if state in ("out", "doubtful", "inactive"):
         return f"is {state}", None
     if state == "questionable":
@@ -729,7 +731,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                 if role is None or role["position"] == "QB" or max(
                         role["carry_share"] / ROLE_SHARE["carry"], role["target_share"] / ROLE_SHARE["target"]) < 1:
                     continue  # quarterbacks are handled by the starting-QB check above
-                entry = by_id.get(mate)
+                entry = by_id.get(mate) or by_status_name.get((norm_name(role["name"]), team))
                 info["roles"].append({"gsis_id": mate, "name": role["name"], "position": role["position"],
                                       "carry_share": role["carry_share"], "target_share": role["target_share"],
                                       "missed": role["games_missed"], "status": entry["status"] if entry else "active"})

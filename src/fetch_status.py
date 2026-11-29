@@ -10,7 +10,7 @@ Sources, in order:
        league injury feed .../nfl/injuries                            recent notes: injury, practice wording
        game summary       .../summary?event={id}                      game state, ESPN team ids, a cross-check
        team depth chart   .../teams/{id}/depthcharts                  who the starting QB is
-       game-day roster    sports.core.api.espn.com/.../roster         OBSERVED ONLY, see below
+       game-day roster    sports.core.api.espn.com/.../roster         the official inactives, see below
   2. nflverse injuries and roster status, for any team ESPN cannot answer for.
 
 What the live responses showed on 2026-11-24:
@@ -23,11 +23,23 @@ What the live responses showed on 2026-11-24:
     in the wording of a note, so it is read with a cautious text match and
     labelled as such. nflverse carries the official practice status, but only
     the latest one per week, and it can lag.
-  * The game-day roster endpoint returned 404 for a game 22 hours away. For a
-    finished game, didNotPlay == true looked like the inactive list, but what
-    it shows before kickoff has not been seen yet, so this script records what
-    it finds there and does not act on it. Until that is verified, "inactive"
-    comes from an ESPN note that says so on game day.
+The official inactives (seen live on 2026-11-25 to 27, five games, ten teams):
+  * Teams name their inactives 90 minutes before kickoff. ESPN's game-day
+    roster for each team (one entry per player: playerId, a short displayName,
+    didNotPlay) answers 404 the day before a game and is up a few hours before
+    kickoff. Before the 90-minute mark it already marks some players
+    didNotPlay: ESPN's working list (6 Packers at 3:37 PM on 2026-11-25,
+    Josh Jacobs among them). By the first run after the official list was due
+    it had grown to that list (7 Packers at 4:45 PM).
+  * So from 90 minutes before kickoff, a player marked didNotPlay is on the
+    official inactives: he is marked out ("Inactive"), whatever the injury
+    report said. Earlier, the working list is logged and not used. The list
+    is read no sooner than 10 minutes after it is due; a run that gets there
+    sooner waits (at most 10 minutes), because it was still growing then.
+  * After kickoff didNotPlay means something else (it includes active players
+    who never got in), but a game that has kicked off is off the board anyway.
+  * "inactive" (the status) still comes only from an ESPN note that says so on
+    game day; the official list marks players "out", as the owner asked.
 
 Every run adds what it saw about practice, league-wide, to
 logs/practice_log.csv. That log is what lets the board say "no practice seen
@@ -62,6 +74,10 @@ PRACTICE_FIELDS = ["season", "week", "team", "player_key", "player", "note_date"
 DEFAULT_HOURS = 36.0
 SKILL = ("QB", "RB", "WR", "TE")
 SEVERITY = {"active": 0, "questionable": 1, "doubtful": 2, "out": 3, "inactive": 4}
+INACTIVES_DUE = timedelta(minutes=90)  # teams name their inactives this long before kickoff
+SETTLE = timedelta(minutes=10)  # read the official list no sooner than this after it is due
+WORKING_LIST = timedelta(hours=3)  # before the list is due, log ESPN's working list this close to kickoff
+OFFICIAL = "official inactives"  # the source recorded for a player marked out by the official list
 
 # nflverse (official NFL report) wording -> board statuses and practice levels.
 REPORT_STATUS = {"Questionable": "questionable", "Doubtful": "doubtful", "Out": "out"}
@@ -273,12 +289,19 @@ def read_espn_notes(ctx: Context) -> tuple[dict[str, dict], list[dict], list[str
     return notes, practice, problems
 
 
-def read_team_roster(ctx: Context, team: str, espn_team_id: str) -> list[dict]:
-    """ESPN team roster -> one record for every player who carries a designation."""
+def read_team_roster(ctx: Context, team: str, espn_team_id: str, people: dict | None = None) -> list[dict]:
+    """ESPN team roster -> one record for every player who carries a designation.
+
+    `people`, if given, is filled with every player's full name and position by ESPN id: the game-day roster
+    gives only a short name ("Jacobs"), so this is where the official inactives get their names.
+    """
     roster = http_json(f"{SITE}/teams/{espn_team_id}/roster")
     records = []
     for group in roster.get("athletes", []):
         for athlete in group.get("items", []):
+            if people is not None and athlete.get("id") is not None:
+                people[str(athlete["id"])] = {"name": athlete.get("displayName") or "",
+                                              "position": (athlete.get("position") or {}).get("abbreviation")}
             listed = sorted(athlete.get("injuries") or [], key=lambda entry: entry.get("date") or "")
             if not listed:
                 continue
@@ -423,23 +446,74 @@ def read_game_summary(ctx: Context, game, info: dict, problems: list[str]) -> li
     return listed
 
 
-def observe_gameday_roster(ctx: Context, game, info: dict) -> None:
-    """Observed only: within 3 hours of kickoff, is the game-day roster published, and what do its flags say?"""
-    if game.kick - ctx.now > timedelta(hours=3):
+def inactives_stage(kick, now: datetime) -> str:
+    """Where a game stands with its inactives: 'early', 'working' (within three hours of kickoff, before the
+    official list is due), 'due' (from 90 minutes before kickoff) or 'kicked off'."""
+    if now >= kick:
+        return "kicked off"
+    if now >= kick - INACTIVES_DUE:
+        return "due"
+    return "working" if now >= kick - WORKING_LIST else "early"
+
+
+def settle_wait(kickoffs, now: datetime) -> timedelta:
+    """How long a run should wait so that every official list it reads is at least SETTLE past due."""
+    waits = [kick - INACTIVES_DUE + SETTLE - now for kick in kickoffs
+             if kick - INACTIVES_DUE <= now < kick - INACTIVES_DUE + SETTLE]
+    return max(waits, default=timedelta(0))
+
+
+def gameday_inactives(entries: list[dict]) -> list[dict]:
+    """The players a game-day roster marks didNotPlay: ESPN id and the roster's short name."""
+    return [{"espn_id": str(entry["playerId"]), "name": entry.get("displayName") or ""}
+            for entry in entries if entry.get("didNotPlay") is True and entry.get("playerId") is not None]
+
+
+def read_inactives(ctx: Context, game, info: dict, problems: list[str]) -> None:
+    """Read each team's game-day roster into info["inactives"][team].
+
+    "list" says what was read: "official" (inactives were due and the roster names some), "working" (ESPN's list
+    before the official one is due: logged, not used), "empty" (due, but nobody is marked yet), "not published"
+    (404) or "unreachable". Only an official list marks anyone out; see the module docstring for why.
+    """
+    stage = inactives_stage(game.kick, ctx.now)
+    if stage not in ("working", "due"):
         return
     for abbr, team_id in info["espn_team_ids"].items():
+        seen = {"stage": stage, "read_utc": ctx.now.isoformat(timespec="seconds"), "players": []}
         url = f"{CORE}/events/{game.espn}/competitions/{game.espn}/competitors/{team_id}/roster?limit=200"
         try:
-            entries = http_json(url, tries=1).get("entries", [])
-            info["gameday_roster"][abbr] = {
-                "published": True, "entries": len(entries),
-                "active_true": sum(1 for e in entries if e.get("active") is True),
-                "valid_true": sum(1 for e in entries if e.get("valid") is True),
-                "did_not_play_true": sum(1 for e in entries if e.get("didNotPlay") is True),
-                "did_not_play_names": [e.get("displayName") for e in entries if e.get("didNotPlay") is True],
-            }
-        except (EspnError, LookupError):
-            info["gameday_roster"][abbr] = {"published": False}
+            entries = http_json(url, tries=3 if stage == "due" else 1).get("entries", [])
+        except LookupError:
+            seen["list"] = "not published"
+        except EspnError:
+            seen["list"] = "unreachable"
+        else:
+            seen["players"] = gameday_inactives(entries)
+            seen["list"] = "working" if stage == "working" else ("official" if seen["players"] else "empty")
+        info["inactives"][abbr] = seen
+        if stage == "due" and seen["list"] != "official":
+            problems.append(f"{abbr}: the official inactives were due but ESPN's game-day roster gave none "
+                            f"({seen['list']}), so nobody is marked out from them")
+
+
+def mark_inactive(ctx: Context, by_key: dict[str, dict], team: str, person: dict, people: dict) -> dict:
+    """Mark a player on the official inactives out, keeping what was already known about him. "was" keeps the
+    status he had before, so the board can say what changed."""
+    known = people.get(person["espn_id"], {})
+    gsis, _ = ctx.match(person["espn_id"], known.get("name") or person["name"], team)
+    name = known.get("name") or (str(ctx.by_gsis.loc[gsis, "display_name"]) if gsis else person["name"])
+    key = gsis or f"espn:{person['espn_id']}"
+    rec = by_key.get(key)
+    if rec is None:
+        rec = ctx.record(person["espn_id"], name, team, known.get("position"), "out", "Inactive", ctx.now, OFFICIAL)
+        rec["was"] = "active"
+        by_key[key] = rec
+    else:
+        rec["was"] = rec.get("was") or rec["status"]
+        rec.update(status="out", designation="Inactive", source=OFFICIAL, note_utc=_iso(ctx.now))
+    rec["official_inactive"] = True
+    return rec
 
 
 # ----------------------------------------------------------------- assembling
@@ -448,6 +522,13 @@ def observe_gameday_roster(ctx: Context, game, info: dict) -> None:
 def build(hours: float, use_espn: bool) -> dict:
     now = utc_now()
     ctx = Context(now, hours)
+    wait = settle_wait([game.kick for game in ctx.window.itertuples()], now) if use_espn else timedelta(0)
+    if wait > timedelta(0):
+        print(f"Official inactives for a game in this window were due less than {SETTLE.seconds // 60} minutes ago; "
+              f"waiting {wait.total_seconds() / 60:.1f} minutes before reading them.", flush=True)
+        time.sleep(wait.total_seconds())
+        now = utc_now()
+        ctx = Context(now, hours)
     problems: list[str] = []
     notes: dict[str, dict] = {}
     practice: list[dict] = []
@@ -464,18 +545,19 @@ def build(hours: float, use_espn: bool) -> dict:
     log, added = update_practice_log(practice, now)
 
     games, records, team_source = [], [], {}
+    people: dict[str, dict] = {}  # every rostered player's full name and position, by ESPN id
     summary_lists: list[tuple[str, list]] = []
     for game in ctx.window.itertuples():
         info = {"game_id": game.game_id, "espn_id": str(game.espn), "away": game.away_team, "home": game.home_team,
-                "kickoff_utc": _iso(game.kick.tz_convert("UTC")), "state": None, "espn_team_ids": {}, "gameday_roster": {}}
+                "kickoff_utc": _iso(game.kick.tz_convert("UTC")), "state": None, "espn_team_ids": {}, "inactives": {}}
         if use_espn:
             summary_lists.append((f"{info['away']}@{info['home']}", read_game_summary(ctx, game, info, problems)))
-            observe_gameday_roster(ctx, game, info)
+            read_inactives(ctx, game, info, problems)
         for team in (info["away"], info["home"]):
             team_records = None
             if use_espn and team in info["espn_team_ids"]:
                 try:
-                    team_records = read_team_roster(ctx, team, info["espn_team_ids"][team])
+                    team_records = read_team_roster(ctx, team, info["espn_team_ids"][team], people)
                     team_source[team] = "espn roster"
                 except (EspnError, LookupError, KeyError, TypeError) as exc:
                     problems.append(f"{team}: ESPN roster failed ({type(exc).__name__})")
@@ -526,6 +608,12 @@ def build(hours: float, use_espn: bool) -> dict:
         if rec["team"] in teams and rec["player_key"] not in by_key:
             by_key[rec["player_key"]] = rec
             problems.append(f"{rec['name']} ({rec['team']}): {rec['status']} on the official report but not listed by ESPN")
+    # last, the official inactives: a player on them is out, whatever anything above said
+    for info in games:
+        for team, seen in info["inactives"].items():
+            if seen["list"] == "official" and team in teams:
+                for person in seen["players"]:
+                    person["player"] = mark_inactive(ctx, by_key, team, person, people)["name"]
 
     # practice seen this week, per player
     seen: dict[str, list[dict]] = {}
@@ -557,7 +645,10 @@ def build(hours: float, use_espn: bool) -> dict:
 
     for label, listed in summary_lists:
         for espn_id, name, status in listed:
-            ours = next((p["status"] for p in players if p["espn_id"] == espn_id), "active")
+            mine = next((p for p in players if p["espn_id"] == espn_id), None)
+            if mine and mine.get("official_inactive"):
+                continue  # the official list is newer than the summary's injury notes
+            ours = mine["status"] if mine else "active"
             if ours != status and not (ours == "inactive" and status == "out"):
                 problems.append(f"{label}: ESPN's game summary has {name} as {status}, the roster has him as {ours}")
 
@@ -628,12 +719,16 @@ def report(status: dict) -> None:
             counts = pd.Series([p["status"] for p in rest]).value_counts().to_dict() if rest else {}
             print(f"  {team} [{status['teams'][team]['status_source']}] on a reserve list (skill positions): {', '.join(ir) or 'none'}"
                   f" | other positions with a designation: {len(rest)} {counts or ''}")
-        for team, seen in game["gameday_roster"].items():
-            if seen.get("published"):
-                print(f"  {team} game-day roster is published (observed only): {seen['entries']} entries, active {seen['active_true']}, "
-                      f"valid {seen['valid_true']}, didNotPlay {seen['did_not_play_true']} {seen['did_not_play_names']}")
+        for team, seen in game.get("inactives", {}).items():
+            read = az(datetime.fromisoformat(seen["read_utc"]))
+            if seen["list"] == "official":
+                names = [person.get("player") or person["name"] for person in seen["players"]]
+                print(f"  {team} OFFICIAL INACTIVES (read {read}, marked out): {', '.join(names)}")
+            elif seen["list"] == "working":
+                print(f"  {team} ESPN's working list before inactives are due (read {read}, not used): "
+                      f"{', '.join(person['name'] for person in seen['players']) or 'nobody yet'}")
             else:
-                print(f"  {team} game-day roster: not published yet")
+                print(f"  {team} official inactives: {seen['list']} (read {read})")
     print("\n  * = read from the wording of an ESPN note, not from structured data")
     if status["problems"]:
         print("\nthings to know:")

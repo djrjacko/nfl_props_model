@@ -642,8 +642,11 @@ function hurt(g) {
 function injuryStrip(g) {
   const who = hurt(g), box = el("div", "inj");
   const name = (inj) => `${inj.player} (${inj.team} ${inj.position}${inj.status === "doubtful" ? ", doubtful" : ""}${inj.injury ? ", " + inj.injury.toLowerCase() : ""})`;
-  if (who.out.length) add(box, add(el("div", "inj-row"), el("b", null, "Out: "), document.createTextNode(who.out.map(name).join("; "))));
-  if (who.q.length) add(box, add(el("div", "inj-row"), el("b", null, "Questionable: "), document.createTextNode(who.q.map(name).join("; "))));
+  const line = (title, list) => add(el("div", "inj-row"), el("b", null, title), document.createTextNode(list.map(name).join("; ")));
+  const inactive = who.out.filter((inj) => inj.designation === "Inactive"), out = who.out.filter((inj) => inj.designation !== "Inactive");
+  if (inactive.length) add(box, line("Inactive (official list): ", inactive));
+  if (out.length) add(box, line("Out: ", out));
+  if (who.q.length) add(box, line("Questionable: ", who.q));
   if (who.reserve.length) add(box, add(el("details"), el("summary", null, `On injured reserve: ${who.reserve.length}`), el("div", "meta", who.reserve.map(name).join("; "))));
   return box.childNodes.length ? box : null;
 }

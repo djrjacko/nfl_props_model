@@ -369,6 +369,75 @@ class ChangeTests(unittest.TestCase):
         changes = board.diff(make_board([back], when=NOW - timedelta(hours=3)), make_board([]), [], NOW)
         self.assertIn("the books no longer offer it", changes["removed"][0]["text"])
 
+    def inactive_boards(self, before_status: str | None = "questionable", listed_before: bool = False):
+        """A board before the official inactives (jacobs questionable, two legs) and the board after them."""
+        before = make_board([leg("jacobs", market="rush attempts"), leg("jacobs"), leg("other")], when=NOW - timedelta(hours=1))
+        before["slate"] = [{"game": "AAA@BBB", "away": "AAA", "home": "BBB",
+                            "injuries": [] if before_status is None else [{"player": "jacobs", "team": "BBB", "position": "RB", "status": before_status}]}]
+        item = {"game": "AAA@BBB", "team": "BBB", "player": "jacobs", "player_id": "jacobs", "position": "RB", "was": "questionable"}
+        if listed_before:
+            before["inactives"] = [item]
+        reason = "jacobs is on the official inactives list"
+        after = make_board([leg("other")], gated=[{"id": f"jacobs|{market}|over", "player": "jacobs", "team": "BBB", "market": market,
+                                                   "reason": reason} for market in ("rush attempts", "rush yards")])
+        after["slate"] = [{"game": "AAA@BBB", "away": "AAA", "home": "BBB",
+                           "injuries": [{"player": "jacobs", "team": "BBB", "position": "RB", "status": "out", "designation": "Inactive"}]}]
+        after["inactives"] = [item]
+        return before, after
+
+    def test_a_player_on_the_official_inactives_gets_a_line_of_his_own(self):
+        before, after = self.inactive_boards()
+        changes = board.diff(before, after, [], NOW)
+        self.assertEqual([item["text"] for item in changes["status_changed"]],
+                         ["Inactive: jacobs (BBB RB) is on the official inactives list for AAA@BBB, so he is marked out and his 2 legs are off the board."])
+        self.assertEqual({key: changes["status_changed"][0][key] for key in ("game", "player", "old", "new", "why")},
+                         {"game": "AAA@BBB", "player": "jacobs", "old": "questionable", "new": "out", "why": "on the official inactives list"})
+        removed = [item["text"] for item in changes["removed"]]
+        self.assertEqual(len(removed), 2)
+        self.assertTrue(all("ruled out: jacobs is on the official inactives list" in text for text in removed))
+        self.assertIn("2 removed, 1 status changed", changes["headline"])  # no second "Ruled out" line for the same news
+        made = {**after, "window_hours": 60.0, "calibration": "on", "summary": board.summarise(after["legs"]),
+                "slate": [{**after["slate"][0], "kickoff_arizona": "Sun Nov 29 11:00 AM MST", "home_spread": -3.0, "total": 44.0, "blowout": False}],
+                "sgps": {"two_leg": [], "three_leg": []}, "boosts": [], "anchor_rule": True,
+                "credits": {"this_run": 7, "used": 7, "remaining": 19993}, "notes": []}
+        text = board.render_text(made, changes)  # board.txt says it too
+        self.assertIn("Inactive: jacobs (BBB RB) is on the official inactives list for AAA@BBB, so he is marked out",
+                      " ".join(text.split()))
+
+    def test_one_leg_or_none(self):
+        before, after = self.inactive_boards()
+        before["legs"] = [leg("jacobs"), leg("other")]
+        self.assertTrue(board.diff(before, after, [], NOW)["status_changed"][0]["text"].endswith("so he is marked out and his 1 leg is off the board."))
+        before["legs"] = [leg("other")]
+        self.assertTrue(board.diff(before, after, [], NOW)["status_changed"][0]["text"].endswith("for AAA@BBB, so he is marked out."))
+
+    def test_no_inactive_line_when_the_list_changes_nothing(self):
+        for already in ("out", "inactive"):  # out on the previous board already
+            with self.subTest(already=already):
+                before, after = self.inactive_boards(before_status=already)
+                self.assertFalse([item for item in board.diff(before, after, [], NOW)["status_changed"] if item["text"].startswith("Inactive:")])
+        before, after = self.inactive_boards(listed_before=True)  # on the previous board's list: said once, not every run
+        self.assertFalse([item for item in board.diff(before, after, [], NOW)["status_changed"] if item["text"].startswith("Inactive:")])
+        before, after = self.inactive_boards(before_status=None)  # not listed at all before means he was active
+        self.assertEqual(board.diff(before, after, [], NOW)["status_changed"][0]["old"], "active")
+
+    def test_a_board_from_before_the_card_details_falls_back_to_this_runs_status(self):
+        before, after = self.inactive_boards()
+        del before["slate"][0]["injuries"]
+        self.assertEqual(board.diff(before, after, [], NOW)["status_changed"][0]["old"], "questionable")  # from "was"
+        after["inactives"][0]["was"] = "out"
+        self.assertFalse([item for item in board.diff(before, after, [], NOW)["status_changed"] if item["text"].startswith("Inactive:")])
+
+    def test_an_inactive_starting_qb_still_gets_the_ruled_out_line_for_his_offense(self):
+        before, after = self.inactive_boards(before_status=None)
+        reason = "starting QB qb is on the official inactives list"
+        after["gated"] = [{"id": "other|rush yards|over", "player": "other", "team": "BBB", "market": "rush yards", "reason": reason}]
+        after["inactives"] = [{"game": "AAA@BBB", "team": "BBB", "player": "qb", "player_id": "qb", "position": "QB", "was": "active"}]
+        after["legs"] = []
+        texts = [item["text"] for item in board.diff(before, after, [], NOW)["status_changed"]]
+        self.assertEqual(texts, ["Inactive: qb (BBB QB) is on the official inactives list for AAA@BBB, so he is marked out.",
+                                 f"Ruled out: {reason}. Legs that depend on it are off the board."])
+
     def test_status_and_tier_changes_are_reported(self):
         before = make_board([leg("q")], when=NOW - timedelta(hours=3))
         after = make_board([leg("q", status="questionable", tier="B", flags=["questionable (Ankle; practice: limited Fri)"])])
@@ -519,6 +588,37 @@ class CardDetailTests(unittest.TestCase):
         self.assertEqual(mine["AAA@BBB"]["three_leg"], [])
         self.assertEqual([t["value"] for t in mine["CCC@DDD"]["three_leg"]], [0.40])
         self.assertEqual(mine["EEE@FFF"], {"two_leg": [], "three_leg": []})
+
+
+class OfficialInactivesTests(unittest.TestCase):
+    STATUS = {
+        "players": [
+            {"name": "Josh Jacobs", "team": "GB", "position": "RB", "status": "out", "official_inactive": True, "was": "questionable",
+             "gsis_id": "00-0035700"},
+            {"name": "Tyrod Taylor", "team": "GB", "position": "QB", "status": "out", "official_inactive": True, "gsis_id": None},
+            {"name": "Mekhi Becton", "team": "GB", "position": "OT", "status": "out", "official_inactive": True, "was": "active"},
+            {"name": "Elsewhere", "team": "KC", "position": "WR", "status": "out", "official_inactive": True, "was": "active"},
+            {"name": "Hurt Back", "team": "LA", "position": "RB", "status": "out", "designation": "Out"},
+        ],
+        "games": [
+            {"away": "GB", "home": "LA", "inactives": {"GB": {"stage": "due", "list": "official"}, "LA": {"stage": "due", "list": "not published"}}},
+            {"away": "KC", "home": "BUF", "inactives": {"KC": {"stage": "due", "list": "empty"}}},
+            {"away": "NO", "home": "CIN", "inactives": {"NO": {"stage": "working", "list": "not published"}}},
+        ],
+    }
+    SLATE = [{"game": "GB@LA", "away": "GB", "home": "LA"}, {"game": "NO@CIN", "away": "NO", "home": "CIN"}]
+
+    def test_the_board_lists_the_skill_players_on_the_official_list_for_its_games(self):
+        self.assertEqual(board.official_inactives(self.STATUS, self.SLATE), [
+            {"game": "GB@LA", "team": "GB", "player": "Josh Jacobs", "player_id": "00-0035700", "position": "RB", "was": "questionable"},
+            {"game": "GB@LA", "team": "GB", "player": "Tyrod Taylor", "player_id": None, "position": "QB", "was": "active"}])
+        self.assertEqual(board.official_inactives(None, self.SLATE), [])
+
+    def test_a_list_that_was_due_but_not_read_is_noted(self):
+        self.assertEqual(board.inactives_notes(self.STATUS, self.SLATE), [
+            "GB@LA: LA's official inactives were due but could not be read (not published), so nobody on them is marked out on this board."])
+        self.assertEqual(board.inactives_notes(None, self.SLATE), [])
+        self.assertEqual(board.inactives_notes({"games": [{"away": "GB", "home": "LA"}]}, self.SLATE), [])  # older status files
 
 
 class MissedRunNoteTests(unittest.TestCase):

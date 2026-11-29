@@ -128,6 +128,35 @@ def next_runs(now: datetime, count: int = 5) -> list[dict]:
             for moment in sorted(runs)[:count]]
 
 
+def official_inactives(status: dict | None, slate: list[dict]) -> list[dict]:
+    """Skill-position players on the official inactives for the games on this board, each with the status he had
+    in this run before the list marked him out. The next board compares with this list to say what changed."""
+    if not status:
+        return []
+    game_of = {team: game["game"] for game in slate for team in (game["away"], game["home"])}
+    found = [{"game": game_of[p["team"]], "team": p["team"], "player": p["name"], "player_id": p.get("gsis_id"),
+              "position": p.get("position"), "was": p.get("was") or "active"}
+             for p in status.get("players", [])
+             if p.get("official_inactive") and p.get("team") in game_of and p.get("position") in SKILL_POSITIONS]
+    return sorted(found, key=lambda item: (item["game"], item["team"], item["player"]))
+
+
+def inactives_notes(status: dict | None, slate: list[dict]) -> list[str]:
+    """A note for each team whose official inactives were due but could not be read, so the board does not look
+    more certain than it is."""
+    if not status:
+        return []
+    on_board = {game["game"] for game in slate}
+    notes = []
+    for game in status.get("games", []):
+        label = f"{game['away']}@{game['home']}"
+        for team, seen in sorted((game.get("inactives") or {}).items()):
+            if label in on_board and seen.get("stage") == "due" and seen.get("list") != "official":
+                notes.append(f"{label}: {team}'s official inactives were due but could not be read ({seen.get('list')}), "
+                             "so nobody on them is marked out on this board.")
+    return notes
+
+
 def missed_run_notes(now: datetime) -> list[str]:
     """Notes about runs after inactives that were given up on, from the notice file the pregame check writes.
 
@@ -473,12 +502,34 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
                 f"Tier changed: {after['player']} {bet_text(after)} went from {before['tier']} to {after['tier']} ({why})."),
                 after, old=before["tier"], new=after["tier"], why=why))
 
+    # The official inactives: one line for each player the list newly marks out. "Newly" is judged against the
+    # previous board (its own inactives, then the statuses its cards showed), not against this run, because ESPN's
+    # notes can already call a player inactive by the time the list is read.
+    listed_before = {(item["team"], item["player"]) for item in previous.get("inactives", [])}
+    shown_before = {(p["team"], p["player"]): p["status"] for game in previous.get("slate", []) for p in (game.get("injuries") or [])}
+    had_statuses = any("injuries" in game for game in previous.get("slate", []))
+    announced = set()
+    for item in board.get("inactives", []):
+        key = (item["team"], item["player"])
+        was = shown_before.get(key, "active") if had_statuses else item.get("was") or "active"
+        if key in listed_before or was in ("out", "inactive"):
+            continue  # already out on the previous board: the list changes nothing
+        dropped = [leg for leg in old.values() if (leg["team"], leg["player"]) == key and leg["id"] not in new]
+        legs = f" and his {plural(len(dropped), 'leg')} {'is' if len(dropped) == 1 else 'are'} off the board" if dropped else ""
+        changes["status_changed"].append(change(
+            None, f"Inactive: {item['player']} ({item['team']} {item['position']}) is on the official inactives list for "
+                  f"{item['game']}, so he is marked out{legs}.",
+            game=item["game"], player=item["player"], old=was, new="out", why="on the official inactives list"))
+        announced.add(item["player"])
+
     was_gated = {g["reason"] for g in previous.get("gated", [])}
     game_of = {team: game["game"] for game in board["slate"] for team in (game.get("away"), game.get("home"))}
     first = {}
     for entry in board["gated"]:
         first.setdefault(entry["reason"], entry)  # the first leg each reason took off the board says whose game it is
     for reason in sorted({g["reason"] for g in board["gated"]} - was_gated):
+        if first[reason].get("player") in announced and reason.startswith(first[reason]["player"]):
+            continue  # his own "Inactive:" line already says it
         changes["status_changed"].append(change(None, f"Ruled out: {reason}. Legs that depend on it are off the board.",
                                                 game=game_of.get(first[reason].get("team")), player=first[reason].get("player"),
                                                 why=reason))
@@ -543,6 +594,8 @@ def build(hours: float) -> tuple[dict, dict]:
     if not slate:
         notes.append(f"No games with posted odds kick off in the next {hours:g} hours.")
     add_card_details(slate, status, result["season"])
+    inactives = official_inactives(status, slate)
+    notes += inactives_notes(status, slate)
 
     board = {
         "generated_utc": now.isoformat(timespec="seconds"), "generated_arizona": az(now), "repo": repo_name(),
@@ -550,6 +603,7 @@ def build(hours: float) -> tuple[dict, dict]:
         "legs": [{k: leg.get(k) for k in LEG_FIELDS} for leg in legs], "skips": skips, "gated": gated,
         "sgps": {"two_leg": suggest(tickets[2]), "three_leg": suggest(tickets[3])},
         "game_sgps": game_tickets(tickets, slate),
+        "inactives": inactives,
         "boosts": allocate_boosts(tickets, config["boosts"], require_anchor),
         "anchor_rule": require_anchor,
         "credits": credits, "sources": sources, "notes": notes, "next_runs": next_runs(now),

@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-11-29T19:45:59+00:00",
- "generated_arizona": "Sun Nov 29 12:45 PM MST",
+ "generated_utc": "2026-11-29T20:05:04+00:00",
+ "generated_arizona": "Sun Nov 29 1:05 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -160,14 +160,6 @@
      "injury": null
     },
     {
-     "player": "Reggie Gilliam",
-     "team": "NE",
-     "position": "RB",
-     "status": "active",
-     "designation": "Questionable",
-     "injury": "Knee"
-    },
-    {
      "player": "David Njoku",
      "team": "LAC",
      "position": "TE",
@@ -181,8 +173,8 @@
    "moneylines": {
     "ARI": {
      "DK": {
-      "price": 254,
-      "fair": 0.2715
+      "price": 251,
+      "fair": 0.2738
      },
      "FD": {
       "price": 260,
@@ -191,8 +183,8 @@
     },
     "WAS": {
      "DK": {
-      "price": -313,
-      "fair": 0.7285
+      "price": -309,
+      "fair": 0.7262
      },
      "FD": {
       "price": -320,
@@ -207,15 +199,15 @@
    "away": "WAS",
    "home": "ARI",
    "kickoff_utc": "2026-11-29T21:25+00:00",
-   "home_spread": 6.5,
+   "home_spread": 6.25,
    "total": 42.0,
    "fav": {
-    "ARI": -6.5,
-    "WAS": 6.5
+    "ARI": -6.25,
+    "WAS": 6.25
    },
    "implied_points": {
-    "ARI": 17.75,
-    "WAS": 24.25
+    "ARI": 17.875,
+    "WAS": 24.125
    },
    "blowout": false,
    "favorite": "WAS",
@@ -227,6 +219,14 @@
    "temp": null,
    "wind": null,
    "injuries": [
+    {
+     "player": "Athan Kaliakmanis",
+     "team": "WAS",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": "Coach's Decision"
+    },
     {
      "player": "Dyami Brown",
      "team": "WAS",
@@ -252,6 +252,22 @@
      "injury": null
     },
     {
+     "player": "Marcus Mariota",
+     "team": "WAS",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
+    },
+    {
+     "player": "Robert Henry Jr.",
+     "team": "WAS",
+     "position": "RB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": "Coach's Decision"
+    },
+    {
      "player": "Terry McLaurin",
      "team": "WAS",
      "position": "WR",
@@ -264,7 +280,7 @@
      "team": "ARI",
      "position": "QB",
      "status": "out",
-     "designation": "Out",
+     "designation": "Inactive",
      "injury": "Back"
     },
     {
@@ -298,6 +314,14 @@
      "status": "out",
      "designation": "Injured Reserve",
      "injury": "Ankle"
+    },
+    {
+     "player": "Joey Aguilar",
+     "team": "ARI",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
     },
     {
      "player": "Kendrick Bourne",
@@ -343,15 +367,15 @@
      "player": "Hunter Long",
      "team": "ARI",
      "position": "TE",
-     "status": "questionable",
+     "status": "active",
      "designation": "Questionable",
-     "injury": "Ankle"
+     "injury": null
     },
     {
      "player": "Xavier Weaver",
      "team": "ARI",
      "position": "WR",
-     "status": "questionable",
+     "status": "active",
      "designation": "Questionable",
      "injury": null
     }
@@ -361,8 +385,8 @@
    "moneylines": {
     "SF": {
      "DK": {
-      "price": 102,
-      "fair": 0.4758
+      "price": 101,
+      "fair": 0.478
      },
      "FD": {
       "price": 102,
@@ -371,8 +395,8 @@
     },
     "SEA": {
      "DK": {
-      "price": -120,
-      "fair": 0.5242
+      "price": -119,
+      "fair": 0.522
      },
      "FD": {
       "price": -120,
@@ -416,6 +440,14 @@
      "injury": null
     },
     {
+     "player": "Emanuel Wilson",
+     "team": "SEA",
+     "position": "RB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
+    },
+    {
      "player": "George Holani",
      "team": "SEA",
      "position": "RB",
@@ -440,6 +472,14 @@
      "injury": null
     },
     {
+     "player": "Jalen Milroe",
+     "team": "SEA",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
+    },
+    {
      "player": "Robbie Ouzts",
      "team": "SEA",
      "position": "RB",
@@ -448,11 +488,19 @@
      "injury": null
     },
     {
+     "player": "Sam Darnold",
+     "team": "SEA",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
+    },
+    {
      "player": "Brock Purdy",
      "team": "SF",
      "position": "QB",
      "status": "out",
-     "designation": "Out",
+     "designation": "Inactive",
      "injury": "Ankle"
     },
     {
@@ -470,6 +518,14 @@
      "status": "out",
      "designation": "Injured Reserve",
      "injury": "Ankle"
+    },
+    {
+     "player": "Demarcus Robinson",
+     "team": "SF",
+     "position": "WR",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
     },
     {
      "player": "Isaac Guerendo",
@@ -492,8 +548,16 @@
      "team": "SF",
      "position": "WR",
      "status": "out",
-     "designation": "Out",
+     "designation": "Inactive",
      "injury": "Groin"
+    },
+    {
+     "player": "Kurtis Rourke",
+     "team": "SF",
+     "position": "QB",
+     "status": "out",
+     "designation": "Inactive",
+     "injury": null
     },
     {
      "player": "Ricky Pearsall",
@@ -507,7 +571,7 @@
      "player": "Mike Evans",
      "team": "SF",
      "position": "WR",
-     "status": "questionable",
+     "status": "active",
      "designation": "Questionable",
      "injury": "Achilles"
     }
@@ -683,12 +747,12 @@
   }
  ],
  "summary": {
-  "legs": 57,
-  "overs": 17,
-  "unders": 31,
-  "tds": 9,
-  "under_share": 0.544,
-  "line": "57 legs: 17 overs, 31 unders, 9 TDs",
+  "legs": 48,
+  "overs": 13,
+  "unders": 27,
+  "tds": 8,
+  "under_share": 0.562,
+  "line": "48 legs: 13 overs, 27 unders, 8 TDs",
   "warning": null
  },
  "legs": [
@@ -763,11 +827,11 @@
      "under": -113.0
     }
    },
-   "projection": 40.87,
-   "model_prob": 0.6928,
+   "projection": 40.8,
+   "model_prob": 0.6937,
    "implied_prob": 0.5021,
-   "edge": 0.1907,
-   "literal_prob": 0.6004,
+   "edge": 0.1916,
+   "literal_prob": 0.6014,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -776,7 +840,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: ARI ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 41 yards against 55.5: 11.7 carries at 3.9 a carry (his 3.8 blended with the 4.1 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "A typical game is about 41 yards against 55.5: 11.7 carries at 3.9 a carry (his 3.8 blended with the 4.1 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0040784|player_rush_yds|under",
@@ -844,11 +908,11 @@
      "under": -107.0
     }
    },
-   "projection": 11.7,
-   "model_prob": 0.6713,
+   "projection": 11.68,
+   "model_prob": 0.6725,
    "implied_prob": 0.4875,
-   "edge": 0.1838,
-   "literal_prob": 0.6658,
+   "edge": 0.1849,
+   "literal_prob": 0.668,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -857,7 +921,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: ARI ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 11.7 carries against 13.5: WAS run about 28 times and he has taken 44% of them over his last 3 games. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "Projects 11.7 carries against 13.5: WAS run about 28 times and he has taken 44% of them over his last 3 games. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0036555|player_rush_yds|over",
@@ -1227,11 +1291,11 @@
      "under": -113.0
     }
    },
-   "projection": 26.24,
-   "model_prob": 0.6243,
+   "projection": 26.19,
+   "model_prob": 0.6235,
    "implied_prob": 0.5,
-   "edge": 0.1243,
-   "literal_prob": 0.6752,
+   "edge": 0.1235,
+   "literal_prob": 0.6745,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -1240,7 +1304,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 26 yards against 19.5: 8.3 carries at 4.0 a carry (his 3.9 blended with the 4.1 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "A typical game is about 26 yards against 19.5: 8.3 carries at 4.0 a carry (his 3.9 blended with the 4.1 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0031588|player_receptions|under",
@@ -1270,11 +1334,11 @@
      "under": -154.0
     }
    },
-   "projection": 3.77,
-   "model_prob": 0.6692,
+   "projection": 3.78,
+   "model_prob": 0.6684,
    "implied_prob": 0.5486,
-   "edge": 0.1206,
-   "literal_prob": 0.6216,
+   "edge": 0.1198,
+   "literal_prob": 0.6205,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -1283,7 +1347,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.8 catches against 4.5: 22% of about 31 team targets (22% this season, 21% over his last 3), at a 62% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "Projects 3.8 catches against 4.5: 22% of about 31 team targets (22% this season, 21% over his last 3), at a 62% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0038129|player_reception_yds|under",
@@ -1451,47 +1515,6 @@
    "reasoning": "Projects 3.4 catches against 3.5: 19% of about 32 team targets (20% this season, 18% over his last 3), at a 59% catch rate."
   },
   {
-   "id": "00-0040242|player_anytime_td|yes",
-   "game": "WAS@ARI",
-   "game_id": "2026_12_WAS_ARI",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Jacory Croskey-Merritt",
-   "player_id": "00-0040242",
-   "position": "RB",
-   "team": "WAS",
-   "opponent": "ARI",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 135,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 125.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 135.0
-    }
-   },
-   "projection": 0.57,
-   "model_prob": 0.4362,
-   "implied_prob": 0.3458,
-   "edge": 0.0904,
-   "literal_prob": 0.4835,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "WAS@ARI: WAS ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "Model gives 44% to score: 24% of WAS's red-zone chances and 24% of their touches, with WAS priced for 2.8 touchdowns."
-  },
-  {
    "id": "00-0039361|player_rush_yds|over",
    "game": "CAR@TB",
    "game_id": "2026_12_CAR_TB",
@@ -1535,50 +1558,45 @@
    "reasoning": "A typical game is about 91 yards against 81.5: 20.3 carries at 4.7 a carry (his 4.7 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
   },
   {
-   "id": "00-0038543|player_reception_yds|under",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
+   "id": "00-0040242|player_anytime_td|yes",
+   "game": "WAS@ARI",
+   "game_id": "2026_12_WAS_ARI",
    "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Jaxon Smith-Njigba",
-   "player_id": "00-0038543",
-   "position": "WR",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 96.5,
+   "player": "Jacory Croskey-Merritt",
+   "player_id": "00-0040242",
+   "position": "RB",
+   "team": "WAS",
+   "opponent": "ARI",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
    "book": "FD",
-   "price": -113,
+   "price": 135,
    "books": {
     "DK": {
-     "line": 95.5,
-     "over": -111.0,
-     "under": -113.0
+     "line": null,
+     "yes": 125.0
     },
     "FD": {
-     "line": 96.5,
-     "over": -113.0,
-     "under": -113.0
+     "line": null,
+     "yes": 135.0
     }
    },
-   "projection": 74.55,
-   "model_prob": 0.6695,
-   "implied_prob": 0.5,
-   "edge": 0.1695,
-   "literal_prob": 0.4273,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "calibration flips the literal lean"
-   ],
+   "projection": 0.57,
+   "model_prob": 0.4334,
+   "implied_prob": 0.351,
+   "edge": 0.0824,
+   "literal_prob": 0.4808,
+   "literal_agrees": true,
+   "tier": "A",
+   "flags": [],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 75 yards against 96.5: 39% of about 27 team targets (37% this season, 43% over his last 3) at 9.1 a target (his 10.5 blended with the 7.1 SF allow). Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
+   "correlation_group": "WAS@ARI: WAS ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "Model gives 43% to score: 24% of WAS's red-zone chances and 24% of their touches, with WAS priced for 2.7 touchdowns."
   },
   {
    "id": "00-0041040|player_receptions|under",
@@ -1608,11 +1626,11 @@
      "under": 128.0
     }
    },
-   "projection": 3.48,
-   "model_prob": 0.5546,
+   "projection": 3.49,
+   "model_prob": 0.5538,
    "implied_prob": 0.4095,
-   "edge": 0.1451,
-   "literal_prob": 0.3169,
+   "edge": 0.1443,
+   "literal_prob": 0.3159,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -1623,7 +1641,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.5 catches against 3.5: 18% of about 31 team targets (17% this season, 22% over his last 3), at a 68% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "Projects 3.5 catches against 3.5: 18% of about 31 team targets (17% this season, 22% over his last 3), at a 68% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0038563|player_receptions|over",
@@ -1696,11 +1714,11 @@
      "yes": 370.0
     }
    },
-   "projection": 0.37,
-   "model_prob": 0.307,
-   "implied_prob": 0.1711,
-   "edge": 0.1359,
-   "literal_prob": 0.1259,
+   "projection": 0.36,
+   "model_prob": 0.3048,
+   "implied_prob": 0.174,
+   "edge": 0.1307,
+   "literal_prob": 0.125,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -1711,7 +1729,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "rb_td",
-   "reasoning": "Model gives 31% to score: 5% of WAS's red-zone chances and 18% of their touches, with WAS priced for 2.8 touchdowns."
+   "reasoning": "Model gives 30% to score: 5% of WAS's red-zone chances and 18% of their touches, with WAS priced for 2.7 touchdowns."
   },
   {
    "id": "00-0040729|player_receptions|under",
@@ -1807,98 +1825,6 @@
    "reasoning": "A typical game is about 41 yards against 51.5: 20% of about 34 team targets (20% this season, 20% over his last 3) at 7.6 a target (his 8.3 blended with the 6.6 LV allow). Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.25-point favourites it is set at 41%."
   },
   {
-   "id": "00-0038543|player_receptions|under",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Jaxon Smith-Njigba",
-   "player_id": "00-0038543",
-   "position": "WR",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 7.5,
-   "book": "FD",
-   "price": -140,
-   "books": {
-    "DK": {
-     "line": 7.5,
-     "over": 117.0,
-     "under": -149.0
-    },
-    "FD": {
-     "line": 7.5,
-     "over": 106.0,
-     "under": -140.0
-    }
-   },
-   "projection": 6.51,
-   "model_prob": 0.6638,
-   "implied_prob": 0.5458,
-   "edge": 0.118,
-   "literal_prob": 0.4156,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 6.5 catches against 7.5: 39% of about 27 team targets (37% this season, 43% over his last 3), at a 70% catch rate. Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
-  },
-  {
-   "id": "00-0033908|player_receptions|under",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Cooper Kupp",
-   "player_id": "00-0033908",
-   "position": "WR",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "FD",
-   "price": -160,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": 127.0,
-     "under": -163.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": 120.0,
-     "under": -160.0
-    }
-   },
-   "projection": 1.94,
-   "model_prob": 0.6921,
-   "implied_prob": 0.5752,
-   "edge": 0.1169,
-   "literal_prob": 0.7586,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "snap share moved 82% to 61%"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 1.9 catches against 2.5: 11% of about 27 team targets (12% this season, 10% over his last 3), at a 64% catch rate. Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
-  },
-  {
    "id": "00-0037291|player_reception_yds|over",
    "game": "LV@CLE",
    "game_id": "2026_12_LV_CLE",
@@ -1942,49 +1868,6 @@
    "correlation_group": "LV@CLE: CLE ahead",
    "correlation_role": "target_volume",
    "reasoning": "A typical game is about 20 yards against 13.5: 12% of about 32 team targets (11% this season, 14% over his last 3) at 6.3 a target (his 5.5 blended with the 7.4 CLE allow)."
-  },
-  {
-   "id": "00-0037256|player_anytime_td|yes",
-   "game": "WAS@ARI",
-   "game_id": "2026_12_WAS_ARI",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Rachaad White",
-   "player_id": "00-0037256",
-   "position": "RB",
-   "team": "WAS",
-   "opponent": "ARI",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 400,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 400.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 380.0
-    }
-   },
-   "projection": 0.32,
-   "model_prob": 0.2769,
-   "implied_prob": 0.1608,
-   "edge": 0.1161,
-   "literal_prob": 0.342,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "snap share moved 54% to 22%"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "WAS@ARI: WAS ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "Model gives 28% to score: 15% of WAS's red-zone chances and 12% of their touches, with WAS priced for 2.8 touchdowns."
   },
   {
    "id": "00-0040162|player_anytime_td|yes",
@@ -2073,6 +1956,49 @@
    "correlation_group": "LV@CLE: CLE ahead",
    "correlation_role": "target_volume",
    "reasoning": "Projects 1.9 catches against 1.5: 12% of about 32 team targets (11% this season, 14% over his last 3), at a 51% catch rate."
+  },
+  {
+   "id": "00-0037256|player_anytime_td|yes",
+   "game": "WAS@ARI",
+   "game_id": "2026_12_WAS_ARI",
+   "kickoff_utc": "2026-11-29T21:25+00:00",
+   "player": "Rachaad White",
+   "player_id": "00-0037256",
+   "position": "RB",
+   "team": "WAS",
+   "opponent": "ARI",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 400,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 400.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 380.0
+    }
+   },
+   "projection": 0.32,
+   "model_prob": 0.275,
+   "implied_prob": 0.1636,
+   "edge": 0.1114,
+   "literal_prob": 0.3398,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "snap share moved 54% to 22%"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "WAS@ARI: WAS ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "Model gives 27% to score: 15% of WAS's red-zone chances and 12% of their touches, with WAS priced for 2.7 touchdowns."
   },
   {
    "id": "00-0038621|player_reception_yds|over",
@@ -2192,11 +2118,11 @@
      "under": 112.0
     }
    },
-   "projection": 3.57,
-   "model_prob": 0.5369,
+   "projection": 3.58,
+   "model_prob": 0.5361,
    "implied_prob": 0.4326,
-   "edge": 0.1043,
-   "literal_prob": 0.4,
+   "edge": 0.1035,
+   "literal_prob": 0.399,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -2207,7 +2133,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.6 catches against 3.5: 18% of about 31 team targets (18% this season, 19% over his last 3), at a 71% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "Projects 3.6 catches against 3.5: 18% of about 31 team targets (18% this season, 19% over his last 3), at a 71% catch rate. Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0040663|player_receptions|under",
@@ -2327,11 +2253,11 @@
      "under": -113.0
     }
    },
-   "projection": 39.75,
-   "model_prob": 0.5916,
+   "projection": 39.8,
+   "model_prob": 0.591,
    "implied_prob": 0.5042,
-   "edge": 0.0874,
-   "literal_prob": 0.3694,
+   "edge": 0.0868,
+   "literal_prob": 0.3687,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -2343,7 +2269,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 40 yards against 47.5: 18% of about 31 team targets (17% this season, 22% over his last 3) at 8.9 a target (his 8.4 blended with the 9.5 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
+   "reasoning": "A typical game is about 40 yards against 47.5: 18% of about 31 team targets (17% this season, 22% over his last 3) at 8.9 a target (his 8.4 blended with the 9.5 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0039491|player_reception_yds|under",
@@ -2389,95 +2315,6 @@
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "A typical game is about 38 yards against 44.5: 19% of about 32 team targets (20% this season, 18% over his last 3) at 7.6 a target (his 7.6 blended with the 7.6 TB allow)."
-  },
-  {
-   "id": "00-0039793|player_anytime_td|yes",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "AJ Barner",
-   "player_id": "00-0039793",
-   "position": "TE",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 340,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 340.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 330.0
-    }
-   },
-   "projection": 0.32,
-   "model_prob": 0.2717,
-   "implied_prob": 0.1947,
-   "edge": 0.077,
-   "literal_prob": 0.5821,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "td",
-   "reasoning": "Model gives 27% to score: 40% of SEA's red-zone chances and 8% of their touches, with SEA priced for 2.2 touchdowns."
-  },
-  {
-   "id": "00-0039793|player_receptions|under",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "AJ Barner",
-   "player_id": "00-0039793",
-   "position": "TE",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "DK",
-   "price": -109,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -117.0,
-     "under": -109.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -112.0,
-     "under": -118.0
-    }
-   },
-   "projection": 2.48,
-   "model_prob": 0.5649,
-   "implied_prob": 0.4917,
-   "edge": 0.0732,
-   "literal_prob": 0.463,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.5 catches against 2.5: 14% of about 27 team targets (14% this season, 16% over his last 3), at a 66% catch rate. Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
   },
   {
    "id": "00-0040784|player_anytime_td|yes",
@@ -2605,140 +2442,6 @@
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "rb_volume",
    "reasoning": "A typical game is about 28 yards against 22.5: 9.5 carries at 4.6 a carry (his 4.6 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
-  },
-  {
-   "id": "00-0037545|player_reception_yds|over",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Rashid Shaheed",
-   "player_id": "00-0037545",
-   "position": "WR",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 17.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 18.5,
-     "over": -108.0,
-     "under": -116.0
-    },
-    "FD": {
-     "line": 17.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 21.63,
-   "model_prob": 0.5661,
-   "implied_prob": 0.5,
-   "edge": 0.0661,
-   "literal_prob": 0.6187,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SF ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 22 yards against 17.5: 14% of about 27 team targets (14% this season, 14% over his last 3) at 6.7 a target (his 6.5 blended with the 7.1 SF allow). Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
-  },
-  {
-   "id": "00-0041512|player_rush_attempts|over",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Jadarian Price",
-   "player_id": "00-0041512",
-   "position": "RB",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 7.5,
-   "book": "DK",
-   "price": -125,
-   "books": {
-    "DK": {
-     "line": 7.5,
-     "over": -125.0,
-     "under": -102.0
-    }
-   },
-   "projection": 9.16,
-   "model_prob": 0.5877,
-   "implied_prob": 0.5239,
-   "edge": 0.0639,
-   "literal_prob": 0.683,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "part-time role (34% of snaps)",
-    "role change: Emanuel Wilson missed the last 3 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 9.2 carries against 7.5: SEA run about 31 times and he has taken 29% of them over his last 3 games. Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
-  },
-  {
-   "id": "00-0041512|player_rush_yds|over",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "Jadarian Price",
-   "player_id": "00-0041512",
-   "position": "RB",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "over",
-   "line": 25.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 26.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 25.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 28.91,
-   "model_prob": 0.5632,
-   "implied_prob": 0.5,
-   "edge": 0.0632,
-   "literal_prob": 0.6163,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game",
-    "part-time role (34% of snaps)",
-    "role change: Emanuel Wilson missed the last 3 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SEA ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 29 yards against 25.5: 9.2 carries at 3.7 a carry (his 3.9 blended with the 3.5 SF allow). Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
   },
   {
    "id": "00-0033090|player_reception_yds|over",
@@ -2995,11 +2698,11 @@
      "under": -113.0
     }
    },
-   "projection": 33.46,
-   "model_prob": 0.5528,
+   "projection": 33.5,
+   "model_prob": 0.5522,
    "implied_prob": 0.5,
-   "edge": 0.0528,
-   "literal_prob": 0.423,
+   "edge": 0.0522,
+   "literal_prob": 0.4224,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -3010,52 +2713,7 @@
    "status": "active",
    "correlation_group": "WAS@ARI: WAS ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 33 yards against 37.5: 18% of about 31 team targets (18% this season, 19% over his last 3) at 7.4 a target (his 7.4 blended with the 7.5 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.5-point favourites it is set at 44%."
-  },
-  {
-   "id": "00-0039793|player_reception_yds|over",
-   "game": "SEA@SF",
-   "game_id": "2026_12_SEA_SF",
-   "kickoff_utc": "2026-11-29T21:25+00:00",
-   "player": "AJ Barner",
-   "player_id": "00-0039793",
-   "position": "TE",
-   "team": "SEA",
-   "opponent": "SF",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 18.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 19.5,
-     "over": -111.0,
-     "under": -113.0
-    },
-    "FD": {
-     "line": 18.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 21.73,
-   "model_prob": 0.5517,
-   "implied_prob": 0.5,
-   "edge": 0.0517,
-   "literal_prob": 0.6359,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB change: Sam Darnold is listed first, Drew Lock played last game"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SEA@SF: SF ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 22 yards against 18.5: 14% of about 27 team targets (14% this season, 16% over his last 3) at 6.4 a target (his 6.2 blended with the 6.8 SF allow). Their run rate was 52% over five games as 5.6-point favourites on average; as 1.5-point favourites it is set at 51%."
+   "reasoning": "A typical game is about 34 yards against 37.5: 18% of about 31 team targets (18% this season, 19% over his last 3) at 7.4 a target (his 7.4 blended with the 7.5 ARI allow). Their run rate was 41% over five games as 3.0-point underdogs on average; as 6.25-point favourites it is set at 44%."
   },
   {
    "id": "00-0040124|player_reception_yds|under",
@@ -3184,24 +2842,6 @@
  ],
  "skips": [
   {
-   "id": "00-0038543|player_anytime_td|yes",
-   "game": "SEA@SF",
-   "player": "Jaxon Smith-Njigba",
-   "team": "SEA",
-   "position": "WR",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 115,
-   "projection": 0.31,
-   "model_prob": 0.2687,
-   "implied_prob": 0.4121,
-   "edge": -0.1434,
-   "kind": "popular",
-   "reason": "Model gives 27% to score, the price implies 41% after vig."
-  },
-  {
    "id": "00-0036875|player_anytime_td|yes",
    "game": "NE@LAC",
    "player": "Rhamondre Stevenson",
@@ -3292,6 +2932,24 @@
    "reason": "Model gives the over 47%, the price implies 50% after vig: a typical game is about 43.8 against a line of 46.5."
   },
   {
+   "id": "00-0038543|player_anytime_td|yes",
+   "game": "SEA@SF",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "position": "WR",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 110,
+   "projection": 0.31,
+   "model_prob": 0.2687,
+   "implied_prob": 0.4064,
+   "edge": -0.1377,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
+  },
+  {
    "id": "00-0033280|player_anytime_td|yes",
    "game": "SEA@SF",
    "player": "Christian McCaffrey",
@@ -3301,13 +2959,13 @@
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": -130,
+   "price": -125,
    "projection": 0.53,
    "model_prob": 0.4136,
-   "implied_prob": 0.4843,
-   "edge": -0.0707,
+   "implied_prob": 0.4741,
+   "edge": -0.0605,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
    "id": "00-0040666|player_anytime_td|yes",
@@ -3339,11 +2997,29 @@
    "book": "FD",
    "price": 200,
    "projection": 0.28,
-   "model_prob": 0.2451,
-   "implied_prob": 0.2709,
-   "edge": -0.0258,
+   "model_prob": 0.2478,
+   "implied_prob": 0.2749,
+   "edge": -0.0272,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
+  },
+  {
+   "id": "00-0039165|player_rush_attempts|under",
+   "game": "SEA@SF",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "position": "RB",
+   "market": "rush attempts",
+   "side": "under",
+   "line": 14.5,
+   "book": "DK",
+   "price": -127,
+   "projection": 14.66,
+   "model_prob": 0.5335,
+   "implied_prob": 0.5281,
+   "edge": 0.0055,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
   },
   {
    "id": "00-0031408|player_receptions|over",
@@ -3361,7 +3037,7 @@
    "implied_prob": 0.4064,
    "edge": 0.0188,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
    "id": "00-0037263|player_rush_attempts|under",
@@ -3374,12 +3050,12 @@
    "line": 8.5,
    "book": "DK",
    "price": 109,
-   "projection": 9.41,
-   "model_prob": 0.4786,
+   "projection": 9.43,
+   "model_prob": 0.4773,
    "implied_prob": 0.4514,
-   "edge": 0.0273,
+   "edge": 0.0259,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
   },
   {
    "id": "00-0037263|player_rush_yds|under",
@@ -3392,12 +3068,12 @@
    "line": 28.5,
    "book": "DK",
    "price": -112,
-   "projection": 26.48,
-   "model_prob": 0.5273,
+   "projection": 26.53,
+   "model_prob": 0.5265,
    "implied_prob": 0.5,
-   "edge": 0.0273,
+   "edge": 0.0265,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
   },
   {
    "id": "00-0031408|player_reception_yds|under",
@@ -3415,7 +3091,7 @@
    "implied_prob": 0.4979,
    "edge": 0.0322,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
    "id": "00-0040727|player_receptions|under",
@@ -3436,6 +3112,42 @@
    "reason": "Injury gate: starting QB Justin Herbert is on the official inactives list."
   },
   {
+   "id": "00-0039165|player_rush_yds|over",
+   "game": "SEA@SF",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "position": "RB",
+   "market": "rush yards",
+   "side": "over",
+   "line": 51.5,
+   "book": "FD",
+   "price": -113,
+   "projection": 54.61,
+   "model_prob": 0.5399,
+   "implied_prob": 0.5,
+   "edge": 0.0399,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
+  },
+  {
+   "id": "00-0039165|player_anytime_td|yes",
+   "game": "SEA@SF",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "position": "RB",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 140,
+   "projection": 0.51,
+   "model_prob": 0.3975,
+   "implied_prob": 0.3556,
+   "edge": 0.0419,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
+  },
+  {
    "id": "00-0033288|player_receptions|under",
    "game": "SEA@SF",
    "player": "George Kittle",
@@ -3451,7 +3163,25 @@
    "implied_prob": 0.5458,
    "edge": 0.0472,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
+  },
+  {
+   "id": "00-0039793|player_reception_yds|over",
+   "game": "SEA@SF",
+   "player": "AJ Barner",
+   "team": "SEA",
+   "position": "TE",
+   "market": "receiving yards",
+   "side": "over",
+   "line": 18.5,
+   "book": "FD",
+   "price": -113,
+   "projection": 21.73,
+   "model_prob": 0.5517,
+   "implied_prob": 0.5,
+   "edge": 0.0517,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
   },
   {
    "id": "00-0039915|player_reception_yds|under",
@@ -3479,15 +3209,15 @@
    "position": "TE",
    "market": "receiving yards",
    "side": "under",
-   "line": 45.5,
+   "line": 44.5,
    "book": "DK",
-   "price": -115,
+   "price": -109,
    "projection": 39.25,
-   "model_prob": 0.5746,
-   "implied_prob": 0.5063,
-   "edge": 0.0683,
+   "model_prob": 0.5628,
+   "implied_prob": 0.4937,
+   "edge": 0.0691,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
    "id": "00-0040727|player_reception_yds|over",
@@ -3518,12 +3248,30 @@
    "line": 27.5,
    "book": "DK",
    "price": -113,
-   "projection": 22.02,
-   "model_prob": 0.5868,
+   "projection": 21.99,
+   "model_prob": 0.5872,
    "implied_prob": 0.5021,
-   "edge": 0.0847,
+   "edge": 0.0851,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
+  },
+  {
+   "id": "00-0039793|player_receptions|under",
+   "game": "SEA@SF",
+   "player": "AJ Barner",
+   "team": "SEA",
+   "position": "TE",
+   "market": "receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": -103,
+   "projection": 2.48,
+   "model_prob": 0.5649,
+   "implied_prob": 0.4782,
+   "edge": 0.0867,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
   },
   {
    "id": "00-0040666|player_rush_yds|under",
@@ -3551,15 +3299,33 @@
    "position": "TE",
    "market": "receiving yards",
    "side": "under",
-   "line": 63.5,
+   "line": 62.5,
    "book": "DK",
-   "price": -114,
-   "projection": 52.07,
-   "model_prob": 0.6144,
-   "implied_prob": 0.5042,
-   "edge": 0.1102,
+   "price": -110,
+   "projection": 52.01,
+   "model_prob": 0.6053,
+   "implied_prob": 0.4958,
+   "edge": 0.1095,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
+  },
+  {
+   "id": "00-0038543|player_receptions|under",
+   "game": "SEA@SF",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "position": "WR",
+   "market": "receptions",
+   "side": "under",
+   "line": 7.5,
+   "book": "FD",
+   "price": -140,
+   "projection": 6.51,
+   "model_prob": 0.6638,
+   "implied_prob": 0.5458,
+   "edge": 0.118,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
   },
   {
    "id": "00-0033280|player_rush_yds|under",
@@ -3577,25 +3343,25 @@
    "implied_prob": 0.5,
    "edge": 0.1216,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
-   "id": "00-0041368|player_receptions|under",
-   "game": "WAS@ARI",
-   "player": "Harrison Wallace III",
-   "team": "ARI",
-   "position": "WR",
-   "market": "receptions",
+   "id": "00-0033280|player_rush_attempts|under",
+   "game": "SEA@SF",
+   "player": "Christian McCaffrey",
+   "team": "SF",
+   "position": "RB",
+   "market": "rush attempts",
    "side": "under",
-   "line": 2.5,
+   "line": 13.5,
    "book": "DK",
-   "price": -119,
-   "projection": 2.0,
-   "model_prob": 0.6779,
-   "implied_prob": 0.5114,
-   "edge": 0.1665,
+   "price": -101,
+   "projection": 12.32,
+   "model_prob": 0.6284,
+   "implied_prob": 0.474,
+   "edge": 0.1543,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Brock Purdy is on the official inactives list."
   },
   {
    "id": "00-0040666|player_rush_attempts|under",
@@ -3616,22 +3382,40 @@
    "reason": "Injury gate: starting QB Justin Herbert is on the official inactives list."
   },
   {
-   "id": "00-0033280|player_rush_attempts|under",
-   "game": "SEA@SF",
-   "player": "Christian McCaffrey",
-   "team": "SF",
-   "position": "RB",
-   "market": "rush attempts",
+   "id": "00-0041368|player_receptions|under",
+   "game": "WAS@ARI",
+   "player": "Harrison Wallace III",
+   "team": "ARI",
+   "position": "WR",
+   "market": "receptions",
    "side": "under",
-   "line": 13.5,
+   "line": 2.5,
    "book": "DK",
-   "price": 105,
-   "projection": 12.32,
-   "model_prob": 0.6284,
-   "implied_prob": 0.4608,
-   "edge": 0.1676,
+   "price": -119,
+   "projection": 2.0,
+   "model_prob": 0.6784,
+   "implied_prob": 0.5114,
+   "edge": 0.167,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Brock Purdy is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
+  },
+  {
+   "id": "00-0038543|player_reception_yds|under",
+   "game": "SEA@SF",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "position": "WR",
+   "market": "receiving yards",
+   "side": "under",
+   "line": 96.5,
+   "book": "DK",
+   "price": -112,
+   "projection": 74.55,
+   "model_prob": 0.6695,
+   "implied_prob": 0.5,
+   "edge": 0.1695,
+   "kind": "injury",
+   "reason": "Injury gate: starting QB Sam Darnold is on the official inactives list."
   },
   {
    "id": "00-0037744|player_receptions|under",
@@ -3644,12 +3428,12 @@
    "line": 7.5,
    "book": "DK",
    "price": -134,
-   "projection": 6.03,
-   "model_prob": 0.7241,
+   "projection": 6.02,
+   "model_prob": 0.7249,
    "implied_prob": 0.54,
-   "edge": 0.1841,
+   "edge": 0.1849,
    "kind": "injury",
-   "reason": "Injury gate: starting QB Carson Beck is out."
+   "reason": "Injury gate: starting QB Carson Beck is on the official inactives list."
   },
   {
    "id": "00-0039915|player_receptions|under",
@@ -3668,24 +3452,6 @@
    "edge": 0.1985,
    "kind": "injury",
    "reason": "Injury gate: starting QB Justin Herbert is on the official inactives list."
-  },
-  {
-   "id": "00-0038797|player_anytime_td|yes",
-   "game": "SEA@SF",
-   "player": "Emanuel Wilson",
-   "team": "SEA",
-   "position": "RB",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 2500,
-   "projection": 0.55,
-   "model_prob": 0.4253,
-   "implied_prob": 0.0341,
-   "edge": 0.3913,
-   "kind": "not trusted",
-   "reason": "Model edge of 39% is too large to trust; the book probably knows something the model does not. QB change: Sam Darnold is listed first, Drew Lock played last game; did not play in SEA's last 3 games."
   },
   {
    "id": "00-0036875|player_rush_attempts|under",
@@ -3929,238 +3695,378 @@
    "player": "Bam Knight",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0039041|player_anytime_td|yes",
    "player": "Elijah Higgins",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0041368|player_receptions|under",
    "player": "Harrison Wallace III",
    "team": "ARI",
    "market": "receptions",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0041368|player_reception_yds|under",
    "player": "Harrison Wallace III",
    "team": "ARI",
    "market": "receiving yards",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0041368|player_anytime_td|yes",
    "player": "Harrison Wallace III",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037004|player_anytime_td|yes",
    "player": "Hunter Long",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0036646|player_anytime_td|yes",
    "player": "Simi Fehoko",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037744|player_receptions|under",
    "player": "Trey McBride",
    "team": "ARI",
    "market": "receptions",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037744|player_reception_yds|under",
    "player": "Trey McBride",
    "team": "ARI",
    "market": "receiving yards",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037744|player_anytime_td|yes",
    "player": "Trey McBride",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037263|player_rush_attempts|under",
    "player": "Tyler Allgeier",
    "team": "ARI",
    "market": "rush attempts",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037263|player_rush_yds|under",
    "player": "Tyler Allgeier",
    "team": "ARI",
    "market": "rush yards",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0037263|player_anytime_td|yes",
    "player": "Tyler Allgeier",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
   },
   {
    "id": "00-0033891|player_anytime_td|yes",
    "player": "Zay Jones",
    "team": "ARI",
    "market": "anytime TD",
-   "reason": "starting QB Carson Beck is out"
+   "reason": "starting QB Carson Beck is on the official inactives list"
+  },
+  {
+   "id": "00-0039793|player_receptions|under",
+   "player": "AJ Barner",
+   "team": "SEA",
+   "market": "receptions",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0039793|player_reception_yds|over",
+   "player": "AJ Barner",
+   "team": "SEA",
+   "market": "receiving yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0039793|player_anytime_td|yes",
+   "player": "AJ Barner",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
   },
   {
    "id": "00-0033280|player_rush_attempts|under",
    "player": "Christian McCaffrey",
    "team": "SF",
    "market": "rush attempts",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0033280|player_rush_yds|under",
    "player": "Christian McCaffrey",
    "team": "SF",
    "market": "rush yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0033280|player_receptions|under",
    "player": "Christian McCaffrey",
    "team": "SF",
    "market": "receptions",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0033280|player_anytime_td|yes",
    "player": "Christian McCaffrey",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
+  },
+  {
+   "id": "00-0033908|player_receptions|under",
+   "player": "Cooper Kupp",
+   "team": "SEA",
+   "market": "receptions",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0033908|player_reception_yds|under",
+   "player": "Cooper Kupp",
+   "team": "SEA",
+   "market": "receiving yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0033908|player_anytime_td|yes",
+   "player": "Cooper Kupp",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
   },
   {
    "id": "00-0035719|player_receptions|under",
    "player": "Deebo Samuel Sr.",
    "team": "SF",
    "market": "receptions",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0035719|player_reception_yds|over",
    "player": "Deebo Samuel Sr.",
    "team": "SF",
    "market": "receiving yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0035719|player_anytime_td|yes",
    "player": "Deebo Samuel Sr.",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0032775|player_anytime_td|yes",
    "player": "Demarcus Robinson",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "Demarcus Robinson is on the official inactives list"
+  },
+  {
+   "id": "00-0033576|player_anytime_td|yes",
+   "player": "Eric Saubert",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
   },
   {
    "id": "00-0033288|player_receptions|under",
    "player": "George Kittle",
    "team": "SF",
    "market": "receptions",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0033288|player_reception_yds|under",
    "player": "George Kittle",
    "team": "SF",
    "market": "receiving yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0033288|player_anytime_td|yes",
    "player": "George Kittle",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
+  },
+  {
+   "id": "00-0041512|player_rush_attempts|over",
+   "player": "Jadarian Price",
+   "team": "SEA",
+   "market": "rush attempts",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0041512|player_rush_yds|over",
+   "player": "Jadarian Price",
+   "team": "SEA",
+   "market": "rush yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0038543|player_receptions|under",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "market": "receptions",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0038543|player_reception_yds|under",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "market": "receiving yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0038543|player_anytime_td|yes",
+   "player": "Jaxon Smith-Njigba",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
   },
   {
    "id": "00-0041052|player_rush_attempts|over",
    "player": "Kaelon Black",
    "team": "SF",
    "market": "rush attempts",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0041052|player_rush_yds|over",
    "player": "Kaelon Black",
    "team": "SF",
    "market": "rush yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0030279|player_receptions|over",
    "player": "Keenan Allen",
    "team": "SF",
    "market": "receptions",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0030279|player_reception_yds|over",
    "player": "Keenan Allen",
    "team": "SF",
    "market": "receiving yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0030279|player_anytime_td|yes",
    "player": "Keenan Allen",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0036887|player_anytime_td|yes",
    "player": "Luke Farrell",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0031408|player_receptions|over",
    "player": "Mike Evans",
    "team": "SF",
    "market": "receptions",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0031408|player_reception_yds|under",
    "player": "Mike Evans",
    "team": "SF",
    "market": "receiving yards",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
   },
   {
    "id": "00-0031408|player_anytime_td|yes",
    "player": "Mike Evans",
    "team": "SF",
    "market": "anytime TD",
-   "reason": "starting QB Brock Purdy is out"
+   "reason": "starting QB Brock Purdy is on the official inactives list"
+  },
+  {
+   "id": "00-0040058|player_anytime_td|yes",
+   "player": "Nick Kallerup",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0037545|player_receptions|under",
+   "player": "Rashid Shaheed",
+   "team": "SEA",
+   "market": "receptions",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0037545|player_reception_yds|over",
+   "player": "Rashid Shaheed",
+   "team": "SEA",
+   "market": "receiving yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0037545|player_anytime_td|yes",
+   "player": "Rashid Shaheed",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0040648|player_anytime_td|yes",
+   "player": "Tory Horton",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0039165|player_rush_attempts|under",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "market": "rush attempts",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0039165|player_rush_yds|over",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "market": "rush yards",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
+  },
+  {
+   "id": "00-0039165|player_anytime_td|yes",
+   "player": "Zach Charbonnet",
+   "team": "SEA",
+   "market": "anytime TD",
+   "reason": "starting QB Sam Darnold is on the official inactives list"
   }
  ],
  "sgps": {
@@ -4271,8 +4177,8 @@
       "team": "WAS",
       "bet": "under 4.5 receptions",
       "price": -139,
-      "model_prob": 0.6692,
-      "edge": 0.1206,
+      "model_prob": 0.6684,
+      "edge": 0.1198,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -4284,8 +4190,8 @@
       "team": "WAS",
       "bet": "anytime TD",
       "price": 400,
-      "model_prob": 0.2769,
-      "edge": 0.1161,
+      "model_prob": 0.275,
+      "edge": 0.1114,
       "tier": "B",
       "flagged": true,
       "anchor": true,
@@ -4300,9 +4206,9 @@
     "anchor_player": "Rachaad White",
     "decimal": 8.597,
     "price": 760,
-    "model_prob": 0.1853,
-    "implied_prob": 0.0882,
-    "value": 0.5931,
+    "model_prob": 0.1838,
+    "implied_prob": 0.0898,
+    "value": 0.5802,
     "rooting_conflict": false,
     "flagged_legs": 1
    },
@@ -4318,8 +4224,8 @@
       "team": "WAS",
       "bet": "over 19.5 rush yards",
       "price": -113,
-      "model_prob": 0.6243,
-      "edge": 0.1243,
+      "model_prob": 0.6235,
+      "edge": 0.1235,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -4331,8 +4237,8 @@
       "team": "WAS",
       "bet": "anytime TD",
       "price": 380,
-      "model_prob": 0.2769,
-      "edge": 0.1076,
+      "model_prob": 0.275,
+      "edge": 0.1031,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -4347,9 +4253,9 @@
     "anchor_player": "Austin Ekeler",
     "decimal": 9.048,
     "price": 805,
-    "model_prob": 0.1729,
-    "implied_prob": 0.0846,
-    "value": 0.5641,
+    "model_prob": 0.1715,
+    "implied_prob": 0.0859,
+    "value": 0.5514,
     "rooting_conflict": false,
     "flagged_legs": 1
    }
@@ -4489,8 +4395,8 @@
       "team": "WAS",
       "bet": "over 20.5 rush yards",
       "price": -117,
-      "model_prob": 0.6046,
-      "edge": 0.0952,
+      "model_prob": 0.6038,
+      "edge": 0.0944,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -4502,8 +4408,8 @@
       "team": "WAS",
       "bet": "under 4.5 receptions",
       "price": -139,
-      "model_prob": 0.6692,
-      "edge": 0.1206,
+      "model_prob": 0.6684,
+      "edge": 0.1198,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -4515,8 +4421,8 @@
       "team": "WAS",
       "bet": "anytime TD",
       "price": 400,
-      "model_prob": 0.2769,
-      "edge": 0.1161,
+      "model_prob": 0.275,
+      "edge": 0.1114,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -4532,9 +4438,9 @@
     "anchor_player": "Austin Ekeler",
     "decimal": 15.945,
     "price": 1495,
-    "model_prob": 0.112,
-    "implied_prob": 0.0449,
-    "value": 0.7864,
+    "model_prob": 0.111,
+    "implied_prob": 0.0457,
+    "value": 0.7697,
     "rooting_conflict": false,
     "flagged_legs": 1
    },
@@ -4550,8 +4456,8 @@
       "team": "WAS",
       "bet": "over 19.5 rush yards",
       "price": -113,
-      "model_prob": 0.6243,
-      "edge": 0.1243,
+      "model_prob": 0.6235,
+      "edge": 0.1235,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -4563,8 +4469,8 @@
       "team": "WAS",
       "bet": "under 4.5 receptions",
       "price": -154,
-      "model_prob": 0.6692,
-      "edge": 0.1022,
+      "model_prob": 0.6684,
+      "edge": 0.1014,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -4576,8 +4482,8 @@
       "team": "WAS",
       "bet": "anytime TD",
       "price": 380,
-      "model_prob": 0.2769,
-      "edge": 0.1076,
+      "model_prob": 0.275,
+      "edge": 0.1031,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -4593,9 +4499,9 @@
     "anchor_player": "Austin Ekeler",
     "decimal": 14.923,
     "price": 1392,
-    "model_prob": 0.1157,
-    "implied_prob": 0.048,
-    "value": 0.7263,
+    "model_prob": 0.1146,
+    "implied_prob": 0.0487,
+    "value": 0.7103,
     "rooting_conflict": false,
     "flagged_legs": 1
    }
@@ -4838,8 +4744,8 @@
        "team": "WAS",
        "bet": "under 4.5 receptions",
        "price": -139,
-       "model_prob": 0.6692,
-       "edge": 0.1206,
+       "model_prob": 0.6684,
+       "edge": 0.1198,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -4851,8 +4757,8 @@
        "team": "WAS",
        "bet": "anytime TD",
        "price": 400,
-       "model_prob": 0.2769,
-       "edge": 0.1161,
+       "model_prob": 0.275,
+       "edge": 0.1114,
        "tier": "B",
        "flagged": true,
        "anchor": true,
@@ -4867,9 +4773,9 @@
      "anchor_player": "Rachaad White",
      "decimal": 8.597,
      "price": 760,
-     "model_prob": 0.1853,
-     "implied_prob": 0.0882,
-     "value": 0.5931,
+     "model_prob": 0.1838,
+     "implied_prob": 0.0898,
+     "value": 0.5802,
      "rooting_conflict": false,
      "flagged_legs": 1
     },
@@ -4885,8 +4791,8 @@
        "team": "WAS",
        "bet": "over 19.5 rush yards",
        "price": -113,
-       "model_prob": 0.6243,
-       "edge": 0.1243,
+       "model_prob": 0.6235,
+       "edge": 0.1235,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -4898,8 +4804,8 @@
        "team": "WAS",
        "bet": "anytime TD",
        "price": 380,
-       "model_prob": 0.2769,
-       "edge": 0.1076,
+       "model_prob": 0.275,
+       "edge": 0.1031,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -4914,9 +4820,9 @@
      "anchor_player": "Austin Ekeler",
      "decimal": 9.048,
      "price": 805,
-     "model_prob": 0.1729,
-     "implied_prob": 0.0846,
-     "value": 0.5641,
+     "model_prob": 0.1715,
+     "implied_prob": 0.0859,
+     "value": 0.5514,
      "rooting_conflict": false,
      "flagged_legs": 1
     }
@@ -4934,8 +4840,8 @@
        "team": "WAS",
        "bet": "over 20.5 rush yards",
        "price": -117,
-       "model_prob": 0.6046,
-       "edge": 0.0952,
+       "model_prob": 0.6038,
+       "edge": 0.0944,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -4947,8 +4853,8 @@
        "team": "WAS",
        "bet": "under 4.5 receptions",
        "price": -139,
-       "model_prob": 0.6692,
-       "edge": 0.1206,
+       "model_prob": 0.6684,
+       "edge": 0.1198,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -4960,8 +4866,8 @@
        "team": "WAS",
        "bet": "anytime TD",
        "price": 400,
-       "model_prob": 0.2769,
-       "edge": 0.1161,
+       "model_prob": 0.275,
+       "edge": 0.1114,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -4977,9 +4883,9 @@
      "anchor_player": "Austin Ekeler",
      "decimal": 15.945,
      "price": 1495,
-     "model_prob": 0.112,
-     "implied_prob": 0.0449,
-     "value": 0.7864,
+     "model_prob": 0.111,
+     "implied_prob": 0.0457,
+     "value": 0.7697,
      "rooting_conflict": false,
      "flagged_legs": 1
     },
@@ -4995,8 +4901,8 @@
        "team": "WAS",
        "bet": "over 19.5 rush yards",
        "price": -113,
-       "model_prob": 0.6243,
-       "edge": 0.1243,
+       "model_prob": 0.6235,
+       "edge": 0.1235,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -5008,8 +4914,8 @@
        "team": "WAS",
        "bet": "under 4.5 receptions",
        "price": -154,
-       "model_prob": 0.6692,
-       "edge": 0.1022,
+       "model_prob": 0.6684,
+       "edge": 0.1014,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -5021,8 +4927,8 @@
        "team": "WAS",
        "bet": "anytime TD",
        "price": 380,
-       "model_prob": 0.2769,
-       "edge": 0.1076,
+       "model_prob": 0.275,
+       "edge": 0.1031,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -5038,235 +4944,17 @@
      "anchor_player": "Austin Ekeler",
      "decimal": 14.923,
      "price": 1392,
-     "model_prob": 0.1157,
-     "implied_prob": 0.048,
-     "value": 0.7263,
+     "model_prob": 0.1146,
+     "implied_prob": 0.0487,
+     "value": 0.7103,
      "rooting_conflict": false,
      "flagged_legs": 1
     }
    ]
   },
   "SEA@SF": {
-   "two_leg": [
-    {
-     "size": 2,
-     "group": "SEA@SF: SEA ahead",
-     "game": "SEA@SF",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0033908|player_receptions|under",
-       "player": "Cooper Kupp",
-       "team": "SEA",
-       "bet": "under 2.5 receptions",
-       "price": -163,
-       "model_prob": 0.6921,
-       "edge": 0.1075,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0039793|player_anytime_td|yes",
-       "player": "AJ Barner",
-       "team": "SEA",
-       "bet": "anytime TD",
-       "price": 340,
-       "model_prob": 0.2717,
-       "edge": 0.077,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0033908|player_receptions|under",
-      "00-0039793|player_anytime_td|yes"
-     ],
-     "anchor": "00-0039793|player_anytime_td|yes",
-     "anchor_player": "AJ Barner",
-     "decimal": 7.099,
-     "price": 610,
-     "model_prob": 0.188,
-     "implied_prob": 0.1138,
-     "value": 0.335,
-     "rooting_conflict": false,
-     "flagged_legs": 2
-    },
-    {
-     "size": 2,
-     "group": "SEA@SF: SEA ahead",
-     "game": "SEA@SF",
-     "book": "FD",
-     "legs": [
-      {
-       "id": "00-0033908|player_receptions|under",
-       "player": "Cooper Kupp",
-       "team": "SEA",
-       "bet": "under 2.5 receptions",
-       "price": -160,
-       "model_prob": 0.6921,
-       "edge": 0.1169,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0039793|player_anytime_td|yes",
-       "player": "AJ Barner",
-       "team": "SEA",
-       "bet": "anytime TD",
-       "price": 330,
-       "model_prob": 0.2717,
-       "edge": 0.0657,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0033908|player_receptions|under",
-      "00-0039793|player_anytime_td|yes"
-     ],
-     "anchor": "00-0039793|player_anytime_td|yes",
-     "anchor_player": "AJ Barner",
-     "decimal": 6.987,
-     "price": 599,
-     "model_prob": 0.188,
-     "implied_prob": 0.1185,
-     "value": 0.314,
-     "rooting_conflict": false,
-     "flagged_legs": 2
-    }
-   ],
-   "three_leg": [
-    {
-     "size": 3,
-     "group": "SEA@SF: SEA ahead",
-     "game": "SEA@SF",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0033908|player_receptions|under",
-       "player": "Cooper Kupp",
-       "team": "SEA",
-       "bet": "under 2.5 receptions",
-       "price": -163,
-       "model_prob": 0.6921,
-       "edge": 0.1075,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0039793|player_anytime_td|yes",
-       "player": "AJ Barner",
-       "team": "SEA",
-       "bet": "anytime TD",
-       "price": 340,
-       "model_prob": 0.2717,
-       "edge": 0.077,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0041512|player_rush_attempts|over",
-       "player": "Jadarian Price",
-       "team": "SEA",
-       "bet": "over 7.5 rush attempts",
-       "price": -125,
-       "model_prob": 0.5877,
-       "edge": 0.0639,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0033908|player_receptions|under",
-      "00-0039793|player_anytime_td|yes",
-      "00-0041512|player_rush_attempts|over"
-     ],
-     "anchor": "00-0041512|player_rush_attempts|over",
-     "anchor_player": "Jadarian Price",
-     "decimal": 12.779,
-     "price": 1178,
-     "model_prob": 0.1105,
-     "implied_prob": 0.0596,
-     "value": 0.4122,
-     "rooting_conflict": false,
-     "flagged_legs": 3
-    },
-    {
-     "size": 3,
-     "group": "SEA@SF: SEA ahead",
-     "game": "SEA@SF",
-     "book": "FD",
-     "legs": [
-      {
-       "id": "00-0033908|player_receptions|under",
-       "player": "Cooper Kupp",
-       "team": "SEA",
-       "bet": "under 2.5 receptions",
-       "price": -160,
-       "model_prob": 0.6921,
-       "edge": 0.1169,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0039793|player_anytime_td|yes",
-       "player": "AJ Barner",
-       "team": "SEA",
-       "bet": "anytime TD",
-       "price": 330,
-       "model_prob": 0.2717,
-       "edge": 0.0657,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0041512|player_rush_yds|over",
-       "player": "Jadarian Price",
-       "team": "SEA",
-       "bet": "over 25.5 rush yards",
-       "price": -113,
-       "model_prob": 0.5632,
-       "edge": 0.0632,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0033908|player_receptions|under",
-      "00-0039793|player_anytime_td|yes",
-      "00-0041512|player_rush_yds|over"
-     ],
-     "anchor": "00-0041512|player_rush_yds|over",
-     "anchor_player": "Jadarian Price",
-     "decimal": 13.171,
-     "price": 1217,
-     "model_prob": 0.1059,
-     "implied_prob": 0.0592,
-     "value": 0.3949,
-     "rooting_conflict": false,
-     "flagged_legs": 3
-    }
-   ]
+   "two_leg": [],
+   "three_leg": []
   },
   "LV@CLE": {
    "two_leg": [
@@ -5768,7 +5456,103 @@
    "player": "Drake Maye",
    "player_id": "00-0039851",
    "position": "QB",
+   "was": "inactive"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SEA",
+   "player": "Emanuel Wilson",
+   "player_id": "00-0038797",
+   "position": "RB",
+   "was": "active"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SEA",
+   "player": "Jalen Milroe",
+   "player_id": "00-0040673",
+   "position": "QB",
+   "was": "active"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SEA",
+   "player": "Sam Darnold",
+   "player_id": "00-0034869",
+   "position": "QB",
+   "was": "active"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SF",
+   "player": "Brock Purdy",
+   "player_id": "00-0037834",
+   "position": "QB",
    "was": "out"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SF",
+   "player": "Demarcus Robinson",
+   "player_id": "00-0032775",
+   "position": "WR",
+   "was": "active"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SF",
+   "player": "Jordan Watkins",
+   "player_id": "00-0040172",
+   "position": "WR",
+   "was": "out"
+  },
+  {
+   "game": "SEA@SF",
+   "team": "SF",
+   "player": "Kurtis Rourke",
+   "player_id": "00-0040589",
+   "position": "QB",
+   "was": "active"
+  },
+  {
+   "game": "WAS@ARI",
+   "team": "ARI",
+   "player": "Carson Beck",
+   "player_id": "00-0041561",
+   "position": "QB",
+   "was": "out"
+  },
+  {
+   "game": "WAS@ARI",
+   "team": "ARI",
+   "player": "Joey Aguilar",
+   "player_id": "00-0041203",
+   "position": "QB",
+   "was": "out"
+  },
+  {
+   "game": "WAS@ARI",
+   "team": "WAS",
+   "player": "Athan Kaliakmanis",
+   "player_id": "00-0041117",
+   "position": "QB",
+   "was": "inactive"
+  },
+  {
+   "game": "WAS@ARI",
+   "team": "WAS",
+   "player": "Marcus Mariota",
+   "player_id": "00-0032268",
+   "position": "QB",
+   "was": "active"
+  },
+  {
+   "game": "WAS@ARI",
+   "team": "WAS",
+   "player": "Robert Henry Jr.",
+   "player_id": "00-0041178",
+   "position": "RB",
+   "was": "inactive"
   }
  ],
  "boosts": [
@@ -5791,8 +5575,8 @@
       "team": "WAS",
       "bet": "over 19.5 rush yards",
       "price": -113,
-      "model_prob": 0.6243,
-      "edge": 0.1243,
+      "model_prob": 0.6235,
+      "edge": 0.1235,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -5804,8 +5588,8 @@
       "team": "WAS",
       "bet": "under 4.5 receptions",
       "price": -154,
-      "model_prob": 0.6692,
-      "edge": 0.1022,
+      "model_prob": 0.6684,
+      "edge": 0.1014,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -5820,13 +5604,13 @@
     "anchor_player": "Austin Ekeler",
     "decimal": 3.109,
     "price": 211,
-    "model_prob": 0.4178,
+    "model_prob": 0.4167,
     "implied_prob": 0.2835,
-    "value": 0.2989,
+    "value": 0.2956,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boosted_price": 316,
-    "boosted_value": 0.7395
+    "boosted_value": 0.7349
    },
    "alternative": null,
    "note": null
@@ -5908,19 +5692,19 @@
  "anchor_rule": true,
  "credits": {
   "this_run": 28,
-  "used": 932,
-  "remaining": 19068
+  "used": 960,
+  "remaining": 19040
  },
  "sources": {
-  "odds_pulled_utc": "2026-11-29T19:45:51+00:00",
-  "status_generated_utc": "2026-11-29T19:45:55+00:00",
+  "odds_pulled_utc": "2026-11-29T20:01:00+00:00",
+  "status_generated_utc": "2026-11-29T20:05:00+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-11-29T19:45:51+00:00",
+  "nflverse_fetched_utc": "2026-11-29T20:00:59+00:00",
   "last_completed_week": 12
  },
  "notes": [
   "10 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "89 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "87 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "CAR@TB: Ja'Tavion Sanders has no games with CAR this season, so he is not priced",
   "LV@CLE: Connor Heyward has no games with LV this season, so he is not priced",
   "LV@CLE: Dont'e Thornton Jr. has no games with LV this season, so he is not priced",
@@ -5928,14 +5712,9 @@
   "SEA@SF: James Jordan matches no player on either team",
   "SEA@SF: Kyle Juszczyk has no games with SF this season, so he is not priced",
   "WAS@ARI: Zonovan Knight matches no player on either team",
-  "15 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "12 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-11-29T20:00+00:00",
-   "arizona": "Sun Nov 29 1:00 PM MST",
-   "why": "after inactives for WAS@ARI, SEA@SF"
-  },
   {
    "utc": "2026-11-29T22:37+00:00",
    "arizona": "Sun Nov 29 3:37 PM MST",
@@ -5954,6 +5733,11 @@
   {
    "utc": "2026-11-30T13:37+00:00",
    "arizona": "Mon Nov 30 6:37 AM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-11-30T22:37+00:00",
+   "arizona": "Mon Nov 30 3:37 PM MST",
    "why": "daily run"
   }
  ],

@@ -225,6 +225,11 @@ class GradeTests(unittest.TestCase):
         self.assertEqual(record["waiting"], [{"game_id": "2026_12_CHI_DET", "game": "CHI@DET", "why": "no snap counts yet"}])
         json.dumps(record)  # nothing from pandas or numpy is left in it
 
+    def test_the_records_season_is_the_newest_graded_one_so_the_off_season_still_shows_it(self):
+        graded, _ = self.run_grade()
+        self.assertEqual(grade.record_json(graded, boxes(), [], 2027)["season"], 2026)  # nflverse has moved on, no 2027 game yet
+        self.assertEqual(grade.record_json(graded.iloc[0:0], boxes(), [], 2027)["season"], 2027)  # nothing graded: nflverse's season
+
 
 class FileTests(unittest.TestCase):
     def test_the_record_file_only_changes_when_the_record_does(self):

@@ -290,7 +290,8 @@ def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict
         return records
 
     labels = {item["game_id"]: item for item in waiting}
-    return {"season": season, "games": games, "legs": rows_of("leg"), "skips": rows_of("skip"),
+    # the History tab's "Season" is the newest season with a graded game, so the off-season still shows the last one
+    return {"season": max((game["season"] for game in games), default=season), "games": games, "legs": rows_of("leg"), "skips": rows_of("skip"),
             "waiting": [{"game_id": game_id, "game": f"{boxes[game_id]['away']}@{boxes[game_id]['home']}", "why": item["why"]}
                         for game_id, item in labels.items()]}
 

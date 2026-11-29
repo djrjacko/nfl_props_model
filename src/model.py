@@ -118,6 +118,12 @@ CV2_LIMITS = (0.08, 2.5)
 YARDS_CENTRE = {"rush_yds": 0.88, "rec_yds": 0.86}  # normal curve only: the typical game as a fraction of the average
 TD_SHARE = (0.015, 0.20, 0.60)  # floor + x red-zone share + x overall carry-and-target share
 FLIP_FLAG = "calibration flips the literal lean"  # the calibrated model and the rules as written disagree on the side
+# The refit on graded results, by market: P(over), or P(yes) for anytime TD, becomes
+# 1 / (1 + exp(-(a + b * logit(P)))). src/recalibrate.py proposes it and writes it to config.json only when told to;
+# run() reads it from there. A market without one is priced as it is. The rules as written never use it, so the
+# literal probability stays the unchanged comparison.
+RECALIBRATION: dict[str, tuple[float, float]] = {}
+LITERAL_RULES = False
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -162,6 +168,40 @@ def use_literal_rules() -> None:
     for stat in YARDS_CURVE:
         YARDS_CURVE[stat] = "normal"
     globals()["TD_SHARE"] = (0.0, 1.0, 0.0)
+    RECALIBRATION.clear()
+    globals()["LITERAL_RULES"] = True
+
+
+def load_recalibration(config: dict) -> None:
+    """Take the approved refits from config.json's "recalibration" (none under the rules as written). An entry for
+    a market the model does not price, or without a usable a and b, is ignored rather than stopping the board."""
+    RECALIBRATION.clear()
+    if LITERAL_RULES:
+        return
+    for market, fit in (config.get("recalibration") or {}).items():
+        try:
+            a, b = float(fit["a"]), float(fit["b"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if market in MARKETS and math.isfinite(a) and math.isfinite(b) and b > 0:
+            RECALIBRATION[market] = (a, b)
+
+
+def recalibration_text() -> str:
+    """The refits in force, as the slate log records them for each run: "market=a/b; ...", or "" for none."""
+    return "; ".join(f"{market}={a:.6g}/{b:.6g}" for market, (a, b) in sorted(RECALIBRATION.items()))
+
+
+def recalibrated(market: str, p_over: float, p_under: float) -> tuple[float, float]:
+    """(P(over or yes), P(under or no)) after the market's refit, if it has one. On a whole-number line the chance
+    of a push keeps its size and the refit moves the rest between the two sides."""
+    fit = RECALIBRATION.get(market)
+    decided = p_over + p_under
+    if not fit or decided <= 0:
+        return p_over, p_under
+    share = min(max(p_over / decided, 1e-9), 1.0 - 1e-9)
+    new = 1.0 / (1.0 + math.exp(-(fit[0] + fit[1] * math.log(share / (1.0 - share)))))
+    return decided * new, decided * (1.0 - new)
 
 
 # ---------------------------------------------------------------------- math
@@ -784,12 +824,12 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     if kind == "td":
                         if "yes" in offer:
                             fair = american_to_prob(offer["yes"]) / td_scale.get(book, 1.0)
-                            options.append(("yes", book, None, offer["yes"], model_probability(stat, None, mean)[0], fair))
+                            options.append(("yes", book, None, offer["yes"], recalibrated(market, *model_probability(stat, None, mean))[0], fair))
                         continue
                     if offer["line"] is None or "over" not in offer or "under" not in offer:
                         continue
                     fair_over, fair_under = devig_two_way(offer["over"], offer["under"])
-                    p_over, p_under = model_probability(stat, offer["line"], mean, spread)
+                    p_over, p_under = recalibrated(market, *model_probability(stat, offer["line"], mean, spread))
                     options.append(("over", book, offer["line"], offer["over"], p_over, fair_over))
                     options.append(("under", book, offer["line"], offer["under"], p_under, fair_under))
                 if not options:
@@ -967,7 +1007,7 @@ def _alt_line(leg: dict, player_rows: pd.DataFrame, market: str, offers: dict, m
         main = offers.get(row.book, {})
         hold = (american_to_prob(main["over"]) + american_to_prob(main["under"]) - 1.0) if "over" in main and "under" in main else DEFAULT_HOLD
         fair = american_to_prob(row.price) / (1.0 + hold)
-        model_p = model_probability(stat, float(row.line), mean, spread)[0]
+        model_p = recalibrated(market, *model_probability(stat, float(row.line), mean, spread))[0]
         if best is None or model_p - fair > best["edge"]:
             book = BOOK_NAME.get(row.book, row.book)
             literal_p = literal_probability(stat, float(row.line), literal_mean)[0]
@@ -1216,8 +1256,10 @@ def run() -> dict:
         status = fetch_status.load()
     except FileNotFoundError:
         status = None
+    config = load_config()
+    load_recalibration(config)
     return price_slate(load_tables(), fetch_odds.props(), fetch_odds.game_lines(), status,
-                       rooting=frozenset(load_config()["rooting_teams"]))
+                       rooting=frozenset(config["rooting_teams"]))
 
 
 def main() -> int:

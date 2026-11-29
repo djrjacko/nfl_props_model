@@ -59,6 +59,14 @@ STALE_HOURS = 3.0  # odds or status older than this get a note on the board
 LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "opponent",
               "position", "market", "side", "line", "book", "price", "model_prob", "literal_prob", "implied_prob", "edge",
               "tier", "flags", "tags", "status", "correlation_group", "projection"]
+# The grader (grade.py) also needs each run's skips, and which games each run covered: the last run before a
+# kickoff is the official record for that game, even when it lists no leg for it.
+SKIPS_LOG = ROOT / "logs" / "skips_log.csv"
+SLATE_LOG = ROOT / "logs" / "slate_log.csv"
+SKIP_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position", "market",
+                   "market_key", "side", "line", "book", "price", "model_prob", "implied_prob", "edge", "kind", "reason", "projection"]
+SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home", "kickoff_utc", "home_spread", "total", "favorite",
+                    "recalibration"]
 LEG_FIELDS = ["id", "game", "game_id", "kickoff_utc", "player", "player_id", "position", "team", "opponent", "market",
               "market_key", "side", "line", "book", "price", "books", "projection", "model_prob", "implied_prob", "edge",
               "literal_prob", "literal_agrees", "tier", "flags", "tags", "rooting_conflict", "status", "correlation_group",
@@ -636,7 +644,9 @@ def build(hours: float) -> tuple[dict, dict]:
         "anchor_rule": require_anchor,
         "credits": credits, "sources": sources, "notes": notes, "next_runs": next_runs(now),
         "schedule": schedule_summary(),
-        "calibration": "off (rules as written)" if model.CALIBRATION["rush_att"] == (0.0, 1.0) else "on",
+        "calibration": "off (rules as written)" if model.CALIBRATION["rush_att"] == (0.0, 1.0) else "on" + (
+            f" (refit on graded results for {', '.join(model.MARKETS[m]['label'] for m in sorted(model.RECALIBRATION))})" if model.RECALIBRATION else ""),
+        "recalibration": model.recalibration_text(),  # the refits in force for this run, kept in the slate log for the next refit
         "rooting_teams": config["rooting_teams"],
     }
     return board, result
@@ -738,6 +748,43 @@ def append_log(board: dict) -> int:
     return len(board["legs"])
 
 
+def skip_rows(board: dict) -> list[dict]:
+    """One skips-log row per skip. A skip's id is the leg id (player|market|side); its side is the bet that was
+    skipped, which for a popular skip is the over or the TD, not the side in the id."""
+    slate = {game["game"]: game for game in board["slate"]}
+    rows = []
+    for skip in board["skips"]:
+        game = slate.get(skip["game"], {})
+        player_id, market_key = (str(skip["id"]).split("|") + [None, None])[:2]
+        row = {field: skip.get(field) for field in SKIP_LOG_FIELDS}
+        row.update(run_utc=board["generated_utc"], run_arizona=board["generated_arizona"], game_id=game.get("game_id"),
+                   kickoff_utc=game.get("kickoff_utc"), player_id=player_id, market_key=market_key)
+        rows.append(row)
+    return rows
+
+
+def slate_rows(board: dict) -> list[dict]:
+    """One slate-log row per game the run covered, with the lines it saw and the refits (recalibrate.py) it priced
+    with, so a later refit can start from the model's own probabilities."""
+    return [{"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], "game_id": game.get("game_id"),
+             "game": game["game"], "away": game["away"], "home": game["home"], "kickoff_utc": game["kickoff_utc"],
+             "home_spread": game.get("home_spread"), "total": game.get("total"), "favorite": game.get("favorite") or "",
+             "recalibration": board.get("recalibration", "")}
+            for game in board["slate"]]
+
+
+def append_rows(path, fields: list[str], rows: list[dict]) -> int:
+    """Add rows to a CSV log, writing the header when the file is new."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    is_new = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+        if is_new:
+            writer.writeheader()
+        writer.writerows(rows)
+    return len(rows)
+
+
 def write_json(path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
 
@@ -761,6 +808,8 @@ def main() -> int:
     write_json(CHANGES_FILE, changes)
     TEXT_FILE.write_text(text, encoding="utf-8", newline="\n")
     logged = append_log(board)
+    append_rows(SKIPS_LOG, SKIP_LOG_FIELDS, skip_rows(board))
+    append_rows(SLATE_LOG, SLATE_LOG_FIELDS, slate_rows(board))
     print(text)
     print(f"wrote {PICKS_FILE.relative_to(ROOT)}, {TEXT_FILE.relative_to(ROOT)}, {CHANGES_FILE.relative_to(ROOT)}; "
           f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}")

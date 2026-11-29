@@ -153,6 +153,29 @@
   .x { width: 44px; height: 44px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+  /* history */
+  .wins { margin: 0 0 10px; }
+  .hsum .big { font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+  .stats3 > span { background: var(--soft); border-radius: 8px; padding: 6px 8px; font-size: 1.05rem; }
+  .stats3 small { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .good { color: var(--good); font-weight: 700; }
+  .bad { color: var(--flag); font-weight: 700; }
+  .sub { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 0 4px; }
+  .tbl { display: grid; column-gap: 12px; row-gap: 7px; margin-top: 8px;
+    font-size: 0.88rem; font-variant-numeric: tabular-nums; align-items: baseline; }
+  .tbl .th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tbl .num { text-align: right; white-space: nowrap; }
+  .res { width: 30px; height: 30px; margin: 9px 7px 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800; background: var(--soft); color: var(--muted); }
+  .res.win { background: var(--a-tint); color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+  .res.loss { background: var(--flag-bg); color: var(--flag); box-shadow: inset 0 0 0 1px var(--flag); }
+  .leg-px .edge.bad { color: var(--flag); }
+  .leg-px .edge.even { color: var(--muted); }
+  .bd.up { background: var(--a-tint); color: var(--good); }
+  .bd.down { background: var(--flag-bg); color: var(--flag); }
+  .bd.skipkind { margin-left: 6px; vertical-align: 2px; }
+
   /* shared with the Re-run tab */
   .plain { list-style: none; margin: 6px 0 0; padding: 0; }
   .plain li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
@@ -211,6 +234,7 @@
 // that the key exists in the published files, so a typo or a renamed field fails a test instead of a card.
 const TABS = ["games", "tickets", "changes", "history", "rerun"];
 const CLEARED = "active, was questionable";  // model.CLEARED_NOTE: a tag that does not mark a leg down
+const SKIP_WORDS = { popular: "fade", "not trusted": "too big", blowout: "blowout", injury: "injury" };
 const FILTERS = { tier: "both", sides: [], markets: [], book: "both", agree: false, noRoot: false, noQ: false, q: "", sort: "kickoff" };
 const MARKETS = [["player_rush_attempts", "Attempts"], ["player_rush_yds", "Rush yards"], ["player_receptions", "Receptions"],
   ["player_reception_yds", "Receiving yards"], ["player_anytime_td", "TD"]];
@@ -379,11 +403,17 @@ function sorted(legs) {
   if (state.f.sort === "price") return legs.slice().sort((x, y) => y.price - x.price);
   return legs;  // the board's own order: A tier first, biggest edge first
 }
+// The Games and History tabs each show this bar. Both are bound to the same filters, so a filter set on one tab
+// applies on the other; `prefix` keeps the element ids apart ("" on Games, "h-" on History).
+function drawLists() {
+  if ($("g-list")) drawGames();  // not there yet when the page opens on History and the board is still loading
+  if ($("h-list")) drawHistoryList();
+}
 function filtersChanged() {
   save("filters", state.f);
   paintFilters();
-  drawGames();
-  renderTickets();
+  drawLists();
+  if (state.picks) renderTickets();
 }
 function paintFilters() {
   document.querySelectorAll("[data-f]").forEach((b) => {
@@ -391,19 +421,21 @@ function paintFilters() {
     b.setAttribute("aria-pressed", String(Array.isArray(now) ? now.includes(value) : value === undefined ? now === true : now === value));
   });
   const n = activeFilters() - (state.f.q.trim() ? 1 : 0);
-  $("f-more").textContent = n ? `Filters · ${n}` : "Filters";
+  document.querySelectorAll(".fbtn").forEach((more) => { more.textContent = n ? `Filters · ${n}` : "Filters"; });
+  document.querySelectorAll(".fbar .search").forEach((box) => { if (box.value !== state.f.q) box.value = state.f.q; });
 }
-function filterBar() {
+function filterBar(prefix = "") {
   const bar = el("div", "fbar" + (state.panel ? " open" : ""));
   const search = el("input", "search");
-  search.id = "q"; search.type = "search"; search.placeholder = "Search player or team"; search.value = state.f.q;
+  search.id = `${prefix}q`; search.type = "search"; search.placeholder = "Search player or team"; search.value = state.f.q;
   search.autocomplete = "off"; search.setAttribute("aria-label", "Search player or team");
-  search.oninput = () => { state.f.q = search.value; save("filters", state.f); drawGames(); };
+  search.oninput = () => { state.f.q = search.value; save("filters", state.f); paintFilters(); drawLists(); };
   const more = el("button", "fbtn", "Filters");
-  more.id = "f-more"; more.type = "button"; more.setAttribute("aria-expanded", String(state.panel));
+  more.id = `${prefix}f-more`; more.type = "button"; more.setAttribute("aria-expanded", String(state.panel));
   more.onclick = () => {
     state.panel = !state.panel; remember("panel", state.panel ? "1" : "0");
-    bar.classList.toggle("open", state.panel); more.setAttribute("aria-expanded", String(state.panel));
+    document.querySelectorAll(".fbar").forEach((each) => each.classList.toggle("open", state.panel));
+    document.querySelectorAll(".fbtn").forEach((each) => each.setAttribute("aria-expanded", String(state.panel)));
   };
   const chip = (key, value, label, tap) => {
     const b = el("button", "chip", label);
@@ -417,8 +449,8 @@ function filterBar() {
   const flag = (key, label) => chip(key, undefined, label, () => { state.f[key] = !state.f[key]; });
   const group = (label, chips) => add(el("div", "fgroup"), el("span", "flabel", label), ...chips);
   const reset = el("button", "chip", "Reset");
-  reset.type = "button"; reset.id = "f-reset";
-  reset.onclick = () => { state.f = { ...FILTERS, sides: [], markets: [] }; search.value = ""; filtersChanged(); };
+  reset.type = "button"; reset.id = `${prefix}f-reset`;
+  reset.onclick = () => { state.f = { ...FILTERS, sides: [], markets: [] }; filtersChanged(); };
   const panel = add(el("div", "fpanel"),
     group("Tier", one("tier", [["A", "A"], ["B", "B"], ["both", "Both"]])),
     group("Side", many("sides", [["over", "Over"], ["under", "Under"], ["td", "TD"]])),
@@ -669,69 +701,80 @@ function openSection(g, section) {
   history.replaceState(null, "", section ? `#${gameKey(g)}` : location.pathname + location.search);
   drawGames();
 }
-function gameCard(g, legs, o) {
-  const p = state.picks, at = arizona(g.kickoff_utc), who = hurt(g), onGames = o.tab === "games";
-  const card = el("article", "game" + (o.next ? " next" : "") + (o.started ? " started" : "") + (o.section ? " open" : ""));
+// One card frame for every tab that shows games: the kickoff line, two team rows with a number on the right, an
+// optional line under them, the row of section buttons, and the open section's rows. `spec` says what goes where.
+function cardFrame(g, spec) {
+  const at = arizona(g.kickoff_utc);
+  const card = el("article", "game" + (spec.next ? " next" : "") + (spec.started ? " started" : "") + (spec.section ? " open" : ""));
   card.dataset.game = g.game;
-  if (onGames) card.id = gameKey(g);
-  const right = el("span", "g-right");
-  const sore = [who.out.length ? `${who.out.length} out` : null, who.q.length ? `${who.q.length} Q` : null].filter(Boolean).join(" · ");
-  if (sore) { const mark = el("span", "bd w", sore); mark.title = "Skill players out or questionable, not counting injured reserve"; add(right, mark); }
-  if (o.started) add(right, el("span", "bd", "kicked off"));
-  add(right, el("span", "g-count", onGames ? `A ${legs.filter((leg) => leg.tier === "A").length} · B ${legs.filter((leg) => leg.tier === "B").length}`
-    : `${o.moves.length} change${o.moves.length === 1 ? "" : "s"}`));
+  if (spec.id) card.id = spec.id;
   const top = add(el("div", "g-top"), add(el("span", "g-when"), el("b", null, `${at.day} ${at.time}`), el("span", "g-date", ` · ${at.date}`),
-    el("span", "g-vs", ` · ${g.away} @ ${g.home}`)), right);
-  const venue = [g.stadium, g.roof, g.temp === null || g.temp === undefined ? null : `${g.temp}°F`,
-    g.wind === null || g.wind === undefined ? null : `wind ${g.wind} mph`, g.blowout ? "blowout rule on" : null].filter(Boolean).join(" · ");
-  const head = add(el("div", "g-head"), teamRow(g.away, g.away_record, `o${g.total}`, "Game total"),
-    teamRow(g.home, g.home_record, g.home_spread === 0 ? "PK" : (g.home_spread > 0 ? "+" : "") + g.home_spread, `${g.home} spread`),
-    venue ? el("div", "g-venue", venue) : null);
-  head.tabIndex = 0; head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(Boolean(o.section)));
+    el("span", "g-vs", ` · ${g.away} @ ${g.home}`)), add(el("span", "g-right"), ...spec.right));
+  const head = add(el("div", "g-head"), teamRow(g.away, spec.records[0], spec.numbers[0], spec.titles[0]),
+    teamRow(g.home, spec.records[1], spec.numbers[1], spec.titles[1]), spec.venue ? el("div", "g-venue", spec.venue) : null);
+  head.tabIndex = 0; head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(Boolean(spec.section)));
   head.setAttribute("aria-label", `${teamName(g.away)} at ${teamName(g.home)}, ${at.day} ${at.time}`);
-  const toggle = onGames ? () => openSection(g, o.section ? "" : "picks")
-    : () => { state.changesShut[g.game] = Boolean(o.section); renderChanges(); };
-  top.onclick = toggle; head.onclick = toggle;
-  head.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } };
+  top.onclick = spec.onToggle; head.onclick = spec.onToggle;
+  head.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); spec.onToggle(); } };
   add(card, top, head);
-
-  const tickets = onGames ? ticketsOf(g) : [], skips = onGames ? p.skips.filter((sk) => sk.game === g.game) : [];
-  const moves = onGames ? changesOf(g.game) : o.moves;
-  if (onGames) {
+  if (spec.sections) {
     const acts = el("div", "g-acts");
     acts.setAttribute("role", "tablist");
-    [["picks", "Picks", legs.length], ["parlays", "Parlays", tickets.length], ["skips", "Skips", skips.length], ["changes", "Changes", moves.length]].forEach(([key, label, n]) => {
+    acts.style.gridTemplateColumns = `repeat(${spec.sections.length}, minmax(0, 1fr))`;
+    spec.sections.forEach(([key, label, n]) => {
       const b = add(el("button", null, label), el("span", "n", ` ${n}`));
-      b.type = "button"; b.dataset.sec = key; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(o.section === key));
-      b.onclick = () => openSection(g, o.section === key ? "" : key);
+      b.type = "button"; b.dataset.sec = key; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(spec.section === key));
+      b.onclick = () => spec.onSection(spec.section === key ? "" : key);
       add(acts, b);
     });
     add(card, acts);
   }
-  if (!o.section) return card;
+  return spec.section ? add(card, add(el("div", "g-body"), ...spec.body())) : card;
+}
 
-  const body = el("div", "g-body");
-  if (onGames) add(body, injuryStrip(g));
-  if (o.section === "picks") {
-    if (!legs.length) add(body, el("div", "empty", activeFilters() ? "No legs in this game match the filters." : "No legs with an edge in this game."));
-    [["A", "A tier"], ["B", "B tier"]].forEach(([tier, title]) => {
-      const rows = legs.filter((leg) => leg.tier === tier);
-      if (rows.length) add(body, el("div", `tier-h ${tier}`, `${title} · ${rows.length}`), ...rows.map(legRow));
-    });
-  } else if (o.section === "parlays") {
-    if (!tickets.length) add(body, el("div", "empty", "No same-game parlay could be built for this game."));
-    add(body, ...tickets.map((tk) => ticketBox(tk)));
-  } else if (o.section === "skips") {
-    if (!skips.length) add(body, el("div", "empty", "Nothing to fade in this game."));
-    const words = { popular: "fade", "not trusted": "too big", blowout: "blowout", injury: "injury" };
-    skips.forEach((sk) => add(body, add(el("div", "skip"), starButton(snapSkip(sk)),
-      add(el("div"), add(el("div", "chg-who"), document.createTextNode(`${sk.player} ${skipBet(sk)} `), el("span", "bd", words[sk.kind] || sk.kind)), el("div", "meta", sk.reason)),
-      el("span", "price", `${sk.book} ${signed(sk.price)}`))));
-  } else {
-    if (!moves.length) add(body, el("div", "empty", "Nothing changed in this game since the previous run."));
-    add(body, ...moves.map(([label, ci]) => changeRow(label, ci)));
+function gameCard(g, legs, o) {
+  const p = state.picks, who = hurt(g), onGames = o.tab === "games", right = [];
+  const sore = [who.out.length ? `${who.out.length} out` : null, who.q.length ? `${who.q.length} Q` : null].filter(Boolean).join(" · ");
+  if (sore) { const mark = el("span", "bd w", sore); mark.title = "Skill players out or questionable, not counting injured reserve"; right.push(mark); }
+  if (o.started) right.push(el("span", "bd", "kicked off"));
+  right.push(el("span", "g-count", onGames ? `A ${legs.filter((leg) => leg.tier === "A").length} · B ${legs.filter((leg) => leg.tier === "B").length}`
+    : `${o.moves.length} change${o.moves.length === 1 ? "" : "s"}`));
+  const venue = [g.stadium, g.roof, g.temp === null || g.temp === undefined ? null : `${g.temp}°F`,
+    g.wind === null || g.wind === undefined ? null : `wind ${g.wind} mph`, g.blowout ? "blowout rule on" : null].filter(Boolean).join(" · ");
+  const tickets = onGames ? ticketsOf(g) : [], skips = onGames ? p.skips.filter((sk) => sk.game === g.game) : [];
+  const moves = onGames ? changesOf(g.game) : o.moves;
+
+  function body() {
+    const out = onGames ? [injuryStrip(g)] : [];
+    if (o.section === "picks") {
+      if (!legs.length) out.push(el("div", "empty", activeFilters() ? "No legs in this game match the filters." : "No legs with an edge in this game."));
+      [["A", "A tier"], ["B", "B tier"]].forEach(([tier, title]) => {
+        const rows = legs.filter((leg) => leg.tier === tier);
+        if (rows.length) out.push(el("div", `tier-h ${tier}`, `${title} · ${rows.length}`), ...rows.map(legRow));
+      });
+    } else if (o.section === "parlays") {
+      if (!tickets.length) out.push(el("div", "empty", "No same-game parlay could be built for this game."));
+      out.push(...tickets.map((tk) => ticketBox(tk)));
+    } else if (o.section === "skips") {
+      if (!skips.length) out.push(el("div", "empty", "Nothing to fade in this game."));
+      skips.forEach((sk) => out.push(add(el("div", "skip"), starButton(snapSkip(sk)),
+        add(el("div"), add(el("div", "chg-who"), document.createTextNode(`${sk.player} ${skipBet(sk)} `), el("span", "bd", SKIP_WORDS[sk.kind] || sk.kind)), el("div", "meta", sk.reason)),
+        el("span", "price", `${sk.book} ${signed(sk.price)}`))));
+    } else {
+      if (!moves.length) out.push(el("div", "empty", "Nothing changed in this game since the previous run."));
+      out.push(...moves.map(([label, ci]) => changeRow(label, ci)));
+    }
+    return out;
   }
-  return add(card, body);
+
+  return cardFrame(g, {
+    id: onGames ? gameKey(g) : null, next: o.next, started: o.started, section: o.section, right, venue,
+    records: [g.away_record, g.home_record], titles: ["Game total", `${g.home} spread`],
+    numbers: [`o${g.total}`, g.home_spread === 0 ? "PK" : (g.home_spread > 0 ? "+" : "") + g.home_spread],
+    onToggle: onGames ? () => openSection(g, o.section ? "" : "picks") : () => { state.changesShut[g.game] = Boolean(o.section); renderChanges(); },
+    sections: onGames ? [["picks", "Picks", legs.length], ["parlays", "Parlays", tickets.length], ["skips", "Skips", skips.length], ["changes", "Changes", moves.length]] : null,
+    onSection: (key) => openSection(g, key), body,
+  });
 }
 
 function drawGames() {
@@ -783,23 +826,217 @@ function renderGames() {
 }
 
 // ---------------------------------------------------------------- history
+// docs/record.json comes from src/grade.py. Names: rc = the file, rg = a graded game, rl = a graded leg or skip.
+// The official record is each game's last board before kickoff, at flat 1-unit stakes: a push counts as staked and a
+// void (the player did not play) does not count at all.
+const WINDOWS = [["7", "Last 7 days"], ["30", "Last 30 days"], ["season", "Season"]];
+const MARKET_NAMES = { player_rush_attempts: "Attempts", player_rush_yds: "Rush yards", player_receptions: "Receptions",
+  player_reception_yds: "Receiving yards", player_anytime_td: "TD" };
+// [title, the bucket a leg falls in, the buckets' order]. Bucket names stand on their own, because "What's hitting
+// lately" lists them without their titles; the TD side is the TD market, so it shows there once.
+const SPLITS = [
+  ["Tier", (rl) => (rl.tier ? `${rl.tier} tier` : null), ["A tier", "B tier"]],
+  ["Market", (rl) => MARKET_NAMES[rl.market_key], Object.values(MARKET_NAMES)],
+  ["Over, under or TD", (rl) => ({ over: "Overs", under: "Unders", yes: "TD" })[rl.side], ["Overs", "Unders", "TD"]],
+  ["Calibrated and literal", (rl) => (rl.literal_agrees === true ? "Both halves agree" : rl.literal_agrees === false ? "Calibration flips the lean" : null),
+    ["Both halves agree", "Calibration flips the lean"]],
+  ["Book", (rl) => `Bet at ${rl.book}`, ["Bet at DK", "Bet at FD"]],
+  ["Favorite or underdog", (rl) => ({ favorite: "Favorites", underdog: "Underdogs", "pick'em": "Pick'em" })[rl.fav], ["Favorites", "Underdogs", "Pick'em"]],
+  ["Game total", (rl) => (rl.total_bucket ? `Total ${rl.total_bucket}` : null), ["Total under 42", "Total 42 to 48", "Total over 48"]],
+];
+const RESULT_MARK = { win: "W", loss: "L", push: "P", void: "V" };
+const decimalOf = (price) => 1 + (price > 0 ? price / 100 : 100 / -price);
+const units = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}u`;
+const since = (days) => Date.now() - days * 86400000;
+// The toggle: games that kicked off in the last 7 or 30 days, or every game of the record's season.
+function inPeriod(rg, rc = state.record) { return state.hwin === "season" ? rg.season === rc.season : kick(rg.kickoff_utc) >= since(Number(state.hwin)); }
+function inWindow(rows, rc = state.record) {
+  const ids = new Set(rc.games.filter((rg) => inPeriod(rg)).map((rg) => rg.game_id));
+  return rows.filter((rl) => ids.has(rl.game_id));
+}
+
+function tally(rows) {
+  const counted = rows.filter((rl) => rl.result !== "void");
+  const w = counted.filter((rl) => rl.result === "win").length, l = counted.filter((rl) => rl.result === "loss").length;
+  const profit = counted.reduce((sum, rl) => sum + rl.profit, 0);
+  const average = counted.length ? counted.reduce((sum, rl) => sum + decimalOf(rl.price), 0) / counted.length : null;
+  return { n: counted.length, w, l, p: counted.length - w - l, voids: rows.length - counted.length, profit,
+    hit: w + l ? w / (w + l) : null, roi: counted.length ? profit / counted.length : null, breakeven: average ? 1 / average : null };
+}
+const wl = (t) => `${t.w}-${t.l}${t.p ? "-" + t.p : ""}`;
+function hitCell(t) {  // green or red against the breakeven for the bucket's average price
+  const cell = el("span", "num " + (t.hit === null ? "" : t.hit >= t.breakeven ? "good" : "bad"), t.hit === null ? "–" : pct(t.hit));
+  if (t.breakeven) cell.title = `Breakeven at this bucket's average price: ${pct(t.breakeven, 1)}`;
+  return cell;
+}
+const roiCell = (t) => el("span", "num " + (t.roi === null ? "" : t.roi >= 0 ? "good" : "bad"), t.roi === null ? "–" : `${t.roi >= 0 ? "+" : ""}${(t.roi * 100).toFixed(1)}%`);
+function groups(rows, keyOf, order = []) {
+  const found = new Map(), place = (key) => (order.includes(key) ? order.indexOf(key) : order.length);
+  rows.forEach((rl) => { const key = keyOf(rl); if (!key) return; if (!found.has(key)) found.set(key, []); found.get(key).push(rl); });
+  return [...found.entries()].sort((x, y) => place(x[0]) - place(y[0]) || y[1].length - x[1].length);
+}
+function table(head, lines) {
+  const grid = el("div", "tbl");
+  grid.style.gridTemplateColumns = `minmax(0, 1fr) repeat(${head.length - 1}, auto)`;
+  head.forEach((text, i) => add(grid, el("span", "th" + (i ? " num" : ""), text)));
+  lines.forEach((cells) => cells.forEach((cell) => add(grid, typeof cell === "string" ? el("span", "num", cell) : cell)));
+  return grid;
+}
+function splitCard(title, rows, keyOf, order) {
+  const lines = groups(rows, keyOf, order).map(([label, part]) => { const t = tally(part); return [el("span", null, label), String(t.n), wl(t), hitCell(t), roiCell(t)]; });
+  const card = add(el("div", "card split"), el("div", "who", title), lines.length ? table(["", "n", "W-L", "Hit", "ROI"], lines) : el("div", "meta", "Nothing graded in this period."));
+  card.dataset.split = title;
+  return card;
+}
+function latelyCard(rc) {  // the last 30 days whatever the toggle says, buckets of 15 or more legs, ranked by ROI
+  const recent = rc.legs.filter((rl) => kick(rl.kickoff_utc) >= since(30)), buckets = [], seen = new Set();
+  SPLITS.forEach(([, keyOf, order]) => groups(recent, keyOf, order).forEach(([label, part]) => {
+    const t = tally(part);
+    if (t.n >= 15 && !seen.has(label)) { seen.add(label); buckets.push({ label, t }); }
+  }));
+  buckets.sort((x, y) => y.t.roi - x.t.roi);
+  const best = buckets.slice(0, 3), worst = buckets.slice(Math.max(3, buckets.length - 3)).reverse();
+  const line = (b) => [el("span", null, b.label), String(b.t.n), wl(b.t), hitCell(b.t), roiCell(b.t)];
+  const card = add(el("div", "card"), el("div", "who", "What's hitting lately"), el("div", "meta", "The last 30 days, buckets with at least 15 graded legs."));
+  card.id = "h-lately";
+  if (!buckets.length) return add(card, el("p", "meta", "No bucket has 15 graded legs in the last 30 days yet."));
+  add(card, el("div", "sub", "Best"), table(["", "n", "W-L", "Hit", "ROI"], best.map(line)));
+  if (worst.length) add(card, el("div", "sub", "Worst"), table(["", "n", "W-L", "Hit", "ROI"], worst.map(line)));
+  return card;
+}
+function skipsCard(skips) {  // what skipping cost or saved: the skipped bets' own results, turned around
+  const lines = groups(skips, (rl) => rl.skip_kind, Object.keys(SKIP_WORDS)).map(([kind, part]) => {
+    const t = tally(part), saved = -t.profit;
+    return [el("span", null, { popular: "Popular legs faded", "not trusted": "Edges too big to trust", blowout: "Blowout rule", injury: "Injury gate" }[kind] || kind),
+      String(t.n), wl(t), el("span", "num " + (saved >= 0 ? "good" : "bad"), `${saved >= 0 ? "saved" : "cost"} ${Math.abs(saved).toFixed(2)}u`)];
+  });
+  return add(el("div", "card"), el("div", "who", "Skips"), el("div", "meta", "How the skipped bets did. A skipped bet that lost is a unit saved; one that won cost what it paid."),
+    lines.length ? table(["", "n", "W-L", "Skipping"], lines) : el("div", "meta", "No graded skips in this period."));
+}
+function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability in 5-point buckets against the result
+  const bins = new Map();
+  legs.filter((rl) => rl.result === "win" || rl.result === "loss").forEach((rl) => {
+    const k = Math.min(19, Math.floor(rl.model_prob * 20));
+    bins.set(k, (bins.get(k) || []).concat(rl));
+  });
+  const mean = (rows, key) => { const have = rows.filter((rl) => rl[key] !== null && rl[key] !== undefined); return have.length ? have.reduce((s, rl) => s + rl[key], 0) / have.length : null; };
+  const lines = [...bins.entries()].sort((x, y) => x[0] - y[0]).map(([k, rows]) => {
+    const hit = rows.filter((rl) => rl.result === "win").length / rows.length, model = mean(rows, "model_prob"), literal = mean(rows, "literal_prob");
+    return [el("span", null, `${k * 5} to ${k * 5 + 5}%`), String(rows.length), pct(model), literal === null ? "–" : pct(literal), el("span", "num " + (hit >= model ? "good" : "bad"), pct(hit))];
+  });
+  const card = add(el("div", "card"), el("div", "who", "Calibration"), el("div", "meta", "Legs grouped by the model's probability, against how often they hit. Rules as written is the literal model on the same legs."),
+    lines.length ? table(["Model said", "n", "Model", "As written", "Hit"], lines) : el("div", "meta", "Nothing graded in this period."));
+  card.id = "h-calibration";
+  return card;
+}
+
+function gradedRow(rl) {
+  const skip = Boolean(rl.skip_kind), key = `h|${rl.game_id}|${rl.id}|${rl.skip_kind || ""}`, open = state.expanded.has(key);
+  const row = el("div", `leg graded${rl.tier === "A" ? " A" : ""}`);
+  row.dataset.id = rl.id; row.dataset.result = rl.result; row.dataset.tier = rl.tier || ""; row.dataset.side = rl.side;
+  const first = add(el("div", "l1"), document.createTextNode(rl.player), el("span", "tp", `${rl.team} ${rl.position}`));
+  if (skip) add(first, el("span", "bd skipkind", SKIP_WORDS[rl.skip_kind] || rl.skip_kind));
+  const facts = add(el("div", "l3"), document.createTextNode(rl.result === "void" ? "Did not play" : `Actual ${rl.actual} · ${rl.margin_text}`));
+  if (rl.tier) add(facts, el("span", `bd t${rl.tier}`, rl.tier));
+  const marks = (rl.flags || []).map(flagBadge);
+  if (rl.rooting_conflict) marks.push(["rooting", "tag", "Wins when a team you root for does badly"]);
+  (rl.tags || []).filter((tag) => tag !== "rooting conflict").forEach((tag) => marks.push([tag === CLEARED ? "was Q" : tag.startsWith("QB ") ? "QB was Q" : tag, "", cap(tag)]));
+  marks.forEach(([text, cls, title]) => { const mark = el("span", `bd ${cls}`, text); mark.title = title; add(facts, mark); });
+  const main = add(el("div", "leg-main"), first, el("div", "l2", cap(rl.line === null ? rl.market : `${rl.side} ${rl.line} ${rl.market}`)), facts);
+  main.tabIndex = 0; main.setAttribute("role", "button"); main.setAttribute("aria-expanded", String(open));
+  const moved = rl.first_price !== rl.price || rl.first_line !== rl.line || rl.first_book !== rl.book;
+  const money = rl.result === "void" ? "no action" : !skip ? units(rl.profit)
+    : rl.profit > 0 ? `skip cost ${rl.profit.toFixed(2)}u` : rl.profit < 0 ? `skip saved ${(-rl.profit).toFixed(2)}u` : "push";
+  const good = skip ? rl.profit < 0 : rl.profit > 0, bad = skip ? rl.profit > 0 : rl.profit < 0;
+  add(row, el("span", `res ${rl.result}`, RESULT_MARK[rl.result]), main, add(el("div", "leg-px"), el("b", null, `${rl.book} ${signed(rl.price)}`),
+    el("span", "alt", moved ? `first ${rl.first_line === null ? "" : rl.first_line + " at "}${rl.first_book} ${signed(rl.first_price)}` : "unchanged"),
+    el("span", "edge" + (good ? "" : bad ? " bad" : " even"), money)));
+  if (open) {
+    const more = add(el("div", "leg-more"), el("p", null, skip ? rl.reason : `Model ${pct(rl.model_prob)} · rules as written ${rl.literal_prob === null ? "–" : pct(rl.literal_prob)} · book ${pct(rl.implied_prob)} · edge ${pct(rl.edge, 1)}`),
+      el("p", "meta", `On ${rl.runs} board${rl.runs === 1 ? "" : "s"} before kickoff. ${rl.fav === "pick'em" ? "Pick'em" : cap(rl.fav || "")} · total ${rl.total}.`));
+    (rl.flags || []).forEach((flag) => add(more, el("div", "flag", flag)));
+    add(row, more);
+  }
+  const flip = () => { if (open) state.expanded.delete(key); else state.expanded.add(key); row.replaceWith(gradedRow(rl)); };
+  row.onclick = (event) => { if (!event.target.closest(".leg-more")) flip(); };
+  main.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); } };
+  return row;
+}
+function openHistory(rg, section) {
+  state.histOpen[rg.game_id] = section;
+  save("historyOpen", state.histOpen);
+  drawHistoryList();
+}
+function historyCard(rg, legs, skips, section) {
+  const t = tally(legs), right = [];
+  if (t.n) right.push(el("span", `bd ${t.profit >= 0 ? "up" : "down"}`, units(t.profit)));
+  right.push(el("span", "g-count", legs.length ? wl(t) : "no legs"));
+  const picks = () => (legs.length ? [["A", "A tier"], ["B", "B tier"]].flatMap(([tier, title]) => {
+    const rows = legs.filter((rl) => rl.tier === tier);
+    return rows.length ? [el("div", `tier-h ${tier}`, `${title} · ${wl(tally(rows))}`), ...rows.map(gradedRow)] : [];
+  }) : [el("div", "empty", activeFilters() ? "No graded legs in this game match the filters." : "The last board before kickoff had no legs for this game.")]);
+  const spread = rg.home_spread === null ? null : `${rg.home} ${rg.home_spread === 0 ? "PK" : (rg.home_spread > 0 ? "+" : "") + rg.home_spread}`;
+  return cardFrame(rg, {
+    id: `h-${rg.game_id}`, section, right, records: [null, null],
+    venue: ["Final", `week ${rg.week}`, spread && `closed ${spread}`, rg.total === null ? null : `total ${rg.total}`].filter(Boolean).join(" · "),
+    numbers: [String(rg.away_score), String(rg.home_score)], titles: ["Final score", "Final score"],
+    onToggle: () => openHistory(rg, section ? "" : "picks"),
+    sections: [["picks", "Picks", legs.length], ["skips", "Skips", skips.length]], onSection: (key) => openHistory(rg, key),
+    body: () => (section === "picks" ? picks() : skips.length ? skips.map(gradedRow) : [el("div", "empty", "No skips for this game.")]),
+  });
+}
+function drawHistoryList() {
+  const rc = state.record, list = $("h-list");
+  if (!rc || !list) return;
+  const active = activeFilters(), searching = Boolean(state.f.q.trim()), games = rc.games.filter((rg) => inPeriod(rg));
+  let cards = games.map((rg, place) => {
+    const kept = state.histOpen[rg.game_id];
+    const legs = sorted(rc.legs.filter((rl) => rl.game_id === rg.game_id && passes(rl)));
+    const skips = sorted(rc.skips.filter((rl) => rl.game_id === rg.game_id && passes(rl)));
+    const found = searching ? (legs.length || !skips.length ? "picks" : "skips") : "";  // a search shows what it found
+    return { rg, legs, skips, section: kept || found || (kept === undefined && place === 0 ? "picks" : "") };
+  });
+  if (active) cards = cards.filter((x) => x.legs.length || x.skips.length);
+  list.replaceChildren(...cards.map((x) => historyCard(x.rg, x.legs, x.skips, x.section)));
+  if (!cards.length) list.replaceChildren(el("div", "empty", games.length ? "No graded legs match the filters." : "No graded games in this period."));
+  const shown = cards.reduce((sum, x) => sum + x.legs.length, 0);
+  $("h-count").textContent = active ? `${shown} of ${inWindow(rc.legs).length} graded legs match the filters` : `${inWindow(rc.legs).length} graded legs, newest game first`;
+}
+
 async function renderHistory(again) {
   const root = $("history");
   if (state.record === undefined || again) {
-    root.replaceChildren(el("div", "meta", "Loading…"));
+    if (!$("h-list")) root.replaceChildren(el("div", "meta", "Loading…"));
     state.record = await getJson("record.json", `?t=${Date.now()}`);
   }
-  const record = state.record;
-  if (!record) {
-    root.replaceChildren(add(el("div", "card"), el("div", "who", "Grader not built yet"),
-      el("div", "meta", "This tab fills in once docs/record.json exists. Until then every recommended leg is saved in logs/picks_log.csv, ready to be graded.")));
+  const rc = state.record;
+  if (!rc) {
+    root.replaceChildren(add(el("div", "card"), el("div", "who", "No graded games yet"),
+      el("div", "meta", "The nightly board run grades each game once nflverse publishes its stats, usually the next day.")));
     return;
   }
-  const rows = Object.keys(record).map((name) => {
-    const value = record[name];
-    return el("li", null, `${name}: ${Array.isArray(value) ? value.length + " rows" : value !== null && typeof value === "object" ? Object.keys(value).length + " entries" : value}`);
-  });
-  root.replaceChildren(heading("History"), add(el("ul", "plain card"), ...rows));
+  const legs = inWindow(rc.legs), t = tally(legs), out = [];
+  const toggle = add(el("div", "fgroup wins"), ...WINDOWS.map(([value, label]) => {
+    const b = el("button", "chip", label);
+    b.type = "button"; b.dataset.win = value; b.setAttribute("aria-pressed", String(state.hwin === value));
+    b.onclick = () => { state.hwin = value; remember("historyWindow", value); renderHistory(); };
+    return b;
+  }));
+  const summary = add(el("div", "card hsum"), el("div", "meta", "Record at the last board before kickoff, flat 1-unit stakes"),
+    add(el("div", "big"), document.createTextNode(t.n ? wl(t) : "No graded legs")),
+    t.n ? add(el("div", "stats3"), add(el("span"), el("small", null, "Hit rate"), hitCell(t)), add(el("span"), el("small", null, "ROI"), roiCell(t)),
+      add(el("span"), el("small", null, "Units"), el("span", "num " + (t.profit >= 0 ? "good" : "bad"), units(t.profit)))) : null,
+    el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
+  out.push(toggle, summary);
+  if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
+  out.push(latelyCard(rc), skipsCard(inWindow(rc.skips)), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+    calibrationCard(legs), heading("Every graded leg"));
+  const count = el("div", "info"); count.id = "h-count";
+  const list = el("div", "grid"); list.id = "h-list";
+  out.push(filterBar("h-"), count, list, el("footer", null, `Graded ${rc.generated_arizona}. A push returns the stake and counts in ROI; a void does not count. Hit rate leaves pushes out. Return touchdowns count for anytime TD.`));
+  root.replaceChildren(...out);
+  paintFilters();
+  drawHistoryList();
 }
 
 // ---- one-tap run: a token kept only in this browser starts the workflow through GitHub's API
@@ -1001,6 +1238,8 @@ paintTheme();
 state.f = { ...FILTERS, ...saved("filters", {}) };
 if (recall("hideConflicts") === "1") { state.f.noRoot = true; forget("hideConflicts"); }  // the old page's one switch
 state.open = saved("open", {});
+state.histOpen = saved("historyOpen", {});
+state.hwin = ["7", "30", "season"].includes(recall("historyWindow")) ? recall("historyWindow") : "season";
 state.tray = saved("tray", []);
 state.panel = recall("panel") === null ? matchMedia("(min-width: 900px)").matches : recall("panel") === "1";
 if (TABS.includes(location.hash.slice(1))) show(location.hash.slice(1), true);

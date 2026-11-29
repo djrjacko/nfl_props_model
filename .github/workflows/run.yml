@@ -64,6 +64,20 @@ jobs:
       - name: Build the board
         run: python src/board.py --hours "$HOURS"
 
+      - name: Grade finished games (the nightly run only)
+        # Grades every leg and skip whose game is final, from the nflverse files fetched above and the logs; it
+        # makes no Odds API calls. It runs in the 9:07 PM run, the only one that starts between 8 PM and 4 AM in
+        # Arizona. A game whose stats are not out yet waits for a later night. A problem here must never stop the
+        # board from being published, so it cannot fail the run.
+        continue-on-error: true
+        run: |
+          hour=$(TZ=America/Phoenix date +%-H)
+          if [ "$hour" -lt 20 ] && [ "$hour" -ge 4 ]; then
+            echo "Not the nightly run ($hour:00 in Arizona), so no grading this time."
+            exit 0
+          fi
+          python src/grade.py
+
       - name: Commit docs and logs
         run: |
           git config user.name "github-actions[bot]"

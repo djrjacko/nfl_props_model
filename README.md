@@ -5,7 +5,7 @@ times a day, it writes JSON into `docs/`, and GitHub Pages serves a phone-friend
 JSON. It re-runs once inactives are due before each kickoff and says what changed.
 
 This is a personal model. Its probabilities have been checked against results, not against the books'
-lines, so whether its edges are real can only be judged from the picks log over time.
+lines, so whether its edges are real can only be judged from its record over time: the History tab.
 
 ## How a run works
 
@@ -18,6 +18,7 @@ run is started with: 60 for every automatic run):
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also reads the official inactives; anyone on them is out. |
 | 4 | `src/board.py` | Runs `src/model.py` and writes the board files. |
+| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final (see Grading). No Odds API calls, and a problem here never stops the board. |
 
 Outputs:
 
@@ -29,7 +30,12 @@ Outputs:
   pieces (game, player, bet, old, new) so the site can file it under its game
 - `docs/notices.json` written by the pregame check, not by a run: a notice when a run after inactives was
   given up on (usually empty)
-- `logs/picks_log.csv` one row per recommended leg per run, for grading against box scores later
+- `logs/picks_log.csv` one row per recommended leg per run
+- `logs/skips_log.csv` one row per skip per run
+- `logs/slate_log.csv` one row per game per run, with the spread and total that run saw and any refit it
+  priced with; it tells the grader which run was the last before each kickoff, even one that listed no leg
+- `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
+- `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
 
@@ -164,13 +170,73 @@ and a card with nothing left is hidden. Sorting by edge or price also moves the 
 starred leg, with a button that copies them as plain text, one per line (player, market, line, price,
 book). The model builds no multi-game parlays, so that part says so.
 
-**Changes** shows the same cards with only what changed. **History** is for graded results and says
-"Grader not built yet" until `docs/record.json` exists. **Re-run** starts a run with one tap and lists the
+**Changes** shows the same cards with only what changed. **Re-run** starts a run with one tap and lists the
 next runs.
+
+**History** reads `docs/record.json` (see Grading). A toggle at the top picks the last 7 days, the last 30
+days or the season, and everything below it follows the toggle except "What's hitting lately":
+
+- **The record** at flat one-unit stakes: won-lost, hit rate and ROI. A push counts as a unit staked and
+  returned; a void (the player did not play) does not count. Hit rate leaves pushes out.
+- **What's hitting lately** the three best and three worst buckets by ROI over the last 30 days, among
+  buckets with at least 15 graded legs.
+- **Skips** how the skipped bets did, by kind: a skipped bet that lost saved a unit, one that won cost what
+  it paid.
+- **Splits** by tier, market, over/under/TD, whether the calibrated and literal numbers agreed, book,
+  favorite or underdog, and game total (under 42, 42 to 48, over 48). Each bucket shows its sample size,
+  and its hit rate is green or red against the breakeven for that bucket's average price.
+- **Calibration** the model's probability in five-point buckets against how often those legs hit, with the
+  literal model's average for the same legs.
+- **Every graded leg**, newest game first, in the same cards as Games with a Picks and a Skips section and
+  the same filter bar (one set of filters for both tabs). Each row has the result, the actual stat and the
+  margin, the price and its tier, and the first price the board listed it at, so line moves show.
 
 A leg that is new, or whose line or price moved, since the board that phone last showed is marked "new" or
 "moved". All of this memory (filters, open cards, starred legs, the last board seen, the theme) is kept in
 that browser only.
+
+## Grading
+
+`src/grade.py` grades from the logs and nflverse's player stats; it never calls The Odds API. The nightly
+board run (the 9:07 PM one, the only run that starts between 8 PM and 4 AM Arizona time) runs it after the
+board is built. A game is graded once nflverse has its final score, player stats and snap counts, usually
+the next day; until then it waits quietly and the History tab lists it as waiting.
+
+```
+python src/grade.py           # grade what can be graded, and print each game's record
+```
+
+- **The official record** for a game is the last board run before its kickoff. A leg listed in earlier
+  runs but not that one is still graded in `logs/graded.csv` but stays out of the record. The first run
+  that listed a leg gives its first line, book and price, so the History tab shows which way the line moved.
+- **Overs and unders** against the line; equal is a push. **Anytime TD** is any rushing, receiving or return
+  touchdown (nflverse's `special_teams_tds`).
+- **Void** when the player did not play: no snap on offense or special teams.
+- **The actual stat and the margin** are kept with each leg: Monangai over 8.5 attempts with 7 carries is
+  "missed by 2 carries".
+- **Skips are graded on the bet that was skipped**, so the record shows whether skipping was right.
+- Profit is at flat one-unit stakes at the listed price.
+
+### The monthly refit
+
+```
+python src/recalibrate.py           # print what a refit would change; changes nothing
+python src/recalibrate.py --apply   # after reading it: write the refits it marks "would apply" to config.json
+```
+
+Nothing runs this automatically. For each market it fits two numbers that map the model's probability of
+the over (of a touchdown, for anytime TD) to how often the over really hit, on the official record's legs
+that won or lost. A market needs at least 100 of those first; until then it is priced as it is. The print-out
+shows the fit, how it moves 30%, 40%, 50%, 60% and 70%, whether it predicts better on legs it was not fitted
+on (five blocks by kickoff), and how the graded legs that would have kept a 5% edge did against the ones
+that would have dropped. A refit is marked "would apply" only if it predicts better out of sample than what
+is priced now and does not turn the model's order around.
+
+`--apply` writes `recalibration` in `config.json`, one line per market. Commit and push it for the GitHub
+runs to use it; the board's footer then names the refitted markets. Every run records the refits it
+priced with in `logs/slate_log.csv`, and the next refit undoes them first, so a refit always starts from the
+model's own probabilities. The literal probability is never refitted: it stays the unchanged comparison. To
+undo a refit, delete its line from `config.json`.
 
 ## Re-running by hand
 
@@ -397,6 +463,8 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
 - `outside_schedule` what the outside scheduler is set to do (see Schedule): `board_runs` are its daily
   times in Arizona time on a 24-hour clock, `board_hours` the `hours` its runs ask for, and `check_minutes`
   the minutes of the hour at which it starts the check. It describes the jobs; it does not create them.
+- `recalibration` written by `python src/recalibrate.py --apply`, never by hand: the approved refit for each
+  market (see The monthly refit). Leave it out for none.
 
 The Odds API key lives in `.env` locally and in the repository secret `ODDS_API_KEY` for Actions. It is
 never printed, logged or cached.

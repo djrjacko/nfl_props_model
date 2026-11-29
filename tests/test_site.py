@@ -24,6 +24,7 @@ import re
 import threading
 import unittest
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -35,21 +36,24 @@ SIZE_LIMIT = 100_000
 IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
-def published() -> tuple[dict, dict]:
+def published() -> tuple[dict, dict, dict | None]:
     picks = json.loads((DOCS / "picks.json").read_text(encoding="utf-8"))
     changes = json.loads((DOCS / "changes.json").read_text(encoding="utf-8"))
-    return picks, changes
+    record = DOCS / "record.json"
+    return picks, changes, json.loads(record.read_text(encoding="utf-8")) if record.exists() else None
 
 
-def held_by(picks: dict, changes: dict) -> dict[str, list[dict]]:
-    """For each variable name the page uses, the objects in the published files that it stands for."""
+def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str, list[dict]]:
+    """For each variable name the page uses, the objects in the published files that it stands for. record.json
+    (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
+    for its stats; until the grader has written the file there is nothing to check them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
     for boost in picks["boosts"]:
         tickets = tickets + [ticket for ticket in (boost["ticket"], boost["alternative"]) if ticket]
     lists = ("added", "removed", "line_moved", "price_moved", "status_changed", "tier_changed")
-    return {
+    held = {
         "p": [picks], "sm": [picks["summary"]], "cr": [picks["credits"]], "so": [picks["sources"]], "sc": [picks["schedule"]],
         "nr": picks["next_runs"], "g": picks["slate"], "inj": [entry for game in picks["slate"] for entry in game.get("injuries", [])],
         "leg": picks["legs"], "bk": [offer for leg in picks["legs"] for offer in leg["books"].values()], "sk": picks["skips"],
@@ -57,6 +61,16 @@ def held_by(picks: dict, changes: dict) -> dict[str, list[dict]]:
         "sg": [picks["sgps"]], "gs": list(picks.get("game_sgps", {}).values()),
         "c": [changes], "ci": [item for name in lists for item in changes.get(name, [])],
     }
+    if record is not None:
+        held.update(rc=[record], rg=record["games"], rl=record["legs"] + record["skips"], rw=record["waiting"])
+    return held
+
+
+def function_body(name: str) -> str:
+    """One top-level function of the page's script, from its first line to the "}" that closes it."""
+    found = re.search(r"\nfunction " + name + r"\(.*?\n\}", script_text(), flags=re.DOTALL)
+    assert found, f"function {name} not found in index.html"
+    return found.group(0)
 
 
 def script_text() -> str:
@@ -91,6 +105,20 @@ class PageTests(unittest.TestCase):
         used = {name for name, _ in references(held_by(*published()))}
         self.assertEqual(used, set(held_by(*published())), "a name in NAMES is not used by the page, or the page uses another")
 
+    def test_the_code_history_shares_with_games_reads_only_keys_that_graded_rows_have(self):
+        """History reuses the Games tab's filter (passes), sort (sorted) and card frame (cardFrame). Those read a
+        leg or a game under the Games tab's names, so the key check above only judges them against picks.json."""
+        record = published()[2]
+        if record is None or not record["legs"]:
+            self.skipTest("the grader has not written docs/record.json with graded legs yet")
+        rows = record["legs"] + record["skips"]
+        for function, name, things in (("passes", "leg", rows), ("sorted", "[xy]", rows), ("cardFrame", "g", record["games"])):
+            keys = set(re.findall(r"(?<![\w.$])" + name + r"\.([A-Za-z_]\w*)", function_body(function)))
+            keys -= {"slice", "sort"}  # array methods, not data
+            with self.subTest(function=function):
+                self.assertTrue(keys, f"{function} reads no keys; has the naming rule changed?")
+                self.assertEqual(sorted(key for key in keys if not all(key in thing for thing in things)), [])
+
     def test_the_page_is_under_100_kb(self):
         self.assertLess(PAGE.stat().st_size, SIZE_LIMIT)
 
@@ -116,7 +144,7 @@ class BrowserTests(unittest.TestCase):
             from playwright.sync_api import sync_playwright
         except ImportError:
             raise unittest.SkipTest("playwright is not installed: pip install -r requirements-dev.txt") from None
-        cls.picks, cls.changes = published()
+        cls.picks, cls.changes, _ = published()
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(DOCS)))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.address = f"http://127.0.0.1:{cls.server.server_address[1]}/"
@@ -365,8 +393,12 @@ class BrowserTests(unittest.TestCase):
             self.assertIn(f"{moved[0]['old']} → {moved[0]['new']}", self.page.inner_text("#changes"))
         self.page.click("#t-history")
         self.page.wait_for_function("() => document.getElementById('history').textContent.length > 20")
-        if not (DOCS / "record.json").exists():
-            self.assertIn("Grader not built yet", self.page.inner_text("#history"))
+        history = self.page.inner_text("#history").upper()
+        if (DOCS / "record.json").exists():
+            for part in ("What's hitting lately", "Skips", "Splits", "Calibration", "Every graded leg"):
+                self.assertIn(part.upper(), history)
+        else:
+            self.assertIn("NO GRADED GAMES YET", history)
         self.page.click("#go-rerun")
         rerun = self.page.inner_text("#rerun")
         self.assertIn("Run the board now", rerun)
@@ -429,6 +461,190 @@ class BrowserTests(unittest.TestCase):
         for tab in ("tickets", "changes", "history", "rerun"):
             self.page.click(f"#t-{tab}")
             self.assertLessEqual(self.page.evaluate(wide), 0, tab)
+        if published()[2]:
+            self.page.click("#t-history")
+            self.page.wait_for_selector("#h-list .game")
+            self.page.click("#h-f-more")
+            self.page.locator("#h-list .game:not(.open) .g-head").first.click() if self.page.locator("#h-list .game:not(.open)").count() else None
+            self.assertLessEqual(self.page.evaluate(wide), 0, "history with the filters and two games open")
+            small = self.page.evaluate("""() => [...document.querySelectorAll('#history .wins button, #history .fbar button, #history .g-acts button')]
+                .filter(n => n.offsetParent !== null && (n.offsetHeight < 44 || n.offsetWidth < 44)).map(n => n.textContent + ' ' + n.offsetWidth + 'x' + n.offsetHeight)""")
+            self.assertEqual(small, [])
+
+    # ---- the History tab (docs/record.json, written by src/grade.py)
+
+    def record(self) -> dict:
+        record = published()[2]
+        if record is None or not record["legs"]:
+            self.skipTest("the grader has not written docs/record.json with graded legs yet")
+        return record
+
+    def open_history(self) -> None:
+        self.open("#history")
+        self.page.wait_for_function("() => document.getElementById('h-list') && document.getElementById('h-list').childElementCount > 0")
+
+    def period(self, record: dict, days: int | None) -> set[str]:
+        """The games a period of the History toggle covers: kickoffs in the last `days` days, or the record's season."""
+        if days is None:
+            return {game["game_id"] for game in record["games"] if game["season"] == record["season"]}
+        now = datetime.now(timezone.utc)
+        ages = {game["game_id"]: (now - datetime.fromisoformat(game["kickoff_utc"])).total_seconds() for game in record["games"]}
+        if any(abs(age - days * 86400) < 120 for age in ages.values()):
+            self.skipTest("a game is on the edge of the period right now")
+        return {game_id for game_id, age in ages.items() if age <= days * 86400}
+
+    @staticmethod
+    def fixed(x: float, digits: int) -> str:
+        """JavaScript's toFixed, which rounds an exact half up where Python's format rounds it to even."""
+        return str(Decimal(x).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+    def tally(self, rows: list[dict]) -> dict:
+        counted = [row for row in rows if row["result"] != "void"]
+        w, l = sum(row["result"] == "win" for row in counted), sum(row["result"] == "loss" for row in counted)
+        profit = 0.0
+        for row in counted:  # the page's order of adding, so the float sums match to the last digit
+            profit += row["profit"]
+        decimal = [1 + (row["price"] / 100 if row["price"] > 0 else 100 / -row["price"]) for row in counted]
+        average = sum(decimal) / len(decimal) if decimal else None
+        return {"n": len(counted), "record": f"{w}-{l}" + (f"-{len(counted) - w - l}" if len(counted) - w - l else ""),
+                "hit": w / (w + l) if w + l else None, "roi": profit / len(counted) if counted else None, "profit": profit,
+                "breakeven": 1 / average if average else None}
+
+    def table(self, selector: str, columns: int, index: int = 0) -> list[list[tuple[str, str]]]:
+        """The rows of one of the History tab's tables as (text, class) cells, without its header row."""
+        tables = self.page.locator(selector)
+        if index >= tables.count():
+            return []
+        cells = tables.nth(index).evaluate("t => [...t.children].map(n => [n.textContent, n.className])")
+        return [cells[i:i + columns] for i in range(columns, len(cells), columns)]
+
+    def test_history_shows_the_record_hit_rate_and_roi_for_each_period_and_remembers_the_choice(self):
+        record = self.record()
+        self.open_history()
+        self.assertEqual(self.page.get_attribute("#history [data-win='season']", "aria-pressed"), "true")
+        for value, days in (("season", None), ("30", 30), ("7", 7)):
+            with self.subTest(period=value):
+                self.page.click(f"#history [data-win='{value}']")
+                self.assertEqual(self.page.get_attribute(f"#history [data-win='{value}']", "aria-pressed"), "true")
+                games = self.period(record, days)
+                t = self.tally([leg for leg in record["legs"] if leg["game_id"] in games])
+                summary = self.page.inner_text("#history .hsum")
+                if not t["n"]:
+                    self.assertIn("No graded legs", summary)
+                    continue
+                self.assertEqual(self.page.inner_text("#history .hsum .big"), t["record"])
+                roi = ("+" if t["roi"] >= 0 else "") + self.fixed(t["roi"] * 100, 1) + "%"
+                units = ("+" if t["profit"] >= 0 else "−") + self.fixed(abs(t["profit"]), 2) + "u"
+                for part in (self.fixed(t["hit"] * 100, 0) + "%", roi, units, f"{t['n']} graded legs"):
+                    self.assertIn(part, summary)
+                self.assertEqual(self.page.locator("#h-list .game").count(), len(games))
+        self.open_history()
+        self.assertEqual(self.page.get_attribute("#history [data-win='7']", "aria-pressed"), "true")
+
+    def test_history_splits_give_sample_sizes_and_color_the_hit_rate_against_breakeven(self):
+        record = self.record()
+        self.open_history()
+        legs = [leg for leg in record["legs"] if leg["game_id"] in self.period(record, None)]
+        self.assertEqual(self.page.locator("#history .split").evaluate_all("nodes => nodes.map(n => n.dataset.split)"),
+                         ["Tier", "Market", "Over, under or TD", "Calibrated and literal", "Book", "Favorite or underdog", "Game total"])
+        bucket_of = {"Tier": lambda leg: leg["tier"] and f"{leg['tier']} tier", "Book": lambda leg: f"Bet at {leg['book']}",
+                     "Game total": lambda leg: leg["total_bucket"] and f"Total {leg['total_bucket']}"}
+        for split, bucket in bucket_of.items():
+            with self.subTest(split=split):
+                buckets: dict[str, list[dict]] = {}
+                for leg in legs:
+                    if bucket(leg):
+                        buckets.setdefault(bucket(leg), []).append(leg)
+                rows = self.table(f"#history .split[data-split='{split}'] .tbl", 5)
+                self.assertEqual(sorted(row[0][0] for row in rows), sorted(buckets))
+                for (label, _), (n, _), (record_text, _), (hit, hit_class), _ in rows:
+                    t = self.tally(buckets[label])
+                    self.assertEqual((int(n), record_text), (t["n"], t["record"]), label)
+                    self.assertEqual(hit, "–" if t["hit"] is None else self.fixed(t["hit"] * 100, 0) + "%")
+                    if t["hit"] is not None:
+                        self.assertIn("good" if t["hit"] >= t["breakeven"] else "bad", hit_class.split(), label)
+        sizes = self.table("#history .split[data-split='Market'] .tbl", 5)
+        self.assertEqual(sum(int(row[1][0]) for row in sizes), self.tally(legs)["n"])  # every counted leg is in one market
+
+    def test_history_calibration_compares_the_model_probability_with_the_hit_rate(self):
+        record = self.record()
+        self.open_history()
+        decided = [leg for leg in record["legs"] if leg["game_id"] in self.period(record, None) and leg["result"] in ("win", "loss")]
+        bins: dict[int, list[dict]] = {}
+        for leg in decided:
+            bins.setdefault(min(19, int(leg["model_prob"] * 20)), []).append(leg)
+        rows = self.table("#h-calibration .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], [f"{k * 5} to {k * 5 + 5}%" for k in sorted(bins)])
+        for row, k in zip(rows, sorted(bins)):
+            wins = sum(leg["result"] == "win" for leg in bins[k])
+            self.assertEqual(int(row[1][0]), len(bins[k]))
+            self.assertEqual(row[4][0], self.fixed(wins / len(bins[k]) * 100, 0) + "%")
+
+    def test_whats_hitting_lately_lists_the_best_and_worst_buckets_of_15_or_more(self):
+        record = self.record()
+        self.open_history()
+        best, worst = self.table("#h-lately .tbl", 5, 0), self.table("#h-lately .tbl", 5, 1)
+        if not best:
+            self.assertIn("No bucket has 15 graded legs", self.page.inner_text("#h-lately"))
+            return
+        labels = [row[0][0] for row in best + worst]
+        self.assertEqual(len(labels), len(set(labels)))
+        self.assertLessEqual((len(best), len(worst)), (3, 3))
+        self.assertTrue(all(int(row[1][0]) >= 15 for row in best + worst))
+        roi = lambda rows: [float(row[4][0].rstrip("%")) for row in rows]  # noqa: E731
+        self.assertEqual(roi(best), sorted(roi(best), reverse=True))
+        self.assertEqual(roi(worst), sorted(roi(worst)))  # the worst first
+        if worst:
+            self.assertGreaterEqual(min(roi(best)), max(roi(worst)))
+
+    def test_history_lists_every_graded_leg_by_game_with_the_games_tab_filters(self):
+        record = self.record()
+        self.open_history()
+        games = [game for game in record["games"] if game["game_id"] in self.period(record, None)]
+        self.assertEqual(self.page.locator("#h-list .game").evaluate_all("nodes => nodes.map(n => n.id)"),
+                         [f"h-{game['game_id']}" for game in games])  # newest first
+        newest = games[0]
+        card = f"#h-{newest['game_id']}"
+        self.assertEqual(self.page.locator("#h-list .game.open").evaluate_all("nodes => nodes.map(n => n.id)"), [card[1:]])
+        head = self.page.inner_text(f"{card} .g-head")
+        self.assertIn(str(newest["away_score"]), head)
+        self.assertIn(str(newest["home_score"]), head)
+        legs = [leg for leg in record["legs"] if leg["game_id"] == newest["game_id"]]
+        self.assertEqual(self.page.locator(f"{card} .leg").count(), len(legs))
+        for leg in legs[:5]:
+            text = self.page.locator(f"{card} .leg[data-id='{leg['id']}']").first.inner_text()
+            self.assertIn(f"{leg['book']} {leg['price']:+d}", text)
+            self.assertIn("Did not play" if leg["result"] == "void" else leg["margin_text"], text)
+            if leg["tier"]:
+                self.assertIn(leg["tier"], text.split())
+
+        self.page.click("#h-f-more")
+        self.page.click("#history [data-f='tier'][data-v='A']")
+        self.assertEqual(self.page.get_attribute("#games [data-f='tier'][data-v='A']", "aria-pressed"), "true")  # one set of filters
+        a_tier = [game for game in games if any(leg["tier"] == "A" for leg in record["legs"] if leg["game_id"] == game["game_id"])]
+        self.assertEqual(self.page.locator("#h-list .game").count(), len(a_tier))
+        if any(leg["tier"] == "A" for leg in legs):
+            self.assertEqual(set(self.page.locator(f"{card} .leg").evaluate_all("nodes => nodes.map(n => n.dataset.tier)")), {"A"})
+        self.page.click("#h-f-reset")
+        self.assertEqual(self.page.locator("#h-list .game").count(), len(games))
+
+        player = legs[0]["player"]
+        self.page.fill("#h-q", player)
+        found = [row for row in record["legs"] + record["skips"] if player.lower() in f"{row['player']} {row['team']}".lower()
+                 and row["game_id"] in {game["game_id"] for game in games}]
+        self.assertEqual(self.page.locator("#h-list .game").count(), len({row["game_id"] for row in found}))
+        self.page.fill("#h-q", "")
+
+        skips = [skip for skip in record["skips"] if skip["game_id"] == newest["game_id"]]
+        self.page.click(f"{card} [data-sec='skips']")
+        rows = self.page.locator(f"{card} .leg")
+        self.assertEqual(rows.count(), len(skips))
+        for i, skip in enumerate(skips[:5]):
+            text = rows.nth(i).inner_text()
+            said = ("no action" if skip["result"] == "void" else "skip cost" if skip["profit"] > 0 else "skip saved" if skip["profit"] < 0 else "push")
+            self.assertIn(said, text)
+        self.open_history()  # the open section is remembered
+        self.assertEqual(self.page.locator(f"{card} [aria-selected='true']").inner_text().split()[0], "Skips")
 
 
 if __name__ == "__main__":

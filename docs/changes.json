@@ -1,226 +1,88 @@
 {
- "generated_utc": "2026-11-29T20:05:04+00:00",
- "generated_arizona": "Sun Nov 29 1:05 PM MST",
- "previous_utc": "2026-11-29T19:45:59+00:00",
- "previous_arizona": "Sun Nov 29 12:45 PM MST",
- "headline": "9 removed, 12 status changed since Sun Nov 29 12:45 PM MST.",
- "added": [],
- "removed": [
+ "generated_utc": "2026-11-29T22:37:33+00:00",
+ "generated_arizona": "Sun Nov 29 3:37 PM MST",
+ "previous_utc": "2026-11-29T20:05:04+00:00",
+ "previous_arizona": "Sun Nov 29 1:05 PM MST",
+ "headline": "1 added, 1 line moved, 3 price moved, 2 tier changed since Sun Nov 29 1:05 PM MST. 16 earlier legs dropped off because the game kicked off.",
+ "added": [
   {
-   "id": "00-0038543|player_reception_yds|under",
-   "text": "Removed: Jaxon Smith-Njigba under 96.5 receiving yards (FD -113), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Jaxon Smith-Njigba",
-   "bet": "under 96.5 receiving yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
+   "id": "00-0040878|player_rush_yds|under",
+   "text": "Added: Mike Washington Jr. under 32.5 rush yards (DK -110), B tier, because the edge is now 5.4%.",
+   "game": "LV@CLE",
+   "player": "Mike Washington Jr.",
+   "bet": "under 32.5 rush yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "the edge is now 5.4%"
+  }
+ ],
+ "removed": [],
+ "line_moved": [
   {
-   "id": "00-0038543|player_receptions|under",
-   "text": "Removed: Jaxon Smith-Njigba under 7.5 receptions (FD -140), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Jaxon Smith-Njigba",
-   "bet": "under 7.5 receptions",
-   "old": "FD -140",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0033908|player_receptions|under",
-   "text": "Removed: Cooper Kupp under 2.5 receptions (FD -160), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Cooper Kupp",
+   "id": "00-0040729|player_receptions|under",
+   "text": "Line moved: Jack Bech receptions 3.5 to 2.5 (DK); still under, edge 9.5%.",
+   "game": "LV@CLE",
+   "player": "Jack Bech",
    "bet": "under 2.5 receptions",
-   "old": "FD -160",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
+   "old": "3.5",
+   "new": "2.5",
+   "why": null
+  }
+ ],
+ "price_moved": [
+  {
+   "id": "00-0037291|player_receptions|over",
+   "text": "Price moved: Jalen Nailor over 1.5 receptions was FD +124, now DK +129; edge 11.7%.",
+   "game": "LV@CLE",
+   "player": "Jalen Nailor",
+   "bet": "over 1.5 receptions",
+   "old": "FD +124",
+   "new": "DK +129",
+   "why": null
   },
   {
-   "id": "00-0039793|player_anytime_td|yes",
-   "text": "Removed: AJ Barner anytime TD (DK +340), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "AJ Barner",
+   "id": "00-0038563|player_reception_yds|over",
+   "text": "Price moved: Tre Tucker over 30.5 receiving yards was FD -113, now DK -115; edge 10.1%.",
+   "game": "LV@CLE",
+   "player": "Tre Tucker",
+   "bet": "over 30.5 receiving yards",
+   "old": "FD -113",
+   "new": "DK -115",
+   "why": null
+  },
+  {
+   "id": "00-0040162|player_anytime_td|yes",
+   "text": "Price moved: Dylan Sampson anytime TD was DK +500, now DK +550; edge 12.2%.",
+   "game": "LV@CLE",
+   "player": "Dylan Sampson",
    "bet": "anytime TD",
-   "old": "DK +340",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0039793|player_receptions|under",
-   "text": "Removed: AJ Barner under 2.5 receptions (DK -109), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "AJ Barner",
-   "bet": "under 2.5 receptions",
-   "old": "DK -109",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0037545|player_reception_yds|over",
-   "text": "Removed: Rashid Shaheed over 17.5 receiving yards (FD -113), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Rashid Shaheed",
-   "bet": "over 17.5 receiving yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0041512|player_rush_attempts|over",
-   "text": "Removed: Jadarian Price over 7.5 rush attempts (DK -125), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Jadarian Price",
-   "bet": "over 7.5 rush attempts",
-   "old": "DK -125",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0041512|player_rush_yds|over",
-   "text": "Removed: Jadarian Price over 25.5 rush yards (FD -113), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "Jadarian Price",
-   "bet": "over 25.5 rush yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
-  },
-  {
-   "id": "00-0039793|player_reception_yds|over",
-   "text": "Removed: AJ Barner over 18.5 receiving yards (FD -113), ruled out: starting QB Sam Darnold is on the official inactives list.",
-   "game": "SEA@SF",
-   "player": "AJ Barner",
-   "bet": "over 18.5 receiving yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "ruled out: starting QB Sam Darnold is on the official inactives list"
+   "old": "DK +500",
+   "new": "DK +550",
+   "why": null
   }
  ],
- "line_moved": [],
- "price_moved": [],
- "status_changed": [
+ "status_changed": [],
+ "tier_changed": [
   {
-   "id": null,
-   "text": "Inactive: Emanuel Wilson (SEA RB) is on the official inactives list for SEA@SF, so he is marked out.",
-   "game": "SEA@SF",
-   "player": "Emanuel Wilson",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
+   "id": "00-0039361|player_rush_attempts|over",
+   "text": "Tier changed: Bucky Irving over 18.5 rush attempts went from B to A (edge 5.1% to 8.0%).",
+   "game": "CAR@TB",
+   "player": "Bucky Irving",
+   "bet": "over 18.5 rush attempts",
+   "old": "B",
+   "new": "A",
+   "why": "edge 5.1% to 8.0%"
   },
   {
-   "id": null,
-   "text": "Inactive: Jalen Milroe (SEA QB) is on the official inactives list for SEA@SF, so he is marked out.",
-   "game": "SEA@SF",
-   "player": "Jalen Milroe",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Sam Darnold (SEA QB) is on the official inactives list for SEA@SF, so he is marked out.",
-   "game": "SEA@SF",
-   "player": "Sam Darnold",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Demarcus Robinson (SF WR) is on the official inactives list for SEA@SF, so he is marked out.",
-   "game": "SEA@SF",
-   "player": "Demarcus Robinson",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Kurtis Rourke (SF QB) is on the official inactives list for SEA@SF, so he is marked out.",
-   "game": "SEA@SF",
-   "player": "Kurtis Rourke",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Joey Aguilar (ARI QB) is on the official inactives list for WAS@ARI, so he is marked out.",
-   "game": "WAS@ARI",
-   "player": "Joey Aguilar",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Athan Kaliakmanis (WAS QB) is on the official inactives list for WAS@ARI, so he is marked out.",
-   "game": "WAS@ARI",
-   "player": "Athan Kaliakmanis",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Marcus Mariota (WAS QB) is on the official inactives list for WAS@ARI, so he is marked out.",
-   "game": "WAS@ARI",
-   "player": "Marcus Mariota",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Robert Henry Jr. (WAS RB) is on the official inactives list for WAS@ARI, so he is marked out.",
-   "game": "WAS@ARI",
-   "player": "Robert Henry Jr.",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Ruled out: starting QB Brock Purdy is on the official inactives list. Legs that depend on it are off the board.",
-   "game": "SEA@SF",
-   "player": "Christian McCaffrey",
-   "bet": null,
-   "old": null,
-   "new": null,
-   "why": "starting QB Brock Purdy is on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Ruled out: starting QB Carson Beck is on the official inactives list. Legs that depend on it are off the board.",
-   "game": "WAS@ARI",
-   "player": "Bam Knight",
-   "bet": null,
-   "old": null,
-   "new": null,
-   "why": "starting QB Carson Beck is on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Ruled out: starting QB Sam Darnold is on the official inactives list. Legs that depend on it are off the board.",
-   "game": "SEA@SF",
-   "player": "AJ Barner",
-   "bet": null,
-   "old": null,
-   "new": null,
-   "why": "starting QB Sam Darnold is on the official inactives list"
+   "id": "00-0036919|player_anytime_td|yes",
+   "text": "Tier changed: Kenny Gainwell anytime TD went from A to B (new flag: calibration flips the literal lean).",
+   "game": "CAR@TB",
+   "player": "Kenny Gainwell",
+   "bet": "anytime TD",
+   "old": "A",
+   "new": "B",
+   "why": "new flag: calibration flips the literal lean"
   }
  ],
- "tier_changed": [],
- "kicked_off": 0
+ "kicked_off": 16
 }

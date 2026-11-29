@@ -40,6 +40,11 @@ The official inactives (seen live on 2026-11-25 to 27, five games, ten teams):
     who never got in), but a game that has kicked off is off the board anyway.
   * "inactive" (the status) still comes only from an ESPN note that says so on
     game day; the official list marks players "out", as the owner asked.
+  * Once a team's official list has been read, its questionable players who
+    are not on it will play. Each becomes "active" with was="questionable" and
+    cleared_by_inactives=True and stays in the output, so the board can keep
+    the note "active, was questionable" on his legs. Until the list is read
+    the questionable status stands. Doubtful players are left as they are.
 
 Every run adds what it saw about practice, league-wide, to
 logs/practice_log.csv. That log is what lets the board say "no practice seen
@@ -516,6 +521,24 @@ def mark_inactive(ctx: Context, by_key: dict[str, dict], team: str, person: dict
     return rec
 
 
+def clear_questionable(by_key: dict[str, dict], teams: set[str]) -> list[dict]:
+    """Once a team's official inactives have been read, its questionable players who are not on them will play:
+    each becomes "active" with was="questionable" and cleared_by_inactives=True, and stays in the status file so
+    the board can keep the note "active, was questionable" on his legs. Doubtful and out players are left alone.
+    Returns the players cleared."""
+    cleared = []
+    for rec in by_key.values():
+        if rec["team"] in teams and rec["status"] == "questionable" and not rec.get("official_inactive"):
+            rec.update(status="active", was="questionable", cleared_by_inactives=True)
+            cleared.append(rec)
+    return cleared
+
+
+def worth_listing(rec: dict) -> bool:
+    """Who goes in the status file: everyone not plainly active, and anyone the official inactives cleared."""
+    return rec["status"] != "active" or bool(rec.get("cleared_by_inactives"))
+
+
 # ----------------------------------------------------------------- assembling
 
 
@@ -608,12 +631,16 @@ def build(hours: float, use_espn: bool) -> dict:
         if rec["team"] in teams and rec["player_key"] not in by_key:
             by_key[rec["player_key"]] = rec
             problems.append(f"{rec['name']} ({rec['team']}): {rec['status']} on the official report but not listed by ESPN")
-    # last, the official inactives: a player on them is out, whatever anything above said
+    # last, the official inactives: a player on them is out, whatever anything above said, and a questionable
+    # player of that team who is not on them is active
+    read = set()
     for info in games:
         for team, seen in info["inactives"].items():
             if seen["list"] == "official" and team in teams:
+                read.add(team)
                 for person in seen["players"]:
                     person["player"] = mark_inactive(ctx, by_key, team, person, people)["name"]
+    clear_questionable(by_key, read)
 
     # practice seen this week, per player
     seen: dict[str, list[dict]] = {}
@@ -624,7 +651,7 @@ def build(hours: float, use_espn: bool) -> dict:
 
     players = []
     for rec in by_key.values():
-        if rec["status"] == "active":
+        if not worth_listing(rec):
             continue
         if rec.pop("unrecognised", False):
             problems.append(f"{rec['name']} ({rec['team']}): unrecognised ESPN designation {rec['designation']!r}, treated as questionable")
@@ -658,6 +685,7 @@ def build(hours: float, use_espn: bool) -> dict:
             qb = starting_qb(ctx, team, info["espn_team_ids"].get(team))
             listed = by_key.get(qb.get("gsis_id") or f"espn:{qb.get('espn_id')}")
             qb["status"] = listed["status"] if listed else "active"
+            qb["cleared_by_inactives"] = bool(listed and listed.get("cleared_by_inactives"))
             qb["practice_none_this_week"] = listed["practice"]["none_this_week"] if listed and "practice" in listed else None
             if qb.get("same_as_last_game") is False:
                 problems.append(f"{team}: depth-chart QB1 is {qb['name']} but {qb.get('last_game_passer')} threw the most passes last game")
@@ -711,7 +739,8 @@ def report(status: dict) -> None:
             print(f"    {'team':<5}{'player':<24}{'pos':<4}{'status':<14}{'injury':<16}{'noted':<25}practice seen this week")
         for p in shown:
             noted = az(datetime.fromisoformat(p["note_utc"])) if p["note_utc"] else "-"
-            print(f"    {p['team']:<5}{p['name'][:23]:<24}{p['position']:<4}{p['status']:<14}{str(p['injury'] or '-')[:15]:<16}"
+            shown_status = "active, was Q" if p.get("cleared_by_inactives") else p["status"]
+            print(f"    {p['team']:<5}{p['name'][:23]:<24}{p['position']:<4}{shown_status:<14}{str(p['injury'] or '-')[:15]:<16}"
                   f"{noted:<25}{_practice_text(p['practice'])}")
         for team in (game["away"], game["home"]):
             ir = [f"{p['name']} ({p['position']})" for p in reserve if p["team"] == team and p["position"] in SKILL]

@@ -196,15 +196,16 @@ def team_records(games: pd.DataFrame) -> dict[str, str]:
 
 def game_injuries(game: dict, status: dict | None) -> list[dict]:
     """Skill-position players on either team who are out, doubtful, inactive or questionable, for the card's
-    injury strip: the worst news first, the away team before the home team."""
+    injury strip: the worst news first, the away team before the home team. Questionable players the official
+    inactives cleared come last, with the status "active"."""
     if not status:
         return []
-    order = {state: place for place, state in enumerate(LISTED)}
+    order = {state: place for place, state in enumerate(LISTED + ("active",))}
     found = [{"player": person["name"], "team": person["team"], "position": person["position"], "status": person["status"],
               "designation": person.get("designation"), "injury": person.get("injury")}
              for person in status.get("players", [])
              if person.get("team") in (game["away"], game["home"]) and person.get("position") in SKILL_POSITIONS
-             and person.get("status") in order]
+             and (person.get("status") in LISTED or (person.get("status") == "active" and person.get("cleared_by_inactives")))]
     return sorted(found, key=lambda entry: (order[entry["status"]], entry["team"] != game["away"], entry["player"]))
 
 
@@ -445,11 +446,15 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
     skipped = {s["id"]: s for s in board["skips"]}
     now_priced = {(p["player_id"], p["market_key"]): p for p in priced}
 
+    gated_before = {g["player"] for g in previous.get("gated", [])}
     for leg_id, leg in new.items():
         if leg_id in old:
             continue
-        why = ("its game is now inside the window" if leg["game"] not in old_games
-               else f"the edge is now {leg['edge']:.1%}")
+        if model.CLEARED_NOTE in leg.get("tags", []) and leg["player"] in gated_before:
+            why = "he is not on the official inactives list, so he is active"
+        else:
+            why = ("its game is now inside the window" if leg["game"] not in old_games
+                   else f"the edge is now {leg['edge']:.1%}")
         changes["added"].append(change(leg_id, f"Added: {leg_text(leg)}, {leg['tier']} tier, because {why}.", leg,
                                        new=f"{leg['book']} {leg['price']:+d}", why=why))
 
@@ -491,13 +496,16 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
                 f"Price moved: {after['player']} {bet_text(after)} was {before['book']} {before['price']:+d}, "
                 f"now {after['book']} {after['price']:+d}; edge {after['edge']:.1%}."), after,
                 old=f"{before['book']} {before['price']:+d}", new=f"{after['book']} {after['price']:+d}"))
-        if before.get("status") != after.get("status"):
-            changes["status_changed"].append(change(leg_id, (
-                f"Status changed: {after['player']} was {before.get('status')}, now {after.get('status')}."), after,
-                old=before.get("status"), new=after.get("status")))
+        cleared = model.CLEARED_NOTE in after.get("tags", []) and before.get("status") == "questionable"
+        if before.get("status") != after.get("status") and not cleared:  # a cleared player gets his own line below
+            text = f"Status changed: {after['player']} was {before.get('status')}, now {after.get('status')}."
+            if text not in {item["text"] for item in changes["status_changed"]}:  # once per player, not once per leg
+                changes["status_changed"].append(change(leg_id, text, after, old=before.get("status"), new=after.get("status")))
         if before["tier"] != after["tier"]:
             fresh = [flag for flag in after["flags"] if flag not in before["flags"]]
-            why = f"new flag: {'; '.join(fresh)}" if fresh else f"edge {before['edge']:.1%} to {after['edge']:.1%}"
+            gone = [flag for flag in before["flags"] if flag not in after["flags"]]
+            why = (f"new flag: {'; '.join(fresh)}" if fresh else f"flag cleared: {'; '.join(gone)}" if gone
+                   else f"edge {before['edge']:.1%} to {after['edge']:.1%}")
             changes["tier_changed"].append(change(leg_id, (
                 f"Tier changed: {after['player']} {bet_text(after)} went from {before['tier']} to {after['tier']} ({why})."),
                 after, old=before["tier"], new=after["tier"], why=why))
@@ -521,6 +529,26 @@ def diff(previous: dict | None, board: dict, priced: list[dict], now: datetime) 
                   f"{item['game']}, so he is marked out{legs}.",
             game=item["game"], player=item["player"], old=was, new="out", why="on the official inactives list"))
         announced.add(item["player"])
+
+    # And the other side of the list: a questionable player who is not on it plays. One line per player whose legs
+    # now carry "active, was questionable" and who was questionable on the previous board.
+    cleared_now: dict[tuple, list[dict]] = {}
+    for leg in board["legs"]:
+        if model.CLEARED_NOTE in leg.get("tags", []):
+            cleared_now.setdefault((leg["team"], leg["player"]), []).append(leg)
+    for key, legs in cleared_now.items():
+        was_q = (shown_before.get(key) == "questionable" if had_statuses else False) or any(
+            (leg["team"], leg["player"]) == key and leg.get("status") == "questionable" for leg in old.values())
+        if not was_q:
+            continue
+        back = [leg for leg in legs if leg["id"] not in old]
+        returning = f", and {plural(len(back), 'leg')} {'is' if len(back) == 1 else 'are'} back on the board" if back else ""
+        first_leg = legs[0]
+        changes["status_changed"].append(change(
+            None, f"Active: {first_leg['player']} ({first_leg['team']} {first_leg['position']}) is not on the official inactives list "
+                  f"for {first_leg['game']}, so he plays: the questionable flag is replaced by the note \"{model.CLEARED_NOTE}\"{returning}.",
+            game=first_leg["game"], player=first_leg["player"], old="questionable", new="active",
+            why="not on the official inactives list"))
 
     was_gated = {g["reason"] for g in previous.get("gated", [])}
     game_of = {team: game["game"] for game in board["slate"] for team in (game.get("away"), game.get("home"))}

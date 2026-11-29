@@ -210,6 +210,7 @@
 // c = changes.json, ci = one change, and so on). tests/test_site.py reads every "name.key" below and checks
 // that the key exists in the published files, so a typo or a renamed field fails a test instead of a card.
 const TABS = ["games", "tickets", "changes", "history", "rerun"];
+const CLEARED = "active, was questionable";  // model.CLEARED_NOTE: a tag that does not mark a leg down
 const FILTERS = { tier: "both", sides: [], markets: [], book: "both", agree: false, noRoot: false, noQ: false, q: "", sort: "kickoff" };
 const MARKETS = [["player_rush_attempts", "Attempts"], ["player_rush_yds", "Rush yards"], ["player_receptions", "Receptions"],
   ["player_reception_yds", "Receiving yards"], ["player_anytime_td", "TD"]];
@@ -521,6 +522,9 @@ function legRow(leg) {
   const last = add(el("div", "l3"), document.createTextNode(`Model ${pct(leg.model_prob)} · Book ${pct(leg.implied_prob)}`), el("span", `bd t${leg.tier}`, leg.tier));
   const marks = (leg.flags || []).map(flagBadge);
   if (leg.rooting_conflict) marks.push(["rooting", "tag", "Wins when a team you root for does badly"]);
+  // other tags are notes that do not mark a leg down, such as "active, was questionable"
+  (leg.tags || []).filter((tag) => tag !== "rooting conflict")
+    .forEach((tag) => marks.push([tag.startsWith("QB ") ? "QB was Q" : tag === CLEARED ? "was Q" : tag, "", cap(tag)]));
   if (leg.status !== "active" && !marks.some((mark) => mark[0] === "Q")) marks.push([leg.status === "questionable" ? "Q" : leg.status, "w", `Listed as ${leg.status}`]);
   marks.forEach(([text, cls, title]) => { const mark = el("span", `bd ${cls}`, text); mark.title = title; add(last, mark); });
   const main = add(el("div", "leg-main"), first, el("div", "l2", cap(legBet(leg))), last);
@@ -538,6 +542,8 @@ function legRow(leg) {
       el("p", "meta", `Projection: ${leg.projection} ${unit}. Rules as written give this side ${pct(leg.literal_prob)}${leg.literal_agrees === false ? ", which leans the other way" : ""}.`));
     if (fresh) add(more, el("p", "meta", fresh[1] + "."));
     (leg.flags || []).forEach((flag) => add(more, el("div", "flag", flag)));
+    (leg.tags || []).filter((tag) => tag !== "rooting conflict").forEach((tag) => add(more, el("p", "meta", `${cap(tag)}: ${tag.startsWith("QB ")
+      ? "his starting quarterback was questionable and is not on the official inactives" : "not on the official inactives, so he plays"}. A player coming off an injury can still be on a snap count.`)));
     add(row, add(more, el("p", "meta", `${books}. Game script: ${leg.correlation_group}.`)));
   }
   const flip = () => { if (open) state.expanded.delete(leg.id); else state.expanded.add(leg.id); row.replaceWith(legRow(leg)); };
@@ -636,7 +642,8 @@ function renderChanges() {
 const gameKey = (g) => `${g.away}-${g.home}`;
 function hurt(g) {
   const listed = (g.injuries || []).filter((inj) => inj.designation !== "Injured Reserve");
-  return { out: listed.filter((inj) => inj.status !== "questionable"), q: listed.filter((inj) => inj.status === "questionable"),
+  return { out: listed.filter((inj) => inj.status !== "questionable" && inj.status !== "active"),
+    q: listed.filter((inj) => inj.status === "questionable"), cleared: listed.filter((inj) => inj.status === "active"),
     reserve: (g.injuries || []).filter((inj) => inj.designation === "Injured Reserve") };
 }
 function injuryStrip(g) {
@@ -647,6 +654,7 @@ function injuryStrip(g) {
   if (inactive.length) add(box, line("Inactive (official list): ", inactive));
   if (out.length) add(box, line("Out: ", out));
   if (who.q.length) add(box, line("Questionable: ", who.q));
+  if (who.cleared.length) add(box, line("Active, was questionable: ", who.cleared));
   if (who.reserve.length) add(box, add(el("details"), el("summary", null, `On injured reserve: ${who.reserve.length}`), el("div", "meta", who.reserve.map(name).join("; "))));
   return box.childNodes.length ? box : null;
 }

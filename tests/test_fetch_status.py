@@ -180,5 +180,39 @@ class MarkTests(unittest.TestCase):
         self.assertEqual((rec["player_key"], rec["gsis_id"], rec["name"], rec["status"]), ("espn:5000001", None, "Newcomer", "out"))
 
 
+class ClearTests(unittest.TestCase):
+    """Once a team's official list is read, its questionable players who are not on it will play."""
+
+    def records(self) -> dict[str, dict]:
+        return {
+            "q": {"player_key": "q", "name": "Q Player", "team": "GB", "status": "questionable"},
+            "rams_q": {"player_key": "rams_q", "name": "Rams Q", "team": "LA", "status": "questionable"},
+            "d": {"player_key": "d", "name": "D Player", "team": "GB", "status": "doubtful"},
+            "o": {"player_key": "o", "name": "O Player", "team": "GB", "status": "out"},
+            "listed": {"player_key": "listed", "name": "On The List", "team": "GB", "status": "out", "official_inactive": True,
+                       "was": "questionable"},
+        }
+
+    def test_questionable_players_not_on_the_list_become_active_once_it_is_read(self):
+        by_key = self.records()
+        cleared = fetch_status.clear_questionable(by_key, {"GB"})
+        self.assertEqual([rec["name"] for rec in cleared], ["Q Player"])
+        self.assertEqual({key: by_key["q"][key] for key in ("status", "was", "cleared_by_inactives")},
+                         {"status": "active", "was": "questionable", "cleared_by_inactives": True})
+        self.assertEqual(by_key["rams_q"]["status"], "questionable")  # the Rams' list was not read: as it was
+        self.assertEqual([by_key[key]["status"] for key in ("d", "o", "listed")], ["doubtful", "out", "out"])
+        self.assertNotIn("cleared_by_inactives", by_key["listed"])
+
+    def test_before_any_list_is_read_nothing_changes(self):
+        by_key = self.records()
+        self.assertEqual(fetch_status.clear_questionable(by_key, set()), [])
+        self.assertEqual(by_key["q"]["status"], "questionable")
+
+    def test_a_cleared_player_stays_in_the_status_file_and_a_plain_active_one_does_not(self):
+        self.assertTrue(fetch_status.worth_listing({"status": "questionable"}))
+        self.assertTrue(fetch_status.worth_listing({"status": "active", "cleared_by_inactives": True}))
+        self.assertFalse(fetch_status.worth_listing({"status": "active"}))
+
+
 if __name__ == "__main__":
     unittest.main()

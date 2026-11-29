@@ -634,6 +634,18 @@ def _status_lookup(status: dict | None) -> tuple[dict, dict, dict]:
     return by_id, by_name, status.get("teams", {})
 
 
+CLEARED_NOTE = "active, was questionable"
+
+
+def _status_note(entry: dict | None) -> str | None:
+    """The note a player's legs keep once the official inactives have cleared him: questionable during the week,
+    not on the list, so he plays. It is a tag, not a flag, so it does not mark the leg down; it stays because a
+    player coming off an injury can still be on a snap count."""
+    if entry and entry.get("status") == "active" and entry.get("cleared_by_inactives"):
+        return CLEARED_NOTE
+    return None
+
+
 def _availability(entry: dict | None) -> tuple[str | None, str | None]:
     """(reason to drop, flag to show) for one player's status entry, following the injury gate."""
     if not entry:
@@ -696,6 +708,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
             entry = by_id.get(who["gsis_id"]) or by_status_name.get((norm_name(name), team))
             proj["status"] = entry["status"] if entry else "active"
             proj["drop"], proj["status_flag"] = _availability(entry)
+            proj["status_note"] = _status_note(entry)
             players[who["gsis_id"]] = proj
         # quarterback touchdown props are not priced, so they do not take one of the "popular" places either
         quarterbacks = {p["book_name"] for p in players.values() if p["position"] == "QB"}
@@ -704,7 +717,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         # team context: starting QB, and who else on the team has a real role
         team_notes: dict[str, dict] = {}
         for team in teams:
-            info = {"drop": None, "flags": [], "roles": []}
+            info = {"drop": None, "flags": [], "notes": [], "roles": []}
             covered = status_teams.get(team)
             if not covered:
                 info["flags"].append(f"no status data for {team}")
@@ -717,6 +730,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     info["drop"] = f"starting QB {qb['name']} {drop}"
                 elif flag:
                     info["flags"].append(f"QB {qb['name']} {flag}")
+                if _status_note(by_id.get(qb.get("gsis_id")) or qb):  # a cleared starter: a note on every leg, not a flag
+                    info["notes"].append(f"QB {qb['name']} {CLEARED_NOTE}")
                 if qb.get("same_as_last_game") is False:
                     info["flags"].append(f"QB change: {qb['name']} is listed first, {qb.get('last_game_passer')} played last game")
             last_kick = t.team_before(team, game["kick"])["kick"].max()
@@ -734,7 +749,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                 entry = by_id.get(mate) or by_status_name.get((norm_name(role["name"]), team))
                 info["roles"].append({"gsis_id": mate, "name": role["name"], "position": role["position"],
                                       "carry_share": role["carry_share"], "target_share": role["target_share"],
-                                      "missed": role["games_missed"], "status": entry["status"] if entry else "active"})
+                                      "missed": role["games_missed"], "status": entry["status"] if entry else "active",
+                                      "cleared": bool(_status_note(entry))})
             info["last_kick"] = last_kick
             team_notes[team] = info
 
@@ -816,7 +832,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     if gone and mate["missed"] < window:
                         flags.append(f"role change: {mate['name']} is {mate['status']} but played in {window - mate['missed']} of the last {window} games")
                     elif not gone and mate["missed"] > 0:
-                        flags.append(f"role change: {mate['name']} missed the last {mate['missed']} and may return")
+                        flags.append(f"role change: {mate['name']} missed the last {mate['missed']} and "
+                                     + ("returns: he is not on the official inactives" if mate.get("cleared") else "may return"))
 
                 is_favorite = game["favorite"] == team
                 # Legs share a game script when the same team being ahead helps all of them: that team's backs
@@ -844,7 +861,10 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     "average": round(mean, 2), "model_prob": round(model_p, 4), "implied_prob": round(fair_p, 4),
                     "edge": round(edge, 4), "literal_prob": round(literal_p, 4), "literal_agrees": agrees, "tier": None,
                     "flags": flags,
-                    "tags": ["rooting conflict"] if conflict else [], "rooting_conflict": conflict,
+                    # tags are notes that do not mark a leg down: the rooting conflict, and "active, was questionable"
+                    "tags": (["rooting conflict"] if conflict else []) + ([proj["status_note"]] if proj["status_note"] else [])
+                            + info["notes"],
+                    "rooting_conflict": conflict,
                     "status": proj["status"], "correlation_group": group, "correlation_role": role, "starter": starter,
                     # this side at every book that offers it, so a same-game ticket can be priced at one book
                     "offers": [{"book": BOOK_NAME.get(b, b), "line": ln, "price": int(pr), "model_prob": round(mp, 4),
@@ -953,7 +973,8 @@ def _alt_line(leg: dict, player_rows: pd.DataFrame, market: str, offers: dict, m
             literal_p = literal_probability(stat, float(row.line), literal_mean)[0]
             # an alt over is an over, so it never profits from the player's own team doing badly
             ahead = leg["team"] if stat == "rush_yds" else leg["opponent"]
-            best = {**leg, "id": leg["id"].rsplit("|", 1)[0] + "|over|alt", "side": "over", "tags": [],
+            best = {**leg, "id": leg["id"].rsplit("|", 1)[0] + "|over|alt", "side": "over",
+                    "tags": [tag for tag in leg["tags"] if tag != "rooting conflict"],
                     "rooting_conflict": False, "correlation_group": f"{leg['game']}: {ahead} ahead",
                     "correlation_role": "rb_volume" if stat == "rush_yds" else "target_volume",
                     "market": leg["market"] + " (alt line)", "line": float(row.line), "book": book, "price": int(row.price),

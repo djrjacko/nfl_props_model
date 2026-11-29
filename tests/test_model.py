@@ -435,6 +435,71 @@ class CachedGameTests(unittest.TestCase):
         self.assertEqual(model._availability({"status": "out", "official_inactive": True}), ("is on the official inactives list", None))
         self.assertEqual(model._availability({"status": "out"}), ("is out", None))  # any other "out" reads as before
 
+    LIMITED = {"seen": [{"date": "2026-11-24", "level": "limited", "source": "espn_note"}], "latest": "limited", "none_this_week": False}
+    NO_PRACTICE = {"seen": [{"date": "2026-11-24", "level": "dnp", "source": "espn_note"}], "latest": "dnp", "none_this_week": True}
+
+    def cleared(self, name: str, practice: dict) -> dict:
+        """The fixture's status with a questionable player the official inactives cleared, as fetch_status leaves it."""
+        status = self.with_player_status(name, "LA", "questionable", practice)
+        status["players"][-1].update(status="active", was="questionable", cleared_by_inactives=True)
+        return status
+
+    def test_a_cleared_questionable_player_keeps_a_note_not_a_flag(self):
+        def kyren(result):
+            return {leg["market"]: leg for leg in result["legs"] if leg["player"] == "Kyren Williams"}
+
+        flagged = kyren(self.price(status=self.with_player_status("Kyren Williams", "LA", "questionable", self.LIMITED)))
+        self.assertTrue(flagged)
+        for leg in flagged.values():  # before the list is read: questionable, flagged, marked down
+            self.assertEqual((leg["status"], leg["tier"]), ("questionable", "B"))
+            self.assertTrue(any(flag.startswith("questionable (") for flag in leg["flags"]))
+            self.assertNotIn("active, was questionable", leg["tags"])
+        cleared = kyren(self.price(status=self.cleared("Kyren Williams", self.LIMITED)))
+        self.assertEqual(set(cleared), set(flagged))  # the same legs
+        for leg in cleared.values():
+            self.assertEqual(leg["status"], "active")
+            self.assertIn("active, was questionable", leg["tags"])
+            self.assertFalse(any(flag.startswith("questionable") for flag in leg["flags"]))
+            self.assertEqual(leg["tier"], "A" if leg["edge"] >= model.A_TIER_EDGE and not leg["flags"] else "B")
+        self.assertEqual(cleared["rush attempts"]["tier"], "A")  # the flag was the only thing marking it down
+        self.assertEqual(model._status_note({"status": "active", "cleared_by_inactives": True}), "active, was questionable")
+        for entry in ({"status": "questionable"}, {"status": "active"}, None):
+            self.assertIsNone(model._status_note(entry))
+
+    def test_a_cleared_player_who_did_not_practise_is_back_on_the_board(self):
+        dropped = self.price(status=self.with_player_status("Kyren Williams", "LA", "questionable", self.NO_PRACTICE))
+        self.assertFalse([leg for leg in dropped["legs"] if leg["player"] == "Kyren Williams"])
+        back = self.price(status=self.cleared("Kyren Williams", self.NO_PRACTICE))
+        legs = [leg for leg in back["legs"] if leg["player"] == "Kyren Williams"]
+        self.assertTrue(legs)
+        self.assertTrue(all("active, was questionable" in leg["tags"] for leg in legs))
+        self.assertFalse([gate for gate in back["gated"] if gate["player"] == "Kyren Williams"])
+
+    def test_a_cleared_starting_qb_leaves_a_note_on_his_teammates_legs(self):
+        status = copy.deepcopy(self.status)
+        status["players"].append({"player_key": self.ids["Matthew Stafford"], "gsis_id": self.ids["Matthew Stafford"], "espn_id": None,
+                                  "name": "Matthew Stafford", "team": "LA", "position": "QB", "status": "questionable",
+                                  "designation": "Questionable", "injury": "Back", "note_utc": None, "source": "test",
+                                  "practice": self.LIMITED})
+        status["teams"]["LA"]["starting_qb"].update(status="questionable", gsis_id=self.ids["Matthew Stafford"])
+        rams = lambda result: [leg for leg in result["legs"] if leg["team"] == "LA"]  # noqa: E731
+        flagged = rams(self.price(status=status))
+        self.assertTrue(flagged)
+        self.assertTrue(all(any(flag.startswith("QB Matthew Stafford questionable") for flag in leg["flags"]) for leg in flagged))
+        status["players"][-1].update(status="active", was="questionable", cleared_by_inactives=True)
+        status["teams"]["LA"]["starting_qb"].update(status="active", cleared_by_inactives=True)
+        result = self.price(status=status)
+        for leg in rams(result):
+            self.assertFalse(any(flag.startswith("QB ") for flag in leg["flags"]))
+            self.assertIn("QB Matthew Stafford active, was questionable", leg["tags"])
+        self.assertFalse([leg for leg in result["legs"] if leg["team"] == "GB" and any(tag.startswith("QB ") for tag in leg["tags"])])
+
+    def test_a_cleared_teammate_returns_instead_of_may_return(self):
+        status = copy.deepcopy(self.status)
+        next(p for p in status["players"] if p["name"] == "Josh Jacobs").update(status="active", was="questionable", cleared_by_inactives=True)
+        flags = {flag for leg in self.price(status=status)["legs"] for flag in leg["flags"] if "Josh Jacobs" in flag}
+        self.assertEqual(flags, {"role change: Josh Jacobs missed the last 1 and returns: he is not on the official inactives"})
+
     def test_questionable_with_practice_is_kept_but_marked(self):
         limited = {"seen": [{"date": "2026-11-24", "level": "limited", "source": "espn_note"}], "latest": "limited",
                    "none_this_week": False}

@@ -438,6 +438,60 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(texts, ["Inactive: qb (BBB QB) is on the official inactives list for AAA@BBB, so he is marked out.",
                                  f"Ruled out: {reason}. Legs that depend on it are off the board."])
 
+    Q_FLAG = "questionable (Finger; practice: limited Wed)"
+
+    def cleared_boards(self, gated_before: bool = False):
+        """jacobs questionable on the board before the official list (two legs, B tier for the flag, or dropped by the
+        no-practice gate) and cleared by it after."""
+        before_legs = [] if gated_before else [leg("jacobs", market="rush attempts", tier="B", status="questionable", flags=[self.Q_FLAG]),
+                                               leg("jacobs", tier="B", status="questionable", flags=[self.Q_FLAG])]
+        gated = [{"id": f"jacobs|{market}|over", "player": "jacobs", "team": "BBB", "market": market,
+                  "reason": "jacobs is questionable and has not practised this week"} for market in ("rush attempts", "rush yards")]
+        before = make_board(before_legs + [leg("other")], gated=gated if gated_before else [], when=NOW - timedelta(hours=1))
+        before["slate"] = [{"game": "AAA@BBB", "away": "AAA", "home": "BBB",
+                            "injuries": [{"player": "jacobs", "team": "BBB", "position": "RB", "status": "questionable"}]}]
+        after = make_board([{**leg("jacobs", market="rush attempts"), "tags": ["active, was questionable"]},
+                            {**leg("jacobs"), "tags": ["active, was questionable"]}, leg("other")])
+        after["slate"] = [{"game": "AAA@BBB", "away": "AAA", "home": "BBB",
+                           "injuries": [{"player": "jacobs", "team": "BBB", "position": "RB", "status": "active"}]}]
+        return before, after
+
+    def test_a_cleared_player_gets_one_active_line_and_his_tier_changes_say_why(self):
+        before, after = self.cleared_boards()
+        changes = board.diff(before, after, [], NOW)
+        self.assertEqual([item["text"] for item in changes["status_changed"]], [
+            'Active: jacobs (BBB RB) is not on the official inactives list for AAA@BBB, so he plays: the questionable flag is '
+            'replaced by the note "active, was questionable".'])  # one line, not "Status changed" once per leg
+        self.assertEqual({key: changes["status_changed"][0][key] for key in ("game", "player", "old", "new", "why")},
+                         {"game": "AAA@BBB", "player": "jacobs", "old": "questionable", "new": "active", "why": "not on the official inactives list"})
+        tiers = [item["text"] for item in changes["tier_changed"]]
+        self.assertEqual(len(tiers), 2)
+        self.assertTrue(all(f"went from B to A (flag cleared: {self.Q_FLAG})" in text for text in tiers))
+
+    def test_legs_back_after_the_no_practice_gate_say_why(self):
+        before, after = self.cleared_boards(gated_before=True)
+        changes = board.diff(before, after, [], NOW)
+        self.assertEqual({item["id"]: item["why"] for item in changes["added"]},
+                         {"jacobs|rush attempts|over": "he is not on the official inactives list, so he is active",
+                          "jacobs|rush yards|over": "he is not on the official inactives list, so he is active"})
+        self.assertTrue(changes["status_changed"][0]["text"].endswith('"active, was questionable", and 2 legs are back on the board.'))
+
+    def test_no_active_line_when_he_was_cleared_already(self):
+        before, after = self.cleared_boards()
+        before["slate"][0]["injuries"][0]["status"] = "active"
+        for old in before["legs"]:
+            old.update(status="active", flags=[], tier="A", tags=["active, was questionable"])
+        self.assertEqual(board.diff(before, after, [], NOW)["status_changed"], [])
+
+    def test_a_status_change_is_said_once_per_player(self):
+        before = make_board([leg("q", market="rush attempts"), leg("q")], when=NOW - timedelta(hours=3))
+        flag = ["questionable (Ankle; practice: limited Fri)"]
+        after = make_board([leg("q", market="rush attempts", status="questionable", tier="B", flags=flag),
+                            leg("q", status="questionable", tier="B", flags=flag)])
+        changes = board.diff(before, after, [], NOW)
+        self.assertEqual([item["text"] for item in changes["status_changed"]], ["Status changed: q was active, now questionable."])
+        self.assertTrue(all("(new flag: questionable (Ankle" in item["text"] for item in changes["tier_changed"]))
+
     def test_status_and_tier_changes_are_reported(self):
         before = make_board([leg("q")], when=NOW - timedelta(hours=3))
         after = make_board([leg("q", status="questionable", tier="B", flags=["questionable (Ankle; practice: limited Fri)"])])
@@ -547,6 +601,14 @@ class CardDetailTests(unittest.TestCase):
         self.assertEqual(game["injuries"][1], {"player": "Gone Receiver", "team": "BBB", "position": "WR", "status": "out",
                                                "designation": "Injured Reserve", "injury": None})
         json.dumps(game)  # nothing from pandas is left in it
+
+    def test_a_player_the_official_list_cleared_is_listed_last_as_active(self):
+        cleared = {"name": "Cleared Back", "team": "BBB", "position": "RB", "status": "active", "cleared_by_inactives": True,
+                   "designation": "Questionable", "injury": "Ankle"}
+        found = board.game_injuries(self.game(), {"players": STATUS["players"] + [cleared]})
+        self.assertEqual(found[-1], {"player": "Cleared Back", "team": "BBB", "position": "RB", "status": "active",
+                                     "designation": "Questionable", "injury": "Ankle"})
+        self.assertEqual([entry["player"] for entry in found if entry["status"] == "active"], ["Cleared Back"])  # plain actives stay out
 
     def test_weather_is_kept_when_the_schedule_has_it_and_a_blank_roof_is_nothing(self):
         played = {"game": "AAA@BBB", "game_id": "2026_01_AAA_BBB", "away": "AAA", "home": "BBB"}

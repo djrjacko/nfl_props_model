@@ -63,8 +63,10 @@ QB anytime touchdowns.
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
    flagged. A player on the official inactives is out, whatever the injury report said: his legs drop, his
-   teammates' role flags count him as out instead of "may return", and What Changed has a line saying so
-   (see "The official inactives" under Schedule).
+   teammates' role flags count him as out instead of "may return", and What Changed has a line saying so.
+   Once a team's official list has been read, a questionable player who is not on it is active: the
+   questionable flag gives way to the note "active, was questionable", which stays on his legs without
+   marking them down (see "The official inactives" under Schedule).
 8. **Blowout rule.** With a spread of 10 or more, the favourite's starters do not get the main yardage
    line; the board offers a lower alt line if one has an edge, and says so. TD legs are unaffected.
 9. **Game scripts.** Legs are grouped by which team being ahead helps them, and same-game tickets are built
@@ -286,6 +288,26 @@ What Changed then has one line per skill player the list newly marks out, for ex
 A player who was already out on the previous board gets no line, because nothing changed. If a list that
 was due could not be read, the board's notes say so. The game cards show these players on their own
 "Inactive (official list)" line.
+
+**Questionable players who are not on the list.** Once a team's official list has been read, its
+questionable players who are not on it will play, so each is marked active:
+
+- **His own legs:** the questionable flag is gone, so they are no longer marked down for it and can be A
+  tier again. They keep the note "active, was questionable" (a tag, like "rooting conflict"), because a
+  player coming off an injury can still be on a snap count. It shows in `board.txt`, the picks log and as a
+  "was Q" badge on the site.
+- **Legs that come back:** a questionable player whose practice this week was all "did not practice" was
+  dropped by the injury gate. Once the list clears him, his legs are back, with the same note.
+- **A cleared starting QB:** his teammates' legs swap the flag "QB ... questionable" for the note "QB ...
+  active, was questionable".
+- **A cleared teammate who missed games:** his role-change flag says he "returns" instead of "may return".
+  It is still a flag, because his return changes everyone else's share.
+- **What Changed:** one line per cleared player, for example: Active: Josh Jacobs (GB RB) is not on the
+  official inactives list for GB@LA, so he plays: the questionable flag is replaced by the note "active,
+  was questionable".
+
+Before a team's list has been read, its questionable players stay questionable exactly as before. Doubtful
+players who turn out to be active stay dropped.
 
 **No second run since inactives.** Once a board run that started inside a game's window has finished
 successfully, every later check leaves that game alone, so a kickoff time gets one good run however many

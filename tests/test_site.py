@@ -152,9 +152,12 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(self.errors, [], "the page raised an error")
 
     def open(self, tail: str = "") -> None:
+        """Load the page afresh. Going through about:blank matters: going from the page to the page#KC-BUF is only a
+        hash change, which does not reload the page or fetch the board again."""
+        self.page.goto("about:blank")
         self.page.goto(self.address + tail)
         self.page.wait_for_selector("#g-list", state="attached")  # on another tab the game list is there but hidden
-        self.page.wait_for_function("() => state.picks !== null")
+        self.page.wait_for_function("() => state.picks !== null && document.querySelector('#g-list').childElementCount > 0")
 
     def games(self) -> list[dict]:
         return self.picks["slate"]
@@ -250,6 +253,10 @@ class BrowserTests(unittest.TestCase):
         self.page.wait_for_function("id => document.getElementById(id).classList.contains('open')", arg=f"{game['away']}-{game['home']}")
         self.assertTrue(card.is_visible())
         self.assertEqual(self.rows(game).count(), len(self.legs_of(game)))
+        other = self.games()[-2]  # a link followed while the page is already open: only the address's hash changes
+        key = f"{other['away']}-{other['home']}"
+        self.page.evaluate("key => { location.hash = '#' + key; }", key)
+        self.page.wait_for_function("id => document.getElementById(id).classList.contains('open')", arg=key)
 
     def test_each_section_of_a_card_opens_in_place(self):
         if not self.games():
@@ -365,6 +372,33 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("Run the board now", rerun)
         self.assertIn("NEXT RUNS", rerun.upper())
         self.assertEqual(self.page.locator("#rerun").get_attribute("hidden"), None)
+
+    def test_a_cleared_player_shows_his_note_and_no_questionable_badge(self):
+        if not self.picks["legs"]:
+            self.skipTest("no legs on the current board")
+        doctored = json.loads(json.dumps(self.picks))  # the published board with one player cleared by the official list
+        target = doctored["legs"][0]
+        target.update(status="active", tags=target["tags"] + ["active, was questionable"],
+                      flags=[flag for flag in target["flags"] if not flag.startswith("questionable")])
+        game = next(g for g in doctored["slate"] if g["game"] == target["game"])
+        game["injuries"] = [entry for entry in game.get("injuries", []) if entry["player"] != target["player"]] + [
+            {"player": target["player"], "team": target["team"], "position": target["position"], "status": "active",
+             "designation": "Questionable", "injury": "Ankle"}]
+        self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        key = f"{game['away']}-{game['home']}"
+        self.open(f"#{key}")
+        self.page.wait_for_function("id => document.getElementById(id).classList.contains('open')", arg=key)
+        row = self.page.locator(f"#{key} .leg[data-id='{target['id']}']")
+        badges = row.locator(".l3 .bd").all_inner_texts()
+        self.assertIn("was Q", badges)
+        self.assertNotIn("Q", badges)
+        self.assertIn(f"Active, was questionable: {target['player']}", self.page.inner_text(f"#{key} .inj"))
+        self.assertNotIn(target["player"], self.page.inner_text(f"#{key} .inj").split("Active, was questionable:")[0])  # not counted as out or Q
+        row.locator(".leg-main").click()
+        self.assertIn("Active, was questionable: not on the official inactives, so he plays.",
+                      self.page.inner_text(f"#{key} .leg[data-id='{target['id']}'] .leg-more"))
+        self.tap_filter("noQ")  # "hide questionable" leaves him alone: he is active now
+        self.assertEqual(self.page.locator(f"#{key} .leg[data-id='{target['id']}']").count(), 1)
 
     def test_the_theme_follows_the_system_until_it_is_switched(self):
         dark = self.browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")

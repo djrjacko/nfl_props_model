@@ -327,14 +327,15 @@ def ticket_candidates(legs: list[dict], size: int, moneylines: list[dict] | tupl
                       require_anchor: bool = True) -> list[dict]:
     """Every ticket of `size` legs that shares a game script, uses one leg per player and sits at one book.
 
-    A leg whose calibrated and as-written probabilities disagree is never used. With `require_anchor`, a
+    A leg whose calibrated and as-written probabilities disagree is never used, and neither is one whose book
+    disagrees with the model about the player's volume (model.VOLUME_FLAG), so neither reaches a boost. With `require_anchor`, a
     ticket must hold an anchor leg (see is_anchor), so none is made of unders alone, and `moneylines` are
     offered as anchors; the anchor recorded is the likeliest of the ticket's anchor legs. Without it the
     moneylines are ignored, any same-script legs can be combined and the anchor is simply the likeliest leg.
     """
     groups: dict[str, list[dict]] = {}
     for leg in list(legs) + (list(moneylines) if require_anchor else []):
-        if leg.get("correlation_group") and leg.get("literal_agrees", True):
+        if leg.get("correlation_group") and leg.get("literal_agrees", True) and model.VOLUME_FLAG not in leg.get("flags", []):
             groups.setdefault(leg["correlation_group"], []).append(leg)
     tickets = []
     for group, members in groups.items():

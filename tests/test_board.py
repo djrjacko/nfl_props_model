@@ -133,6 +133,21 @@ class TicketTests(unittest.TestCase):
         self.assertEqual(len(board.ticket_candidates(legs, 2)), 1)
         self.assertEqual(board.ticket_candidates(legs, 3), [])
 
+    def test_a_leg_whose_book_disagrees_on_his_volume_is_never_in_a_ticket_or_a_boost(self):
+        # Quinshon Judkins' under 61.5 rush yards on 2026-11-29, after his under 16.5 rush attempts was benched
+        judkins = leg("judkins", "under", price=-113, prob=0.69, group="LV@CLE: LV ahead", team="CLE", line=61.5,
+                      tier="B", flags=["book disagrees on his volume"])
+        mates = [leg("bech", "under", price=-120, prob=0.66, group="LV@CLE: LV ahead", team="CLE", line=2.5, market="receptions"),
+                 leg("lv_back", "over", price=-110, prob=0.62, group="LV@CLE: LV ahead", team="LV", line=12.5, market="rush attempts")]
+        for rule_on in (True, False):
+            for size in (2, 3):
+                tickets = board.ticket_candidates([judkins] + mates, size, require_anchor=rule_on)
+                self.assertFalse([t for t in tickets if "judkins|rush yards|under" in t["leg_ids"]])
+        unflagged = {**judkins, "flags": []}
+        self.assertTrue([t for t in board.ticket_candidates([unflagged] + mates, 2) if "judkins|rush yards|under" in t["leg_ids"]])
+        boosts = board.allocate_boosts({size: board.ticket_candidates([judkins] + mates, size) for size in (2, 3)}, RULES)
+        self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t and "judkins|rush yards|under" in t["leg_ids"]])
+
 
 class AnchorTests(unittest.TestCase):
     def test_what_counts_as_an_anchor(self):

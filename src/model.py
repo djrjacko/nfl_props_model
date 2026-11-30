@@ -47,6 +47,14 @@ from earlier games only) showed three things, and each has a measured correction
   players who scored 13%. The share used is 0.015 + 0.20 x red-zone share + 0.60 x overall share of
   the team's carries and targets, which was accurate in every bucket.
 
+  Volume (2026-11-29). Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR
+  (0.25) of the way from the model's own toward what the books' rush attempts and receptions lines
+  stand for (market_volume()); the attempts and receptions markets keep the model's own numbers. On
+  the 2026-11-25 lines for four games a blend was closer to the real carries and catches than either
+  alone, and the props' log loss was level from 0 to 0.25 and worse above. And when a player's
+  attempts or receptions leg is benched as too large to trust, his yards legs on that side (and his
+  TD, when an over was benched) carry VOLUME_FLAG: not A tier, not in a ticket (doubt_volume()).
+
 Every leg is also priced by the rules exactly as written (its "literal" probability). When the two
 disagree about the side, the leg is flagged "calibration flips the literal lean": for an over or an
 under that means the two probabilities fall on opposite sides of 50%, and for a touchdown that the
@@ -124,6 +132,15 @@ FLIP_FLAG = "calibration flips the literal lean"  # the calibrated model and the
 # literal probability stays the unchanged comparison.
 RECALIBRATION: dict[str, tuple[float, float]] = {}
 LITERAL_RULES = False
+# Volume. Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR of the way from the model's own
+# projection toward what the books' rush attempts and receptions lines say (0 = the model's own, 1 = the market's);
+# the attempts and receptions markets themselves stay on the model's own numbers. See market_volume() and the
+# README's "Volume" section for the back-test behind the weight.
+VOLUME_ANCHOR = 0.25
+VOLUME_MARKETS = {"rush_att": "player_rush_attempts", "rec": "player_receptions"}
+YARDS_MARKETS = ("player_rush_yds", "player_reception_yds")
+# A yards or touchdown leg whose player's attempts or receptions leg was benched as too large to trust
+VOLUME_FLAG = "book disagrees on his volume"
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -168,6 +185,7 @@ def use_literal_rules() -> None:
     for stat in YARDS_CURVE:
         YARDS_CURVE[stat] = "normal"
     globals()["TD_SHARE"] = (0.0, 1.0, 0.0)
+    globals()["VOLUME_ANCHOR"] = 0.0
     RECALIBRATION.clear()
     globals()["LITERAL_RULES"] = True
 
@@ -359,6 +377,36 @@ def literal_probability(stat: str, line: float | None, mean: float) -> tuple[flo
     return normal_over_under(line, mean, base + slope * max(mean, 0.0))
 
 
+def market_mean(stat: str, line: float, fair_over: float) -> float:
+    """The average carries or catches ("rush_att" or "rec") the book's line stands for: the line is where the
+    de-vigged market is split (its median), and this is the average of the model's own count curve that gives the
+    book's de-vigged chance of the over there (a push on a whole-number line left out), so it can be blended with
+    the model's average."""
+    def over_share(mean: float) -> float:
+        over, under = count_over_under(line, mean, DISPERSION[stat])
+        return over / max(over + under, 1e-12)
+
+    low, high = 0.01, 80.0
+    for _ in range(60):
+        middle = (low + high) / 2
+        low, high = (middle, high) if over_share(middle) < fair_over else (low, middle)
+    return (low + high) / 2
+
+
+def market_volume(rows: pd.DataFrame) -> dict[str, float]:
+    """What the books' rush attempts and receptions lines say about one player: {"rush_att": .., "rec": ..}, each
+    the market_mean() of every book that posts both sides, averaged over the books. A stat with no such line is
+    left out."""
+    out = {}
+    for stat, market in VOLUME_MARKETS.items():
+        means = [market_mean(stat, offer["line"], devig_two_way(offer["over"], offer["under"])[0])
+                 for offer in _offers(rows[rows["market"] == market]).values()
+                 if offer["line"] is not None and "over" in offer and "under" in offer]
+        if means:
+            out[stat] = sum(means) / len(means)
+    return out
+
+
 def literal_agrees(stat: str, model_p: float, literal_p: float, fair_p: float) -> bool:
     """Do the calibrated model and the rules as written point the same way on this bet?
 
@@ -536,8 +584,17 @@ def _calibrate(stat: str, raw: float) -> float:
     return base + slope * raw
 
 
-def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav: float, total: float) -> dict | None:
-    """Everything the board needs for one player in one game, using only games before `kick`."""
+def _uncalibrate(stat: str, mean: float) -> float:
+    """The raw projection that _calibrate() turns into `mean`."""
+    base, slope = CALIBRATION[stat]
+    return max(0.0, (mean - base) / slope)
+
+
+def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav: float, total: float,
+                   market: dict | None = None) -> dict | None:
+    """Everything the board needs for one player in one game, using only games before `kick`. `market` is what
+    the books' attempts and receptions lines say (market_volume()); the yards and touchdown numbers are built on
+    carries and catches moved VOLUME_ANCHOR of the way toward it."""
     team_proj = project_team(t, team, kick, fav)
     history = t.player_before(gsis_id, kick)
     history = history[history["team"] == team]
@@ -575,15 +632,24 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
 
     raw_att = team_proj["runs"] * carry_share
     raw_targets = team_proj["targets"] * target_share
-    raw = {"rush_att": raw_att, "rush_yds": raw_att * ypc, "targets": raw_targets, "rec": raw_targets * catch_rate,
-           "rec_yds": raw_targets * ypt}
+    # The volume yards and touchdowns are priced on: the model's calibrated carries and catches moved VOLUME_ANCHOR
+    # of the way toward the books' lines, then taken back through the calibration to raw carries and targets.
+    market = market or {}
+    volume = {}
+    for stat, own in (("rush_att", _calibrate("rush_att", raw_att)), ("rec", _calibrate("rec", raw_targets * catch_rate))):
+        book = market.get(stat)
+        volume[stat] = {"model": own, "market": book, "used": own if book is None else own + VOLUME_ANCHOR * (book - own)}
+    att_used = raw_att if market.get("rush_att") is None else _uncalibrate("rush_att", volume["rush_att"]["used"])
+    targets_used = raw_targets if market.get("rec") is None or catch_rate <= 0 else _uncalibrate("rec", volume["rec"]["used"]) / catch_rate
+    raw = {"rush_att": raw_att, "rush_yds": att_used * ypc, "targets": raw_targets, "rec": raw_targets * catch_rate,
+           "rec_yds": targets_used * ypt}
 
     # scoring chances: red-zone share over his last five games, blended with his overall share of touches
     zone = history.tail(len(RED_ZONE_WEIGHTS))
     wz = _weights(len(zone), RED_ZONE_WEIGHTS)
     rz_share = float((wz * zone["rz_x"]).sum() / max((wz * zone["team_rz_x"]).sum(), 1e-9))
     rz_share_plain = float((wz * zone["rz_n"]).sum() / max((wz * zone["team_rz_n"]).sum(), 1e-9))
-    touch_share = float((raw_att + raw_targets) / max(team_proj["runs"] + team_proj["targets"], 1e-9))
+    touch_share = float((att_used + targets_used) / max(team_proj["runs"] + team_proj["targets"], 1e-9))
     floor, on_red_zone, on_touches = TD_SHARE
     td_share = floor + on_red_zone * rz_share + on_touches * touch_share
     team_tds = implied_team_tds(total / 2 + fav / 2)
@@ -611,7 +677,7 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
         "own_ypc": float(own_ypc), "opp_ypc": float(opp_ypc), "ypc": float(ypc),
         "own_ypt": float(own_ypt), "opp_ypt": float(opp_ypt), "ypt": float(ypt), "catch_rate": float(catch_rate),
         "rz_share": rz_share, "rz_share_plain": rz_share_plain, "touch_share": touch_share, "td_share": td_share,
-        "team_tds": team_tds, "raw": raw, "literal": literal, "cv2": cv2, "typical": typical,
+        "team_tds": team_tds, "raw": raw, "literal": literal, "cv2": cv2, "typical": typical, "volume": volume,
         "rush_att": means["rush_att"], "rush_yds": means["rush_yds"], "rec": means["rec"], "rec_yds": means["rec_yds"],
         "td": td_share * team_tds,
     }
@@ -714,6 +780,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     games = _slate_games(t, lines)
     pool = t.players[(t.players["last_season"] == t.season) & ~t.players["status"].isin(NOT_ON_TEAM)]
     legs, skips, gated, notes, projections, priced = [], [], [], [], [], []
+    benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 
     for game in games:
@@ -740,7 +807,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
             who = match.iloc[0]
             team = who["latest_team"]
             opponent = teams[0] if team == teams[1] else teams[1]
-            proj = project_player(t, who["gsis_id"], team, opponent, game["kick"], game["fav"][team], game["total"])
+            proj = project_player(t, who["gsis_id"], team, opponent, game["kick"], game["fav"][team], game["total"],
+                                  market=market_volume(rows[rows["player"] == name]))
             if proj is None:
                 notes.append(f"{game['game']}: {name} has no games with {team} this season, so he is not priced")
                 continue
@@ -923,6 +991,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     skips.append({**_brief(leg), "kind": "not trusted", "reason": (
                         f"Model edge of {edge:.0%} is too large to trust; the book probably knows something the model does not."
                         + (f" {'; '.join(flags)}." if flags else ""))})
+                    if market in VOLUME_MARKETS.values():
+                        benched.setdefault((game["game"], gsis_id), set()).add(side)
                     continue
                 if kind == "yards" and game["blowout"] and is_favorite and starter:
                     why = (f"Blowout rule: {team} are favoured by {abs(game['home_spread']):g}, so starters may sit late and "
@@ -951,6 +1021,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                                        "edge": round(worst[4] - worst[5], 4)}
                         skips.append({**_brief(popular_leg), "kind": "popular", "reason": _skip_reason(stat, popular_leg, shown)})
 
+    doubt_volume(legs, benched)
     legs.sort(key=lambda leg: (leg["tier"], -leg["edge"]))
     order = {"popular": 0, "injury": 1, "blowout": 2, "not trusted": 3}
     skips.sort(key=lambda s: (order[s["kind"]], s["edge"] if s["kind"] != "not trusted" else -s["edge"]))
@@ -967,6 +1038,21 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         "legs": legs, "skips": skips, "gated": gated, "notes": sorted(set(notes)), "projections": projections,
         "priced": priced,  # every prop the model put a number on, leg or not: board.py uses it to explain changes
     }
+
+
+def doubt_volume(legs: list[dict], benched: dict[tuple[str, str], set[str]]) -> None:
+    """A player's yards and touchdown legs rest on the same carries and catches as his attempts and receptions legs.
+    When one of those was benched as too large to trust (`benched`: (game, player id) -> the sides benched), the book
+    disagrees with the model about his volume. Every yards leg of his on a benched side, alt lines included, gets
+    VOLUME_FLAG and loses A tier, and board.py keeps it out of tickets and boosts. An anytime TD gets it only when
+    an over was benched: the model had more volume than the book, so the doubt cuts against the touchdown."""
+    for leg in legs:
+        sides = benched.get((leg["game"], leg["player_id"]))
+        if not sides or VOLUME_FLAG in leg["flags"]:
+            continue
+        if (leg["market_key"] in YARDS_MARKETS and leg["side"] in sides) or (leg["market_key"] == "player_anytime_td" and "over" in sides):
+            leg["flags"].append(VOLUME_FLAG)
+            leg["tier"] = "B"
 
 
 def _brief(leg: dict) -> dict:
@@ -1035,12 +1121,14 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
         f" Their run rate was {tp['base_run_rate']:.0%} over five games as {usual} on average; as {abs(fav):g}-point "
         f"{role} it is set at {tp['run_rate']:.0%}.")
     n = p["games_used"]
+    carries = p["volume"]["rush_att"]
     if stat == "rush_att":
         return (f"Projects {p['rush_att']:.1f} carries against {line:g}: {team} run about {tp['runs']:.0f} times and he has "
                 f"taken {p['carry_share']:.0%} of them over his last {n} games.{script}")
     if stat == "rush_yds":
-        return (f"A typical game is about {p['typical']['rush_yds']:.0f} yards against {line:g}: {p['rush_att']:.1f} carries "
-                f"at {p['ypc']:.1f} a carry (his {p['own_ypc']:.1f} blended with the {p['opp_ypc']:.1f} {p['opponent']} allow).{script}")
+        return (f"A typical game is about {p['typical']['rush_yds']:.0f} yards against {line:g}: {carries['used']:.1f} carries "
+                f"at {p['ypc']:.1f} a carry (his {p['own_ypc']:.1f} blended with the {p['opp_ypc']:.1f} {p['opponent']} allow)."
+                f"{_volume_note(p, ('rush_att',))}{script}")
     if stat == "rec":
         return (f"Projects {p['rec']:.1f} catches against {line:g}: {p['target_share']:.0%} of about {tp['targets']:.0f} team "
                 f"targets ({p['season_target_share']:.0%} this season, {p['recent_target_share']:.0%} over his last {n}), at a "
@@ -1049,9 +1137,21 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
         return (f"A typical game is about {p['typical']['rec_yds']:.0f} yards against {line:g}: {p['target_share']:.0%} of about "
                 f"{tp['targets']:.0f} team targets ({p['season_target_share']:.0%} this season, {p['recent_target_share']:.0%} over "
                 f"his last {n}) at {p['ypt']:.1f} a target (his {p['own_ypt']:.1f} blended with the {p['opp_ypt']:.1f} "
-                f"{p['opponent']} allow).{script}")
+                f"{p['opponent']} allow).{_volume_note(p, ('rec',))}{script}")
     return (f"Model gives {1 - math.exp(-p['td']):.0%} to score: {p['rz_share']:.0%} of {team}'s red-zone chances and "
-            f"{p['touch_share']:.0%} of their touches, with {team} priced for {p['team_tds']:.1f} touchdowns.")
+            f"{p['touch_share']:.0%} of their touches, with {team} priced for {p['team_tds']:.1f} touchdowns."
+            f"{_volume_note(p, ('rush_att', 'rec'))}")
+
+
+def _volume_note(p: dict, stats: tuple[str, ...]) -> str:
+    """A sentence on how far the books' attempts and receptions lines moved the volume a leg is priced on."""
+    unit = {"rush_att": "carries", "rec": "catches"}
+    moved = [(stat, p["volume"][stat]) for stat in stats
+             if p["volume"][stat]["market"] is not None and abs(p["volume"][stat]["used"] - p["volume"][stat]["model"]) >= 0.05]
+    if not moved:
+        return ""
+    parts = [f"{v['model']:.1f} {unit[stat]} to {v['used']:.1f} (the book's line says {v['market']:.1f})" for stat, v in moved]
+    return f" Volume moved {VOLUME_ANCHOR:.0%} of the way to the market: " + "; ".join(parts) + "."
 
 
 # ------------------------------------------------------------------ backtest

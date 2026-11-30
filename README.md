@@ -131,6 +131,47 @@ section 3), and so was a log normal, which did worse than either:
 - The gamma is too generous to overs at rushing lines far below the projection (77.6% said, 72.6%
   happened, at a line half the projection). That is where the blowout rule's alt lines sit.
 
+### Volume: the books' attempts and receptions lines
+
+A player's rush yards, receiving yards and anytime TD rest on the same carries and catches as his rush
+attempts and receptions props. Two rules keep them consistent:
+
+- **A benched volume leg casts doubt on the rest.** When a player's attempts or receptions leg is benched
+  as too large to trust, every yards leg of his on the same side, alt lines included, loses A tier. It
+  also gets the flag "book disagrees on his volume" and is kept out of same-game parlays and boosts. An
+  anytime TD gets the flag only when the benched side was an over. Then the model had more volume than
+  the book, so the doubt cuts against the touchdown. On 2026-11-29 this would have caught Quinshon
+  Judkins, Derrick Henry and Ashton Jeanty: each had a rush yards under in A tier, priced on the same
+  carries as his benched attempts under.
+- **The books' lines anchor the volume.** The model turns each book's attempts or receptions price,
+  with the vig removed, into the average carries or catches it stands for on the model's own count
+  curve. It then averages the books; only DraftKings posts rush attempts. Yards and touchdowns are
+  priced on the model's carries and catches moved `VOLUME_ANCHOR` (0.25) of the way toward that average,
+  and each leg's reasoning says how far. The attempts and receptions markets keep the model's own
+  numbers, so a disagreement with the book still shows there. The rules as written never use the
+  anchor.
+
+The weight was back-tested on the only complete set of lines kept: the pull of 2026-11-25 for four
+Thanksgiving games (54 players with a receptions line, 14 with a rush attempts line), against what
+happened.
+
+| Weight | Carries, mean error | Catches, mean error | Log loss, 154 yards and TD props |
+|---|---|---|---|
+| 0 (model only) | 5.11 | 1.50 | 0.5616 |
+| 0.25 | 4.96 | 1.48 | 0.5621 |
+| 0.5 | 4.97 | 1.47 | 0.5642 |
+| 1 (book only) | 5.28 | 1.49 | 0.5719 |
+
+A blend was closer to the real carries and catches than either source alone. The props' log loss was
+level from 0 to 0.25 and worse above, and every difference there was inside its 95% interval. 0.25 is
+where both measures agree, but four games cannot fix a weight. The raw odds are not kept between runs,
+so this back-test can only be repeated if the attempts and receptions lines are logged; they are not
+yet.
+
+Re-priced on the same lines, the final boards of Sunday 2026-11-29 lose 4 of their 20 A tier yards and TD
+legs to B: Henry, Judkins and Jeanty to the benched-volume rule, and Isaiah Likely's receiving yards under
+to the anchor alone. No leg rises to A, and three B tier receiving yards unders fall below the 5% edge.
+
 ### What is still unverified
 
 - The blowout rule has only run in a unit test with a made-up alt line.

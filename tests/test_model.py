@@ -19,6 +19,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pandas as pd
 
@@ -535,7 +536,9 @@ class CachedGameTests(unittest.TestCase):
                               & (self.props["side"] == "Over")].iloc[0]
         alts = [{**template.to_dict(), "market": "player_rush_yds_alternate", "book": "draftkings", "line": line, "price": price}
                 for line, price in ((44.5, -110), (34.5, -150), (24.5, -260))]
-        result = self.price(lines=lines, props=pd.concat([self.props, pd.DataFrame(alts)], ignore_index=True))
+        # the alt prices were chosen against the model's own volume; the volume anchor has tests of its own
+        with mock.patch.object(model, "VOLUME_ANCHOR", 0.0):
+            result = self.price(lines=lines, props=pd.concat([self.props, pd.DataFrame(alts)], ignore_index=True))
         self.assertTrue(result["games"][0]["blowout"])
         self.assertEqual(result["games"][0]["favorite"], "LA")
 
@@ -568,6 +571,110 @@ class CachedGameTests(unittest.TestCase):
         self.assertEqual(skipped[0]["kind"], "blowout")
         self.assertIn("Blowout rule: LA are favoured by 10.5", skipped[0]["reason"])
         self.assertIn("No alt line with a 5% edge was priced", skipped[0]["reason"])
+
+    # ---- volume: the books' attempts and receptions lines
+
+    def kyren(self, market: dict | None) -> dict:
+        return model.project_player(self.tables, self.ids["Kyren Williams"], "LA", "GB", self.kick, 2.5, 44.0, market=market)
+
+    def test_the_books_attempts_and_receptions_lines_become_an_average(self):
+        rows = self.props[self.props["player"] == "Kyren Williams"]
+        found = model.market_volume(rows)
+        # DraftKings alone posts rush attempts: over 12.5 at -132, under at +104
+        fair_over = model.devig_two_way(-132, 104)[0]
+        self.assertAlmostEqual(found["rush_att"], model.market_mean("rush_att", 12.5, fair_over))
+        over, under = model.count_over_under(12.5, found["rush_att"], model.DISPERSION["rush_att"])
+        self.assertAlmostEqual(over / (over + under), fair_over, places=6)
+        # both books post receptions: the two averages are averaged
+        each = [model.market_mean("rec", offer["line"], model.devig_two_way(offer["over"], offer["under"])[0])
+                for offer in model._offers(rows[rows["market"] == "player_receptions"]).values()]
+        self.assertEqual(len(each), 2)
+        self.assertAlmostEqual(found["rec"], sum(each) / 2)
+        self.assertEqual(model.market_volume(rows[rows["market"] == "player_rush_yds"]), {})
+
+    def test_yards_and_touchdowns_are_priced_on_volume_moved_toward_the_book(self):
+        market = {"rush_att": 15.0, "rec": 2.0}
+        own = self.kyren(None)
+        with mock.patch.object(model, "VOLUME_ANCHOR", 0.25):
+            moved = self.kyren(market)
+            why = model._reasoning("rush_yds", "under", 55.5, moved, {"fav": {"LA": 2.5}})
+        carries = moved["volume"]["rush_att"]
+        self.assertAlmostEqual(carries["model"], own["rush_att"])
+        self.assertAlmostEqual(carries["used"], own["rush_att"] + 0.25 * (15.0 - own["rush_att"]))
+        self.assertAlmostEqual(moved["rush_att"], own["rush_att"])  # the attempts market keeps the model's own number
+        self.assertAlmostEqual(moved["rec"], own["rec"])
+        self.assertAlmostEqual(moved["rush_yds"], model._calibrate("rush_yds", model._uncalibrate("rush_att", carries["used"]) * own["ypc"]))
+        catches = moved["volume"]["rec"]
+        self.assertAlmostEqual(moved["rec_yds"], model._calibrate(
+            "rec_yds", model._uncalibrate("rec", catches["used"]) / own["catch_rate"] * own["ypt"]))
+        self.assertEqual(moved["literal"], own["literal"])  # the rules as written never see the book
+        self.assertNotAlmostEqual(moved["td"], own["td"])
+        with mock.patch.object(model, "VOLUME_ANCHOR", 0.0):
+            self.assertAlmostEqual(self.kyren(market)["rush_yds"], own["rush_yds"])
+        self.assertIn(f"{carries['used']:.1f} carries at", why)  # the yards reasoning names the carries it was priced on
+        self.assertIn(f"Volume moved 25% of the way to the market: {carries['model']:.1f} carries to {carries['used']:.1f} "
+                      "(the book's line says 15.0).", why)
+
+    def test_a_judkins_like_back_end_to_end(self):
+        """The Judkins case on the cached game: Kyren Williams' rush attempts line far above his projection, so the
+        under is benched as too large to trust, and a rush yards under the model would rate A tier."""
+        props = self.props.copy()
+        kyren = props["player"] == "Kyren Williams"
+        props.loc[kyren & (props["market"] == "player_rush_attempts"), ["line", "price"]] = [18.5, -110]
+        props.loc[kyren & (props["market"] == "player_rush_yds"), ["line", "price"]] = [64.5, -110]
+        result = self.price(props=props)
+        benched = [s for s in result["skips"] if s["player"] == "Kyren Williams" and s["market"] == "rush attempts"]
+        self.assertEqual([(s["side"], s["kind"]) for s in benched], [("under", "not trusted")])
+        yards = next(l for l in result["legs"] if l["player"] == "Kyren Williams" and l["market"] == "rush yards")
+        self.assertEqual((yards["side"], yards["tier"], yards["flags"]), ("under", "B", ["book disagrees on his volume"]))
+        self.assertGreaterEqual(yards["edge"], model.A_TIER_EDGE)  # A tier but for the doubt
+        td = next(l for l in result["legs"] if l["player"] == "Kyren Williams" and l["market"] == "anytime TD")
+        self.assertNotIn("book disagrees on his volume", td["flags"])  # less volume than the book: no doubt against a TD
+
+
+# Quinshon Judkins on the 5:01 PM board of Sunday 2026-11-29 (LV@CLE). The model had him at 12.4 carries. His under
+# 16.5 rush attempts (DK -131, 53.5% without the vig) and his over 1.5 receptions were benched as too large to trust,
+# yet his under 61.5 rush yards, built on the same 12.4 carries, was A tier.
+JUDKINS = "00-0040784"
+JUDKINS_YARDS = {"id": f"{JUDKINS}|player_rush_yds|under", "game": "LV@CLE", "player": "Quinshon Judkins", "player_id": JUDKINS,
+                 "team": "CLE", "market": "rush yards", "market_key": "player_rush_yds", "side": "under", "line": 61.5, "book": "FD",
+                 "price": -113, "model_prob": 0.6907, "implied_prob": 0.5, "edge": 0.1907, "tier": "A", "flags": []}
+
+
+class VolumeTests(unittest.TestCase):
+    def legs(self) -> tuple[dict, dict, dict]:
+        yards = copy.deepcopy(JUDKINS_YARDS)
+        td = {**copy.deepcopy(JUDKINS_YARDS), "id": f"{JUDKINS}|player_anytime_td|yes", "market": "anytime TD",
+              "market_key": "player_anytime_td", "side": "yes", "line": None, "tier": "B"}
+        catches = {**copy.deepcopy(JUDKINS_YARDS), "id": f"{JUDKINS}|player_reception_yds|over", "market": "receiving yards",
+                   "market_key": "player_reception_yds", "side": "over", "line": 9.5}
+        return yards, td, catches
+
+    def test_judkins_rush_yards_under_loses_a_tier_when_his_attempts_under_is_benched(self):
+        yards, td, catches = self.legs()
+        model.doubt_volume([yards, td, catches], {("LV@CLE", JUDKINS): {"under"}})
+        self.assertEqual((yards["tier"], yards["flags"]), ("B", ["book disagrees on his volume"]))
+        self.assertEqual((td["tier"], td["flags"]), ("B", []))  # the model had less volume than the book: no doubt against a TD
+        self.assertEqual((catches["tier"], catches["flags"]), ("A", []))  # a yards leg on the other side is left alone
+        model.doubt_volume([yards], {("LV@CLE", JUDKINS): {"under"}})
+        self.assertEqual(yards["flags"], ["book disagrees on his volume"])  # flagged once
+
+    def test_his_benched_receptions_over_flags_his_touchdown_and_every_yards_over(self):
+        yards, td, catches = self.legs()
+        model.doubt_volume([yards, td, catches], {("LV@CLE", JUDKINS): {"under", "over"}})
+        self.assertEqual(td["flags"], ["book disagrees on his volume"])  # the model had more catches than the book
+        self.assertEqual((catches["tier"], catches["flags"]), ("B", ["book disagrees on his volume"]))
+        someone_else = {**copy.deepcopy(JUDKINS_YARDS), "player_id": "00-0000001"}
+        model.doubt_volume([someone_else], {("LV@CLE", JUDKINS): {"under", "over"}})
+        self.assertEqual((someone_else["tier"], someone_else["flags"]), ("A", []))
+
+    def test_his_attempts_line_stands_for_more_carries_than_the_model_had(self):
+        market = model.market_mean("rush_att", 16.5, 1 - 0.5351)
+        over, under = model.count_over_under(16.5, market, model.DISPERSION["rush_att"])
+        self.assertAlmostEqual(over / (over + under), 1 - 0.5351, places=6)
+        self.assertTrue(16.0 < market < 17.5)  # a right-skewed count: its average sits above the line
+        used = 12.42 + model.VOLUME_ANCHOR * (market - 12.42)
+        self.assertTrue(12.42 < used < market)
 
 
 if __name__ == "__main__":

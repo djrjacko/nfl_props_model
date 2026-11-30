@@ -48,10 +48,10 @@ from earlier games only) showed three things, and each has a measured correction
   the team's carries and targets, which was accurate in every bucket.
 
   Volume (2026-11-29). Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR
-  (0.25) of the way from the model's own toward what the books' rush attempts and receptions lines
-  stand for (market_volume()); the attempts and receptions markets keep the model's own numbers. On
-  the 2026-11-25 lines for four games a blend was closer to the real carries and catches than either
-  alone, and the props' log loss was level from 0 to 0.25 and worse above. And when a player's
+  (0.5) of the way from the model's own toward what the books' rush attempts and receptions lines
+  stand for (market_volume()); the attempts and receptions markets keep the model's own numbers.
+  src/backtest_volume.py chose the weight on 32 games' closing lines (2026-11-30): 0.5 beat 0.25
+  clearly on carries and rush yards and was worse on nothing beyond noise. And when a player's
   attempts or receptions leg is benched as too large to trust, his yards legs on that side (and his
   TD, when an over was benched) carry VOLUME_FLAG: not A tier, not in a ticket (doubt_volume()).
 
@@ -136,7 +136,7 @@ LITERAL_RULES = False
 # projection toward what the books' rush attempts and receptions lines say (0 = the model's own, 1 = the market's);
 # the attempts and receptions markets themselves stay on the model's own numbers. See market_volume() and the
 # README's "Volume" section for the back-test behind the weight.
-VOLUME_ANCHOR = 0.25
+VOLUME_ANCHOR = 0.5
 VOLUME_MARKETS = {"rush_att": "player_rush_attempts", "rec": "player_receptions"}
 YARDS_MARKETS = ("player_rush_yds", "player_reception_yds")
 # A yards or touchdown leg whose player's attempts or receptions leg was benched as too large to trust
@@ -780,6 +780,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     games = _slate_games(t, lines)
     pool = t.players[(t.players["last_season"] == t.season) & ~t.players["status"].isin(NOT_ON_TEAM)]
     legs, skips, gated, notes, projections, priced = [], [], [], [], [], []
+    volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for logs/volume_log.csv
     benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 
@@ -807,8 +808,9 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
             who = match.iloc[0]
             team = who["latest_team"]
             opponent = teams[0] if team == teams[1] else teams[1]
+            mine = rows[rows["player"] == name]
             proj = project_player(t, who["gsis_id"], team, opponent, game["kick"], game["fav"][team], game["total"],
-                                  market=market_volume(rows[rows["player"] == name]))
+                                  market=market_volume(mine))
             if proj is None:
                 notes.append(f"{game['game']}: {name} has no games with {team} this season, so he is not priced")
                 continue
@@ -818,6 +820,12 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
             proj["drop"], proj["status_flag"] = _availability(entry)
             proj["status_note"] = _status_note(entry)
             players[who["gsis_id"]] = proj
+            for market in VOLUME_MARKETS.values():
+                for book, offer in _offers(mine[mine["market"] == market]).items():
+                    volume_lines.append({"game_id": game["game_id"], "game": game["game"], "kickoff_utc": game["kickoff_utc"],
+                                         "player": proj["name"], "player_id": who["gsis_id"], "team": team,
+                                         "position": proj["position"], "market_key": market, "book": BOOK_NAME.get(book, book),
+                                         "line": offer["line"], "over": offer.get("over"), "under": offer.get("under")})
         # quarterback touchdown props are not priced, so they do not take one of the "popular" places either
         quarterbacks = {p["book_name"] for p in players.values() if p["position"] == "QB"}
         popular_td_rows = td_rows[~td_rows["player"].isin(quarterbacks)]
@@ -1037,6 +1045,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         "games": [{k: v for k, v in g.items() if k != "kick"} for g in games],
         "legs": legs, "skips": skips, "gated": gated, "notes": sorted(set(notes)), "projections": projections,
         "priced": priced,  # every prop the model put a number on, leg or not: board.py uses it to explain changes
+        "volume_lines": volume_lines,
     }
 
 

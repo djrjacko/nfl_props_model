@@ -67,6 +67,11 @@ SKIP_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "
                    "market_key", "side", "line", "book", "price", "model_prob", "implied_prob", "edge", "kind", "reason", "projection"]
 SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home", "kickoff_utc", "home_spread", "total", "favorite",
                     "recalibration"]
+# Every priced player's rush attempts and receptions lines, for back-testing model.VOLUME_ANCHOR. A row is written
+# when a line is new or has moved, so the line in force at any run is the latest row for it at or before that run.
+VOLUME_LOG = ROOT / "logs" / "volume_log.csv"
+VOLUME_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
+                     "market_key", "book", "line", "over", "under"]
 LEG_FIELDS = ["id", "game", "game_id", "kickoff_utc", "player", "player_id", "position", "team", "opponent", "market",
               "market_key", "side", "line", "book", "price", "books", "projection", "model_prob", "implied_prob", "edge",
               "literal_prob", "literal_agrees", "tier", "flags", "tags", "rooting_conflict", "status", "correlation_group",
@@ -786,6 +791,33 @@ def slate_rows(board: dict) -> list[dict]:
             for game in board["slate"]]
 
 
+def volume_rows(board: dict, lines: list[dict]) -> list[dict]:
+    """This run's attempts and receptions lines (model.price_slate's "volume_lines"), stamped with the run."""
+    def price(value):
+        return None if value is None or pd.isna(value) else int(value)
+    return [{"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], **line,
+             "over": price(line["over"]), "under": price(line["under"])} for line in lines]
+
+
+def append_volume_log(path, rows: list[dict]) -> int:
+    """Add the lines that are new or have moved since the last row for the same game, player, market and book.
+    Returns the rows written."""
+    def text(value) -> str:  # how the CSV writer spells a value, so a line read back compares equal
+        return "" if value is None else str(value)
+    key_fields, value_fields = ("game_id", "player_id", "market_key", "book"), ("line", "over", "under")
+    last: dict[tuple, tuple] = {}
+    if path.exists():
+        for row in pd.read_csv(path, dtype=str, keep_default_na=False).to_dict("records"):
+            last[tuple(row[k] for k in key_fields)] = tuple(row[k] for k in value_fields)
+    fresh = []
+    for row in rows:
+        key, value = tuple(text(row[k]) for k in key_fields), tuple(text(row[k]) for k in value_fields)
+        if last.get(key) != value:
+            fresh.append(row)
+            last[key] = value
+    return append_rows(path, VOLUME_LOG_FIELDS, fresh)
+
+
 def append_rows(path, fields: list[str], rows: list[dict]) -> int:
     """Add rows to a CSV log, writing the header when the file is new."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -823,9 +855,12 @@ def main() -> int:
     logged = append_log(board)
     append_rows(SKIPS_LOG, SKIP_LOG_FIELDS, skip_rows(board))
     append_rows(SLATE_LOG, SLATE_LOG_FIELDS, slate_rows(board))
+    lines = volume_rows(board, result.get("volume_lines", []))
+    moved = append_volume_log(VOLUME_LOG, lines)
     print(text)
     print(f"wrote {PICKS_FILE.relative_to(ROOT)}, {TEXT_FILE.relative_to(ROOT)}, {CHANGES_FILE.relative_to(ROOT)}; "
-          f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}")
+          f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}; {len(lines)} attempts and receptions lines seen, "
+          f"{moved} new or moved, added to {VOLUME_LOG.relative_to(ROOT)}")
     return 0
 
 

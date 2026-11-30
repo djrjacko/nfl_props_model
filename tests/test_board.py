@@ -712,6 +712,40 @@ class OfficialInactivesTests(unittest.TestCase):
         self.assertEqual(board.inactives_notes(status, self.SLATE), [])  # used lists need no note
 
 
+class VolumeLogTests(unittest.TestCase):
+    """logs/volume_log.csv: every run's rush attempts and receptions lines, written when new or moved."""
+
+    LINES = [
+        {"game_id": "2026_12_LV_CLE", "game": "LV@CLE", "kickoff_utc": "2026-11-30T01:20+00:00", "player": "Quinshon Judkins",
+         "player_id": "00-0040784", "team": "CLE", "position": "RB", "market_key": "player_rush_attempts", "book": "DK",
+         "line": 16.5, "over": 102.0, "under": -131.0},
+        {"game_id": "2026_12_LV_CLE", "game": "LV@CLE", "kickoff_utc": "2026-11-30T01:20+00:00", "player": "Quinshon Judkins",
+         "player_id": "00-0040784", "team": "CLE", "position": "RB", "market_key": "player_receptions", "book": "DK",
+         "line": 1.5, "over": 128.0, "under": -160.0},
+        {"game_id": "2026_12_LV_CLE", "game": "LV@CLE", "kickoff_utc": "2026-11-30T01:20+00:00", "player": "Quinshon Judkins",
+         "player_id": "00-0040784", "team": "CLE", "position": "RB", "market_key": "player_receptions", "book": "FD",
+         "line": 1.5, "over": 120.0, "under": None},
+    ]
+    RUN = {"generated_utc": "2026-11-29T22:37:04+00:00", "generated_arizona": "Sun Nov 29 3:37 PM MST"}
+    LATER = {"generated_utc": "2026-11-30T00:01:02+00:00", "generated_arizona": "Sun Nov 29 5:01 PM MST"}
+
+    def test_each_run_writes_only_the_lines_that_are_new_or_have_moved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "volume_log.csv"
+            self.assertEqual(board.append_volume_log(path, board.volume_rows(self.RUN, self.LINES)), 3)
+            self.assertEqual(board.append_volume_log(path, board.volume_rows(self.LATER, self.LINES)), 0)  # nothing moved
+            moved = [dict(line) for line in self.LINES]
+            moved[0]["under"] = -140.0
+            self.assertEqual(board.append_volume_log(path, board.volume_rows(self.LATER, moved)), 1)
+            rows = pd.read_csv(path, dtype=str, keep_default_na=False)
+            self.assertEqual(list(rows.columns), board.VOLUME_LOG_FIELDS)
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(rows.iloc[-1][["run_arizona", "market_key", "line", "over", "under"]].tolist(),
+                             ["Sun Nov 29 5:01 PM MST", "player_rush_attempts", "16.5", "102", "-140"])
+            self.assertEqual(rows.iloc[2]["under"], "")  # a side the book did not post stays empty
+            self.assertEqual(board.append_volume_log(path, board.volume_rows(self.LATER, moved)), 0)  # read back, it compares equal
+
+
 class MissedRunNoteTests(unittest.TestCase):
     """The pregame check writes a notice when a run after inactives was given up on. Boards built after that
     game has kicked off repeat it in their notes for twelve hours."""

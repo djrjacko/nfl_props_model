@@ -615,14 +615,25 @@ class CachedGameTests(unittest.TestCase):
         self.assertIn(f"Volume moved 25% of the way to the market: {carries['model']:.1f} carries to {carries['used']:.1f} "
                       "(the book's line says 15.0).", why)
 
+    def test_every_priced_players_attempts_and_receptions_lines_are_kept_for_the_log(self):
+        kyren = [line for line in self.result["volume_lines"] if line["player"] == "Kyren Williams"]
+        self.assertEqual(sorted((line["market_key"], line["book"]) for line in kyren),
+                         [("player_receptions", "DK"), ("player_receptions", "FD"), ("player_rush_attempts", "DK")])
+        attempts = next(line for line in kyren if line["market_key"] == "player_rush_attempts")
+        self.assertEqual({k: attempts[k] for k in ("player_id", "team", "position", "line", "over", "under", "game")},
+                         {"player_id": self.ids["Kyren Williams"], "team": "LA", "position": "RB", "line": 12.5,
+                          "over": -132.0, "under": 104.0, "game": "GB@LA"})
+        self.assertEqual({line["market_key"] for line in self.result["volume_lines"]}, set(model.VOLUME_MARKETS.values()))
+
     def test_a_judkins_like_back_end_to_end(self):
         """The Judkins case on the cached game: Kyren Williams' rush attempts line far above his projection, so the
         under is benched as too large to trust, and a rush yards under the model would rate A tier."""
         props = self.props.copy()
         kyren = props["player"] == "Kyren Williams"
         props.loc[kyren & (props["market"] == "player_rush_attempts"), ["line", "price"]] = [18.5, -110]
-        props.loc[kyren & (props["market"] == "player_rush_yds"), ["line", "price"]] = [64.5, -110]
-        result = self.price(props=props)
+        props.loc[kyren & (props["market"] == "player_rush_yds"), ["line", "price"]] = [72.5, -110]
+        with mock.patch.object(model, "VOLUME_ANCHOR", 0.5):  # the line was chosen for this weight
+            result = self.price(props=props)
         benched = [s for s in result["skips"] if s["player"] == "Kyren Williams" and s["market"] == "rush attempts"]
         self.assertEqual([(s["side"], s["kind"]) for s in benched], [("under", "not trusted")])
         yards = next(l for l in result["legs"] if l["player"] == "Kyren Williams" and l["market"] == "rush yards")

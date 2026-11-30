@@ -35,6 +35,8 @@ Outputs:
 - `logs/slate_log.csv` one row per game per run, with the spread and total that run saw and any refit it
   priced with; it tells the grader which run was the last before each kickoff, even one that listed no leg
 - `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
+- `logs/volume_log.csv` every priced player's rush attempts and receptions lines, a row each time a line
+  is new or moves, for back-testing the volume anchor (see Volume)
 - `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
@@ -146,31 +148,60 @@ attempts and receptions props. Two rules keep them consistent:
 - **The books' lines anchor the volume.** The model turns each book's attempts or receptions price,
   with the vig removed, into the average carries or catches it stands for on the model's own count
   curve. It then averages the books; only DraftKings posts rush attempts. Yards and touchdowns are
-  priced on the model's carries and catches moved `VOLUME_ANCHOR` (0.25) of the way toward that average,
+  priced on the model's carries and catches moved `VOLUME_ANCHOR` (0.5) of the way toward that average,
   and each leg's reasoning says how far. The attempts and receptions markets keep the model's own
   numbers, so a disagreement with the book still shows there. The rules as written never use the
   anchor.
 
-The weight was back-tested on the only complete set of lines kept: the pull of 2026-11-25 for four
-Thanksgiving games (54 players with a receptions line, 14 with a rush attempts line), against what
-happened.
+**The lines are kept.** Every board run writes each priced player's rush attempts and receptions lines
+to `logs/volume_log.csv`, one row whenever a line is new or moves. So the line in force at any run is the
+latest row for it at or before that run, and the last row before kickoff is the closing line. On top of
+that, `src/backfill_volume.py` bought The Odds API's historical lines for the two markets, from the
+snapshot 10 minutes before kickoff, for every game of weeks 10 to 12 not already cached. That was 38
+games for 764 credits on 2026-11-30, and the raw responses stay in `data/odds/history/`, uncommitted
+like the rest of the odds cache.
 
-| Weight | Carries, mean error | Catches, mean error | Log loss, 154 yards and TD props |
-|---|---|---|---|
-| 0 (model only) | 5.11 | 1.50 | 0.5616 |
-| 0.25 | 4.96 | 1.48 | 0.5621 |
-| 0.5 | 4.97 | 1.47 | 0.5642 |
-| 1 (book only) | 5.28 | 1.49 | 0.5719 |
+```
+python src/backfill_volume.py --weeks 10 11 12          # dry run: the games, what is cached, the most it can cost
+python src/backfill_volume.py --weeks 13 --buy          # buy what is not cached, never more than --max-credits
+python src/backtest_volume.py                           # the weight back-test on everything kept
+```
 
-A blend was closer to the real carries and catches than either source alone. The props' log loss was
-level from 0 to 0.25 and worse above, and every difference there was inside its 95% interval. 0.25 is
-where both measures agree, but four games cannot fix a weight. The raw odds are not kept between runs,
-so this back-test can only be repeated if the attempts and receptions lines are logged; they are not
-yet.
+**The weight.** `src/backtest_volume.py` projects every player who had an attempts or receptions line from
+his games before kickoff, with the volume moved 0, 25, 50, 75 and 100% toward the line, and scores the
+projections against what happened. Its rule was fixed before the numbers were seen. Another weight
+replaces the current one only if it beats it on both carries and catches, clearly on at least one, and
+is clearly worse on nothing. "Clearly" means a 95% interval, from resampling whole games, that is clear of
+zero. When several weights qualify, the nearest one wins. Run on 2026-11-30 over 32 games, the 27 of
+weeks 10 and 11, Friday's DEN@PIT and the four Thanksgiving games in the live cache (n is the number
+scored at each weight):
 
-Re-priced on the same lines, the final boards of Sunday 2026-11-29 lose 4 of their 20 A tier yards and TD
-legs to B: Henry, Judkins and Jeanty to the benched-volume rule, and Isaiah Likely's receiving yards under
-to the anchor alone. No leg rises to A, and three B tier receiving yards unders fall below the 5% edge.
+| Weight | Carries, mean error (n=84) | Catches, mean error (n=267) | Rush yards, mean error (n=84) | Receiving yards, mean error (n=225) | TD log loss (n=375) | Props log loss, book lines (n=158) |
+|---|---|---|---|---|---|---|
+| 0 (model only) | 4.615 | 1.778 | 28.53 | 25.93 | 0.5036 | 0.5578 |
+| 0.25 (before) | 4.389 | 1.749 | 27.72 | 25.61 | 0.5012 | 0.5589 |
+| 0.5 (now) | 4.228 | 1.729 | 27.03 | 25.44 | 0.4994 | 0.5616 |
+| 0.75 | 4.081 | 1.715 | 26.51 | 25.49 | 0.4979 | 0.5655 |
+| 1 (book only) | 3.982 | 1.720 | 26.05 | 25.64 | 0.4969 | 0.5704 |
+
+The last column is the four Thanksgiving games only, the one place the book's yards and TD lines were
+kept. Against 0.25, the move to 0.5 was clearly better on carries (−0.16, interval −0.31 to −0.02) and on
+rush yards (−0.69 yards). It was better on catches, receiving yards and touchdowns with intervals that
+cross zero, and its props log loss was worse by 0.0035, also inside its interval. So the weight went from
+0.25 to 0.5.
+
+0.75 also passed against 0.25, and it passes against 0.5 too, but only because of carries. Catches, yards
+and touchdowns are level within noise from 0.5 to 0.75, and the props measure against the book's own
+lines keeps getting worse as the weight rises. The weight stays at 0.5, the smallest step that is
+clearly better. The ten Sunday games of week 12 are bought, but they wait for nflverse's snap counts,
+which separate a player who played and caught nothing from one who did not play. Scored from stat lines
+alone (`--include-unsnapped`, 42 games), they give the same answer.
+
+Re-priced on the same lines at 0.5, the final boards of Sunday 2026-11-29 change 5 of their 20 A tier
+yards and TD legs. Judkins, Jeanty, Jordan Mason and Isaiah Likely drop to B, and Derrick Henry's rush
+yards under falls off the board (he ran for 83 yards). Henry, Judkins and Jeanty also carry the
+benched-volume flag. One B tier leg rises to A (Xavier Hutchinson's anytime TD), and eight B tier unders
+fall below the 5% edge.
 
 ### What is still unverified
 

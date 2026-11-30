@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-11-30T13:37:46+00:00",
- "generated_arizona": "Mon Nov 30 6:37 AM MST",
+ "generated_utc": "2026-11-30T22:37:41+00:00",
+ "generated_arizona": "Mon Nov 30 3:37 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "TB": {
      "DK": {
-      "price": -189,
-      "fair": 0.6288
+      "price": -185,
+      "fair": 0.6243
      },
      "FD": {
-      "price": -178,
-      "fair": 0.6155
+      "price": -176,
+      "fair": 0.6126
      }
     },
     "CAR": {
      "DK": {
-      "price": 159,
-      "fair": 0.3712
+      "price": 156,
+      "fair": 0.3757
      },
      "FD": {
-      "price": 150,
-      "fair": 0.3845
+      "price": 148,
+      "fair": 0.3874
      }
     }
    },
@@ -35,15 +35,15 @@
    "away": "CAR",
    "home": "TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
-   "home_spread": -3.25,
+   "home_spread": -3.5,
    "total": 43.5,
    "fav": {
-    "TB": 3.25,
-    "CAR": -3.25
+    "TB": 3.5,
+    "CAR": -3.5
    },
    "implied_points": {
-    "TB": 23.375,
-    "CAR": 20.125
+    "TB": 23.5,
+    "CAR": 20.0
    },
    "blowout": false,
    "favorite": "TB",
@@ -99,12 +99,12 @@
   }
  ],
  "summary": {
-  "legs": 11,
-  "overs": 3,
-  "unders": 5,
+  "legs": 17,
+  "overs": 4,
+  "unders": 10,
   "tds": 3,
-  "under_share": 0.455,
-  "line": "11 legs: 3 overs, 5 unders, 3 TDs",
+  "under_share": 0.588,
+  "line": "17 legs: 4 overs, 10 unders, 3 TDs",
   "warning": null
  },
  "legs": [
@@ -127,8 +127,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -136.0,
-     "under": 107.0
+     "over": -130.0,
+     "under": 102.0
     },
     "FD": {
      "line": 2.5,
@@ -136,11 +136,11 @@
      "under": 106.0
     }
    },
-   "projection": 2.13,
-   "model_prob": 0.6481,
+   "projection": 2.12,
+   "model_prob": 0.6489,
    "implied_prob": 0.4542,
-   "edge": 0.1939,
-   "literal_prob": 0.6292,
+   "edge": 0.1947,
+   "literal_prob": 0.6303,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -149,45 +149,50 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.1 catches against 2.5: 16% of about 22 team targets (16% this season, 16% over his last 3), at a 63% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
+   "reasoning": "Projects 2.1 catches against 2.5: 16% of about 22 team targets (16% this season, 16% over his last 3), at a 63% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
   },
   {
-   "id": "00-0036555|player_rush_attempts|over",
+   "id": "00-0040129|player_receptions|under",
    "game": "CAR@TB",
    "game_id": "2026_12_CAR_TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Chuba Hubbard",
-   "player_id": "00-0036555",
-   "position": "RB",
-   "team": "CAR",
-   "opponent": "TB",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 16.5,
-   "book": "DK",
-   "price": -103,
+   "player": "Emeka Egbuka",
+   "player_id": "00-0040129",
+   "position": "WR",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "FD",
+   "price": -118,
    "books": {
     "DK": {
-     "line": 16.5,
-     "over": -103.0,
-     "under": -124.0
+     "line": 3.5,
+     "over": -110.0,
+     "under": -116.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": -112.0,
+     "under": -118.0
     }
    },
-   "projection": 20.01,
-   "model_prob": 0.6647,
-   "implied_prob": 0.4782,
-   "edge": 0.1864,
-   "literal_prob": 0.893,
+   "projection": 2.77,
+   "model_prob": 0.694,
+   "implied_prob": 0.5061,
+   "edge": 0.1879,
+   "literal_prob": 0.6913,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "CAR@TB: CAR ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 20.0 carries against 16.5: CAR run about 28 times and he has taken 80% of them over his last 3 games."
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.8 catches against 3.5: 23% of about 22 team targets (24% this season, 22% over his last 3), at a 58% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
   },
   {
    "id": "00-0033921|player_receptions|under",
@@ -204,12 +209,12 @@
    "side": "under",
    "line": 2.5,
    "book": "DK",
-   "price": 105,
+   "price": 103,
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -134.0,
-     "under": 105.0
+     "over": -132.0,
+     "under": 103.0
     },
     "FD": {
      "line": 2.5,
@@ -217,11 +222,11 @@
      "under": -108.0
     }
    },
-   "projection": 2.17,
-   "model_prob": 0.6386,
-   "implied_prob": 0.46,
-   "edge": 0.1786,
-   "literal_prob": 0.7713,
+   "projection": 2.16,
+   "model_prob": 0.6394,
+   "implied_prob": 0.464,
+   "edge": 0.1753,
+   "literal_prob": 0.7721,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -230,48 +235,45 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.2 catches against 2.5: 14% of about 22 team targets (16% this season, 10% over his last 3), at a 72% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
+   "reasoning": "Projects 2.2 catches against 2.5: 14% of about 22 team targets (16% this season, 10% over his last 3), at a 72% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
   },
   {
-   "id": "00-0039361|player_anytime_td|yes",
+   "id": "00-0036555|player_rush_attempts|over",
    "game": "CAR@TB",
    "game_id": "2026_12_CAR_TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Bucky Irving",
-   "player_id": "00-0039361",
+   "player": "Chuba Hubbard",
+   "player_id": "00-0036555",
    "position": "RB",
-   "team": "TB",
-   "opponent": "CAR",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
+   "team": "CAR",
+   "opponent": "TB",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 16.5,
    "book": "DK",
-   "price": -135,
+   "price": -123,
    "books": {
     "DK": {
-     "line": null,
-     "yes": -135.0
-    },
-    "FD": {
-     "line": null,
-     "yes": -140.0
+     "line": 16.5,
+     "over": -123.0,
+     "under": -104.0
     }
    },
-   "projection": 0.94,
-   "model_prob": 0.6099,
-   "implied_prob": 0.4694,
-   "edge": 0.1405,
-   "literal_prob": 0.7252,
+   "projection": 19.98,
+   "model_prob": 0.663,
+   "implied_prob": 0.5197,
+   "edge": 0.1433,
+   "literal_prob": 0.8916,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "Model gives 61% to score: 42% of TB's red-zone chances (his own 49% over 55 red-zone plays, pulled toward the 30% an RB1 usually gets) and 43% of their touches, with TB priced for 2.6 touchdowns. Volume moved 50% of the way to the market: 20.4 carries to 20.0 (the book's line says 19.6); 2.1 catches to 2.7 (the book's line says 3.2)."
+   "correlation_group": "CAR@TB: CAR ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 20.0 carries against 16.5: CAR run about 28 times and he has taken 80% of them over his last 3 games."
   },
   {
    "id": "00-0036555|player_receptions|under",
@@ -288,12 +290,12 @@
    "side": "under",
    "line": 2.5,
    "book": "DK",
-   "price": 117,
+   "price": 121,
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -149.0,
-     "under": 117.0
+     "over": -154.0,
+     "under": 121.0
     },
     "FD": {
      "line": 2.5,
@@ -301,11 +303,11 @@
      "under": 106.0
     }
    },
-   "projection": 2.47,
-   "model_prob": 0.5669,
-   "implied_prob": 0.4351,
-   "edge": 0.1318,
-   "literal_prob": 0.6384,
+   "projection": 2.48,
+   "model_prob": 0.5662,
+   "implied_prob": 0.4274,
+   "edge": 0.1389,
+   "literal_prob": 0.6376,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -331,24 +333,24 @@
    "side": "under",
    "line": 3.5,
    "book": "DK",
-   "price": -104,
+   "price": 106,
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -123.0,
-     "under": -104.0
+     "over": -136.0,
+     "under": 106.0
     },
     "FD": {
      "line": 3.5,
-     "over": -114.0,
-     "under": -114.0
+     "over": -138.0,
+     "under": 104.0
     }
    },
    "projection": 3.38,
-   "model_prob": 0.5743,
-   "implied_prob": 0.4803,
-   "edge": 0.094,
-   "literal_prob": 0.5366,
+   "model_prob": 0.5735,
+   "implied_prob": 0.4572,
+   "edge": 0.1163,
+   "literal_prob": 0.5356,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -373,25 +375,25 @@
    "market_key": "player_rush_yds",
    "side": "over",
    "line": 65.5,
-   "book": "DK",
-   "price": -111,
+   "book": "FD",
+   "price": -113,
    "books": {
     "DK": {
-     "line": 65.5,
-     "over": -111.0,
-     "under": -113.0
+     "line": 66.5,
+     "over": -114.0,
+     "under": -110.0
     },
     "FD": {
-     "line": 66.5,
+     "line": 65.5,
      "over": -113.0,
      "under": -113.0
     }
    },
-   "projection": 72.24,
-   "model_prob": 0.5856,
-   "implied_prob": 0.4979,
-   "edge": 0.0877,
-   "literal_prob": 0.7428,
+   "projection": 73.59,
+   "model_prob": 0.6018,
+   "implied_prob": 0.5,
+   "edge": 0.1018,
+   "literal_prob": 0.7416,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -400,7 +402,349 @@
    "status": "active",
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 72 yards against 65.5: 18.4 carries at 4.1 a carry (his 4.4 blended with the 3.7 TB allow). Volume moved 50% of the way to the market: 20.0 carries to 18.4 (the book's line says 16.8)."
+   "reasoning": "A typical game is about 74 yards against 65.5: 18.7 carries at 4.1 a carry (his 4.4 blended with the 3.7 TB allow). Volume moved 50% of the way to the market: 20.0 carries to 18.7 (the book's line says 17.5)."
+  },
+  {
+   "id": "00-0040129|player_reception_yds|under",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Emeka Egbuka",
+   "player_id": "00-0040129",
+   "position": "WR",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 40.5,
+   "book": "DK",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 40.5,
+     "over": -111.0,
+     "under": -113.0
+    },
+    "FD": {
+     "line": 37.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 33.04,
+   "model_prob": 0.5974,
+   "implied_prob": 0.5021,
+   "edge": 0.0953,
+   "literal_prob": 0.6183,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "books differ: DK 40.5, FD 37.5"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 33 yards against 40.5: 23% of about 22 team targets (24% this season, 22% over his last 3) at 6.6 a target (his 5.9 blended with the 7.6 CAR allow). Volume moved 50% of the way to the market: 2.8 catches to 3.3 (the book's line says 3.7). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
+  },
+  {
+   "id": "00-0036919|player_anytime_td|yes",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Kenny Gainwell",
+   "player_id": "00-0036919",
+   "position": "RB",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 310,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 310.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 310.0
+    }
+   },
+   "projection": 0.36,
+   "model_prob": 0.3056,
+   "implied_prob": 0.2121,
+   "edge": 0.0934,
+   "literal_prob": 0.2105,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "Model gives 31% to score: 9% of TB's red-zone chances and 18% of their touches, with TB priced for 2.6 touchdowns. Volume moved 50% of the way to the market: 9.5 carries to 7.8 (the book's line says 6.1); 1.9 catches to 2.2 (the book's line says 2.5)."
+  },
+  {
+   "id": "00-0040124|player_receptions|under",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Tetairoa McMillan",
+   "player_id": "00-0040124",
+   "position": "WR",
+   "team": "CAR",
+   "opponent": "TB",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 4.5,
+   "book": "DK",
+   "price": 114,
+   "books": {
+    "DK": {
+     "line": 4.5,
+     "over": -146.0,
+     "under": 114.0
+    },
+    "FD": {
+     "line": 4.5,
+     "over": -144.0,
+     "under": 108.0
+    }
+   },
+   "projection": 4.57,
+   "model_prob": 0.5329,
+   "implied_prob": 0.4405,
+   "edge": 0.0924,
+   "literal_prob": 0.4258,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: CAR ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 4.6 catches against 4.5: 25% of about 32 team targets (25% this season, 25% over his last 3), at a 63% catch rate."
+  },
+  {
+   "id": "00-0039361|player_anytime_td|yes",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Bucky Irving",
+   "player_id": "00-0039361",
+   "position": "RB",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": -150,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": -160.0
+    },
+    "FD": {
+     "line": null,
+     "yes": -150.0
+    }
+   },
+   "projection": 0.94,
+   "model_prob": 0.6099,
+   "implied_prob": 0.5303,
+   "edge": 0.0796,
+   "literal_prob": 0.7281,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "Model gives 61% to score: 42% of TB's red-zone chances (his own 49% over 55 red-zone plays, pulled toward the 30% an RB1 usually gets) and 43% of their touches, with TB priced for 2.6 touchdowns. Volume moved 50% of the way to the market: 20.4 carries to 19.8 (the book's line says 19.1); 2.1 catches to 2.6 (the book's line says 3.1)."
+  },
+  {
+   "id": "00-0039361|player_rush_attempts|over",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Bucky Irving",
+   "player_id": "00-0039361",
+   "position": "RB",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 18.5,
+   "book": "DK",
+   "price": -112,
+   "books": {
+    "DK": {
+     "line": 18.5,
+     "over": -112.0,
+     "under": -114.0
+    }
+   },
+   "projection": 20.39,
+   "model_prob": 0.5704,
+   "implied_prob": 0.4979,
+   "edge": 0.0725,
+   "literal_prob": 0.8107,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 20.4 carries against 18.5: TB run about 37 times and he has taken 61% of them over his last 3 games. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
+  },
+  {
+   "id": "00-0038129|player_reception_yds|under",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Cade Otton",
+   "player_id": "00-0038129",
+   "position": "TE",
+   "team": "TB",
+   "opponent": "CAR",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 25.5,
+   "book": "DK",
+   "price": -109,
+   "books": {
+    "DK": {
+     "line": 25.5,
+     "over": -115.0,
+     "under": -109.0
+    },
+    "FD": {
+     "line": 25.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 21.95,
+   "model_prob": 0.5565,
+   "implied_prob": 0.4937,
+   "edge": 0.0628,
+   "literal_prob": 0.5814,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 22 yards against 25.5: 16% of about 22 team targets (16% this season, 16% over his last 3) at 6.1 a target (his 6.1 blended with the 6.0 CAR allow). Volume moved 50% of the way to the market: 2.1 catches to 2.5 (the book's line says 3.0). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
+  },
+  {
+   "id": "00-0039491|player_reception_yds|under",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Jalen Coker",
+   "player_id": "00-0039491",
+   "position": "WR",
+   "team": "CAR",
+   "opponent": "TB",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 46.5,
+   "book": "DK",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 46.5,
+     "over": -111.0,
+     "under": -113.0
+    },
+    "FD": {
+     "line": 45.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 41.39,
+   "model_prob": 0.5594,
+   "implied_prob": 0.5021,
+   "edge": 0.0573,
+   "literal_prob": 0.5222,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: CAR ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 41 yards against 46.5: 19% of about 32 team targets (20% this season, 18% over his last 3) at 7.6 a target (his 7.6 blended with the 7.6 TB allow). Volume moved 50% of the way to the market: 3.4 catches to 3.7 (the book's line says 4.0)."
+  },
+  {
+   "id": "00-0037005|player_receptions|under",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Tommy Tremble",
+   "player_id": "00-0037005",
+   "position": "TE",
+   "team": "CAR",
+   "opponent": "TB",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": -138,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": 108.0,
+     "under": -138.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": 126.0,
+     "under": -168.0
+    }
+   },
+   "projection": 2.32,
+   "model_prob": 0.6027,
+   "implied_prob": 0.5467,
+   "edge": 0.056,
+   "literal_prob": 0.5748,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: CAR ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.3 catches against 2.5: 10% of about 32 team targets (11% this season, 10% over his last 3), at a 72% catch rate."
   },
   {
    "id": "00-0036555|player_anytime_td|yes",
@@ -425,111 +769,23 @@
     },
     "FD": {
      "line": null,
-     "yes": -105.0
+     "yes": 100.0
     }
    },
    "projection": 0.67,
-   "model_prob": 0.4891,
-   "implied_prob": 0.4086,
-   "edge": 0.0805,
-   "literal_prob": 0.5845,
+   "model_prob": 0.4896,
+   "implied_prob": 0.4349,
+   "edge": 0.0547,
+   "literal_prob": 0.5805,
    "literal_agrees": true,
-   "tier": "A",
+   "tier": "B",
    "flags": [],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "rb_td",
-   "reasoning": "Model gives 49% to score: 38% of CAR's red-zone chances (his own 43% over 49 red-zone plays, pulled toward the 30% an RB1 usually gets) and 40% of their touches, with CAR priced for 2.0 touchdowns. Volume moved 50% of the way to the market: 20.0 carries to 18.4 (the book's line says 16.8); 2.5 catches to 2.8 (the book's line says 3.0)."
-  },
-  {
-   "id": "00-0036919|player_anytime_td|yes",
-   "game": "CAR@TB",
-   "game_id": "2026_12_CAR_TB",
-   "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Kenny Gainwell",
-   "player_id": "00-0036919",
-   "position": "RB",
-   "team": "TB",
-   "opponent": "CAR",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 300,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 295.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 300.0
-    }
-   },
-   "projection": 0.37,
-   "model_prob": 0.3063,
-   "implied_prob": 0.2042,
-   "edge": 0.1021,
-   "literal_prob": 0.2089,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "Model gives 31% to score: 9% of TB's red-zone chances and 18% of their touches, with TB priced for 2.6 touchdowns. Volume moved 50% of the way to the market: 9.5 carries to 7.9 (the book's line says 6.3); 1.9 catches to 2.2 (the book's line says 2.6)."
-  },
-  {
-   "id": "00-0040129|player_reception_yds|under",
-   "game": "CAR@TB",
-   "game_id": "2026_12_CAR_TB",
-   "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Emeka Egbuka",
-   "player_id": "00-0040129",
-   "position": "WR",
-   "team": "TB",
-   "opponent": "CAR",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 39.5,
-   "book": "DK",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 39.5,
-     "over": -111.0,
-     "under": -113.0
-    },
-    "FD": {
-     "line": 38.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 33.49,
-   "model_prob": 0.5782,
-   "implied_prob": 0.5021,
-   "edge": 0.0761,
-   "literal_prob": 0.6036,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 33 yards against 39.5: 23% of about 22 team targets (24% this season, 22% over his last 3) at 6.6 a target (his 5.9 blended with the 7.6 CAR allow). Volume moved 50% of the way to the market: 2.8 catches to 3.3 (the book's line says 3.8). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
+   "reasoning": "Model gives 49% to score: 38% of CAR's red-zone chances (his own 43% over 49 red-zone plays, pulled toward the 30% an RB1 usually gets) and 40% of their touches, with CAR priced for 2.0 touchdowns. Volume moved 50% of the way to the market: 20.0 carries to 18.7 (the book's line says 17.5); 2.5 catches to 2.8 (the book's line says 3.1)."
   },
   {
    "id": "00-0039361|player_rush_yds|over",
@@ -544,26 +800,26 @@
    "market": "rush yards",
    "market_key": "player_rush_yds",
    "side": "over",
-   "line": 81.5,
+   "line": 82.5,
    "book": "FD",
    "price": -113,
    "books": {
     "DK": {
-     "line": 82.5,
-     "over": -114.0,
-     "under": -110.0
+     "line": 83.5,
+     "over": -112.0,
+     "under": -112.0
     },
     "FD": {
-     "line": 81.5,
+     "line": 82.5,
      "over": -113.0,
      "under": -113.0
     }
    },
-   "projection": 88.78,
-   "model_prob": 0.5693,
+   "projection": 87.74,
+   "model_prob": 0.55,
    "implied_prob": 0.5,
-   "edge": 0.0693,
-   "literal_prob": 0.7274,
+   "edge": 0.05,
+   "literal_prob": 0.7205,
    "literal_agrees": true,
    "tier": "B",
    "flags": [],
@@ -572,63 +828,27 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 89 yards against 81.5: 20.0 carries at 4.7 a carry (his 4.7 blended with the 4.7 CAR allow). Volume moved 50% of the way to the market: 20.4 carries to 20.0 (the book's line says 19.6). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
+   "reasoning": "A typical game is about 88 yards against 82.5: 19.8 carries at 4.7 a carry (his 4.7 blended with the 4.7 CAR allow). Volume moved 50% of the way to the market: 20.4 carries to 19.8 (the book's line says 19.1). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.5-point favourites it is set at 59%."
   }
  ],
  "skips": [
   {
-   "id": "00-0040129|player_anytime_td|yes",
+   "id": "00-0040124|player_anytime_td|yes",
    "game": "CAR@TB",
-   "player": "Emeka Egbuka",
-   "team": "TB",
+   "player": "Tetairoa McMillan",
+   "team": "CAR",
    "position": "WR",
    "market": "anytime TD",
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": 165,
-   "projection": 0.28,
-   "model_prob": 0.2459,
-   "implied_prob": 0.3082,
-   "edge": -0.0623,
+   "price": 185,
+   "projection": 0.26,
+   "model_prob": 0.2309,
+   "implied_prob": 0.3101,
+   "edge": -0.0792,
    "kind": "popular",
-   "reason": "Model gives 25% to score, the price implies 31% after vig."
-  },
-  {
-   "id": "00-0039491|player_reception_yds|under",
-   "game": "CAR@TB",
-   "player": "Jalen Coker",
-   "team": "CAR",
-   "position": "WR",
-   "market": "receiving yards",
-   "side": "over",
-   "line": 44.5,
-   "book": "FD",
-   "price": -113,
-   "projection": 40.34,
-   "model_prob": 0.4509,
-   "implied_prob": 0.5,
-   "edge": -0.0491,
-   "kind": "popular",
-   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 40.3 against a line of 44.5."
-  },
-  {
-   "id": "00-0040124|player_receptions|under",
-   "game": "CAR@TB",
-   "player": "Tetairoa McMillan",
-   "team": "CAR",
-   "position": "WR",
-   "market": "receptions",
-   "side": "over",
-   "line": 4.5,
-   "book": "DK",
-   "price": -117,
-   "projection": 4.57,
-   "model_prob": 0.4661,
-   "implied_prob": 0.5083,
-   "edge": -0.0422,
-   "kind": "popular",
-   "reason": "Model gives the over 47%, the price implies 51% after vig: a typical game is about 4.6 against a line of 4.5."
+   "reason": "Model gives 23% to score, the price implies 31% after vig."
   },
   {
    "id": "00-0036919|player_rush_attempts|over",
@@ -640,31 +860,13 @@
    "side": "over",
    "line": 5.5,
    "book": "DK",
-   "price": -123,
-   "projection": 9.48,
-   "model_prob": 0.7854,
-   "implied_prob": 0.5197,
-   "edge": 0.2657,
+   "price": -112,
+   "projection": 9.49,
+   "model_prob": 0.786,
+   "implied_prob": 0.4979,
+   "edge": 0.2881,
    "kind": "not trusted",
-   "reason": "Model edge of 27% is too large to trust; the book probably knows something the model does not."
-  },
-  {
-   "id": "00-0040129|player_receptions|under",
-   "game": "CAR@TB",
-   "player": "Emeka Egbuka",
-   "team": "TB",
-   "position": "WR",
-   "market": "receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "FD",
-   "price": -108,
-   "projection": 2.77,
-   "model_prob": 0.6931,
-   "implied_prob": 0.4858,
-   "edge": 0.2073,
-   "kind": "not trusted",
-   "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not."
+   "reason": "Model edge of 29% is too large to trust; the book probably knows something the model does not."
   }
  ],
  "gated": [],
@@ -681,9 +883,9 @@
       "player": "Chuba Hubbard",
       "team": "CAR",
       "bet": "over 16.5 rush attempts",
-      "price": -103,
-      "model_prob": 0.6647,
-      "edge": 0.1864,
+      "price": -123,
+      "model_prob": 0.663,
+      "edge": 0.1433,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -694,9 +896,9 @@
       "player": "Jalen Coker",
       "team": "CAR",
       "bet": "under 3.5 receptions",
-      "price": -104,
-      "model_prob": 0.5743,
-      "edge": 0.094,
+      "price": 106,
+      "model_prob": 0.5735,
+      "edge": 0.1163,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -709,11 +911,11 @@
     ],
     "anchor": "00-0036555|player_rush_attempts|over",
     "anchor_player": "Chuba Hubbard",
-    "decimal": 3.866,
-    "price": 287,
-    "model_prob": 0.3817,
-    "implied_prob": 0.2297,
-    "value": 0.4758,
+    "decimal": 3.735,
+    "price": 273,
+    "model_prob": 0.3802,
+    "implied_prob": 0.2376,
+    "value": 0.4201,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -721,29 +923,29 @@
     "size": 2,
     "group": "CAR@TB: TB ahead",
     "game": "CAR@TB",
-    "book": "FD",
+    "book": "DK",
     "legs": [
      {
       "id": "00-0038129|player_receptions|under",
       "player": "Cade Otton",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 106,
-      "model_prob": 0.6481,
-      "edge": 0.1939,
+      "price": 102,
+      "model_prob": 0.6489,
+      "edge": 0.182,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_rush_yds|over",
+      "id": "00-0039361|player_rush_attempts|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "over 81.5 rush yards",
-      "price": -113,
-      "model_prob": 0.5693,
-      "edge": 0.0693,
+      "bet": "over 18.5 rush attempts",
+      "price": -112,
+      "model_prob": 0.5704,
+      "edge": 0.0725,
       "tier": "B",
       "flagged": false,
       "anchor": true,
@@ -752,15 +954,15 @@
     ],
     "leg_ids": [
      "00-0038129|player_receptions|under",
-     "00-0039361|player_rush_yds|over"
+     "00-0039361|player_rush_attempts|over"
     ],
-    "anchor": "00-0039361|player_rush_yds|over",
+    "anchor": "00-0039361|player_rush_attempts|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 3.883,
-    "price": 288,
-    "model_prob": 0.369,
-    "implied_prob": 0.2271,
-    "value": 0.4327,
+    "decimal": 3.824,
+    "price": 282,
+    "model_prob": 0.3701,
+    "implied_prob": 0.2325,
+    "value": 0.4152,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -771,43 +973,43 @@
     "book": "DK",
     "legs": [
      {
-      "id": "00-0038129|player_receptions|under",
-      "player": "Cade Otton",
+      "id": "00-0033921|player_receptions|under",
+      "player": "Chris Godwin Jr.",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 107,
-      "model_prob": 0.6481,
-      "edge": 0.1921,
+      "price": 103,
+      "model_prob": 0.6394,
+      "edge": 0.1753,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_anytime_td|yes",
+      "id": "00-0039361|player_rush_attempts|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "anytime TD",
-      "price": -135,
-      "model_prob": 0.6099,
-      "edge": 0.1405,
-      "tier": "A",
+      "bet": "over 18.5 rush attempts",
+      "price": -112,
+      "model_prob": 0.5704,
+      "edge": 0.0725,
+      "tier": "B",
       "flagged": false,
       "anchor": true,
       "moneyline": false
      }
     ],
     "leg_ids": [
-     "00-0038129|player_receptions|under",
-     "00-0039361|player_anytime_td|yes"
+     "00-0033921|player_receptions|under",
+     "00-0039361|player_rush_attempts|over"
     ],
-    "anchor": "00-0039361|player_anytime_td|yes",
+    "anchor": "00-0039361|player_rush_attempts|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 3.603,
-    "price": 260,
-    "model_prob": 0.3953,
-    "implied_prob": 0.214,
-    "value": 0.4243,
+    "decimal": 3.843,
+    "price": 284,
+    "model_prob": 0.3647,
+    "implied_prob": 0.231,
+    "value": 0.4014,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -815,46 +1017,46 @@
     "size": 2,
     "group": "CAR@TB: CAR ahead",
     "game": "CAR@TB",
-    "book": "DK",
+    "book": "FD",
     "legs": [
      {
-      "id": "00-0036555|player_rush_attempts|over",
+      "id": "00-0039491|player_receptions|under",
+      "player": "Jalen Coker",
+      "team": "CAR",
+      "bet": "under 3.5 receptions",
+      "price": 104,
+      "model_prob": 0.5735,
+      "edge": 0.1154,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0036555|player_rush_yds|over",
       "player": "Chuba Hubbard",
       "team": "CAR",
-      "bet": "over 16.5 rush attempts",
-      "price": -103,
-      "model_prob": 0.6647,
-      "edge": 0.1864,
+      "bet": "over 65.5 rush yards",
+      "price": -113,
+      "model_prob": 0.6018,
+      "edge": 0.1018,
       "tier": "A",
       "flagged": false,
       "anchor": true,
       "moneyline": false
-     },
-     {
-      "id": "CAR@TB|moneyline|CAR",
-      "player": "CAR",
-      "team": "CAR",
-      "bet": "moneyline",
-      "price": 159,
-      "model_prob": 0.3712,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": false,
-      "moneyline": true
      }
     ],
     "leg_ids": [
-     "00-0036555|player_rush_attempts|over",
-     "CAR@TB|moneyline|CAR"
+     "00-0036555|player_rush_yds|over",
+     "00-0039491|player_receptions|under"
     ],
-    "anchor": "00-0036555|player_rush_attempts|over",
+    "anchor": "00-0036555|player_rush_yds|over",
     "anchor_player": "Chuba Hubbard",
-    "decimal": 5.105,
-    "price": 410,
-    "model_prob": 0.2467,
-    "implied_prob": 0.1775,
-    "value": 0.2595,
+    "decimal": 3.845,
+    "price": 285,
+    "model_prob": 0.3451,
+    "implied_prob": 0.2291,
+    "value": 0.3271,
     "rooting_conflict": false,
     "flagged_legs": 0
    }
@@ -871,9 +1073,9 @@
       "player": "Cade Otton",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 107,
-      "model_prob": 0.6481,
-      "edge": 0.1921,
+      "price": 102,
+      "model_prob": 0.6489,
+      "edge": 0.182,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -884,23 +1086,23 @@
       "player": "Chris Godwin Jr.",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 105,
-      "model_prob": 0.6386,
-      "edge": 0.1786,
+      "price": 103,
+      "model_prob": 0.6394,
+      "edge": 0.1753,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_anytime_td|yes",
+      "id": "00-0039361|player_rush_attempts|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "anytime TD",
-      "price": -135,
-      "model_prob": 0.6099,
-      "edge": 0.1405,
-      "tier": "A",
+      "bet": "over 18.5 rush attempts",
+      "price": -112,
+      "model_prob": 0.5704,
+      "edge": 0.0725,
+      "tier": "B",
       "flagged": false,
       "anchor": true,
       "moneyline": false
@@ -909,15 +1111,15 @@
     "leg_ids": [
      "00-0033921|player_receptions|under",
      "00-0038129|player_receptions|under",
-     "00-0039361|player_anytime_td|yes"
+     "00-0039361|player_rush_attempts|over"
     ],
-    "anchor": "00-0039361|player_anytime_td|yes",
+    "anchor": "00-0039361|player_rush_attempts|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 7.387,
-    "price": 639,
-    "model_prob": 0.2524,
-    "implied_prob": 0.0985,
-    "value": 0.8646,
+    "decimal": 7.762,
+    "price": 676,
+    "model_prob": 0.2367,
+    "implied_prob": 0.1079,
+    "value": 0.8369,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -932,35 +1134,35 @@
       "player": "Cade Otton",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 107,
-      "model_prob": 0.6481,
-      "edge": 0.1921,
+      "price": 102,
+      "model_prob": 0.6489,
+      "edge": 0.182,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0033921|player_receptions|under",
-      "player": "Chris Godwin Jr.",
+      "id": "00-0040129|player_receptions|under",
+      "player": "Emeka Egbuka",
       "team": "TB",
-      "bet": "under 2.5 receptions",
-      "price": 105,
-      "model_prob": 0.6386,
-      "edge": 0.1786,
+      "bet": "under 3.5 receptions",
+      "price": -116,
+      "model_prob": 0.694,
+      "edge": 0.1878,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_rush_yds|over",
+      "id": "00-0039361|player_rush_attempts|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "over 82.5 rush yards",
-      "price": -114,
-      "model_prob": 0.5596,
-      "edge": 0.0554,
+      "bet": "over 18.5 rush attempts",
+      "price": -112,
+      "model_prob": 0.5704,
+      "edge": 0.0725,
       "tier": "B",
       "flagged": false,
       "anchor": true,
@@ -968,17 +1170,17 @@
      }
     ],
     "leg_ids": [
-     "00-0033921|player_receptions|under",
      "00-0038129|player_receptions|under",
-     "00-0039361|player_rush_yds|over"
+     "00-0039361|player_rush_attempts|over",
+     "00-0040129|player_receptions|under"
     ],
-    "anchor": "00-0039361|player_rush_yds|over",
+    "anchor": "00-0039361|player_rush_attempts|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 7.966,
-    "price": 697,
-    "model_prob": 0.2316,
-    "implied_prob": 0.1058,
-    "value": 0.8449,
+    "decimal": 7.12,
+    "price": 612,
+    "model_prob": 0.2569,
+    "implied_prob": 0.1177,
+    "value": 0.8289,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -993,9 +1195,9 @@
       "player": "Chuba Hubbard",
       "team": "CAR",
       "bet": "over 16.5 rush attempts",
-      "price": -103,
-      "model_prob": 0.6647,
-      "edge": 0.1864,
+      "price": -123,
+      "model_prob": 0.663,
+      "edge": 0.1433,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -1006,40 +1208,40 @@
       "player": "Jalen Coker",
       "team": "CAR",
       "bet": "under 3.5 receptions",
-      "price": -104,
-      "model_prob": 0.5743,
-      "edge": 0.094,
+      "price": 106,
+      "model_prob": 0.5735,
+      "edge": 0.1163,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "CAR@TB|moneyline|CAR",
-      "player": "CAR",
+      "id": "00-0037005|player_receptions|under",
+      "player": "Tommy Tremble",
       "team": "CAR",
-      "bet": "moneyline",
-      "price": 159,
-      "model_prob": 0.3712,
-      "edge": 0.0,
-      "tier": null,
+      "bet": "under 2.5 receptions",
+      "price": -138,
+      "model_prob": 0.6027,
+      "edge": 0.056,
+      "tier": "B",
       "flagged": false,
       "anchor": false,
-      "moneyline": true
+      "moneyline": false
      }
     ],
     "leg_ids": [
      "00-0036555|player_rush_attempts|over",
-     "00-0039491|player_receptions|under",
-     "CAR@TB|moneyline|CAR"
+     "00-0037005|player_receptions|under",
+     "00-0039491|player_receptions|under"
     ],
     "anchor": "00-0036555|player_rush_attempts|over",
     "anchor_player": "Chuba Hubbard",
-    "decimal": 10.013,
-    "price": 901,
-    "model_prob": 0.1417,
-    "implied_prob": 0.0853,
-    "value": 0.4188,
+    "decimal": 6.441,
+    "price": 544,
+    "model_prob": 0.2292,
+    "implied_prob": 0.1299,
+    "value": 0.4761,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -1054,9 +1256,9 @@
       "player": "Chuba Hubbard",
       "team": "CAR",
       "bet": "under 2.5 receptions",
-      "price": 117,
-      "model_prob": 0.5669,
-      "edge": 0.1318,
+      "price": 121,
+      "model_prob": 0.5662,
+      "edge": 0.1389,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1067,9 +1269,9 @@
       "player": "Jalen Coker",
       "team": "CAR",
       "bet": "under 3.5 receptions",
-      "price": -104,
-      "model_prob": 0.5743,
-      "edge": 0.094,
+      "price": 106,
+      "model_prob": 0.5735,
+      "edge": 0.1163,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1080,8 +1282,8 @@
       "player": "CAR",
       "team": "CAR",
       "bet": "moneyline",
-      "price": 159,
-      "model_prob": 0.3712,
+      "price": 156,
+      "model_prob": 0.3757,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1096,11 +1298,11 @@
     ],
     "anchor": "CAR@TB|moneyline|CAR",
     "anchor_player": "CAR",
-    "decimal": 11.024,
-    "price": 1002,
-    "model_prob": 0.1209,
-    "implied_prob": 0.0776,
-    "value": 0.3323,
+    "decimal": 11.655,
+    "price": 1065,
+    "model_prob": 0.122,
+    "implied_prob": 0.0734,
+    "value": 0.4218,
     "rooting_conflict": false,
     "flagged_legs": 0
    }
@@ -1120,9 +1322,9 @@
        "player": "Chuba Hubbard",
        "team": "CAR",
        "bet": "over 16.5 rush attempts",
-       "price": -103,
-       "model_prob": 0.6647,
-       "edge": 0.1864,
+       "price": -123,
+       "model_prob": 0.663,
+       "edge": 0.1433,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -1133,9 +1335,9 @@
        "player": "Jalen Coker",
        "team": "CAR",
        "bet": "under 3.5 receptions",
-       "price": -104,
-       "model_prob": 0.5743,
-       "edge": 0.094,
+       "price": 106,
+       "model_prob": 0.5735,
+       "edge": 0.1163,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -1148,11 +1350,11 @@
      ],
      "anchor": "00-0036555|player_rush_attempts|over",
      "anchor_player": "Chuba Hubbard",
-     "decimal": 3.866,
-     "price": 287,
-     "model_prob": 0.3817,
-     "implied_prob": 0.2297,
-     "value": 0.4758,
+     "decimal": 3.735,
+     "price": 273,
+     "model_prob": 0.3802,
+     "implied_prob": 0.2376,
+     "value": 0.4201,
      "rooting_conflict": false,
      "flagged_legs": 0
     },
@@ -1160,29 +1362,29 @@
      "size": 2,
      "group": "CAR@TB: TB ahead",
      "game": "CAR@TB",
-     "book": "FD",
+     "book": "DK",
      "legs": [
       {
        "id": "00-0038129|player_receptions|under",
        "player": "Cade Otton",
        "team": "TB",
        "bet": "under 2.5 receptions",
-       "price": 106,
-       "model_prob": 0.6481,
-       "edge": 0.1939,
+       "price": 102,
+       "model_prob": 0.6489,
+       "edge": 0.182,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0039361|player_rush_yds|over",
+       "id": "00-0039361|player_rush_attempts|over",
        "player": "Bucky Irving",
        "team": "TB",
-       "bet": "over 81.5 rush yards",
-       "price": -113,
-       "model_prob": 0.5693,
-       "edge": 0.0693,
+       "bet": "over 18.5 rush attempts",
+       "price": -112,
+       "model_prob": 0.5704,
+       "edge": 0.0725,
        "tier": "B",
        "flagged": false,
        "anchor": true,
@@ -1191,15 +1393,15 @@
      ],
      "leg_ids": [
       "00-0038129|player_receptions|under",
-      "00-0039361|player_rush_yds|over"
+      "00-0039361|player_rush_attempts|over"
      ],
-     "anchor": "00-0039361|player_rush_yds|over",
+     "anchor": "00-0039361|player_rush_attempts|over",
      "anchor_player": "Bucky Irving",
-     "decimal": 3.883,
-     "price": 288,
-     "model_prob": 0.369,
-     "implied_prob": 0.2271,
-     "value": 0.4327,
+     "decimal": 3.824,
+     "price": 282,
+     "model_prob": 0.3701,
+     "implied_prob": 0.2325,
+     "value": 0.4152,
      "rooting_conflict": false,
      "flagged_legs": 0
     }
@@ -1216,9 +1418,9 @@
        "player": "Cade Otton",
        "team": "TB",
        "bet": "under 2.5 receptions",
-       "price": 107,
-       "model_prob": 0.6481,
-       "edge": 0.1921,
+       "price": 102,
+       "model_prob": 0.6489,
+       "edge": 0.182,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -1229,23 +1431,23 @@
        "player": "Chris Godwin Jr.",
        "team": "TB",
        "bet": "under 2.5 receptions",
-       "price": 105,
-       "model_prob": 0.6386,
-       "edge": 0.1786,
+       "price": 103,
+       "model_prob": 0.6394,
+       "edge": 0.1753,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0039361|player_anytime_td|yes",
+       "id": "00-0039361|player_rush_attempts|over",
        "player": "Bucky Irving",
        "team": "TB",
-       "bet": "anytime TD",
-       "price": -135,
-       "model_prob": 0.6099,
-       "edge": 0.1405,
-       "tier": "A",
+       "bet": "over 18.5 rush attempts",
+       "price": -112,
+       "model_prob": 0.5704,
+       "edge": 0.0725,
+       "tier": "B",
        "flagged": false,
        "anchor": true,
        "moneyline": false
@@ -1254,15 +1456,15 @@
      "leg_ids": [
       "00-0033921|player_receptions|under",
       "00-0038129|player_receptions|under",
-      "00-0039361|player_anytime_td|yes"
+      "00-0039361|player_rush_attempts|over"
      ],
-     "anchor": "00-0039361|player_anytime_td|yes",
+     "anchor": "00-0039361|player_rush_attempts|over",
      "anchor_player": "Bucky Irving",
-     "decimal": 7.387,
-     "price": 639,
-     "model_prob": 0.2524,
-     "implied_prob": 0.0985,
-     "value": 0.8646,
+     "decimal": 7.762,
+     "price": 676,
+     "model_prob": 0.2367,
+     "implied_prob": 0.1079,
+     "value": 0.8369,
      "rooting_conflict": false,
      "flagged_legs": 0
     },
@@ -1277,35 +1479,35 @@
        "player": "Cade Otton",
        "team": "TB",
        "bet": "under 2.5 receptions",
-       "price": 107,
-       "model_prob": 0.6481,
-       "edge": 0.1921,
+       "price": 102,
+       "model_prob": 0.6489,
+       "edge": 0.182,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0033921|player_receptions|under",
-       "player": "Chris Godwin Jr.",
+       "id": "00-0040129|player_receptions|under",
+       "player": "Emeka Egbuka",
        "team": "TB",
-       "bet": "under 2.5 receptions",
-       "price": 105,
-       "model_prob": 0.6386,
-       "edge": 0.1786,
+       "bet": "under 3.5 receptions",
+       "price": -116,
+       "model_prob": 0.694,
+       "edge": 0.1878,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0039361|player_rush_yds|over",
+       "id": "00-0039361|player_rush_attempts|over",
        "player": "Bucky Irving",
        "team": "TB",
-       "bet": "over 82.5 rush yards",
-       "price": -114,
-       "model_prob": 0.5596,
-       "edge": 0.0554,
+       "bet": "over 18.5 rush attempts",
+       "price": -112,
+       "model_prob": 0.5704,
+       "edge": 0.0725,
        "tier": "B",
        "flagged": false,
        "anchor": true,
@@ -1313,17 +1515,17 @@
       }
      ],
      "leg_ids": [
-      "00-0033921|player_receptions|under",
       "00-0038129|player_receptions|under",
-      "00-0039361|player_rush_yds|over"
+      "00-0039361|player_rush_attempts|over",
+      "00-0040129|player_receptions|under"
      ],
-     "anchor": "00-0039361|player_rush_yds|over",
+     "anchor": "00-0039361|player_rush_attempts|over",
      "anchor_player": "Bucky Irving",
-     "decimal": 7.966,
-     "price": 697,
-     "model_prob": 0.2316,
-     "implied_prob": 0.1058,
-     "value": 0.8449,
+     "decimal": 7.12,
+     "price": 612,
+     "model_prob": 0.2569,
+     "implied_prob": 0.1177,
+     "value": 0.8289,
      "rooting_conflict": false,
      "flagged_legs": 0
     }
@@ -1346,47 +1548,47 @@
     "book": "FD",
     "legs": [
      {
-      "id": "00-0033921|player_receptions|under",
-      "player": "Chris Godwin Jr.",
+      "id": "00-0040129|player_receptions|under",
+      "player": "Emeka Egbuka",
       "team": "TB",
-      "bet": "under 2.5 receptions",
-      "price": -108,
-      "model_prob": 0.6386,
-      "edge": 0.1527,
+      "bet": "under 3.5 receptions",
+      "price": -118,
+      "model_prob": 0.694,
+      "edge": 0.1879,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_anytime_td|yes",
+      "id": "00-0039361|player_rush_yds|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "anytime TD",
-      "price": -140,
-      "model_prob": 0.6099,
-      "edge": 0.1336,
-      "tier": "A",
+      "bet": "over 82.5 rush yards",
+      "price": -113,
+      "model_prob": 0.55,
+      "edge": 0.05,
+      "tier": "B",
       "flagged": false,
       "anchor": true,
       "moneyline": false
      }
     ],
     "leg_ids": [
-     "00-0033921|player_receptions|under",
-     "00-0039361|player_anytime_td|yes"
+     "00-0039361|player_rush_yds|over",
+     "00-0040129|player_receptions|under"
     ],
-    "anchor": "00-0039361|player_anytime_td|yes",
+    "anchor": "00-0039361|player_rush_yds|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 3.302,
-    "price": 230,
-    "model_prob": 0.3895,
-    "implied_prob": 0.2314,
-    "value": 0.2859,
+    "decimal": 3.482,
+    "price": 248,
+    "model_prob": 0.3817,
+    "implied_prob": 0.253,
+    "value": 0.3292,
     "rooting_conflict": false,
     "flagged_legs": 0,
-    "boosted_price": 345,
-    "boosted_value": 0.7344
+    "boosted_price": 372,
+    "boosted_value": 0.8028
    },
    "alternative": null,
    "note": null
@@ -1398,35 +1600,92 @@
    "legs": 3,
    "range": "+300 to +400",
    "pick": "best expected value",
-   "ticket": null,
+   "ticket": {
+    "size": 3,
+    "group": "CAR@TB: TB ahead",
+    "game": "CAR@TB",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0040129|player_receptions|under",
+      "player": "Emeka Egbuka",
+      "team": "TB",
+      "bet": "under 3.5 receptions",
+      "price": -118,
+      "model_prob": 0.694,
+      "edge": 0.1879,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0039361|player_anytime_td|yes",
+      "player": "Bucky Irving",
+      "team": "TB",
+      "bet": "anytime TD",
+      "price": -150,
+      "model_prob": 0.6099,
+      "edge": 0.0796,
+      "tier": "B",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "CAR@TB|moneyline|TB",
+      "player": "TB",
+      "team": "TB",
+      "bet": "moneyline",
+      "price": -176,
+      "model_prob": 0.6126,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0039361|player_anytime_td|yes",
+     "00-0040129|player_receptions|under",
+     "CAR@TB|moneyline|TB"
+    ],
+    "anchor": "CAR@TB|moneyline|TB",
+    "anchor_player": "TB",
+    "decimal": 4.829,
+    "price": 383,
+    "model_prob": 0.2593,
+    "implied_prob": 0.1644,
+    "value": 0.252,
+    "rooting_conflict": false,
+    "flagged_legs": 0,
+    "boosted_price": 766,
+    "boosted_value": 1.245
+   },
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +416 at FD: Chris Godwin Jr. under 2.5 receptions + Bucky Irving anytime TD + TB moneyline."
+   "note": null
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 8,
-  "used": 1766,
-  "remaining": 18234
+  "used": 1774,
+  "remaining": 18226
  },
  "sources": {
-  "odds_pulled_utc": "2026-11-30T13:37:44+00:00",
-  "status_generated_utc": "2026-11-30T13:37:45+00:00",
+  "odds_pulled_utc": "2026-11-30T22:37:38+00:00",
+  "status_generated_utc": "2026-11-30T22:37:39+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-11-30T13:37:43+00:00",
+  "nflverse_fetched_utc": "2026-11-30T22:37:37+00:00",
   "last_completed_week": 12
  },
  "notes": [
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "23 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
-  "CAR@TB: Ja'Tavion Sanders has no games with CAR this season, so he is not priced"
+  "22 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-11-30T22:37+00:00",
-   "arizona": "Mon Nov 30 3:37 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-01T00:00+00:00",
    "arizona": "Mon Nov 30 5:00 PM MST",
@@ -1445,6 +1704,11 @@
   {
    "utc": "2026-12-01T22:37+00:00",
    "arizona": "Tue Dec 1 3:37 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-02T04:07+00:00",
+   "arizona": "Tue Dec 1 9:07 PM MST",
    "why": "daily run"
   }
  ],

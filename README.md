@@ -54,8 +54,10 @@ QB anytime touchdowns.
 3. **Yards.** Volume times efficiency, where efficiency is 60% the player's own and 40% what the opponent
    has allowed to his position.
 4. **Anytime TD.** His share of the team's scoring chances times the touchdowns the spread and total imply.
-   A quarterback's anytime TD is not priced: a share of touches does not describe how a quarterback
-   scores, so those props are left off every tier and ticket and counted in the board's notes.
+   His red-zone share is pulled toward what his role usually gets (RB1, RB2, WR1 to WR3, TE1, TE2), so a
+   few looks cannot make a backup a big red-zone option (see "Touchdowns" below). A quarterback's
+   anytime TD is not priced: a share of touches does not describe how a quarterback scores, so those
+   props are left off every tier and ticket and counted in the board's notes.
 5. **Probability and edge.** Counts use a Poisson-family distribution. Rushing yards use a right-skewed
    gamma curve and receiving yards a normal curve centred on the typical game (see "The yards curves"
    below). Edge is the model probability minus the book's probability with the vig removed. Anytime TD is
@@ -68,24 +70,28 @@ QB anytime touchdowns.
    an under, the calibrated probability and the as-written one must fall on the same side of 50%; for a
    touchdown, both must be above the book's probability. A leg that fails gets the flag "calibration
    flips the literal lean", which puts it in B tier and keeps it out of every ticket and boost.
+   **Longshot touchdowns.** An anytime TD priced longer than +500 is never A tier: it gets the flag
+   "longshot TD: longer than +500".
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
-   flagged. A player on the official inactives is out, whatever the injury report said: his legs drop, his
-   teammates' role flags count him as out instead of "may return", and What Changed has a line saying so.
-   Once a team's official list has been read, a questionable player who is not on it is active: the
-   questionable flag gives way to the note "active, was questionable", which stays on his legs without
-   marking them down (see "The official inactives" under Schedule).
+   flagged. The official inactives are read but not used yet, because no source of the official list is
+   trusted (see "The official inactives" under Schedule).
 8. **Blowout rule.** With a spread of 10 or more, the favourite's starters do not get the main yardage
    line; the board offers a lower alt line if one has an edge, and says so. TD legs are unaffected.
 9. **Game scripts.** Legs are grouped by which team being ahead helps them, and same-game tickets are built
-   inside a group, one leg per player, at one book.
+   inside a group, one leg per player, at one book. Tickets are ranked by expected profit per unit staked:
+   the chance every leg hits, taken as independent, times the decimal price, less the stake. Each ticket
+   shows it. An anytime TD joins a ticket only if the player has at least 8% of his team's touches or of
+   its targets.
 10. **The anchor rule.** Every ticket starts from an anchor leg: a running back's rush attempts or rush
-    yards over, an anytime TD, or a team moneyline. The other legs come from the same game script, so no
-    ticket is made of unders alone. The model has no view on who wins a game, so a moneyline is carried at
-    the book's own probability with the vig removed: it adds no edge and is marked that way on the ticket.
-    Set `require_anchor` to `false` in `config.json` to go back to "any legs that share a game script".
-11. **Boosts.** The 50% boost goes to the safest 2-leg ticket priced +150 to +250 and the 100% boost to the
-    best 3-leg ticket priced +300 to +400. The same anchor leg is never on both.
+    yards over, an anytime TD priced +500 or shorter at the ticket's book, or a team moneyline. The other
+    legs come from the same game script, so no ticket is made of unders alone. The model has no view on who
+    wins a game, so a moneyline is carried at the book's own probability with the vig removed: it adds no
+    edge and is marked that way on the ticket. Set `require_anchor` to `false` in `config.json` to go back
+    to "any legs that share a game script".
+11. **Boosts.** The 50% boost goes to the 2-leg ticket priced +150 to +250, and the 100% boost to the 3-leg
+    ticket priced +300 to +400, with the most expected profit per unit staked at the boosted price. (Until
+    2026-11-30 the 50% boost took the likeliest ticket instead.) The same anchor leg is never on both.
 
 ### The calibration layer
 
@@ -132,6 +138,56 @@ section 3), and so was a log normal, which did worse than either:
   the projection, by 1 to 4 points.
 - The gamma is too generous to overs at rushing lines far below the projection (77.6% said, 72.6%
   happened, at a line half the projection). That is where the blowout rule's alt lines sit.
+
+### Touchdowns: the red-zone prior and longshots
+
+A player's red-zone share is his share of his team's red-zone value over his last five games, where a
+goal-line look counts for more than one from the 20. Since 2026-11-30 it is pulled toward what his role
+usually gets, by empirical Bayes:
+
+- **His role** going into the game is his rank among teammates at his position by carries (backs) or
+  targets (receivers and tight ends) a game over the team's last five games: RB1, RB2, WR1 to WR3, TE1,
+  TE2. Deeper players take their position's last role.
+- **The prior** for each role is that role's pooled share, from every earlier game of the season. Its
+  strength is how much players in the role really differ: the spread of their shares beyond what their
+  numbers of red-zone plays alone would explain.
+- **The pull.** His own share counts as much as the team's red-zone plays in his games. Each play counts
+  as 0.64 of a plain one, because value-weighted shares are noisier. The prior counts as its strength. The
+  rules as written keep his own share.
+
+Before Sunday 2026-11-29 the priors were:
+
+| Role | RB1 | RB2 | WR1 | WR2 | WR3 | TE1 | TE2 |
+|---|---|---|---|---|---|---|---|
+| Typical share of red-zone value | 29% | 9% | 14% | 10% | 4% | 10% | 3.5% |
+| Strength (effective red-zone plays) | 19 | 7 | 90 | 200 | 21 | 67 | 15 |
+
+Gavin Bartholomew (MIN TE2) had 10.8% over the 30 red-zone plays of his last five games, about 19
+effective plays. That share is now 7.5%, and his chance to score falls from 12.3% to 11.0% with the same
+inputs. The rest of his number is his 4% of Minnesota's touches and the formula's fixed floor.
+
+Back-tested on 2026-11-30, the prior barely moves calibration:
+
+- **The season,** weeks 5 to 12: 2,268 RB, WR and TE player-games in 114 games, each projected from earlier
+  games only. Log loss was 0.3909 without the prior and 0.3915 with it, a difference of +0.0006 with a 95%
+  interval of −0.0008 to +0.0020. The prior pulls the many backups with almost no red-zone share up
+  toward their role's average as much as it pulls outliers like Bartholomew down.
+- **By the book's price:** 122 player-games in 15 games with a kept anytime TD price, each at its longest
+  price. These are the Thanksgiving cache's TD props, the TD legs and skips on Sunday's final boards, and
+  Friday's graded legs, scored on any rushing, receiving or return touchdown.
+
+| Price | Player-games | Book said | Model, no prior | Model, with prior | Scored |
+|---|---|---|---|---|---|
+| Under +200 | 45 | 41.5% | 38.6% | 38.3% | 42.2% |
+| +200 to +500 | 36 | 21.1% | 22.3% | 22.0% | 16.7% |
+| Over +500 | 41 | 7.4% | 10.3% | 10.7% | 4.9% |
+
+The prior's log loss there was 0.4263 against 0.4290 without it. The clear finding is the last row. For
+players the book had longer than +500, the model said about 10%, the book 7.4%, and 2 of 41 scored. So an
+anytime TD longer than +500 is never A tier, and never anchors a ticket at that price. A TD leg also needs
+8% of its team's touches or targets to go into any same-game ticket or boost. On the 9:45 AM board of
+2026-11-29 that removes the eight listed tickets built with Bartholomew (4% of touches, 7% of targets),
+including four from +2539 to +7246.
 
 ### Volume: the books' attempts and receptions lines
 
@@ -545,8 +601,8 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
 - `rooting_teams` teams you root for. A leg that wins when one of them does badly (an under on one of
   their players) is tagged "rooting conflict". Tagged legs stay on the board; the site has a switch to hide
   them. Use nflverse team codes such as `GB`.
-- `boosts` the boosts you usually have: size, maximum stake, number of legs, price range, and whether to
-  pick the safest ticket or the best-value one.
+- `boosts` the boosts you usually have: size, maximum stake, number of legs and price range. Each takes the
+  ticket with the most expected profit per unit staked at the boosted price.
 - `require_anchor` `true` (the default) makes every same-game ticket and boost start from an anchor leg: an
   RB rush attempts or rush yards over, an anytime TD, or a team moneyline. `false` turns the rule off and
   moneylines are no longer used.

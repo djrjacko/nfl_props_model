@@ -297,12 +297,26 @@ def summarise(legs: list[dict]) -> dict:
 # --------------------------------------------------------- same-game tickets
 
 
-def is_anchor(leg: dict) -> bool:
-    """A leg a ticket may be built on: a running back's rush attempts or rush yards over, an anytime TD, or a
-    team moneyline. An under is never an anchor."""
-    if leg.get("market_key") == MONEYLINE or leg["side"] == "yes":
+def is_anchor(leg: dict, price: int | None = None) -> bool:
+    """A leg a ticket may be built on: a running back's rush attempts or rush yards over, an anytime TD priced
+    +500 or shorter at the ticket's book (`price`; the leg's own best price when not given), or a team moneyline.
+    An under is never an anchor."""
+    if leg.get("market_key") == MONEYLINE:
         return True
+    if leg["side"] == "yes":
+        return (leg["price"] if price is None else price) <= model.LONGSHOT_PRICE
     return leg["side"] == "over" and leg.get("market_key") in ANCHOR_RUSH_MARKETS
+
+
+def ticket_worthy(leg: dict) -> bool:
+    """Can this leg go into a same-game ticket (and so a boost) at all? Not when the calibrated and as-written
+    numbers disagree, not when the book disagrees with the model about the player's volume, and an anytime TD only
+    when the player has model.TICKET_SHARE of his team's touches or targets."""
+    if not leg.get("literal_agrees", True) or model.VOLUME_FLAG in leg.get("flags", []):
+        return False
+    if leg.get("market_key") == "player_anytime_td" and "touch_share" in leg:
+        return max(leg["touch_share"], leg.get("target_share") or 0.0) >= model.TICKET_SHARE
+    return True
 
 
 def moneyline_legs(slate: list[dict], rooting: set[str] | frozenset[str] = frozenset()) -> list[dict]:
@@ -332,15 +346,16 @@ def ticket_candidates(legs: list[dict], size: int, moneylines: list[dict] | tupl
                       require_anchor: bool = True) -> list[dict]:
     """Every ticket of `size` legs that shares a game script, uses one leg per player and sits at one book.
 
-    A leg whose calibrated and as-written probabilities disagree is never used, and neither is one whose book
-    disagrees with the model about the player's volume (model.VOLUME_FLAG), so neither reaches a boost. With `require_anchor`, a
-    ticket must hold an anchor leg (see is_anchor), so none is made of unders alone, and `moneylines` are
-    offered as anchors; the anchor recorded is the likeliest of the ticket's anchor legs. Without it the
-    moneylines are ignored, any same-script legs can be combined and the anchor is simply the likeliest leg.
+    Only legs that pass ticket_worthy() are used, so the others never reach a boost either. With `require_anchor`, a
+    ticket must hold an anchor leg (see is_anchor, judged at the ticket's book), so none is made of unders alone, and
+    `moneylines` are offered as anchors; the anchor recorded is the likeliest of the ticket's anchor legs. Without it
+    the moneylines are ignored, any same-script legs can be combined and the anchor is simply the likeliest leg.
+    "value" is the expected profit per unit staked: the chance all legs hit (taken as independent) times the decimal
+    price, less the stake.
     """
     groups: dict[str, list[dict]] = {}
     for leg in list(legs) + (list(moneylines) if require_anchor else []):
-        if leg.get("correlation_group") and leg.get("literal_agrees", True) and model.VOLUME_FLAG not in leg.get("flags", []):
+        if leg.get("correlation_group") and ticket_worthy(leg):
             groups.setdefault(leg["correlation_group"], []).append(leg)
     tickets = []
     for group, members in groups.items():
@@ -351,7 +366,7 @@ def ticket_candidates(legs: list[dict], size: int, moneylines: list[dict] | tupl
             for combo in itertools.combinations(priced, size):
                 if len({leg["player_id"] for leg, _ in combo}) < size:
                     continue
-                anchors = [pair for pair in combo if is_anchor(pair[0])] if require_anchor else list(combo)
+                anchors = [pair for pair in combo if is_anchor(pair[0], pair[1]["price"])] if require_anchor else list(combo)
                 if not anchors:
                     continue  # the anchor rule: nothing to build on, for example a ticket of unders alone
                 decimal = model_prob = implied = 1.0
@@ -394,8 +409,9 @@ def suggest(tickets: list[dict], limit: int = SUGGESTED_PER_SIZE) -> list[dict]:
 
 
 def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], require_anchor: bool = False) -> list[dict]:
-    """One ticket per boost. The bigger boost chooses first, and no ticket's anchor leg appears on another.
-    `require_anchor` only changes the wording when nothing can be offered."""
+    """One ticket per boost: in its price range, the one with the most expected profit per unit staked at the
+    boosted price. The bigger boost chooses first, and no ticket's anchor leg appears on another. `require_anchor`
+    only changes the wording when nothing can be offered."""
     kind = "anchored same-script" if require_anchor else "same-script"
     taken_anchors: set[str] = set()
     taken_legs: set[str] = set()
@@ -408,9 +424,9 @@ def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], r
         def boosted_value(ticket: dict) -> float:
             return ticket["model_prob"] * (1.0 + (1.0 + rule["boost"]) * (ticket["decimal"] - 1.0)) - 1.0
 
-        key = (lambda t: t["model_prob"]) if rule["pick"] == "safest" else boosted_value
+        key = boosted_value
         entry = {"name": rule["name"], "boost": rule["boost"], "max_stake": rule["max_stake"], "legs": rule["legs"],
-                 "range": f"{rule['min_price']:+d} to {rule['max_price']:+d}", "pick": rule["pick"], "ticket": None,
+                 "range": f"{rule['min_price']:+d} to {rule['max_price']:+d}", "pick": "best expected value", "ticket": None,
                  "alternative": None, "note": None}
 
         def with_boost(ticket: dict) -> dict:
@@ -672,7 +688,8 @@ def build(hours: float) -> tuple[dict, dict]:
 
 def ticket_lines(ticket: dict, indent: str = "    ") -> list[str]:
     head = (f"{ticket['book']} about {ticket['price']:+d}: model {ticket['model_prob']:.0%} against {ticket['implied_prob']:.0%} "
-            f"implied [{ticket['group']}]" + ("  [rooting conflict]" if ticket["rooting_conflict"] else ""))
+            f"implied, expected {ticket['value']:+.0%} a unit staked [{ticket['group']}]"
+            + ("  [rooting conflict]" if ticket["rooting_conflict"] else ""))
     def mark(leg: dict) -> str:
         if leg.get("moneyline"):
             return "  [anchor: the book's own odds, no model edge]" if leg.get("anchor") else "  [the book's own odds, no model edge]"

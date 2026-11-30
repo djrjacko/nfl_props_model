@@ -615,6 +615,46 @@ class CachedGameTests(unittest.TestCase):
         self.assertIn(f"Volume moved 25% of the way to the market: {carries['model']:.1f} carries to {carries['used']:.1f} "
                       "(the book's line says 15.0).", why)
 
+    # ---- touchdowns: the red-zone prior and longshots
+
+    def test_roles_rank_teammates_by_carries_or_targets(self):
+        roles = model.team_roles(self.tables, "LA", self.kick)
+        self.assertEqual({name: roles[self.ids[name]] for name in ("Kyren Williams", "Blake Corum", "Puka Nacua", "Davante Adams", "Colby Parkinson")},
+                         {"Kyren Williams": "RB1", "Blake Corum": "RB2", "Puka Nacua": "WR1", "Davante Adams": "WR2", "Colby Parkinson": "TE1"})
+        self.assertLessEqual(set(roles.values()), {"RB1", "RB2", "WR1", "WR2", "WR3", "TE1", "TE2"})
+        self.assertEqual(model.role_of(self.tables, "00-0000000", "LA", "TE", self.kick), "TE2")  # no games for LA yet
+        self.assertIsNone(model.role_of(self.tables, self.ids["Kyren Williams"], "LA", "QB", self.kick))
+
+    def test_role_priors_come_from_earlier_games_within_the_limits(self):
+        priors = model.role_priors(self.tables, self.kick)
+        self.assertTrue(priors)
+        for role, (typical, strength) in priors.items():
+            self.assertTrue(0 < typical < 1, role)
+            self.assertTrue(model.KAPPA_LIMITS[0] <= strength <= model.KAPPA_LIMITS[1], role)
+        self.assertEqual(model.role_priors(self.tables, pd.Timestamp("2026-09-01T00:00:00Z")), {})  # nothing before the season
+
+    def test_red_zone_share_is_pulled_toward_his_roles_prior(self):
+        kyren = self.kyren(None)
+        self.assertEqual((kyren["role"], kyren["rz_prior"]), ("RB1", model.role_priors(self.tables, self.kick)["RB1"]))
+        self.assertAlmostEqual(kyren["rz_share"], model.shrink_share(kyren["rz_raw"], kyren["rz_plays"], kyren["rz_prior"]))
+        self.assertAlmostEqual(kyren["literal"]["td"], kyren["rz_raw"] * kyren["team_tds"])  # the rules as written keep his own
+        with mock.patch.object(model, "RED_ZONE_PRIOR", False):
+            plain = self.kyren(None)
+        self.assertAlmostEqual(plain["rz_share"], plain["rz_raw"])
+        self.assertNotAlmostEqual(plain["td"], kyren["td"])
+
+    def test_a_touchdown_longer_than_plus_500_is_never_a_tier(self):
+        props = self.props.copy()
+        props.loc[(props["player"] == "Tucker Kraft") & (props["market"] == "player_anytime_td"), "price"] = 650
+        result = self.price(props=props)
+        kraft = next(l for l in result["legs"] if l["player"] == "Tucker Kraft" and l["market"] == "anytime TD")
+        self.assertEqual((kraft["price"], kraft["tier"], kraft["flags"]), (650, "B", [model.LONGSHOT_FLAG]))
+        self.assertGreaterEqual(kraft["edge"], model.A_TIER_EDGE)  # A tier on its edge alone, with no other flag
+        self.assertTrue(0 < kraft["touch_share"] < 1 and 0 <= kraft["target_share"] < 1)
+        props.loc[(props["player"] == "Tucker Kraft") & (props["market"] == "player_anytime_td"), "price"] = 500
+        at_500 = [l for l in self.price(props=props)["legs"] if l["player"] == "Tucker Kraft" and l["market"] == "anytime TD"]
+        self.assertFalse([l for l in at_500 if model.LONGSHOT_FLAG in l["flags"]])  # +500 itself is not a longshot
+
     def test_every_priced_players_attempts_and_receptions_lines_are_kept_for_the_log(self):
         kyren = [line for line in self.result["volume_lines"] if line["player"] == "Kyren Williams"]
         self.assertEqual(sorted((line["market_key"], line["book"]) for line in kyren),
@@ -650,6 +690,20 @@ JUDKINS = "00-0040784"
 JUDKINS_YARDS = {"id": f"{JUDKINS}|player_rush_yds|under", "game": "LV@CLE", "player": "Quinshon Judkins", "player_id": JUDKINS,
                  "team": "CLE", "market": "rush yards", "market_key": "player_rush_yds", "side": "under", "line": 61.5, "book": "FD",
                  "price": -113, "model_prob": 0.6907, "implied_prob": 0.5, "edge": 0.1907, "tier": "A", "flags": []}
+
+
+class RedZonePriorTests(unittest.TestCase):
+    def test_bartholomew_is_no_longer_an_11_percent_red_zone_option(self):
+        # Gavin Bartholomew, MIN TE2, before 2026-11-29: 10.8% of Minnesota's red-zone value over the 30 red-zone plays
+        # of his last five games (19.0 effective plays), against TE2s' typical 3.5%, worth 15.1 effective plays
+        shrunk = model.shrink_share(0.1076, 30 * 0.635, (0.0349, 15.1))
+        self.assertAlmostEqual(shrunk, (19.05 * 0.1076 + 15.1 * 0.0349) / (19.05 + 15.1), places=6)
+        self.assertLess(shrunk, 0.08)
+        self.assertEqual(model.shrink_share(0.1076, 19.05, None), 0.1076)  # no prior for the role: his own share
+
+    def test_more_red_zone_plays_mean_less_pull(self):
+        few, many = model.shrink_share(0.20, 5, (0.05, 15)), model.shrink_share(0.20, 50, (0.05, 15))
+        self.assertTrue(0.05 < few < many < 0.20)
 
 
 class VolumeTests(unittest.TestCase):

@@ -21,13 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import board  # noqa: E402
+import model  # noqa: E402
 import common  # noqa: E402
 
 NOW = datetime(2026, 11, 29, 16, 0, tzinfo=timezone.utc)
 KICK = (NOW + timedelta(hours=3)).isoformat(timespec="minutes")
 RULES = [
-    {"name": "50% boost", "boost": 0.5, "max_stake": 50, "legs": 2, "min_price": 150, "max_price": 250, "pick": "safest"},
-    {"name": "100% boost", "boost": 1.0, "max_stake": 25, "legs": 3, "min_price": 300, "max_price": 400, "pick": "best"},
+    {"name": "50% boost", "boost": 0.5, "max_stake": 50, "legs": 2, "min_price": 150, "max_price": 250},
+    {"name": "100% boost", "boost": 1.0, "max_stake": 25, "legs": 3, "min_price": 300, "max_price": 400},
 ]
 
 
@@ -147,6 +148,55 @@ class TicketTests(unittest.TestCase):
         self.assertTrue([t for t in board.ticket_candidates([unflagged] + mates, 2) if "judkins|rush yards|under" in t["leg_ids"]])
         boosts = board.allocate_boosts({size: board.ticket_candidates([judkins] + mates, size) for size in (2, 3)}, RULES)
         self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t and "judkins|rush yards|under" in t["leg_ids"]])
+
+
+class LongshotTests(unittest.TestCase):
+    """Gavin Bartholomew (MIN TE2) on the 9:45 AM board of 2026-11-29: anytime TD at FD +1300, priced at 15% off
+    an 11% red-zone share with 4% of Minnesota's touches, anchored or joined four slate parlays of +2539 to +7246."""
+
+    GROUP = "ATL@MIN: MIN ahead"
+
+    def legs(self) -> list[dict]:
+        jones = {**leg("jones", "yes", price=170, prob=0.42, group=self.GROUP, team="MIN", book="FD", tier="B"),
+                 "touch_share": 0.25, "target_share": 0.09}
+        hockenson = leg("hockenson", "under", price=-113, prob=0.60, group=self.GROUP, team="MIN", line=44.5,
+                        market="receiving yards", book="FD", tier="B")
+        bartholomew = {**leg("bartholomew", "yes", price=1300, prob=0.149, group=self.GROUP, team="MIN", book="FD", tier="B",
+                             flags=[model.LONGSHOT_FLAG]), "touch_share": 0.0386, "target_share": 0.0656}
+        return [jones, hockenson, bartholomew]
+
+    def test_a_touchdown_longer_than_plus_500_cannot_anchor_at_that_price(self):
+        jones, _, bartholomew = self.legs()
+        self.assertFalse(board.is_anchor(bartholomew))
+        self.assertFalse(board.is_anchor(jones, 550))  # judged at the ticket's book
+        self.assertTrue(board.is_anchor(jones, 500))
+        self.assertTrue(board.is_anchor(jones))
+
+    def test_bartholomew_is_in_no_ticket_and_no_boost(self):
+        legs = self.legs()
+        self.assertFalse(board.ticket_worthy(legs[2]))  # 4% of the touches and 7% of the targets: under 8% of both
+        for rule_on in (True, False):
+            for size in (2, 3):
+                tickets = board.ticket_candidates(legs, size, require_anchor=rule_on)
+                self.assertFalse([t for t in tickets if "bartholomew|anytime TD|yes" in t["leg_ids"]], (rule_on, size))
+        pairs = board.ticket_candidates(legs, 2)
+        self.assertEqual([t["leg_ids"] for t in pairs], [["hockenson|receiving yards|under", "jones|anytime TD|yes"]])  # Jones still anchors
+        boosts = board.allocate_boosts({size: board.ticket_candidates(legs, size) for size in (2, 3)}, RULES)
+        self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t and "bartholomew|anytime TD|yes" in t["leg_ids"]])
+
+    def test_a_longshot_with_a_real_role_can_still_join_a_ticket_but_not_anchor_it(self):
+        jones, hockenson, bartholomew = self.legs()
+        starter = {**bartholomew, "id": "starter|anytime TD|yes", "player": "starter", "player_id": "starter", "touch_share": 0.12}
+        tickets = board.ticket_candidates([jones, hockenson, starter], 3)
+        self.assertEqual([t["anchor"] for t in tickets], ["jones|anytime TD|yes"])  # in the ticket, but Jones is its anchor
+        self.assertEqual(board.ticket_candidates([hockenson, starter], 2), [])  # nothing else to anchor on
+
+    def test_a_ticket_says_its_expected_profit_per_unit(self):
+        jones, hockenson, _ = self.legs()
+        ticket = board.ticket_candidates([jones, hockenson], 2)[0]
+        decimal = board.american_to_decimal(170) * board.american_to_decimal(-113)
+        self.assertAlmostEqual(ticket["value"], round(0.42 * 0.60 * decimal - 1, 4))  # chance both hit x decimal price - stake
+        self.assertIn(f"expected {ticket['value']:+.0%} a unit staked", board.ticket_lines(ticket)[0])
 
 
 class AnchorTests(unittest.TestCase):
@@ -269,12 +319,15 @@ class BoostTests(unittest.TestCase):
         self.assertNotIn(hundred["ticket"]["anchor"], fifty["ticket"]["leg_ids"])
         self.assertNotIn(fifty["ticket"]["anchor"], hundred["ticket"]["leg_ids"])
 
-    def test_safest_means_the_likeliest_ticket_left(self):
-        fifty, hundred = board.allocate_boosts(self.tickets, RULES)
-        blocked = set(hundred["ticket"]["leg_ids"])
-        allowed = [t for t in self.tickets[2] if 150 <= t["price"] <= 250 and t["anchor"] not in blocked
-                   and hundred["ticket"]["anchor"] not in t["leg_ids"]]
-        self.assertEqual(fifty["ticket"]["model_prob"], max(t["model_prob"] for t in allowed))
+    def test_each_boost_takes_the_most_expected_profit_per_unit_not_the_likeliest_ticket(self):
+        def ticket(name: str, price: int, prob: float) -> dict:
+            return {"price": price, "decimal": board.american_to_decimal(price), "model_prob": prob, "anchor": f"{name}|anchor",
+                    "leg_ids": [f"{name}|anchor", f"{name}|other"], "rooting_conflict": False, "legs": []}
+        likeliest, richer = ticket("likeliest", 160, 0.40), ticket("richer", 240, 0.37)  # boosted by 50%: +36% and +70% a unit
+        fifty = board.allocate_boosts({2: [likeliest, richer], 3: []}, RULES)[0]
+        self.assertEqual(fifty["ticket"]["anchor"], "richer|anchor")
+        self.assertAlmostEqual(fifty["ticket"]["boosted_value"], round(0.37 * (1 + 1.5 * 2.4) - 1, 4))
+        self.assertEqual(fifty["pick"], "best expected value")
 
     def test_boosted_price_applies_the_boost_to_the_winnings(self):
         fifty, _ = board.allocate_boosts(self.tickets, RULES)

@@ -540,7 +540,7 @@ function otherPrice(leg) {
   return `${other} ${leg.line !== null && bk.line !== null && bk.line !== leg.line ? bk.line + " at " : ""}${signed(price)}`;
 }
 function flagBadge(flag) {
-  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
+  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["longshot TD", "longshot", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
     ["books differ", "books differ", ""], ["role change", "role", ""], ["only ", "thin history", ""], ["did not play", "missed games", ""],
     ["no status data", "no status", "w"], ["blowout", "alt line", ""]].find(([start]) => flag.startsWith(start));
   return short ? [short[1], short[2], flag] : [flag.split(/[:(]/)[0].trim().slice(0, 16), "", flag];
@@ -589,14 +589,16 @@ function legNote(tl) {
   if (tl.moneyline) return tl.anchor ? " (anchor, the book's own odds)" : " (the book's own odds)";
   return (tl.anchor ? " (anchor)" : "") + (tl.flagged ? " (flagged)" : "");
 }
-function ticketBox(tk, title, boosted) {
+function ticketBox(tk, title, boosted, boostedValue) {
   const box = el("div", "ticket");
   if (title) add(box, el("div", "meta", title));
   add(box, add(el("div", "t-head"), el("span", "who", `${tk.legs.length} legs · ${tk.book} about ${signed(tk.price)}`),
     el("span", "price", boosted !== undefined ? `boosted ${signed(boosted)}` : "")));
   tk.legs.forEach((tl) => add(box, add(el("div", "t-leg"), starButton(snapTicketLeg(tl, tk)),
     el("span", null, `${tl.player} ${tl.bet}${legNote(tl)}`), el("span", "price", signed(tl.price)))));
-  add(box, el("div", "meta", `Model ${pct(tk.model_prob)} against ${pct(tk.implied_prob)} implied · ${tk.group}`));
+  // the expected profit per unit staked, at the boosted price for a boost's ticket; tickets are ranked by it
+  const ev = boostedValue !== undefined ? boostedValue : tk.value;
+  add(box, el("div", "meta", `Model ${pct(tk.model_prob)} against ${pct(tk.implied_prob)} implied · expected ${ev >= 0 ? "+" : ""}${pct(ev)} a unit · ${tk.group}`));
   if (tk.rooting_conflict) add(box, el("span", "bd tag", "rooting conflict"));
   return box;
 }
@@ -613,9 +615,9 @@ function renderTickets() {
   p.boosts.forEach((bo) => {
     const label = `${bo.name} · $${bo.max_stake} max · ${bo.legs} legs priced ${bo.range} · ${bo.pick}`, card = el("div", "card flush tickets");
     const pick = bo.ticket && !hiddenTicket(bo.ticket) ? bo.ticket : bo.ticket ? bo.alternative : null;
-    if (pick) add(card, ticketBox(pick, label, pick.boosted_price));
+    if (pick) add(card, ticketBox(pick, label, pick.boosted_price, pick.boosted_value));
     else add(card, add(el("div", "empty"), el("div", "meta", label), el("div", null, bo.ticket ? "The only ticket in range has a rooting conflict." : bo.note)));
-    if (bo.ticket && bo.alternative && pick === bo.ticket) add(card, ticketBox(bo.alternative, "If you skip that one for the rooting conflict", bo.alternative.boosted_price));
+    if (bo.ticket && bo.alternative && pick === bo.ticket) add(card, ticketBox(bo.alternative, "If you skip that one for the rooting conflict", bo.alternative.boosted_price, bo.alternative.boosted_value));
     out.push(card);
   });
   out.push(el("div", "meta", "Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than that when the legs move together, so check the real price is still in range before using a boost."));

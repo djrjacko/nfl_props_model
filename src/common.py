@@ -21,10 +21,10 @@ CONFIG_FILE = ROOT / "config.json"
 DEFAULT_CONFIG = {
     # teams the owner roots for: a leg that wins when one of them does badly is tagged "rooting conflict"
     "rooting_teams": [],
-    # the boosts the owner usually has; "safest" picks the likeliest ticket, "best" the highest boosted value
+    # the boosts the owner usually has; each takes the ticket in its range with the most expected profit per unit staked
     "boosts": [
-        {"name": "50% boost", "boost": 0.5, "max_stake": 50, "legs": 2, "min_price": 150, "max_price": 250, "pick": "safest"},
-        {"name": "100% boost", "boost": 1.0, "max_stake": 25, "legs": 3, "min_price": 300, "max_price": 400, "pick": "best"},
+        {"name": "50% boost", "boost": 0.5, "max_stake": 50, "legs": 2, "min_price": 150, "max_price": 250},
+        {"name": "100% boost", "boost": 1.0, "max_stake": 25, "legs": 3, "min_price": 300, "max_price": 400},
     ],
     # Every boost and same-game ticket must start from an anchor leg: an RB rush attempts or rush yards over,
     # an anytime TD, or a team moneyline. false goes back to "any legs that share a game script".

@@ -45,7 +45,12 @@ from earlier games only) showed three things, and each has a measured correction
 
   Touchdowns: a pure red-zone share said 62% for players who scored 52% of the time, and 6% for
   players who scored 13%. The share used is 0.015 + 0.20 x red-zone share + 0.60 x overall share of
-  the team's carries and targets, which was accurate in every bucket.
+  the team's carries and targets, which was accurate in every bucket. Since 2026-11-30 the red-zone
+  share is pulled toward what the player's role (RB1, RB2, WR1 to WR3, TE1, TE2) usually gets, by
+  empirical Bayes (role_priors(), shrink_share()), so a few looks cannot make a backup a big
+  red-zone option. On the season it changed calibration by less than the noise; see the README.
+  An anytime TD longer than +500 is never A tier (LONGSHOT_FLAG): the book was closer than the model
+  on those.
 
   Volume (2026-11-29). Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR
   (0.5) of the way from the model's own toward what the books' rush attempts and receptions lines
@@ -125,6 +130,10 @@ YARDS_PRIOR_GAMES = 12
 CV2_LIMITS = (0.08, 2.5)
 YARDS_CENTRE = {"rush_yds": 0.88, "rec_yds": 0.86}  # normal curve only: the typical game as a fraction of the average
 TD_SHARE = (0.015, 0.20, 0.60)  # floor + x red-zone share + x overall carry-and-target share
+# Red-zone share is pulled toward what a player's role usually gets (role_priors()): RB1, RB2, WR1 to WR3, TE1, TE2.
+ROLE_DEPTH = {"RB": 2, "WR": 3, "TE": 2}  # deeper players take their position's last role
+RED_ZONE_PRIOR = True
+KAPPA_LIMITS = (5.0, 200.0)  # the prior's strength, in team red-zone plays
 FLIP_FLAG = "calibration flips the literal lean"  # the calibrated model and the rules as written disagree on the side
 # The refit on graded results, by market: P(over), or P(yes) for anytime TD, becomes
 # 1 / (1 + exp(-(a + b * logit(P)))). src/recalibrate.py proposes it and writes it to config.json only when told to;
@@ -141,6 +150,13 @@ VOLUME_MARKETS = {"rush_att": "player_rush_attempts", "rec": "player_receptions"
 YARDS_MARKETS = ("player_rush_yds", "player_reception_yds")
 # A yards or touchdown leg whose player's attempts or receptions leg was benched as too large to trust
 VOLUME_FLAG = "book disagrees on his volume"
+# Longshot touchdowns: an anytime TD priced longer than this cannot be A tier (it carries LONGSHOT_FLAG), and
+# board.py never builds a ticket on one at that price. On the priced TD props kept by 2026-11-30, the model said
+# about 10% for players the book had over +500, the book 7.4%, and 4.9% scored (41 player-games).
+LONGSHOT_PRICE = 500
+LONGSHOT_FLAG = "longshot TD: longer than +500"
+# A TD leg goes into a same-game ticket or boost only if the player has this share of his team's touches or targets
+TICKET_SHARE = 0.08
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -186,6 +202,7 @@ def use_literal_rules() -> None:
         YARDS_CURVE[stat] = "normal"
     globals()["TD_SHARE"] = (0.0, 1.0, 0.0)
     globals()["VOLUME_ANCHOR"] = 0.0
+    globals()["RED_ZONE_PRIOR"] = False
     RECALIBRATION.clear()
     globals()["LITERAL_RULES"] = True
 
@@ -443,6 +460,9 @@ class Tables:
     _player: dict = field(default_factory=dict)
     _defense: dict = field(default_factory=dict)
     _team_cache: dict = field(default_factory=dict)
+    _roles: dict = field(default_factory=dict)  # (team, kick) -> {player: role}, see team_roles()
+    _role_rows: pd.DataFrame | None = None  # every player-game with the role he had going into it
+    _priors: dict = field(default_factory=dict)  # kick -> {role: (typical red-zone share, strength)}, see role_priors()
 
     def __post_init__(self) -> None:
         self._team = {k: v.sort_values("kick") for k, v in self.team_games.groupby("team")}
@@ -477,6 +497,10 @@ def build_tables(pbp: pd.DataFrame, player_week: pd.DataFrame, snaps: pd.DataFra
         carry_value[inside], target_value[inside] = RED_ZONE_VALUE[limit]
     p["rz_n"] = (p["carry"] + p["target"]) * (p["yardline_100"] <= 20)
     p["rz_x"] = p["carry"] * carry_value + p["target"] * target_value
+    # A share of red-zone value is noisier than a share of plays, because a goal-line look counts far more than one
+    # from the 20: a red-zone play is worth (mean value)^2 / mean(value^2) of a plain play as evidence.
+    values = p.loc[p["rz_n"] > 0, "rz_x"]
+    rz_effective = float(values.mean() ** 2 / (values ** 2).mean()) if len(values) else 1.0
     p["off_td"] = ((p["rush_touchdown"] == 1) | (p["pass_touchdown"] == 1)).astype(float)
     team_games = p.groupby(["game_id", "posteam"], as_index=False).agg(
         rush_att=("rush_attempt", "sum"), dropbacks=("pass_attempt", "sum"), targets=("target", "sum"),
@@ -524,7 +548,8 @@ def build_tables(pbp: pd.DataFrame, player_week: pd.DataFrame, snaps: pd.DataFra
     def rate(frame: pd.DataFrame, top: str, bottom: str) -> float:
         return float(frame[top].sum() / frame[bottom].sum()) if frame[bottom].sum() else 0.0
 
-    league = {"ypc": {"RB": rate(pg[pg["position"] == "RB"], "rushing_yards", "carries")}, "catch": {}, "ypt": {}}
+    league = {"ypc": {"RB": rate(pg[pg["position"] == "RB"], "rushing_yards", "carries")}, "catch": {}, "ypt": {},
+              "rz_effective": rz_effective}
     for pos in ("RB", "WR", "TE"):
         league["catch"][pos] = rate(pg[pg["position"] == pos], "receptions", "targets")
         league["ypt"][pos] = rate(pg[pg["position"] == pos], "receiving_yards", "targets")
@@ -577,6 +602,84 @@ def _project_team(t: Tables, team: str, kick, fav: float) -> dict | None:
     targets = (plays - runs) * float((w * recent["targets"]).sum() / (w * recent["dropbacks"]).sum())
     return {"games": len(recent), "plays": plays, "base_run_rate": base_rate, "run_rate": run_rate, "script_shift": shift,
             "usual_fav": usual_fav, "runs": runs, "targets": targets, "last_kick": recent["kick"].iloc[-1]}
+
+
+def team_roles(t: Tables, team: str, kick) -> dict[str, str]:
+    """Each player's role on `team` going into a game at `kick`: RB1, RB2, WR1, WR2, WR3, TE1 or TE2. Players are
+    ranked by carries (backs) or targets (receivers and tight ends) a game over the team's last five games, or over
+    his season with the team when he played fewer than two of those; deeper players take their position's last role."""
+    key = (team, kick)
+    if key not in t._roles:
+        before = t.player_games[(t.player_games["team"] == team) & (t.player_games["kick"] < kick)]
+        recent_games = set(t.team_before(team, kick).tail(len(TEAM_WEIGHTS))["game_id"])
+        roles = {}
+        for position, depth in ROLE_DEPTH.items():
+            mine = before[before["position"] == position]
+            if mine.empty:
+                continue
+            column = "carries" if position == "RB" else "targets"
+            recent = mine[mine["game_id"].isin(recent_games)].groupby("gsis_id")[column].agg(["mean", "size"])
+            season = mine.groupby("gsis_id")[column].mean()
+            usage = {gsis: float(recent.at[gsis, "mean"]) if gsis in recent.index and recent.at[gsis, "size"] >= 2 else float(season[gsis])
+                     for gsis in season.index}
+            for rank, gsis in enumerate(sorted(usage, key=lambda g: -usage[g]), start=1):
+                roles[gsis] = f"{position}{min(rank, depth)}"
+        t._roles[key] = roles
+    return t._roles[key]
+
+
+def role_of(t: Tables, gsis_id: str, team: str, position: str, kick) -> str | None:
+    """His role going into the game; a player with no games for the team yet takes his position's last role."""
+    if position not in ROLE_DEPTH:
+        return None
+    return team_roles(t, team, kick).get(gsis_id) or f"{position}{ROLE_DEPTH[position]}"
+
+
+def _role_rows(t: Tables) -> pd.DataFrame:
+    """Every RB, WR and TE player-game with the role he had going into it and his red-zone numbers in it."""
+    if t._role_rows is None:
+        rows = []
+        players = t.player_games[t.player_games["position"].isin(ROLE_DEPTH)]
+        for (game_id, team), played in players.groupby(["game_id", "team"]):
+            kick = played["kick"].iloc[0]
+            for r in played.itertuples():
+                rows.append((r.gsis_id, kick, role_of(t, r.gsis_id, team, r.position, kick), r.rz_x, r.team_rz_x, r.team_rz_n))
+        t._role_rows = pd.DataFrame(rows, columns=["gsis_id", "kick", "role", "rz_x", "team_rz_x", "team_rz_n"])
+    return t._role_rows
+
+
+def role_priors(t: Tables, kick) -> dict[str, tuple[float, float]]:
+    """For each role, (the share of his team's red-zone value a player in it typically gets, how many effective team
+    red-zone plays that prior is worth), from every player-game before `kick`, by empirical Bayes. The typical share
+    is the role's pooled share. The strength comes from how much players in the role really differ: the spread of
+    their shares beyond what their numbers of red-zone plays alone would give (a beta-binomial fitted by moments,
+    with each play counted as league["rz_effective"] of a plain one), kept inside KAPPA_LIMITS. A role with fewer
+    than five players to learn from gets no prior."""
+    if kick not in t._priors:
+        rows = _role_rows(t)
+        rows = rows[rows["kick"] < kick]
+        priors = {}
+        for role, part in rows.groupby("role"):
+            per = part.groupby("gsis_id")[["rz_x", "team_rz_x", "team_rz_n"]].sum()
+            per = per[(per["team_rz_x"] > 0) & (per["team_rz_n"] > 0)]
+            if len(per) < 5:
+                continue
+            typical = float(per["rz_x"].sum() / per["team_rz_x"].sum())
+            plays, share = per["team_rz_n"] * t.league.get("rz_effective", 1.0), per["rz_x"] / per["team_rz_x"]
+            spread = float((plays * (share - typical) ** 2).sum() / plays.sum()) - len(per) * typical * (1 - typical) / float(plays.sum())
+            strength = KAPPA_LIMITS[1] if spread <= 0 else typical * (1 - typical) / spread - 1
+            priors[role] = (typical, float(min(max(strength, KAPPA_LIMITS[0]), KAPPA_LIMITS[1])))
+        t._priors[kick] = priors
+    return t._priors[kick]
+
+
+def shrink_share(raw: float, plays: float, prior: tuple[float, float] | None) -> float:
+    """A red-zone share measured over `plays` of the team's red-zone plays, pulled toward the role's prior
+    (typical share, strength in plays): his own share counts as much as those plays, the prior as its strength."""
+    if prior is None:
+        return raw
+    typical, strength = prior
+    return (plays * raw + strength * typical) / (plays + strength)
 
 
 def _calibrate(stat: str, raw: float) -> float:
@@ -647,8 +750,14 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     # scoring chances: red-zone share over his last five games, blended with his overall share of touches
     zone = history.tail(len(RED_ZONE_WEIGHTS))
     wz = _weights(len(zone), RED_ZONE_WEIGHTS)
-    rz_share = float((wz * zone["rz_x"]).sum() / max((wz * zone["team_rz_x"]).sum(), 1e-9))
+    rz_raw = float((wz * zone["rz_x"]).sum() / max((wz * zone["team_rz_x"]).sum(), 1e-9))
     rz_share_plain = float((wz * zone["rz_n"]).sum() / max((wz * zone["team_rz_n"]).sum(), 1e-9))
+    # A few looks over a few games say little, so his own share is pulled toward what his role usually gets,
+    # counting as much as the team's red-zone plays in those games, as effective plays (role_priors(), shrink_share()).
+    rz_plays = float(zone["team_rz_n"].sum()) * lg.get("rz_effective", 1.0)
+    role = role_of(t, gsis_id, team, position, kick)
+    rz_prior = role_priors(t, kick).get(role) if RED_ZONE_PRIOR and role else None
+    rz_share = shrink_share(rz_raw, rz_plays, rz_prior)
     touch_share = float((att_used + targets_used) / max(team_proj["runs"] + team_proj["targets"], 1e-9))
     floor, on_red_zone, on_touches = TD_SHARE
     td_share = floor + on_red_zone * rz_share + on_touches * touch_share
@@ -658,7 +767,7 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     # compared over a season: last-3 shares only, no pull toward the middle, red-zone share alone for touchdowns.
     lit_att, lit_targets = team_proj["runs"] * recent_carry, team_proj["targets"] * recent_target
     literal = {"rush_att": lit_att, "rush_yds": lit_att * ypc, "rec": lit_targets * catch_rate,
-               "rec_yds": lit_targets * ypt, "td": rz_share * team_tds}
+               "rec_yds": lit_targets * ypt, "td": rz_raw * team_tds}
 
     means = {stat: _calibrate(stat, raw[stat]) for stat in ("rush_att", "rush_yds", "rec", "rec_yds")}
     # the yards curve for this player: its spread comes partly from his own game log with this team
@@ -676,7 +785,9 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
         "snap_before": float(snap.iloc[:-1].mean()) if len(snap) > 1 and snap.iloc[:-1].notna().any() else None,
         "own_ypc": float(own_ypc), "opp_ypc": float(opp_ypc), "ypc": float(ypc),
         "own_ypt": float(own_ypt), "opp_ypt": float(opp_ypt), "ypt": float(ypt), "catch_rate": float(catch_rate),
-        "rz_share": rz_share, "rz_share_plain": rz_share_plain, "touch_share": touch_share, "td_share": td_share,
+        "rz_share": rz_share, "rz_raw": rz_raw, "rz_plays": rz_plays, "role": role, "rz_prior": rz_prior,
+        "rz_effective": lg.get("rz_effective", 1.0),
+        "rz_share_plain": rz_share_plain, "touch_share": touch_share, "td_share": td_share,
         "team_tds": team_tds, "raw": raw, "literal": literal, "cv2": cv2, "typical": typical, "volume": volume,
         "rush_att": means["rush_att"], "rush_yds": means["rush_yds"], "rec": means["rec"], "rec_yds": means["rec_yds"],
         "td": td_share * team_tds,
@@ -923,6 +1034,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                 flags = list(info["flags"])
                 if not agrees:
                     flags.append(FLIP_FLAG)
+                if kind == "td" and price > LONGSHOT_PRICE:
+                    flags.append(LONGSHOT_FLAG)
                 if proj["status_flag"]:
                     flags.append(proj["status_flag"])
                 book_lines = {b: o["line"] for b, o in offers.items() if o["line"] is not None}
@@ -982,6 +1095,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                             + info["notes"],
                     "rooting_conflict": conflict,
                     "status": proj["status"], "correlation_group": group, "correlation_role": role, "starter": starter,
+                    # his share of the team's carries plus targets (as priced) and of its targets, for the ticket rules
+                    "touch_share": round(proj["touch_share"], 4), "target_share": round(proj["target_share"], 4),
                     # this side at every book that offers it, so a same-game ticket can be priced at one book
                     "offers": [{"book": BOOK_NAME.get(b, b), "line": ln, "price": int(pr), "model_prob": round(mp, 4),
                                 "implied_prob": round(fp, 4), "edge": round(mp - fp, 4)}
@@ -1147,7 +1262,10 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
                 f"{tp['targets']:.0f} team targets ({p['season_target_share']:.0%} this season, {p['recent_target_share']:.0%} over "
                 f"his last {n}) at {p['ypt']:.1f} a target (his {p['own_ypt']:.1f} blended with the {p['opp_ypt']:.1f} "
                 f"{p['opponent']} allow).{_volume_note(p, ('rec',))}{script}")
-    return (f"Model gives {1 - math.exp(-p['td']):.0%} to score: {p['rz_share']:.0%} of {team}'s red-zone chances and "
+    pulled = "" if p["rz_prior"] is None or abs(p["rz_share"] - p["rz_raw"]) < 0.01 else (
+        f" (his own {p['rz_raw']:.0%} over {p['rz_plays'] / p['rz_effective']:.0f} red-zone plays, pulled toward the "
+        f"{p['rz_prior'][0]:.0%} {'an' if p['role'].startswith('RB') else 'a'} {p['role']} usually gets)")
+    return (f"Model gives {1 - math.exp(-p['td']):.0%} to score: {p['rz_share']:.0%} of {team}'s red-zone chances{pulled} and "
             f"{p['touch_share']:.0%} of their touches, with {team} priced for {p['team_tds']:.1f} touchdowns."
             f"{_volume_note(p, ('rush_att', 'rec'))}")
 
@@ -1181,7 +1299,9 @@ def backtest(t: Tables, first_week: int = 5) -> pd.DataFrame:
                 "raw_rec_yds": proj["raw"]["rec_yds"], "p_rush_att": proj["rush_att"], "p_rush_yds": proj["rush_yds"],
                 "p_rec": proj["rec"], "p_rec_yds": proj["rec_yds"], "p_td": proj["td"],
                 "cv2_rush_yds": proj["cv2"]["rush_yds"], "cv2_rec_yds": proj["cv2"]["rec_yds"],
-                "td_red_zone_only": proj["rz_share"] * proj["team_tds"],
+                "td_red_zone_only": proj["rz_raw"] * proj["team_tds"], "rz_share": proj["rz_share"], "rz_raw": proj["rz_raw"],
+                "role": proj["role"], "gsis_id": actual.gsis_id, "game_id": game.game_id, "touch_share": proj["touch_share"],
+                "target_share": proj["target_share"],
                 "a_rush_att": actual.carries, "a_rush_yds": actual.rushing_yards, "a_rec": actual.receptions,
                 "a_rec_yds": actual.receiving_yards, "a_td": float(actual.rushing_tds + actual.receiving_tds > 0),
             })

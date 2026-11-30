@@ -16,7 +16,7 @@ run is started with: 60 for every automatic run):
 |---|---|---|
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
-| 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also reads the official inactives; anyone on them is out. |
+| 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
 | 4 | `src/board.py` | Runs `src/model.py` and writes the board files. |
 | 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final (see Grading). No Odds API calls, and a problem here never stops the board. |
 
@@ -330,32 +330,50 @@ prop board", which puts the run 70 to 85 minutes before kickoff. Nothing waits f
 
 ### The official inactives
 
-The run after inactives reads them from ESPN's game-day roster for each team, the same unofficial ESPN JSON
-the status step already uses. One entry per player carries `didNotPlay`. This is what ten teams' runs
-showed from 2026-11-25 to 27:
+Teams name their inactives 90 minutes before kickoff. **The board does not use them at the moment,**
+because no free source of the complete official list has been found:
 
-- The day before a game the roster answers 404. A few hours before kickoff it is up, and already marks some
-  players `didNotPlay`: ESPN's working list. At 3:37 PM on 2026-11-25 it named six Packers, Josh Jacobs
-  among them.
-- By the first run after the official list was due, it was the official list: seven Packers at 4:45 PM,
-  Jacobs still on it.
+- **ESPN's game-day roster** (one entry per player, each with `didNotPlay`) was used from 2026-11-28,
+  because on 2026-11-25 its list 75 minutes before kickoff looked like the Packers' official one. On
+  2026-11-29 it was not the official list. At 9:45 AM it named 8 to 12 players for each of 12 teams,
+  with two or three quarterbacks on several. It marked Woody Marks, Marvin Harrison Jr., Davis Mills,
+  Kyler Murray and Andy Dalton out, and all five were active. ESPN's own data after the games shows at
+  least 40 of the 119 names played. Before kickoff the flag seems to carry players who did not play last
+  game and backups not expected to play, and nothing in the response says when it has been updated.
+- **ESPN's game summary** has no inactives section. Its injury list marks some players INACTIVE (status
+  Out, often "Coach's Decision") within about 40 minutes of the deadline. That day it had only 0 to 5 per
+  team, and Tee Higgins, who was correctly inactive, was not among them. Those ESPN entries already reach
+  the board as plain "out" through the status step's team rosters.
+- **NFL.com's game center** loads its inactives from a private API that needs a token; the page itself
+  has none.
 
-So from 90 minutes before kickoff, a player marked `didNotPlay` is on the official inactives. He is marked
-out (designation "Inactive"), whatever the injury report said. Before that, the working list is only
-written to the run's log. The list is read no sooner than 10 minutes after it is due, because it was still
-growing then. A run that gets there sooner, such as the 1:00 PM run for a 2:25 PM kickoff, waits in its
-status step until 1:05.
+So each team's game-day list is written to the run's log, with what two checks found, and nothing is done
+with it. The checks are the ones a list from a trusted source would have to pass before it is used. A
+list that fails either is logged and not used:
 
-What Changed then has one line per skill player the list newly marks out, for example:
+- **Size:** an official list is at most 8 players plus the emergency third QB.
+- **Expected to play:** nobody on it is on the official injury report with no designation.
+
+All twelve 9:45 AM lists from 2026-11-29 fail at least one. Houston's had 11 players, and Marks, Harrison
+and Blake Fisher were on the injury report with no designation. Minnesota's had Kyler Murray, also with
+no designation, and Atlanta's had 11 players.
+
+`TRUSTED_LISTS` in `src/fetch_status.py` names the sources whose list may be used, and it is empty. Until
+a source is added there, the board's notes say the lists are not used, questionable players keep their
+flag, and nobody is marked out from a list. The run after inactives still matters: ESPN's own game-day
+"out" entries and late changes reach the board through it. The list is read no sooner than 10 minutes
+after it is due, and a run that gets there sooner waits in its status step.
+
+When a list is used, a player on it is marked out (designation "Inactive") whatever the injury report
+said, and What Changed has one line per skill player the list newly marks out, for example:
 
 > Inactive: Josh Jacobs (GB RB) is on the official inactives list for GB@LA, so he is marked out and his
 > 2 legs are off the board.
 
-A player who was already out on the previous board gets no line, because nothing changed. If a list that
-was due could not be read, the board's notes say so. The game cards show these players on their own
-"Inactive (official list)" line.
+A player who was already out on the previous board gets no line, because nothing changed. The game cards
+show these players on their own "Inactive (official list)" line.
 
-**Questionable players who are not on the list.** Once a team's official list has been read, its
+**Questionable players who are not on a used list.** Once a team's official list has been used, its
 questionable players who are not on it will play, so each is marked active:
 
 - **His own legs:** the questionable flag is gone, so they are no longer marked down for it and can be A
@@ -372,7 +390,7 @@ questionable players who are not on it will play, so each is marked active:
   official inactives list for GB@LA, so he plays: the questionable flag is replaced by the note "active,
   was questionable".
 
-Before a team's list has been read, its questionable players stay questionable exactly as before. Doubtful
+Until a team's list has been used, its questionable players stay questionable exactly as before. Doubtful
 players who turn out to be active stay dropped.
 
 **No second run since inactives.** Once a board run that started inside a game's window has finished

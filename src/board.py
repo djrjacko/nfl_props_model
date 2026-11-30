@@ -150,18 +150,30 @@ def official_inactives(status: dict | None, slate: list[dict]) -> list[dict]:
 
 
 def inactives_notes(status: dict | None, slate: list[dict]) -> list[str]:
-    """A note for each team whose official inactives were due but could not be read, so the board does not look
-    more certain than it is."""
+    """Notes on the inactives lists that were due for this board's games and not used, so the board does not look
+    more certain than it is. Until a source of the official list is trusted (fetch_status.TRUSTED_LISTS) that is
+    every list, and one note says so; a trusted list that could not be read or failed the checks gets its own."""
     if not status:
         return []
     on_board = {game["game"] for game in slate}
-    notes = []
+    untrusted, notes = [], []
     for game in status.get("games", []):
         label = f"{game['away']}@{game['home']}"
         for team, seen in sorted((game.get("inactives") or {}).items()):
-            if label in on_board and seen.get("stage") == "due" and seen.get("list") != "official":
+            if label not in on_board or seen.get("stage") != "due" or seen.get("used"):
+                continue
+            if not seen.get("trusted"):
+                untrusted += [] if label in untrusted else [label]
+            elif seen.get("list") != "game day":
                 notes.append(f"{label}: {team}'s official inactives were due but could not be read ({seen.get('list')}), "
                              "so nobody on them is marked out on this board.")
+            else:
+                notes.append(f"{label}: {team}'s inactives list was not used because it failed the checks "
+                             f"({'; '.join(seen.get('checks') or [])}), so nobody on it is marked out on this board.")
+    if untrusted:
+        notes.insert(0, f"Inactives for {', '.join(untrusted)} are not used: no source of the official list is trusted yet "
+                        "(ESPN's game-day roster named players who then played), so nobody is marked out from a list and "
+                        "questionable players keep their flag.")
     return notes
 
 

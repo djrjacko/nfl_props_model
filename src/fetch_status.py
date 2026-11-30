@@ -10,7 +10,7 @@ Sources, in order:
        league injury feed .../nfl/injuries                            recent notes: injury, practice wording
        game summary       .../summary?event={id}                      game state, ESPN team ids, a cross-check
        team depth chart   .../teams/{id}/depthcharts                  who the starting QB is
-       game-day roster    sports.core.api.espn.com/.../roster         the official inactives, see below
+       game-day roster    sports.core.api.espn.com/.../roster         logged only: NOT the official inactives, see below
   2. nflverse injuries and roster status, for any team ESPN cannot answer for.
 
 What the live responses showed on 2026-11-24:
@@ -23,28 +23,39 @@ What the live responses showed on 2026-11-24:
     in the wording of a note, so it is read with a cautious text match and
     labelled as such. nflverse carries the official practice status, but only
     the latest one per week, and it can lag.
-The official inactives (seen live on 2026-11-25 to 27, five games, ten teams):
-  * Teams name their inactives 90 minutes before kickoff. ESPN's game-day
-    roster for each team (one entry per player: playerId, a short displayName,
-    didNotPlay) answers 404 the day before a game and is up a few hours before
-    kickoff. Before the 90-minute mark it already marks some players
-    didNotPlay: ESPN's working list (6 Packers at 3:37 PM on 2026-11-25,
-    Josh Jacobs among them). By the first run after the official list was due
-    it had grown to that list (7 Packers at 4:45 PM).
-  * So from 90 minutes before kickoff, a player marked didNotPlay is on the
-    official inactives: he is marked out ("Inactive"), whatever the injury
-    report said. Earlier, the working list is logged and not used. The list
-    is read no sooner than 10 minutes after it is due; a run that gets there
-    sooner waits (at most 10 minutes), because it was still growing then.
-  * After kickoff didNotPlay means something else (it includes active players
-    who never got in), but a game that has kicked off is off the board anyway.
-  * "inactive" (the status) still comes only from an ESPN note that says so on
-    game day; the official list marks players "out", as the owner asked.
-  * Once a team's official list has been read, its questionable players who
-    are not on it will play. Each becomes "active" with was="questionable" and
-    cleared_by_inactives=True and stays in the output, so the board can keep
-    the note "active, was questionable" on his legs. Until the list is read
-    the questionable status stands. Doubtful players are left as they are.
+The official inactives. Teams name them 90 minutes before kickoff.
+  * ESPN's game-day roster for each team (one entry per player: playerId, a
+    short displayName, didNotPlay) answers 404 the day before a game and is up
+    a few hours before kickoff, already marking some players didNotPlay. On
+    2026-11-25 its list 75 minutes before kickoff looked like the Packers'
+    official list, so from 2026-11-28 it was used as that list.
+  * It is not the official list. At the 9:45 AM run on 2026-11-29 (11:00 AM
+    kickoffs) it named 8 to 12 players for each of 12 teams, two or three
+    quarterbacks on several. Woody Marks, Marvin Harrison Jr., Davis Mills,
+    Kyler Murray and Andy Dalton were all active, and ESPN's own data after the
+    games shows at least 40 of the 119 names played. Before kickoff the flag
+    seems to carry over who did not play last game and backups not expected to
+    play, updated at some unknown point; nothing in the response says which.
+  * No free source carries the complete official list. ESPN's game summary has
+    no inactives section: its injury list marks some players INACTIVE (status
+    Out, often "Coach's Decision") within about 40 minutes of the deadline, but
+    only 0 to 5 per team that day, Tee Higgins (correctly inactive) not among
+    them. Those ESPN entries already reach the board through the team roster
+    above as plain "out". NFL.com's game center fills its inactives from a
+    private API that needs a token; its page has none.
+  * So the game-day roster's list is logged and never used: TRUSTED_LISTS is
+    empty. A source added there must also pass list_problems(): a team's list
+    is at most MAX_INACTIVES players plus the emergency third QB, and holds
+    nobody who is on the injury report with no designation. A list that
+    fails is logged and not used.
+  * A used list would mark its players out ("Inactive"), whatever the injury
+    report said, and make that team's questionable players who are not on it
+    "active" with was="questionable" and cleared_by_inactives=True (the note
+    "active, was questionable" on their legs). With no list used, questionable
+    players stay questionable and nobody is marked out from a list.
+  * A list is read no sooner than 10 minutes after it is due; a run that gets
+    there sooner waits (at most 10 minutes). That still helps: ESPN's own
+    game-day "out" entries keep arriving for 40 minutes after the deadline.
 
 Every run adds what it saw about practice, league-wide, to
 logs/practice_log.csv. That log is what lets the board say "no practice seen
@@ -82,7 +93,12 @@ SEVERITY = {"active": 0, "questionable": 1, "doubtful": 2, "out": 3, "inactive":
 INACTIVES_DUE = timedelta(minutes=90)  # teams name their inactives this long before kickoff
 SETTLE = timedelta(minutes=10)  # read the official list no sooner than this after it is due
 WORKING_LIST = timedelta(hours=3)  # before the list is due, log ESPN's working list this close to kickoff
-OFFICIAL = "official inactives"  # the source recorded for a player marked out by the official list
+OFFICIAL = "official inactives"  # the source recorded for a player marked out by a list that was used
+GAMEDAY_ROSTER = "ESPN game-day roster"  # its didNotPlay flags: not the official inactives (see above)
+# The sources whose game-day list may mark players out. None yet: no free source of the complete official list
+# was found (2026-11-29), so every list is logged and nothing is done with it.
+TRUSTED_LISTS: frozenset[str] = frozenset()
+MAX_INACTIVES = 8  # a team's official list is at most 7 or 8 players, plus the emergency third quarterback
 
 # nflverse (official NFL report) wording -> board statuses and practice levels.
 REPORT_STATUS = {"Questionable": "questionable", "Doubtful": "doubtful", "Out": "out"}
@@ -477,15 +493,17 @@ def gameday_inactives(entries: list[dict]) -> list[dict]:
 def read_inactives(ctx: Context, game, info: dict, problems: list[str]) -> None:
     """Read each team's game-day roster into info["inactives"][team].
 
-    "list" says what was read: "official" (inactives were due and the roster names some), "working" (ESPN's list
-    before the official one is due: logged, not used), "empty" (due, but nobody is marked yet), "not published"
-    (404) or "unreachable". Only an official list marks anyone out; see the module docstring for why.
+    "list" says what was read: "game day" (inactives were due and the roster names some), "working" (before the
+    official list is due), "empty" (due, but nobody is marked), "not published" (404) or "unreachable". "source"
+    says where it came from and "trusted" whether that source may mark anyone out at all; use_inactives() decides
+    the rest. The game-day roster is not trusted: see the module docstring.
     """
     stage = inactives_stage(game.kick, ctx.now)
     if stage not in ("working", "due"):
         return
     for abbr, team_id in info["espn_team_ids"].items():
-        seen = {"stage": stage, "read_utc": ctx.now.isoformat(timespec="seconds"), "players": []}
+        seen = {"stage": stage, "source": GAMEDAY_ROSTER, "trusted": GAMEDAY_ROSTER in TRUSTED_LISTS,
+                "read_utc": ctx.now.isoformat(timespec="seconds"), "players": [], "used": False}
         url = f"{CORE}/events/{game.espn}/competitions/{game.espn}/competitors/{team_id}/roster?limit=200"
         try:
             entries = http_json(url, tries=3 if stage == "due" else 1).get("entries", [])
@@ -495,20 +513,76 @@ def read_inactives(ctx: Context, game, info: dict, problems: list[str]) -> None:
             seen["list"] = "unreachable"
         else:
             seen["players"] = gameday_inactives(entries)
-            seen["list"] = "working" if stage == "working" else ("official" if seen["players"] else "empty")
+            seen["list"] = "working" if stage == "working" else ("game day" if seen["players"] else "empty")
         info["inactives"][abbr] = seen
-        if stage == "due" and seen["list"] != "official":
-            problems.append(f"{abbr}: the official inactives were due but ESPN's game-day roster gave none "
+        if stage == "due" and seen["trusted"] and seen["list"] != "game day":
+            problems.append(f"{abbr}: the official inactives were due but the {seen['source']} gave none "
                             f"({seen['list']}), so nobody is marked out from them")
 
 
-def mark_inactive(ctx: Context, by_key: dict[str, dict], team: str, person: dict, people: dict) -> dict:
-    """Mark a player on the official inactives out, keeping what was already known about him. "was" keeps the
-    status he had before, so the board can say what changed."""
+def who(ctx: Context, team: str, person: dict, people: dict) -> tuple[str, str | None, str, str | None]:
+    """(player key, gsis id, full name, position) of a player on a game-day list. The list gives only a short name
+    ("Jacobs"); the full one comes from ESPN's team roster when it was read, else from nflverse."""
     known = people.get(person["espn_id"], {})
-    gsis, _ = ctx.match(person["espn_id"], known.get("name") or person["name"], team)
+    gsis, position = ctx.match(person["espn_id"], known.get("name") or person["name"], team)
     name = known.get("name") or (str(ctx.by_gsis.loc[gsis, "display_name"]) if gsis else person["name"])
-    key = gsis or f"espn:{person['espn_id']}"
+    return gsis or f"espn:{person['espn_id']}", gsis, name, position or known.get("position")
+
+
+def no_designation(ctx: Context) -> dict[str, set[str]]:
+    """By team, the gsis ids of players on the official injury report for the team's upcoming game who carry no
+    game designation: they practised and are expected to play."""
+    inj = nfl.load("injuries", ["season", "week", "team", "gsis_id", "report_status"])
+    found: dict[str, set[str]] = {}
+    for row in inj[inj["season"] == ctx.season].itertuples():
+        upcoming = ctx.next_game.get(row.team)
+        if upcoming and int(row.week) == upcoming["week"] and isinstance(row.gsis_id, str) and not isinstance(row.report_status, str):
+            found.setdefault(row.team, set()).add(row.gsis_id)
+    return found
+
+
+def list_problems(ctx: Context, team: str, players: list[dict], people: dict, undesignated: set[str]) -> list[str]:
+    """Why a team's game-day list cannot be its official inactives; empty when nothing is wrong with it. The
+    official list is at most MAX_INACTIVES players plus the emergency third QB, and a player on the injury report
+    with no designation is expected to play."""
+    found = [who(ctx, team, person, people) for person in players]
+    quarterbacks = sum(1 for *_, position in found if position == "QB")
+    problems = []
+    if len(found) - min(quarterbacks, 1) > MAX_INACTIVES:
+        problems.append(f"{len(found)} players ({quarterbacks} QB{'' if quarterbacks == 1 else 's'}), more than "
+                        f"{MAX_INACTIVES} plus the emergency third QB")
+    expected = [name for _, gsis, name, _ in found if gsis in undesignated]
+    if expected:
+        problems.append(f"on the injury report with no designation: {', '.join(expected)}")
+    return problems
+
+
+def use_inactives(ctx: Context, by_key: dict[str, dict], games: list[dict], people: dict, teams: set[str],
+                  undesignated: dict[str, set[str]]) -> set[str]:
+    """Decide what each team's game-day list does. Every list gets its players' full names and its checks
+    ("checks"), and is logged. It is used ("used", which marks its players out) only when its source is trusted
+    and it passes the checks. Returns the teams whose list was used, so clear_questionable() can follow."""
+    used = set()
+    for info in games:
+        for team, seen in info["inactives"].items():
+            if seen["list"] != "game day" or team not in teams:
+                continue
+            for person in seen["players"]:
+                person["player"] = who(ctx, team, person, people)[2]
+            seen["checks"] = list_problems(ctx, team, seen["players"], people, undesignated.get(team, set()))
+            seen["used"] = bool(seen.get("trusted")) and not seen["checks"]
+            if seen["used"]:
+                used.add(team)
+                for person in seen["players"]:
+                    mark_inactive(ctx, by_key, team, person, people)
+    return used
+
+
+def mark_inactive(ctx: Context, by_key: dict[str, dict], team: str, person: dict, people: dict) -> dict:
+    """Mark a player on a used list out, keeping what was already known about him. "was" keeps the status he had
+    before, so the board can say what changed."""
+    known = people.get(person["espn_id"], {})
+    key, _, name, _ = who(ctx, team, person, people)
     rec = by_key.get(key)
     if rec is None:
         rec = ctx.record(person["espn_id"], name, team, known.get("position"), "out", "Inactive", ctx.now, OFFICIAL)
@@ -522,7 +596,7 @@ def mark_inactive(ctx: Context, by_key: dict[str, dict], team: str, person: dict
 
 
 def clear_questionable(by_key: dict[str, dict], teams: set[str]) -> list[dict]:
-    """Once a team's official inactives have been read, its questionable players who are not on them will play:
+    """Once a team's official inactives have been used, its questionable players who are not on them will play:
     each becomes "active" with was="questionable" and cleared_by_inactives=True, and stays in the status file so
     the board can keep the note "active, was questionable" on his legs. Doubtful and out players are left alone.
     Returns the players cleared."""
@@ -631,16 +705,9 @@ def build(hours: float, use_espn: bool) -> dict:
         if rec["team"] in teams and rec["player_key"] not in by_key:
             by_key[rec["player_key"]] = rec
             problems.append(f"{rec['name']} ({rec['team']}): {rec['status']} on the official report but not listed by ESPN")
-    # last, the official inactives: a player on them is out, whatever anything above said, and a questionable
-    # player of that team who is not on them is active
-    read = set()
-    for info in games:
-        for team, seen in info["inactives"].items():
-            if seen["list"] == "official" and team in teams:
-                read.add(team)
-                for person in seen["players"]:
-                    person["player"] = mark_inactive(ctx, by_key, team, person, people)["name"]
-    clear_questionable(by_key, read)
+    # last, the game-day inactives lists. A list that is used marks its players out, whatever anything above said,
+    # and its team's questionable players who are not on it active. None is used until a source is trusted.
+    clear_questionable(by_key, use_inactives(ctx, by_key, games, people, teams, no_designation(ctx)))
 
     # practice seen this week, per player
     seen: dict[str, list[dict]] = {}
@@ -750,14 +817,18 @@ def report(status: dict) -> None:
                   f" | other positions with a designation: {len(rest)} {counts or ''}")
         for team, seen in game.get("inactives", {}).items():
             read = az(datetime.fromisoformat(seen["read_utc"]))
-            if seen["list"] == "official":
-                names = [person.get("player") or person["name"] for person in seen["players"]]
-                print(f"  {team} OFFICIAL INACTIVES (read {read}, marked out): {', '.join(names)}")
+            names = ", ".join(person.get("player") or person["name"] for person in seen["players"])
+            if seen["list"] == "game day" and seen.get("used"):
+                print(f"  {team} OFFICIAL INACTIVES from the {seen['source']} (read {read}, marked out): {names}")
+            elif seen["list"] == "game day":
+                why = "it failed the checks" if seen.get("trusted") else "not a trusted source of the official list"
+                print(f"  {team} {seen['source']} list (read {read}; logged, NOT USED: {why}): {names}")
+                for check in seen.get("checks") or ["passes the checks"]:
+                    print(f"      check: {check}")
             elif seen["list"] == "working":
-                print(f"  {team} ESPN's working list before inactives are due (read {read}, not used): "
-                      f"{', '.join(person['name'] for person in seen['players']) or 'nobody yet'}")
+                print(f"  {team} {seen['source']} list before inactives are due (read {read}, not used): {names or 'nobody yet'}")
             else:
-                print(f"  {team} official inactives: {seen['list']} (read {read})")
+                print(f"  {team} {seen['source']} list: {seen['list']} (read {read})")
     print("\n  * = read from the wording of an ESPN note, not from structured data")
     if status["problems"]:
         print("\nthings to know:")

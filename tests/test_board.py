@@ -663,9 +663,10 @@ class OfficialInactivesTests(unittest.TestCase):
             {"name": "Hurt Back", "team": "LA", "position": "RB", "status": "out", "designation": "Out"},
         ],
         "games": [
-            {"away": "GB", "home": "LA", "inactives": {"GB": {"stage": "due", "list": "official"}, "LA": {"stage": "due", "list": "not published"}}},
-            {"away": "KC", "home": "BUF", "inactives": {"KC": {"stage": "due", "list": "empty"}}},
-            {"away": "NO", "home": "CIN", "inactives": {"NO": {"stage": "working", "list": "not published"}}},
+            {"away": "GB", "home": "LA", "inactives": {"GB": {"stage": "due", "list": "game day", "trusted": False, "used": False},
+                                                       "LA": {"stage": "due", "list": "not published", "trusted": False, "used": False}}},
+            {"away": "KC", "home": "BUF", "inactives": {"KC": {"stage": "due", "list": "empty", "trusted": False}}},
+            {"away": "NO", "home": "CIN", "inactives": {"NO": {"stage": "working", "list": "not published", "trusted": False}}},
         ],
     }
     SLATE = [{"game": "GB@LA", "away": "GB", "home": "LA"}, {"game": "NO@CIN", "away": "NO", "home": "CIN"}]
@@ -676,11 +677,24 @@ class OfficialInactivesTests(unittest.TestCase):
             {"game": "GB@LA", "team": "GB", "player": "Tyrod Taylor", "player_id": None, "position": "QB", "was": "active"}])
         self.assertEqual(board.official_inactives(None, self.SLATE), [])
 
-    def test_a_list_that_was_due_but_not_read_is_noted(self):
+    def test_while_no_source_is_trusted_one_note_says_the_lists_are_not_used(self):
         self.assertEqual(board.inactives_notes(self.STATUS, self.SLATE), [
-            "GB@LA: LA's official inactives were due but could not be read (not published), so nobody on them is marked out on this board."])
+            "Inactives for GB@LA are not used: no source of the official list is trusted yet (ESPN's game-day roster named "
+            "players who then played), so nobody is marked out from a list and questionable players keep their flag."])
         self.assertEqual(board.inactives_notes(None, self.SLATE), [])
         self.assertEqual(board.inactives_notes({"games": [{"away": "GB", "home": "LA"}]}, self.SLATE), [])  # older status files
+
+    def test_a_trusted_list_that_could_not_be_read_or_failed_the_checks_gets_its_own_note(self):
+        status = json.loads(json.dumps(self.STATUS))
+        status["games"][0]["inactives"]["GB"].update(trusted=True, checks=["11 players (1 QB), more than 8 plus the emergency third QB"])
+        status["games"][0]["inactives"]["LA"].update(trusted=True)
+        self.assertEqual(board.inactives_notes(status, self.SLATE), [
+            "GB@LA: GB's inactives list was not used because it failed the checks (11 players (1 QB), more than 8 plus the "
+            "emergency third QB), so nobody on it is marked out on this board.",
+            "GB@LA: LA's official inactives were due but could not be read (not published), so nobody on them is marked out on this board."])
+        status["games"][0]["inactives"]["GB"].update(used=True, checks=[])
+        status["games"][0]["inactives"]["LA"].update(list="game day", used=True)
+        self.assertEqual(board.inactives_notes(status, self.SLATE), [])  # used lists need no note
 
 
 class MissedRunNoteTests(unittest.TestCase):

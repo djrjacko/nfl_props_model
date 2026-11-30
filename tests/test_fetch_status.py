@@ -1,10 +1,11 @@
-"""Unit tests for the official inactives in fetch_status.py. No network.
+"""Unit tests for the inactives in fetch_status.py. No network.
 
     python -m unittest discover -s tests -v
 
 ESPN's answers below are made up in the shape its game-day roster had when read live on 2026-11-28: one entry per
 player with an integer playerId, a short displayName and didNotPlay. The ids and names are the real Packers ones
 from Wednesday 2026-11-25, when the 4:45 PM run saw Josh Jacobs on the list and the board still said "may return".
+SundayTests uses the real lists the 9:45 AM run read on Sunday 2026-11-29, which marked five active players out.
 """
 from __future__ import annotations
 
@@ -105,10 +106,12 @@ class TimingTests(unittest.TestCase):
 
 
 class ReadTests(unittest.TestCase):
-    def test_once_due_the_did_not_play_flags_are_the_official_list(self):
+    def test_once_due_the_did_not_play_flags_are_read_as_the_game_day_list_but_not_trusted(self):
         found, problems, asked = read(KICK - timedelta(minutes=75))
-        self.assertEqual(found["GB"]["list"], "official")
-        self.assertEqual(found["GB"]["stage"], "due")
+        self.assertEqual(found["GB"]["list"], "game day")
+        self.assertEqual((found["GB"]["stage"], found["GB"]["source"], found["GB"]["trusted"], found["GB"]["used"]),
+                         ("due", "ESPN game-day roster", False, False))
+        self.assertEqual(fetch_status.TRUSTED_LISTS, frozenset())  # no source of the official list is trusted yet
         self.assertEqual(found["GB"]["players"], [{"espn_id": "4047365", "name": "Jacobs"}, {"espn_id": "4040761", "name": "Becton"},
                                                   {"espn_id": "5000001", "name": "Newcomer"}])
         self.assertEqual(found["LA"]["players"], [{"espn_id": "3052180", "name": "Shelton"}])
@@ -128,13 +131,16 @@ class ReadTests(unittest.TestCase):
             found, problems, asked = read(now)
             self.assertEqual((found, problems, asked), ({}, [], []))
 
-    def test_a_due_list_that_cannot_be_had_is_reported(self):
+    def test_a_due_list_that_cannot_be_had_is_reported_only_when_its_source_is_trusted(self):
         for kwargs, said in (({"missing": True}, "not published"), ({"broken": True}, "unreachable"),
                              ({"packers": [entry(4361370, "Love", False)], "rams": []}, "empty")):
             with self.subTest(said=said):
                 found, problems, _ = read(KICK - timedelta(minutes=75), **kwargs)
                 self.assertEqual(found["GB"]["list"], said)
                 self.assertEqual(found["GB"]["players"], [])
+                self.assertEqual(problems, [])  # an untrusted list is not used anyway; the board says so once
+                with mock.patch.object(fetch_status, "TRUSTED_LISTS", frozenset({"ESPN game-day roster"})):
+                    found, problems, _ = read(KICK - timedelta(minutes=75), **kwargs)
                 self.assertTrue(any(problem.startswith("GB: the official inactives were due") and f"({said})" in problem for problem in problems))
         found, problems, _ = read(KICK - timedelta(minutes=150), missing=True)  # not published before it is due: normal
         self.assertEqual((found["GB"]["list"], problems), ("not published", []))
@@ -212,6 +218,148 @@ class ClearTests(unittest.TestCase):
         self.assertTrue(fetch_status.worth_listing({"status": "questionable"}))
         self.assertTrue(fetch_status.worth_listing({"status": "active", "cleared_by_inactives": True}))
         self.assertFalse(fetch_status.worth_listing({"status": "active"}))
+
+
+# The lists ESPN's game-day roster gave the 9:45 AM run on Sunday 2026-11-29, 75 minutes before the 11:00 AM
+# kickoffs, for the three teams with a false positive: (ESPN id, the roster's short name, full name, position,
+# gsis id, on the week 12 injury report with no designation). The five starred were active, per the teams.
+SUNDAY = {
+    "HOU": [
+        ("2976560", "Hunter", "Danielle Hunter", "DE", "00-0031565", False),
+        ("3045474", "Teller", "Wyatt Teller", "G", "00-0034399", False),
+        ("4242546", "Mills", "Davis Mills", "QB", "00-0036898", False),  # *
+        ("4362504", "B. Jordan", "Brevin Jordan", "TE", "00-0036556", False),
+        ("4362732", "Andrews", "Jake Andrews", "C", "00-0039030", False),
+        ("4428656", "Thomas", "Nate Thomas", "OT", "00-0039422", False),
+        ("4429022", "Boutte", "Kayshon Boutte", "WR", "00-0038608", False),
+        ("4429059", "Marks", "Woody Marks", "RB", "00-0040583", True),  # *
+        ("4432699", "Fisher", "Blake Fisher", "OT", "00-0039857", True),
+        ("4432708", "Harrison Jr.", "Marvin Harrison Jr.", "WR", "00-0039849", True),  # *
+        ("4839498", "Rutledge", "Keylan Rutledge", "G", "00-0041532", False),
+    ],
+    "MIN": [
+        ("2573079", "Wentz", "Carson Wentz", "QB", "00-0032950", False),
+        ("3728281", "Cashman", "Blake Cashman", "LB", "00-0035276", False),
+        ("3917315", "Murray", "Kyler Murray", "QB", "00-0035228", True),  # *
+        ("4044540", "Rodgers", "Isaiah Rodgers", "CB", "00-0036222", False),
+        ("4242436", "T. Jackson", "Theo Jackson", "DB", "00-0037301", False),
+        ("4361985", "Darrisaw", "Christian Darrisaw", "OT", "00-0036616", False),
+        ("4429205", "Addison", "Jordan Addison", "WR", "00-0038994", False),
+        ("4568007", "Ward", "Jay Ward", "SAF", "00-0038578", False),
+        ("4573398", "Brosmer", "Max Brosmer", "QB", "00-0040494", False),
+    ],
+    "ATL": [
+        ("14012", "Dalton", "Andy Dalton", "QB", "00-0027973", False),  # *
+        ("4037626", "Deablo", "Divine Deablo", "LB", "00-0036990", False),
+        ("4361409", "Dotson", "Jahan Dotson", "WR", "00-0037741", False),
+        ("4431194", "Bowman Jr.", "Billy Bowman Jr.", "CB", "00-0040156", False),
+        ("4567111", "Hellams", "DeMarcco Hellams", "SAF", "00-0038628", False),
+        ("4568510", "Bergeron", "Matthew Bergeron", "G", "00-0039048", False),
+        ("4575860", "Longerbeam", "Robert Longerbeam", "CB", "00-0040077", False),
+        ("4685590", "Williams", "Cameron Williams", "OT", "00-0040687", False),
+        ("4870612", "Branch", "Zachariah Branch", "WR", "00-0041044", False),
+        ("4870988", "Av. Terrell", "Avieon Terrell", "CB", "00-0041469", False),
+        ("5344782", "Strand", "Jack Strand", "QB", "00-0041194", False),
+    ],
+}
+FALSE_POSITIVES = {"Woody Marks", "Marvin Harrison Jr.", "Davis Mills", "Kyler Murray", "Andy Dalton"}
+SUNDAY_KICK = datetime(2026, 11, 29, 18, 0, tzinfo=timezone.utc)
+
+
+class SundayContext(FakeContext):
+    def __init__(self, now: datetime):  # noqa: D107 - deliberately does not call Context.__init__
+        self.now = now
+        self.players = pd.DataFrame([{"gsis_id": gsis, "display_name": name, "position": position, "latest_team": team, "espn_id": espn_id}
+                                     for team, rows in SUNDAY.items() for espn_id, _, name, position, gsis, _ in rows])
+        self.by_espn = self.players.set_index("espn_id")
+        self.by_name = {(norm_name(r.display_name), r.latest_team): r.gsis_id for r in self.players.itertuples()}
+        self.by_gsis = self.players.set_index("gsis_id")
+
+
+class SundayTests(unittest.TestCase):
+    """The 9:45 AM run on 2026-11-29 took ESPN's game-day roster for the official inactives and marked Woody Marks,
+    Marvin Harrison Jr. and Davis Mills (HOU), Kyler Murray (MIN) and Andy Dalton (ATL) out. All five were active."""
+
+    def setUp(self):
+        self.ctx = SundayContext(SUNDAY_KICK - timedelta(minutes=75))
+        self.people = {espn_id: {"name": name, "position": position} for rows in SUNDAY.values() for espn_id, _, name, position, _, _ in rows}
+        self.undesignated = {team: {gsis for *_, gsis, flag in rows if flag} for team, rows in SUNDAY.items()}
+        # each team had a questionable player whose questionable flag must stay
+        self.by_key = {f"q-{team}": {"player_key": f"q-{team}", "name": f"{team} Q", "team": team, "status": "questionable"} for team in SUNDAY}
+
+    def games(self, trusted: bool, lists: dict | None = None) -> list[dict]:
+        """The status file's two games as the 9:45 AM run built them, with each team's game-day list."""
+        if lists is None:
+            lists = {team: [{"espn_id": espn_id, "name": short} for espn_id, short, *_ in rows] for team, rows in SUNDAY.items()}
+
+        def seen(players: list[dict]) -> dict:
+            return {"stage": "due", "list": "game day", "source": "ESPN game-day roster", "trusted": trusted,
+                    "read_utc": "2026-11-29T16:45:00+00:00", "players": players, "used": False}
+
+        return [{"away": away, "home": home, "inactives": {team: seen(lists[team]) for team in (away, home) if team in lists}}
+                for away, home in (("BAL", "HOU"), ("ATL", "MIN"))]
+
+    def use(self, games: list[dict]) -> set[str]:
+        used = fetch_status.use_inactives(self.ctx, self.by_key, games, self.people, set(SUNDAY), self.undesignated)
+        fetch_status.clear_questionable(self.by_key, used)
+        return used
+
+    def test_the_five_false_positives_are_not_marked_out_and_nobody_is_cleared(self):
+        games = self.games(trusted=False)
+        self.assertEqual(self.use(games), set())
+        marked = {rec["name"] for rec in self.by_key.values() if rec.get("official_inactive")}
+        self.assertEqual(marked, set())
+        self.assertFalse(FALSE_POSITIVES & {rec["name"] for rec in self.by_key.values()})  # still active: not even listed
+        self.assertEqual({rec["status"] for rec in self.by_key.values()}, {"questionable"})  # nobody cleared either
+        lists = {team: seen for game in games for team, seen in game["inactives"].items()}
+        self.assertFalse(any(seen["used"] for seen in lists.values()))
+        self.assertIn("Marvin Harrison Jr.", [person["player"] for person in lists["HOU"]["players"]])  # full names, for the log
+
+    def test_even_from_a_trusted_source_every_one_of_those_lists_fails_the_checks(self):
+        games = self.games(trusted=True)
+        self.assertEqual(self.use(games), set())
+        self.assertEqual({rec["status"] for rec in self.by_key.values()}, {"questionable"})
+        checks = {team: seen["checks"] for game in games for team, seen in game["inactives"].items()}
+        self.assertEqual(checks["HOU"], ["11 players (1 QB), more than 8 plus the emergency third QB",
+                                         "on the injury report with no designation: Woody Marks, Blake Fisher, Marvin Harrison Jr."])
+        self.assertEqual(checks["MIN"], ["on the injury report with no designation: Kyler Murray"])
+        self.assertEqual(checks["ATL"], ["11 players (2 QBs), more than 8 plus the emergency third QB"])
+
+    def test_a_trusted_list_that_passes_the_checks_is_used(self):
+        # Houston's list as it stood after the game: the five who did not play and carry no blank designation
+        clean = [{"espn_id": espn_id, "name": short} for espn_id, short, *_ in SUNDAY["HOU"]
+                 if short in ("Hunter", "B. Jordan", "Thomas", "Boutte", "Rutledge")]
+        games = self.games(trusted=True, lists={"HOU": clean})
+        self.assertEqual(self.use(games), {"HOU"})
+        marked = sorted(rec["name"] for rec in self.by_key.values() if rec.get("official_inactive"))
+        self.assertEqual(marked, ["Brevin Jordan", "Danielle Hunter", "Kayshon Boutte", "Keylan Rutledge", "Nate Thomas"])
+        self.assertEqual((self.by_key["q-HOU"]["status"], self.by_key["q-MIN"]["status"]), ("active", "questionable"))
+
+    def size(self, others: int, qbs: int) -> list[str]:
+        """What the size rule says about a list of `others` players and `qbs` quarterbacks."""
+        players = [{"espn_id": f"x{i}", "name": f"P{i}"} for i in range(others + qbs)]
+        people = {f"x{i}": {"name": f"Player {i}", "position": "QB" if i < qbs else "WR"} for i in range(others + qbs)}
+        return [problem for problem in fetch_status.list_problems(self.ctx, "XXX", players, people, set()) if "more than" in problem]
+
+    def test_the_size_rule_allows_eight_plus_the_emergency_third_qb(self):
+        size = self.size
+        self.assertEqual(size(8, 0), [])
+        self.assertEqual(size(8, 1), [])  # the emergency third QB does not count
+        self.assertEqual(size(9, 0), ["9 players (0 QBs), more than 8 plus the emergency third QB"])
+        self.assertEqual(size(8, 2), ["10 players (2 QBs), more than 8 plus the emergency third QB"])
+        self.assertEqual(size(6, 3), [])  # Minnesota's Sunday list: the size rule alone lets it through
+
+    def test_no_designation_reads_the_upcoming_week_of_the_official_report(self):
+        report = pd.DataFrame([
+            {"season": 2026, "week": 12, "team": "MIN", "gsis_id": "00-0035228", "report_status": None},  # Kyler Murray, full practice
+            {"season": 2026, "week": 12, "team": "MIN", "gsis_id": "00-0038994", "report_status": "Out"},  # Jordan Addison
+            {"season": 2026, "week": 11, "team": "MIN", "gsis_id": "00-0032950", "report_status": None},  # last week
+            {"season": 2025, "week": 12, "team": "HOU", "gsis_id": "00-0040583", "report_status": None},  # last season
+            {"season": 2026, "week": 12, "team": "HOU", "gsis_id": None, "report_status": None},
+        ])
+        ctx = SimpleNamespace(season=2026, next_game={"MIN": {"week": 12}, "HOU": {"week": 12}})
+        with mock.patch.object(fetch_status.nfl, "load", return_value=report):
+            self.assertEqual(fetch_status.no_designation(ctx), {"MIN": {"00-0035228"}})
 
 
 if __name__ == "__main__":

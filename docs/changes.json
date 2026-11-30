@@ -1,229 +1,99 @@
 {
- "generated_utc": "2026-11-30T00:01:16+00:00",
- "generated_arizona": "Sun Nov 29 5:01 PM MST",
- "previous_utc": "2026-11-29T22:37:33+00:00",
- "previous_arizona": "Sun Nov 29 3:37 PM MST",
- "headline": "2 removed, 5 line moved, 7 price moved, 6 status changed, 1 tier changed since Sun Nov 29 3:37 PM MST.",
- "added": [],
+ "generated_utc": "2026-11-30T04:07:35+00:00",
+ "generated_arizona": "Sun Nov 29 9:07 PM MST",
+ "previous_utc": "2026-11-30T00:01:16+00:00",
+ "previous_arizona": "Sun Nov 29 5:01 PM MST",
+ "headline": "1 added, 3 removed, 1 line moved, 2 price moved, 1 tier changed since Sun Nov 29 5:01 PM MST. 14 earlier legs dropped off because the game kicked off.",
+ "added": [
+  {
+   "id": "00-0036555|player_rush_attempts|over",
+   "text": "Added: Chuba Hubbard over 15.5 rush attempts (DK -126), A tier, because the edge is now 19.4%.",
+   "game": "CAR@TB",
+   "player": "Chuba Hubbard",
+   "bet": "over 15.5 rush attempts",
+   "old": null,
+   "new": "DK -126",
+   "why": "the edge is now 19.4%"
+  }
+ ],
  "removed": [
   {
-   "id": "00-0040784|player_anytime_td|yes",
-   "text": "Removed: Quinshon Judkins anytime TD (FD +120), the edge fell from 7.0% to 4.6%.",
-   "game": "LV@CLE",
-   "player": "Quinshon Judkins",
-   "bet": "anytime TD",
-   "old": "FD +120",
+   "id": "00-0040124|player_receptions|under",
+   "text": "Removed: Tetairoa McMillan under 4.5 receptions (DK -104), the edge fell from 5.4% to 4.2%.",
+   "game": "CAR@TB",
+   "player": "Tetairoa McMillan",
+   "bet": "under 4.5 receptions",
+   "old": "DK -104",
    "new": null,
-   "why": "the edge fell from 7.0% to 4.6%"
+   "why": "the edge fell from 5.4% to 4.2%"
   },
   {
-   "id": "00-0040878|player_rush_yds|under",
-   "text": "Removed: Mike Washington Jr. under 32.5 rush yards (DK -110), the edge fell from 5.4% to 4.9%.",
-   "game": "LV@CLE",
-   "player": "Mike Washington Jr.",
-   "bet": "under 32.5 rush yards",
-   "old": "DK -110",
+   "id": "00-0033921|player_reception_yds|under",
+   "text": "Removed: Chris Godwin Jr. under 23.5 receiving yards (DK -115), line moved 23.5 to 22.5 and the edge is now 5.0%.",
+   "game": "CAR@TB",
+   "player": "Chris Godwin Jr.",
+   "bet": "under 23.5 receiving yards",
+   "old": "DK -115",
    "new": null,
-   "why": "the edge fell from 5.4% to 4.9%"
+   "why": "line moved 23.5 to 22.5 and the edge is now 5.0%"
+  },
+  {
+   "id": "00-0040124|player_reception_yds|under",
+   "text": "Removed: Tetairoa McMillan under 56.5 receiving yards (DK -113), the edge fell from 5.1% to 4.8%.",
+   "game": "CAR@TB",
+   "player": "Tetairoa McMillan",
+   "bet": "under 56.5 receiving yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "the edge fell from 5.1% to 4.8%"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0037291|player_reception_yds|over",
-   "text": "Line moved: Jalen Nailor receiving yards 13.5 to 15.5 (DK); still over, edge 8.7%.",
-   "game": "LV@CLE",
-   "player": "Jalen Nailor",
-   "bet": "over 15.5 receiving yards",
-   "old": "13.5",
-   "new": "15.5",
-   "why": null
-  },
-  {
-   "id": "00-0040663|player_reception_yds|under",
-   "text": "Line moved: Harold Fannin Jr. receiving yards 51.5 to 52.5 (DK); still under, edge 13.1%.",
-   "game": "LV@CLE",
-   "player": "Harold Fannin Jr.",
-   "bet": "under 52.5 receiving yards",
-   "old": "51.5",
-   "new": "52.5",
-   "why": null
-  },
-  {
-   "id": "00-0036407|player_reception_yds|under",
-   "text": "Line moved: Jerry Jeudy receiving yards 29.5 to 30.5 (DK); still under, edge 7.5%.",
-   "game": "LV@CLE",
-   "player": "Jerry Jeudy",
-   "bet": "under 30.5 receiving yards",
-   "old": "29.5",
-   "new": "30.5",
-   "why": null
-  },
-  {
-   "id": "00-0040122|player_rush_yds|under",
-   "text": "Line moved: Ashton Jeanty rush yards 44.5 to 43.5 (DK); still under, edge 14.6%.",
-   "game": "LV@CLE",
-   "player": "Ashton Jeanty",
-   "bet": "under 43.5 rush yards",
-   "old": "44.5",
-   "new": "43.5",
-   "why": null
-  },
-  {
-   "id": "00-0038563|player_reception_yds|over",
-   "text": "Line moved: Tre Tucker receiving yards 30.5 to 31.5 (FD); still over, edge 9.6%.",
-   "game": "LV@CLE",
-   "player": "Tre Tucker",
-   "bet": "over 31.5 receiving yards",
-   "old": "30.5",
-   "new": "31.5",
+   "id": "00-0036555|player_rush_yds|over",
+   "text": "Line moved: Chuba Hubbard rush yards 64.5 to 65.5 (DK); still over, edge 16.1%.",
+   "game": "CAR@TB",
+   "player": "Chuba Hubbard",
+   "bet": "over 65.5 rush yards",
+   "old": "64.5",
+   "new": "65.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0040729|player_receptions|under",
-   "text": "Price moved: Jack Bech under 2.5 receptions was DK +131, now FD +124; edge 8.6%.",
-   "game": "LV@CLE",
-   "player": "Jack Bech",
-   "bet": "under 2.5 receptions",
-   "old": "DK +131",
-   "new": "FD +124",
-   "why": null
-  },
-  {
-   "id": "00-0040162|player_anytime_td|yes",
-   "text": "Price moved: Dylan Sampson anytime TD was DK +550, now FD +470; edge 9.6%.",
-   "game": "LV@CLE",
-   "player": "Dylan Sampson",
-   "bet": "anytime TD",
-   "old": "DK +550",
-   "new": "FD +470",
-   "why": null
-  },
-  {
-   "id": "00-0040663|player_receptions|under",
-   "text": "Price moved: Harold Fannin Jr. under 4.5 receptions was DK -102, now DK +101; edge 11.7%.",
-   "game": "LV@CLE",
-   "player": "Harold Fannin Jr.",
-   "bet": "under 4.5 receptions",
-   "old": "DK -102",
-   "new": "DK +101",
-   "why": null
-  },
-  {
-   "id": "00-0036407|player_receptions|under",
-   "text": "Price moved: Jerry Jeudy under 2.5 receptions was FD -122, now DK -122; edge 15.5%.",
-   "game": "LV@CLE",
-   "player": "Jerry Jeudy",
-   "bet": "under 2.5 receptions",
-   "old": "FD -122",
-   "new": "DK -122",
+   "id": "00-0036919|player_rush_yds|over",
+   "text": "Price moved: Kenny Gainwell over 22.5 rush yards was DK -111, now FD -113; edge 6.5%.",
+   "game": "CAR@TB",
+   "player": "Kenny Gainwell",
+   "bet": "over 22.5 rush yards",
+   "old": "DK -111",
+   "new": "FD -113",
    "why": null
   },
   {
    "id": "00-0036555|player_anytime_td|yes",
-   "text": "Price moved: Chuba Hubbard anytime TD was DK +100, now FD +105; edge 12.1%.",
+   "text": "Price moved: Chuba Hubbard anytime TD was FD +105, now DK +105; edge 12.1%.",
    "game": "CAR@TB",
    "player": "Chuba Hubbard",
    "bet": "anytime TD",
-   "old": "DK +100",
-   "new": "FD +105",
-   "why": null
-  },
-  {
-   "id": "00-0037291|player_receptions|over",
-   "text": "Price moved: Jalen Nailor over 1.5 receptions was DK +129, now FD +124; edge 11.2%.",
-   "game": "LV@CLE",
-   "player": "Jalen Nailor",
-   "bet": "over 1.5 receptions",
-   "old": "DK +129",
-   "new": "FD +124",
-   "why": null
-  },
-  {
-   "id": "00-0040784|player_rush_yds|under",
-   "text": "Price moved: Quinshon Judkins under 61.5 rush yards was DK -113, now FD -113; edge 19.1%.",
-   "game": "LV@CLE",
-   "player": "Quinshon Judkins",
-   "bet": "under 61.5 rush yards",
-   "old": "DK -113",
-   "new": "FD -113",
+   "old": "FD +105",
+   "new": "DK +105",
    "why": null
   }
  ],
- "status_changed": [
-  {
-   "id": null,
-   "text": "Inactive: Denzel Boston (CLE WR) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Denzel Boston",
-   "bet": null,
-   "old": "questionable",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Dillon Gabriel (CLE QB) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Dillon Gabriel",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Taylen Green (CLE QB) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Taylen Green",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Brock Bowers (LV TE) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Brock Bowers",
-   "bet": null,
-   "old": "questionable",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Dont'e Thornton Jr. (LV WR) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Dont'e Thornton Jr.",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  },
-  {
-   "id": null,
-   "text": "Inactive: Malik Benson (LV WR) is on the official inactives list for LV@CLE, so he is marked out.",
-   "game": "LV@CLE",
-   "player": "Malik Benson",
-   "bet": null,
-   "old": "active",
-   "new": "out",
-   "why": "on the official inactives list"
-  }
- ],
+ "status_changed": [],
  "tier_changed": [
   {
-   "id": "00-0036407|player_receptions|under",
-   "text": "Tier changed: Jerry Jeudy under 2.5 receptions went from A to B (new flag: role change: Denzel Boston is out but played in 3 of the last 3 games).",
-   "game": "LV@CLE",
-   "player": "Jerry Jeudy",
-   "bet": "under 2.5 receptions",
+   "id": "00-0039361|player_rush_attempts|over",
+   "text": "Tier changed: Bucky Irving over 18.5 rush attempts went from A to B (edge 8.0% to 5.5%).",
+   "game": "CAR@TB",
+   "player": "Bucky Irving",
+   "bet": "over 18.5 rush attempts",
    "old": "A",
    "new": "B",
-   "why": "new flag: role change: Denzel Boston is out but played in 3 of the last 3 games"
+   "why": "edge 8.0% to 5.5%"
   }
  ],
- "kicked_off": 0
+ "kicked_off": 14
 }

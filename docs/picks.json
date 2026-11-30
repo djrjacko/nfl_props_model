@@ -1,138 +1,30 @@
 {
- "generated_utc": "2026-11-30T00:01:16+00:00",
- "generated_arizona": "Sun Nov 29 5:01 PM MST",
+ "generated_utc": "2026-11-30T04:07:35+00:00",
+ "generated_arizona": "Sun Nov 29 9:07 PM MST",
  "repo": "djrjacko/nfl_props_model",
- "window_hours": 60.0,
+ "window_hours": 36.0,
  "season": 2026,
  "slate": [
   {
    "moneylines": {
-    "CLE": {
-     "DK": {
-      "price": -266,
-      "fair": 0.6987
-     },
-     "FD": {
-      "price": -260,
-      "fair": 0.6947
-     }
-    },
-    "LV": {
-     "DK": {
-      "price": 219,
-      "fair": 0.3013
-     },
-     "FD": {
-      "price": 215,
-      "fair": 0.3053
-     }
-    }
-   },
-   "event_id": "eaa993c3d62d6b5aeb6142cdd7862fd5",
-   "game_id": "2026_12_LV_CLE",
-   "week": 12,
-   "game": "LV@CLE",
-   "away": "LV",
-   "home": "CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "home_spread": -6.5,
-   "total": 37.5,
-   "fav": {
-    "CLE": 6.5,
-    "LV": -6.5
-   },
-   "implied_points": {
-    "CLE": 22.0,
-    "LV": 15.5
-   },
-   "blowout": false,
-   "favorite": "CLE",
-   "kickoff_arizona": "Sun Nov 29 6:20 PM MST",
-   "away_record": "4-7",
-   "home_record": "6-4",
-   "stadium": "Huntington Bank Field",
-   "roof": "outdoors",
-   "temp": null,
-   "wind": null,
-   "injuries": [
-    {
-     "player": "Brock Bowers",
-     "team": "LV",
-     "position": "TE",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": "Ankle"
-    },
-    {
-     "player": "Dont'e Thornton Jr.",
-     "team": "LV",
-     "position": "WR",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": null
-    },
-    {
-     "player": "Malik Benson",
-     "team": "LV",
-     "position": "WR",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": null
-    },
-    {
-     "player": "Denzel Boston",
-     "team": "CLE",
-     "position": "WR",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": "Quadriceps"
-    },
-    {
-     "player": "Dillon Gabriel",
-     "team": "CLE",
-     "position": "QB",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": "Coach's Decision"
-    },
-    {
-     "player": "Joe Royer",
-     "team": "CLE",
-     "position": "TE",
-     "status": "out",
-     "designation": "Out",
-     "injury": null
-    },
-    {
-     "player": "Taylen Green",
-     "team": "CLE",
-     "position": "QB",
-     "status": "out",
-     "designation": "Inactive",
-     "injury": "Coach's Decision"
-    }
-   ]
-  },
-  {
-   "moneylines": {
     "TB": {
      "DK": {
-      "price": -170,
-      "fair": 0.6047
+      "price": -174,
+      "fair": 0.6107
      },
      "FD": {
-      "price": -176,
-      "fair": 0.6126
+      "price": -178,
+      "fair": 0.6155
      }
     },
     "CAR": {
      "DK": {
-      "price": 143,
-      "fair": 0.3953
+      "price": 147,
+      "fair": 0.3893
      },
      "FD": {
-      "price": 148,
-      "fair": 0.3874
+      "price": 150,
+      "fair": 0.3845
      }
     }
    },
@@ -143,15 +35,15 @@
    "away": "CAR",
    "home": "TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
-   "home_spread": -3.0,
+   "home_spread": -3.25,
    "total": 43.5,
    "fav": {
-    "TB": 3.0,
-    "CAR": -3.0
+    "TB": 3.25,
+    "CAR": -3.25
    },
    "implied_points": {
-    "TB": 23.25,
-    "CAR": 20.25
+    "TB": 23.375,
+    "CAR": 20.125
    },
    "blowout": false,
    "favorite": "TB",
@@ -207,12 +99,12 @@
   }
  ],
  "summary": {
-  "legs": 31,
-  "overs": 8,
-  "unders": 19,
-  "tds": 4,
-  "under_share": 0.613,
-  "line": "31 legs: 8 overs, 19 unders, 4 TDs",
+  "legs": 15,
+  "overs": 5,
+  "unders": 7,
+  "tds": 3,
+  "under_share": 0.467,
+  "line": "15 legs: 5 overs, 7 unders, 3 TDs",
   "warning": null
  },
  "legs": [
@@ -245,10 +137,10 @@
     }
    },
    "projection": 2.13,
-   "model_prob": 0.6467,
+   "model_prob": 0.6483,
    "implied_prob": 0.4494,
-   "edge": 0.1972,
-   "literal_prob": 0.6273,
+   "edge": 0.1988,
+   "literal_prob": 0.6295,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -257,53 +149,10 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.1 catches against 2.5: 16% of about 22 team targets (16% this season, 16% over his last 3), at a 63% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
+   "reasoning": "Projects 2.1 catches against 2.5: 16% of about 22 team targets (16% this season, 16% over his last 3), at a 63% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
-   "id": "00-0040784|player_rush_yds|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Quinshon Judkins",
-   "player_id": "00-0040784",
-   "position": "RB",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "under",
-   "line": 61.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 61.5,
-     "over": -111.0,
-     "under": -113.0
-    },
-    "FD": {
-     "line": 61.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 46.37,
-   "model_prob": 0.6907,
-   "implied_prob": 0.5,
-   "edge": 0.1907,
-   "literal_prob": 0.5933,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: LV ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 46 yards against 61.5: 12.4 carries at 4.1 a carry (his 3.5 blended with the 5.1 LV allow). Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
-  },
-  {
-   "id": "00-0036555|player_rush_yds|over",
+   "id": "00-0036555|player_rush_attempts|over",
    "game": "CAR@TB",
    "game_id": "2026_12_CAR_TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
@@ -312,29 +161,24 @@
    "position": "RB",
    "team": "CAR",
    "opponent": "TB",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
    "side": "over",
-   "line": 64.5,
+   "line": 15.5,
    "book": "DK",
-   "price": -113,
+   "price": -126,
    "books": {
     "DK": {
-     "line": 64.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 66.5,
-     "over": -114.0,
-     "under": -114.0
+     "line": 15.5,
+     "over": -126.0,
+     "under": -101.0
     }
    },
-   "projection": 79.12,
-   "model_prob": 0.6769,
-   "implied_prob": 0.5021,
-   "edge": 0.1748,
-   "literal_prob": 0.7521,
+   "projection": 20.01,
+   "model_prob": 0.7203,
+   "implied_prob": 0.526,
+   "edge": 0.1944,
+   "literal_prob": 0.9304,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -343,7 +187,7 @@
    "status": "active",
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 79 yards against 64.5: 20.0 carries at 4.1 a carry (his 4.4 blended with the 3.7 TB allow)."
+   "reasoning": "Projects 20.0 carries against 15.5: CAR run about 28 times and he has taken 80% of them over his last 3 games."
   },
   {
    "id": "00-0039361|player_anytime_td|yes",
@@ -371,11 +215,11 @@
      "yes": -135.0
     }
    },
-   "projection": 0.96,
-   "model_prob": 0.6176,
-   "implied_prob": 0.4483,
-   "edge": 0.1692,
-   "literal_prob": 0.7222,
+   "projection": 0.97,
+   "model_prob": 0.6209,
+   "implied_prob": 0.449,
+   "edge": 0.1719,
+   "literal_prob": 0.7252,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -385,6 +229,49 @@
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "rb_td",
    "reasoning": "Model gives 62% to score: 49% of TB's red-zone chances and 43% of their touches, with TB priced for 2.6 touchdowns."
+  },
+  {
+   "id": "00-0036555|player_rush_yds|over",
+   "game": "CAR@TB",
+   "game_id": "2026_12_CAR_TB",
+   "kickoff_utc": "2026-12-01T01:15+00:00",
+   "player": "Chuba Hubbard",
+   "player_id": "00-0036555",
+   "position": "RB",
+   "team": "CAR",
+   "opponent": "TB",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
+   "side": "over",
+   "line": 65.5,
+   "book": "DK",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 65.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 66.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 78.99,
+   "model_prob": 0.6633,
+   "implied_prob": 0.5021,
+   "edge": 0.1612,
+   "literal_prob": 0.7429,
+   "literal_agrees": true,
+   "tier": "A",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "CAR@TB: CAR ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "A typical game is about 79 yards against 65.5: 20.0 carries at 4.1 a carry (his 4.4 blended with the 3.7 TB allow)."
   },
   {
    "id": "00-0033921|player_receptions|under",
@@ -415,10 +302,10 @@
     }
    },
    "projection": 2.17,
-   "model_prob": 0.6378,
+   "model_prob": 0.6385,
    "implied_prob": 0.4782,
-   "edge": 0.1596,
-   "literal_prob": 0.7706,
+   "edge": 0.1603,
+   "literal_prob": 0.7713,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -427,50 +314,7 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.2 catches against 2.5: 14% of about 22 team targets (16% this season, 10% over his last 3), at a 72% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
-  },
-  {
-   "id": "00-0040122|player_rush_yds|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Ashton Jeanty",
-   "player_id": "00-0040122",
-   "position": "RB",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "under",
-   "line": 43.5,
-   "book": "DK",
-   "price": -112,
-   "books": {
-    "DK": {
-     "line": 43.5,
-     "over": -112.0,
-     "under": -112.0
-    },
-    "FD": {
-     "line": 42.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 32.87,
-   "model_prob": 0.6457,
-   "implied_prob": 0.5,
-   "edge": 0.1457,
-   "literal_prob": 0.5514,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 33 yards against 43.5: 9.8 carries at 4.0 a carry (his 3.6 blended with the 4.8 CLE allow)."
+   "reasoning": "Projects 2.2 catches against 2.5: 14% of about 22 team targets (16% this season, 10% over his last 3), at a 72% catch rate. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
    "id": "00-0040129|player_reception_yds|under",
@@ -487,7 +331,7 @@
    "side": "under",
    "line": 38.5,
    "book": "FD",
-   "price": -114,
+   "price": -113,
    "books": {
     "DK": {
      "line": 38.5,
@@ -496,15 +340,15 @@
     },
     "FD": {
      "line": 38.5,
-     "over": -114.0,
-     "under": -114.0
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 28.16,
-   "model_prob": 0.6444,
+   "projection": 28.12,
+   "model_prob": 0.6451,
    "implied_prob": 0.5,
-   "edge": 0.1444,
-   "literal_prob": 0.5887,
+   "edge": 0.1451,
+   "literal_prob": 0.5896,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -513,7 +357,7 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 28 yards against 38.5: 23% of about 22 team targets (24% this season, 22% over his last 3) at 6.6 a target (his 5.9 blended with the 7.6 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
+   "reasoning": "A typical game is about 28 yards against 38.5: 23% of about 22 team targets (24% this season, 22% over his last 3) at 6.6 a target (his 5.9 blended with the 7.6 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
    "id": "00-0036555|player_receptions|under",
@@ -544,10 +388,10 @@
     }
    },
    "projection": 2.47,
-   "model_prob": 0.5673,
+   "model_prob": 0.5668,
    "implied_prob": 0.4412,
-   "edge": 0.1261,
-   "literal_prob": 0.6389,
+   "edge": 0.1256,
+   "literal_prob": 0.6383,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -572,23 +416,23 @@
    "market_key": "player_anytime_td",
    "side": "yes",
    "line": null,
-   "book": "FD",
+   "book": "DK",
    "price": 105,
    "books": {
     "DK": {
      "line": null,
-     "yes": 100.0
+     "yes": 105.0
     },
     "FD": {
      "line": null,
-     "yes": 105.0
+     "yes": 100.0
     }
    },
-   "projection": 0.73,
-   "model_prob": 0.5193,
-   "implied_prob": 0.3986,
-   "edge": 0.1207,
-   "literal_prob": 0.5884,
+   "projection": 0.72,
+   "model_prob": 0.5152,
+   "implied_prob": 0.3943,
+   "edge": 0.121,
+   "literal_prob": 0.5845,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -597,7 +441,7 @@
    "status": "active",
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "rb_td",
-   "reasoning": "Model gives 52% to score: 43% of CAR's red-zone chances and 42% of their touches, with CAR priced for 2.1 touchdowns."
+   "reasoning": "Model gives 52% to score: 43% of CAR's red-zone chances and 42% of their touches, with CAR priced for 2.0 touchdowns."
   },
   {
    "id": "00-0038129|player_reception_yds|under",
@@ -623,15 +467,15 @@
     },
     "FD": {
      "line": 24.5,
-     "over": -114.0,
-     "under": -114.0
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 18.44,
-   "model_prob": 0.619,
+   "projection": 18.4,
+   "model_prob": 0.6198,
    "implied_prob": 0.5021,
-   "edge": 0.1169,
-   "literal_prob": 0.5798,
+   "edge": 0.1177,
+   "literal_prob": 0.5809,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -640,7 +484,7 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 18 yards against 25.5: 16% of about 22 team targets (16% this season, 16% over his last 3) at 6.1 a target (his 6.1 blended with the 6.0 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
+   "reasoning": "A typical game is about 18 yards against 25.5: 16% of about 22 team targets (16% this season, 16% over his last 3) at 6.0 a target (his 6.1 blended with the 6.0 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
    "id": "00-0039491|player_receptions|under",
@@ -657,12 +501,12 @@
    "side": "under",
    "line": 3.5,
    "book": "DK",
-   "price": -105,
+   "price": -104,
    "books": {
     "DK": {
      "line": 3.5,
      "over": -122.0,
-     "under": -105.0
+     "under": -104.0
     },
     "FD": {
      "line": 3.5,
@@ -670,11 +514,11 @@
      "under": -114.0
     }
    },
-   "projection": 3.37,
-   "model_prob": 0.5752,
-   "implied_prob": 0.4824,
-   "edge": 0.0928,
-   "literal_prob": 0.5377,
+   "projection": 3.38,
+   "model_prob": 0.5743,
+   "implied_prob": 0.4812,
+   "edge": 0.0931,
+   "literal_prob": 0.5365,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -684,44 +528,6 @@
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 3.4 catches against 3.5: 19% of about 32 team targets (20% this season, 18% over his last 3), at a 59% catch rate."
-  },
-  {
-   "id": "00-0040878|player_rush_attempts|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Mike Washington Jr.",
-   "player_id": "00-0040878",
-   "position": "RB",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "under",
-   "line": 9.5,
-   "book": "DK",
-   "price": -134,
-   "books": {
-    "DK": {
-     "line": 9.5,
-     "over": 105.0,
-     "under": -134.0
-    }
-   },
-   "projection": 8.65,
-   "model_prob": 0.626,
-   "implied_prob": 0.54,
-   "edge": 0.086,
-   "literal_prob": 0.66,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 8.7 carries against 9.5: LV run about 23 times and he has taken 36% of them over his last 3 games."
   },
   {
    "id": "00-0039361|player_rush_yds|over",
@@ -738,208 +544,33 @@
    "side": "over",
    "line": 81.5,
    "book": "FD",
-   "price": -114,
+   "price": -113,
    "books": {
     "DK": {
-     "line": 81.5,
+     "line": 82.5,
      "over": -114.0,
      "under": -110.0
     },
     "FD": {
      "line": 81.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 90.53,
-   "model_prob": 0.5849,
-   "implied_prob": 0.5,
-   "edge": 0.0849,
-   "literal_prob": 0.7266,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 91 yards against 81.5: 20.3 carries at 4.7 a carry (his 4.7 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
-  },
-  {
-   "id": "00-0039361|player_rush_attempts|over",
-   "game": "CAR@TB",
-   "game_id": "2026_12_CAR_TB",
-   "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Bucky Irving",
-   "player_id": "00-0039361",
-   "position": "RB",
-   "team": "TB",
-   "opponent": "CAR",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 18.5,
-   "book": "DK",
-   "price": -107,
-   "books": {
-    "DK": {
-     "line": 18.5,
-     "over": -107.0,
-     "under": -119.0
-    }
-   },
-   "projection": 20.34,
-   "model_prob": 0.5677,
-   "implied_prob": 0.4875,
-   "edge": 0.0802,
-   "literal_prob": 0.8074,
-   "literal_agrees": true,
-   "tier": "A",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 20.3 carries against 18.5: TB run about 37 times and he has taken 61% of them over his last 3 games. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
-  },
-  {
-   "id": "00-0036407|player_receptions|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Jerry Jeudy",
-   "player_id": "00-0036407",
-   "position": "WR",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "DK",
-   "price": -122,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -105.0,
-     "under": -122.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -102.0,
-     "under": -130.0
-    }
-   },
-   "projection": 2.03,
-   "model_prob": 0.6721,
-   "implied_prob": 0.5176,
-   "edge": 0.1546,
-   "literal_prob": 0.6934,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Denzel Boston is out but played in 3 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.0 catches against 2.5: 10% of about 34 team targets (10% this season, 9% over his last 3), at a 62% catch rate. Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
-  },
-  {
-   "id": "00-0040663|player_reception_yds|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Harold Fannin Jr.",
-   "player_id": "00-0040663",
-   "position": "TE",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 52.5,
-   "book": "DK",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 52.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 49.5,
      "over": -113.0,
      "under": -113.0
     }
    },
-   "projection": 40.78,
-   "model_prob": 0.6351,
-   "implied_prob": 0.5042,
-   "edge": 0.1309,
-   "literal_prob": 0.4986,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "books differ: DK 52.5, FD 49.5",
-    "role change: Denzel Boston is out but played in 3 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 41 yards against 52.5: 20% of about 34 team targets (20% this season, 20% over his last 3) at 7.6 a target (his 8.3 blended with the 6.6 LV allow). Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
-  },
-  {
-   "id": "00-0038563|player_receptions|over",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "over",
-   "line": 2.5,
-   "book": "FD",
-   "price": 110,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": 100.0,
-     "under": -128.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": 110.0,
-     "under": -146.0
-    }
-   },
-   "projection": 3.13,
-   "model_prob": 0.5736,
-   "implied_prob": 0.4452,
-   "edge": 0.1285,
-   "literal_prob": 0.7393,
+   "projection": 90.64,
+   "model_prob": 0.5859,
+   "implied_prob": 0.5,
+   "edge": 0.0859,
+   "literal_prob": 0.7275,
    "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Brock Bowers is out but played in 2 of the last 3 games"
-   ],
+   "tier": "A",
+   "flags": [],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Projects 3.1 catches against 2.5: 19% of about 32 team targets (18% this season, 22% over his last 3), at a 55% catch rate."
+   "correlation_group": "CAR@TB: TB ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "A typical game is about 91 yards against 81.5: 20.4 carries at 4.7 a carry (his 4.7 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
    "id": "00-0036919|player_anytime_td|yes",
@@ -968,10 +599,10 @@
     }
    },
    "projection": 0.4,
-   "model_prob": 0.3279,
-   "implied_prob": 0.2095,
-   "edge": 0.1184,
-   "literal_prob": 0.2073,
+   "model_prob": 0.3303,
+   "implied_prob": 0.2099,
+   "edge": 0.1204,
+   "literal_prob": 0.2089,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -983,323 +614,6 @@
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "rb_td",
    "reasoning": "Model gives 33% to score: 9% of TB's red-zone chances and 20% of their touches, with TB priced for 2.6 touchdowns."
-  },
-  {
-   "id": "00-0040663|player_receptions|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Harold Fannin Jr.",
-   "player_id": "00-0040663",
-   "position": "TE",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 4.5,
-   "book": "DK",
-   "price": 101,
-   "books": {
-    "DK": {
-     "line": 4.5,
-     "over": -129.0,
-     "under": 101.0
-    },
-    "FD": {
-     "line": 4.5,
-     "over": -122.0,
-     "under": -108.0
-    }
-   },
-   "projection": 4.26,
-   "model_prob": 0.5859,
-   "implied_prob": 0.469,
-   "edge": 0.117,
-   "literal_prob": 0.4594,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "role change: Denzel Boston is out but played in 3 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 4.3 catches against 4.5: 20% of about 34 team targets (20% this season, 20% over his last 3), at a 71% catch rate. Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
-  },
-  {
-   "id": "00-0037291|player_receptions|over",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Jalen Nailor",
-   "player_id": "00-0037291",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "over",
-   "line": 1.5,
-   "book": "FD",
-   "price": 124,
-   "books": {
-    "DK": {
-     "line": 1.5,
-     "over": 117.0,
-     "under": -150.0
-    },
-    "FD": {
-     "line": 1.5,
-     "over": 124.0,
-     "under": -166.0
-    }
-   },
-   "projection": 1.89,
-   "model_prob": 0.5293,
-   "implied_prob": 0.417,
-   "edge": 0.1123,
-   "literal_prob": 0.6468,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Brock Bowers is out but played in 2 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Projects 1.9 catches against 1.5: 12% of about 32 team targets (11% this season, 14% over his last 3), at a 51% catch rate."
-  },
-  {
-   "id": "00-0041547|player_receptions|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "KC Concepcion",
-   "player_id": "00-0041547",
-   "position": "WR",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 4.5,
-   "book": "FD",
-   "price": -160,
-   "books": {
-    "DK": {
-     "line": 3.5,
-     "over": -152.0,
-     "under": 119.0
-    },
-    "FD": {
-     "line": 4.5,
-     "over": 120.0,
-     "under": -160.0
-    }
-   },
-   "projection": 3.72,
-   "model_prob": 0.6785,
-   "implied_prob": 0.5752,
-   "edge": 0.1033,
-   "literal_prob": 0.6651,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "books differ: DK 3.5, FD 4.5",
-    "role change: Denzel Boston is out but played in 3 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.7 catches against 4.5: 19% of about 34 team targets (20% this season, 18% over his last 3), at a 63% catch rate. Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
-  },
-  {
-   "id": "00-0038563|player_reception_yds|over",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 31.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 31.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 31.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 39.65,
-   "model_prob": 0.5964,
-   "implied_prob": 0.5,
-   "edge": 0.0964,
-   "literal_prob": 0.7453,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Brock Bowers is out but played in 2 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 40 yards against 31.5: 19% of about 32 team targets (18% this season, 22% over his last 3) at 8.1 a target (his 8.5 blended with the 7.4 CLE allow)."
-  },
-  {
-   "id": "00-0040162|player_anytime_td|yes",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Dylan Sampson",
-   "player_id": "00-0040162",
-   "position": "RB",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 470,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 450.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 470.0
-    }
-   },
-   "projection": 0.29,
-   "model_prob": 0.2483,
-   "implied_prob": 0.1526,
-   "edge": 0.0957,
-   "literal_prob": 0.0664,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "Model gives 25% to score: 3% of CLE's red-zone chances and 17% of their touches, with CLE priced for 2.4 touchdowns."
-  },
-  {
-   "id": "00-0037291|player_reception_yds|over",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Jalen Nailor",
-   "player_id": "00-0037291",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 15.5,
-   "book": "DK",
-   "price": -108,
-   "books": {
-    "DK": {
-     "line": 15.5,
-     "over": -108.0,
-     "under": -116.0
-    },
-    "FD": {
-     "line": 15.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 20.3,
-   "model_prob": 0.5787,
-   "implied_prob": 0.4916,
-   "edge": 0.0871,
-   "literal_prob": 0.6767,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Brock Bowers is out but played in 2 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 20 yards against 15.5: 12% of about 32 team targets (11% this season, 14% over his last 3) at 6.3 a target (his 5.5 blended with the 7.4 CLE allow)."
-  },
-  {
-   "id": "00-0040729|player_receptions|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Jack Bech",
-   "player_id": "00-0040729",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "CLE",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "FD",
-   "price": 124,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -155.0,
-     "under": 121.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -166.0,
-     "under": 124.0
-    }
-   },
-   "projection": 2.76,
-   "model_prob": 0.5036,
-   "implied_prob": 0.417,
-   "edge": 0.0865,
-   "literal_prob": 0.1922,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "snap share moved 45% to 79%",
-    "role change: Brock Bowers is out but played in 2 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: LV ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.8 catches against 2.5: 14% of about 32 team targets (11% this season, 21% over his last 3), at a 64% catch rate."
   },
   {
    "id": "00-0039491|player_reception_yds|under",
@@ -1316,7 +630,7 @@
    "side": "under",
    "line": 44.5,
    "book": "FD",
-   "price": -114,
+   "price": -113,
    "books": {
     "DK": {
      "line": 44.5,
@@ -1325,15 +639,15 @@
     },
     "FD": {
      "line": 44.5,
-     "over": -114.0,
-     "under": -114.0
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 37.75,
-   "model_prob": 0.5823,
+   "projection": 37.8,
+   "model_prob": 0.5817,
    "implied_prob": 0.5,
-   "edge": 0.0823,
-   "literal_prob": 0.4993,
+   "edge": 0.0817,
+   "literal_prob": 0.4986,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -1345,51 +659,6 @@
    "correlation_group": "CAR@TB: CAR ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "A typical game is about 38 yards against 44.5: 19% of about 32 team targets (20% this season, 18% over his last 3) at 7.6 a target (his 7.6 blended with the 7.6 TB allow)."
-  },
-  {
-   "id": "00-0036407|player_reception_yds|under",
-   "game": "LV@CLE",
-   "game_id": "2026_12_LV_CLE",
-   "kickoff_utc": "2026-11-30T01:20+00:00",
-   "player": "Jerry Jeudy",
-   "player_id": "00-0036407",
-   "position": "WR",
-   "team": "CLE",
-   "opponent": "LV",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 30.5,
-   "book": "DK",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 30.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 28.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 25.21,
-   "model_prob": 0.579,
-   "implied_prob": 0.5042,
-   "edge": 0.0748,
-   "literal_prob": 0.5341,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Denzel Boston is out but played in 3 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LV@CLE: CLE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 25 yards against 30.5: 10% of about 34 team targets (10% this season, 9% over his last 3) at 9.1 a target (his 8.5 blended with the 9.9 LV allow). Their run rate was 38% over five games as 3.4-point underdogs on average; as 6.5-point favourites it is set at 41%."
   },
   {
    "id": "00-0036919|player_rush_yds|over",
@@ -1405,25 +674,25 @@
    "market_key": "player_rush_yds",
    "side": "over",
    "line": 22.5,
-   "book": "DK",
-   "price": -111,
+   "book": "FD",
+   "price": -113,
    "books": {
     "DK": {
      "line": 22.5,
-     "over": -111.0,
-     "under": -113.0
+     "over": -113.0,
+     "under": -111.0
     },
     "FD": {
      "line": 22.5,
-     "over": -114.0,
-     "under": -114.0
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 27.89,
-   "model_prob": 0.5646,
-   "implied_prob": 0.4979,
-   "edge": 0.0667,
-   "literal_prob": 0.7589,
+   "projection": 27.93,
+   "model_prob": 0.565,
+   "implied_prob": 0.5,
+   "edge": 0.065,
+   "literal_prob": 0.7594,
    "literal_agrees": true,
    "tier": "B",
    "flags": [],
@@ -1432,86 +701,36 @@
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 28 yards against 22.5: 9.5 carries at 4.6 a carry (his 4.6 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
+   "reasoning": "A typical game is about 28 yards against 22.5: 9.5 carries at 4.6 a carry (his 4.6 blended with the 4.7 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   },
   {
-   "id": "00-0040124|player_receptions|under",
+   "id": "00-0039361|player_rush_attempts|over",
    "game": "CAR@TB",
    "game_id": "2026_12_CAR_TB",
    "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Tetairoa McMillan",
-   "player_id": "00-0040124",
-   "position": "WR",
-   "team": "CAR",
-   "opponent": "TB",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 4.5,
-   "book": "DK",
-   "price": -104,
-   "books": {
-    "DK": {
-     "line": 4.5,
-     "over": -122.0,
-     "under": -104.0
-    },
-    "FD": {
-     "line": 4.5,
-     "over": -112.0,
-     "under": -118.0
-    }
-   },
-   "projection": 4.56,
-   "model_prob": 0.5349,
-   "implied_prob": 0.4812,
-   "edge": 0.0536,
-   "literal_prob": 0.4282,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: CAR ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 4.6 catches against 4.5: 25% of about 32 team targets (25% this season, 25% over his last 3), at a 63% catch rate."
-  },
-  {
-   "id": "00-0033921|player_reception_yds|under",
-   "game": "CAR@TB",
-   "game_id": "2026_12_CAR_TB",
-   "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Chris Godwin Jr.",
-   "player_id": "00-0033921",
-   "position": "WR",
+   "player": "Bucky Irving",
+   "player_id": "00-0039361",
+   "position": "RB",
    "team": "TB",
    "opponent": "CAR",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 23.5,
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 18.5,
    "book": "DK",
-   "price": -115,
+   "price": -120,
    "books": {
     "DK": {
-     "line": 23.5,
-     "over": -109.0,
-     "under": -115.0
-    },
-    "FD": {
-     "line": 22.5,
-     "over": -114.0,
-     "under": -114.0
+     "line": 18.5,
+     "over": -120.0,
+     "under": -106.0
     }
    },
-   "projection": 19.93,
-   "model_prob": 0.5592,
-   "implied_prob": 0.5063,
-   "edge": 0.0529,
-   "literal_prob": 0.6206,
+   "projection": 20.37,
+   "model_prob": 0.5691,
+   "implied_prob": 0.5146,
+   "edge": 0.0545,
+   "literal_prob": 0.809,
    "literal_agrees": true,
    "tier": "B",
    "flags": [],
@@ -1519,74 +738,11 @@
    "rooting_conflict": false,
    "status": "active",
    "correlation_group": "CAR@TB: TB ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 20 yards against 23.5: 14% of about 22 team targets (16% this season, 10% over his last 3) at 7.4 a target (his 7.2 blended with the 7.6 CAR allow). Their run rate was 57% over five games as 3.0-point underdogs on average; as 3-point favourites it is set at 59%."
-  },
-  {
-   "id": "00-0040124|player_reception_yds|under",
-   "game": "CAR@TB",
-   "game_id": "2026_12_CAR_TB",
-   "kickoff_utc": "2026-12-01T01:15+00:00",
-   "player": "Tetairoa McMillan",
-   "player_id": "00-0040124",
-   "position": "WR",
-   "team": "CAR",
-   "opponent": "TB",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 56.5,
-   "book": "DK",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 56.5,
-     "over": -111.0,
-     "under": -113.0
-    },
-    "FD": {
-     "line": 55.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 51.29,
-   "model_prob": 0.5532,
-   "implied_prob": 0.5021,
-   "edge": 0.0511,
-   "literal_prob": 0.4206,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "CAR@TB: CAR ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 51 yards against 56.5: 25% of about 32 team targets (25% this season, 25% over his last 3) at 8.0 a target (his 8.3 blended with the 7.6 TB allow)."
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 20.4 carries against 18.5: TB run about 37 times and he has taken 61% of them over his last 3 games. Their run rate was 57% over five games as 3.0-point underdogs on average; as 3.25-point favourites it is set at 59%."
   }
  ],
  "skips": [
-  {
-   "id": "00-0040663|player_anytime_td|yes",
-   "game": "LV@CLE",
-   "player": "Harold Fannin Jr.",
-   "team": "CLE",
-   "position": "TE",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 195,
-   "projection": 0.23,
-   "model_prob": 0.209,
-   "implied_prob": 0.2949,
-   "edge": -0.0859,
-   "kind": "popular",
-   "reason": "Model gives 21% to score, the price implies 29% after vig."
-  },
   {
    "id": "00-0040129|player_anytime_td|yes",
    "game": "CAR@TB",
@@ -1597,67 +753,67 @@
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": 170,
+   "price": 165,
    "projection": 0.25,
-   "model_prob": 0.2203,
-   "implied_prob": 0.3026,
-   "edge": -0.0823,
+   "model_prob": 0.2218,
+   "implied_prob": 0.309,
+   "edge": -0.0872,
    "kind": "popular",
-   "reason": "Model gives 22% to score, the price implies 30% after vig."
+   "reason": "Model gives 22% to score, the price implies 31% after vig."
   },
   {
-   "id": "00-0040122|player_anytime_td|yes",
-   "game": "LV@CLE",
-   "player": "Ashton Jeanty",
-   "team": "LV",
-   "position": "RB",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 200,
-   "projection": 0.27,
-   "model_prob": 0.2391,
-   "implied_prob": 0.29,
-   "edge": -0.0509,
-   "kind": "popular",
-   "reason": "Model gives 24% to score, the price implies 29% after vig."
-  },
-  {
-   "id": "00-0041547|player_reception_yds|under",
-   "game": "LV@CLE",
-   "player": "KC Concepcion",
-   "team": "CLE",
+   "id": "00-0033921|player_reception_yds|under",
+   "game": "CAR@TB",
+   "player": "Chris Godwin Jr.",
+   "team": "TB",
    "position": "WR",
    "market": "receiving yards",
    "side": "over",
-   "line": 47.5,
-   "book": "FD",
-   "price": -113,
-   "projection": 43.73,
-   "model_prob": 0.4576,
-   "implied_prob": 0.5,
-   "edge": -0.0424,
+   "line": 22.5,
+   "book": "DK",
+   "price": -115,
+   "projection": 19.9,
+   "model_prob": 0.4568,
+   "implied_prob": 0.5063,
+   "edge": -0.0495,
    "kind": "popular",
-   "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 43.7 against a line of 47.5."
+   "reason": "Model gives the over 46%, the price implies 51% after vig: a typical game is about 19.9 against a line of 22.5."
   },
   {
-   "id": "00-0040784|player_receptions|over",
-   "game": "LV@CLE",
-   "player": "Quinshon Judkins",
-   "team": "CLE",
-   "position": "RB",
+   "id": "00-0040124|player_reception_yds|under",
+   "game": "CAR@TB",
+   "player": "Tetairoa McMillan",
+   "team": "CAR",
+   "position": "WR",
+   "market": "receiving yards",
+   "side": "over",
+   "line": 56.5,
+   "book": "DK",
+   "price": -110,
+   "projection": 51.35,
+   "model_prob": 0.4475,
+   "implied_prob": 0.4958,
+   "edge": -0.0483,
+   "kind": "popular",
+   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 51.4 against a line of 56.5."
+  },
+  {
+   "id": "00-0040124|player_receptions|under",
+   "game": "CAR@TB",
+   "player": "Tetairoa McMillan",
+   "team": "CAR",
+   "position": "WR",
    "market": "receptions",
    "side": "over",
-   "line": 1.5,
+   "line": 4.5,
    "book": "DK",
-   "price": 128,
-   "projection": 2.52,
-   "model_prob": 0.6758,
-   "implied_prob": 0.4138,
-   "edge": 0.262,
-   "kind": "not trusted",
-   "reason": "Model edge of 26% is too large to trust; the book probably knows something the model does not. role change: Denzel Boston is out but played in 3 of the last 3 games."
+   "price": -117,
+   "projection": 4.57,
+   "model_prob": 0.4662,
+   "implied_prob": 0.5083,
+   "edge": -0.0422,
+   "kind": "popular",
+   "reason": "Model gives the over 47%, the price implies 51% after vig: a typical game is about 4.6 against a line of 4.5."
   },
   {
    "id": "00-0036919|player_rush_attempts|over",
@@ -1669,67 +825,13 @@
    "side": "over",
    "line": 5.5,
    "book": "DK",
-   "price": -130,
-   "projection": 9.47,
-   "model_prob": 0.7848,
-   "implied_prob": 0.5331,
-   "edge": 0.2517,
+   "price": -123,
+   "projection": 9.48,
+   "model_prob": 0.7854,
+   "implied_prob": 0.5197,
+   "edge": 0.2657,
    "kind": "not trusted",
-   "reason": "Model edge of 25% is too large to trust; the book probably knows something the model does not."
-  },
-  {
-   "id": "00-0040784|player_rush_attempts|under",
-   "game": "LV@CLE",
-   "player": "Quinshon Judkins",
-   "team": "CLE",
-   "position": "RB",
-   "market": "rush attempts",
-   "side": "under",
-   "line": 16.5,
-   "book": "DK",
-   "price": -131,
-   "projection": 12.42,
-   "model_prob": 0.7863,
-   "implied_prob": 0.5351,
-   "edge": 0.2512,
-   "kind": "not trusted",
-   "reason": "Model edge of 25% is too large to trust; the book probably knows something the model does not."
-  },
-  {
-   "id": "00-0040122|player_rush_attempts|under",
-   "game": "LV@CLE",
-   "player": "Ashton Jeanty",
-   "team": "LV",
-   "position": "RB",
-   "market": "rush attempts",
-   "side": "under",
-   "line": 12.5,
-   "book": "DK",
-   "price": -115,
-   "projection": 9.77,
-   "model_prob": 0.7421,
-   "implied_prob": 0.5042,
-   "edge": 0.2379,
-   "kind": "not trusted",
-   "reason": "Model edge of 24% is too large to trust; the book probably knows something the model does not."
-  },
-  {
-   "id": "00-0036555|player_rush_attempts|over",
-   "game": "CAR@TB",
-   "player": "Chuba Hubbard",
-   "team": "CAR",
-   "position": "RB",
-   "market": "rush attempts",
-   "side": "over",
-   "line": 15.5,
-   "book": "DK",
-   "price": -116,
-   "projection": 20.04,
-   "model_prob": 0.7219,
-   "implied_prob": 0.5062,
-   "edge": 0.2157,
-   "kind": "not trusted",
-   "reason": "Model edge of 22% is too large to trust; the book probably knows something the model does not."
+   "reason": "Model edge of 27% is too large to trust; the book probably knows something the model does not."
   },
   {
    "id": "00-0040129|player_receptions|under",
@@ -1742,10 +844,10 @@
    "line": 3.5,
    "book": "FD",
    "price": -108,
-   "projection": 2.78,
-   "model_prob": 0.6923,
+   "projection": 2.77,
+   "model_prob": 0.6931,
    "implied_prob": 0.4858,
-   "edge": 0.2065,
+   "edge": 0.2073,
    "kind": "not trusted",
    "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not."
   }
@@ -1765,8 +867,8 @@
       "team": "TB",
       "bet": "under 2.5 receptions",
       "price": 110,
-      "model_prob": 0.6467,
-      "edge": 0.1972,
+      "model_prob": 0.6483,
+      "edge": 0.1988,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1778,8 +880,8 @@
       "team": "TB",
       "bet": "anytime TD",
       "price": -125,
-      "model_prob": 0.6176,
-      "edge": 0.1692,
+      "model_prob": 0.6209,
+      "edge": 0.1719,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -1794,9 +896,9 @@
     "anchor_player": "Bucky Irving",
     "decimal": 3.78,
     "price": 278,
-    "model_prob": 0.3994,
-    "implied_prob": 0.2015,
-    "value": 0.5097,
+    "model_prob": 0.4025,
+    "implied_prob": 0.2018,
+    "value": 0.5216,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -1804,29 +906,29 @@
     "size": 2,
     "group": "CAR@TB: TB ahead",
     "game": "CAR@TB",
-    "book": "DK",
+    "book": "FD",
     "legs": [
      {
       "id": "00-0038129|player_receptions|under",
       "player": "Cade Otton",
       "team": "TB",
       "bet": "under 2.5 receptions",
-      "price": 110,
-      "model_prob": 0.6467,
-      "edge": 0.1972,
+      "price": 106,
+      "model_prob": 0.6483,
+      "edge": 0.1941,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_rush_attempts|over",
+      "id": "00-0039361|player_rush_yds|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "over 18.5 rush attempts",
-      "price": -107,
-      "model_prob": 0.5677,
-      "edge": 0.0802,
+      "bet": "over 81.5 rush yards",
+      "price": -113,
+      "model_prob": 0.5859,
+      "edge": 0.0859,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -1835,15 +937,62 @@
     ],
     "leg_ids": [
      "00-0038129|player_receptions|under",
-     "00-0039361|player_rush_attempts|over"
+     "00-0039361|player_rush_yds|over"
     ],
-    "anchor": "00-0039361|player_rush_attempts|over",
+    "anchor": "00-0039361|player_rush_yds|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 4.063,
-    "price": 306,
-    "model_prob": 0.3671,
-    "implied_prob": 0.2191,
-    "value": 0.4915,
+    "decimal": 3.883,
+    "price": 288,
+    "model_prob": 0.3798,
+    "implied_prob": 0.2271,
+    "value": 0.4749,
+    "rooting_conflict": false,
+    "flagged_legs": 0
+   },
+   {
+    "size": 2,
+    "group": "CAR@TB: CAR ahead",
+    "game": "CAR@TB",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0036555|player_rush_attempts|over",
+      "player": "Chuba Hubbard",
+      "team": "CAR",
+      "bet": "over 15.5 rush attempts",
+      "price": -126,
+      "model_prob": 0.7203,
+      "edge": 0.1944,
+      "tier": "A",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0039491|player_receptions|under",
+      "player": "Jalen Coker",
+      "team": "CAR",
+      "bet": "under 3.5 receptions",
+      "price": -104,
+      "model_prob": 0.5743,
+      "edge": 0.0931,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0036555|player_rush_attempts|over",
+     "00-0039491|player_receptions|under"
+    ],
+    "anchor": "00-0036555|player_rush_attempts|over",
+    "anchor_player": "Chuba Hubbard",
+    "decimal": 3.518,
+    "price": 252,
+    "model_prob": 0.4137,
+    "implied_prob": 0.2531,
+    "value": 0.4554,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -1857,10 +1006,10 @@
       "id": "00-0036555|player_rush_yds|over",
       "player": "Chuba Hubbard",
       "team": "CAR",
-      "bet": "over 64.5 rush yards",
+      "bet": "over 65.5 rush yards",
       "price": -113,
-      "model_prob": 0.6769,
-      "edge": 0.1748,
+      "model_prob": 0.6633,
+      "edge": 0.1612,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -1871,9 +1020,9 @@
       "player": "Jalen Coker",
       "team": "CAR",
       "bet": "under 3.5 receptions",
-      "price": -105,
-      "model_prob": 0.5752,
-      "edge": 0.0928,
+      "price": -104,
+      "model_prob": 0.5743,
+      "edge": 0.0931,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1886,58 +1035,11 @@
     ],
     "anchor": "00-0036555|player_rush_yds|over",
     "anchor_player": "Chuba Hubbard",
-    "decimal": 3.68,
-    "price": 268,
-    "model_prob": 0.3894,
-    "implied_prob": 0.2422,
-    "value": 0.4329,
-    "rooting_conflict": false,
-    "flagged_legs": 0
-   },
-   {
-    "size": 2,
-    "group": "CAR@TB: CAR ahead",
-    "game": "CAR@TB",
-    "book": "FD",
-    "legs": [
-     {
-      "id": "00-0036555|player_rush_yds|over",
-      "player": "Chuba Hubbard",
-      "team": "CAR",
-      "bet": "over 66.5 rush yards",
-      "price": -114,
-      "model_prob": 0.6526,
-      "edge": 0.1526,
-      "tier": "A",
-      "flagged": false,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "00-0039491|player_receptions|under",
-      "player": "Jalen Coker",
-      "team": "CAR",
-      "bet": "under 3.5 receptions",
-      "price": -114,
-      "model_prob": 0.5752,
-      "edge": 0.0752,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0036555|player_rush_yds|over",
-     "00-0039491|player_receptions|under"
-    ],
-    "anchor": "00-0036555|player_rush_yds|over",
-    "anchor_player": "Chuba Hubbard",
-    "decimal": 3.524,
-    "price": 252,
-    "model_prob": 0.3754,
-    "implied_prob": 0.25,
-    "value": 0.3228,
+    "decimal": 3.697,
+    "price": 270,
+    "model_prob": 0.3809,
+    "implied_prob": 0.2416,
+    "value": 0.4085,
     "rooting_conflict": false,
     "flagged_legs": 0
    }
@@ -1955,8 +1057,8 @@
       "team": "TB",
       "bet": "under 2.5 receptions",
       "price": 110,
-      "model_prob": 0.6467,
-      "edge": 0.1972,
+      "model_prob": 0.6483,
+      "edge": 0.1988,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1968,8 +1070,8 @@
       "team": "TB",
       "bet": "anytime TD",
       "price": -125,
-      "model_prob": 0.6176,
-      "edge": 0.1692,
+      "model_prob": 0.6209,
+      "edge": 0.1719,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -1981,8 +1083,8 @@
       "team": "TB",
       "bet": "under 2.5 receptions",
       "price": -103,
-      "model_prob": 0.6378,
-      "edge": 0.1596,
+      "model_prob": 0.6385,
+      "edge": 0.1603,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1998,9 +1100,9 @@
     "anchor_player": "Bucky Irving",
     "decimal": 7.45,
     "price": 645,
-    "model_prob": 0.2547,
-    "implied_prob": 0.0963,
-    "value": 0.8978,
+    "model_prob": 0.257,
+    "implied_prob": 0.0965,
+    "value": 0.9147,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
@@ -2016,8 +1118,8 @@
       "team": "TB",
       "bet": "under 2.5 receptions",
       "price": 110,
-      "model_prob": 0.6467,
-      "edge": 0.1972,
+      "model_prob": 0.6483,
+      "edge": 0.1988,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -2029,21 +1131,21 @@
       "team": "TB",
       "bet": "under 2.5 receptions",
       "price": -103,
-      "model_prob": 0.6378,
-      "edge": 0.1596,
+      "model_prob": 0.6385,
+      "edge": 0.1603,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0039361|player_rush_attempts|over",
+      "id": "00-0039361|player_rush_yds|over",
       "player": "Bucky Irving",
       "team": "TB",
-      "bet": "over 18.5 rush attempts",
-      "price": -107,
-      "model_prob": 0.5677,
-      "edge": 0.0802,
+      "bet": "over 82.5 rush yards",
+      "price": -114,
+      "model_prob": 0.5763,
+      "edge": 0.0721,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -2053,365 +1155,143 @@
     "leg_ids": [
      "00-0033921|player_receptions|under",
      "00-0038129|player_receptions|under",
-     "00-0039361|player_rush_attempts|over"
+     "00-0039361|player_rush_yds|over"
     ],
-    "anchor": "00-0039361|player_rush_attempts|over",
+    "anchor": "00-0039361|player_rush_yds|over",
     "anchor_player": "Bucky Irving",
-    "decimal": 8.007,
-    "price": 701,
-    "model_prob": 0.2342,
-    "implied_prob": 0.1048,
-    "value": 0.8749,
+    "decimal": 7.769,
+    "price": 677,
+    "model_prob": 0.2386,
+    "implied_prob": 0.1084,
+    "value": 0.8534,
     "rooting_conflict": false,
     "flagged_legs": 0
    },
    {
     "size": 3,
-    "group": "LV@CLE: CLE ahead",
-    "game": "LV@CLE",
+    "group": "CAR@TB: CAR ahead",
+    "game": "CAR@TB",
     "book": "DK",
     "legs": [
      {
-      "id": "00-0040122|player_rush_yds|under",
-      "player": "Ashton Jeanty",
-      "team": "LV",
-      "bet": "under 43.5 rush yards",
-      "price": -112,
-      "model_prob": 0.6457,
-      "edge": 0.1457,
+      "id": "00-0036555|player_rush_attempts|over",
+      "player": "Chuba Hubbard",
+      "team": "CAR",
+      "bet": "over 15.5 rush attempts",
+      "price": -126,
+      "model_prob": 0.7203,
+      "edge": 0.1944,
+      "tier": "A",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0039491|player_receptions|under",
+      "player": "Jalen Coker",
+      "team": "CAR",
+      "bet": "under 3.5 receptions",
+      "price": -104,
+      "model_prob": 0.5743,
+      "edge": 0.0931,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0036407|player_receptions|under",
-      "player": "Jerry Jeudy",
-      "team": "CLE",
-      "bet": "under 2.5 receptions",
-      "price": -122,
-      "model_prob": 0.6721,
-      "edge": 0.1546,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "LV@CLE|moneyline|CLE",
-      "player": "CLE",
-      "team": "CLE",
+      "id": "CAR@TB|moneyline|CAR",
+      "player": "CAR",
+      "team": "CAR",
       "bet": "moneyline",
-      "price": -266,
-      "model_prob": 0.6987,
+      "price": 147,
+      "model_prob": 0.3893,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
-      "anchor": true,
+      "anchor": false,
       "moneyline": true
      }
     ],
     "leg_ids": [
-     "00-0036407|player_receptions|under",
-     "00-0040122|player_rush_yds|under",
-     "LV@CLE|moneyline|CLE"
+     "00-0036555|player_rush_attempts|over",
+     "00-0039491|player_receptions|under",
+     "CAR@TB|moneyline|CAR"
     ],
-    "anchor": "LV@CLE|moneyline|CLE",
-    "anchor_player": "CLE",
-    "decimal": 4.739,
-    "price": 374,
-    "model_prob": 0.3032,
-    "implied_prob": 0.1808,
-    "value": 0.437,
+    "anchor": "00-0036555|player_rush_attempts|over",
+    "anchor_player": "Chuba Hubbard",
+    "decimal": 8.69,
+    "price": 769,
+    "model_prob": 0.161,
+    "implied_prob": 0.0985,
+    "value": 0.3995,
     "rooting_conflict": false,
-    "flagged_legs": 1
+    "flagged_legs": 0
    },
    {
     "size": 3,
-    "group": "LV@CLE: CLE ahead",
-    "game": "LV@CLE",
-    "book": "FD",
+    "group": "CAR@TB: CAR ahead",
+    "game": "CAR@TB",
+    "book": "DK",
     "legs": [
      {
-      "id": "00-0040122|player_rush_yds|under",
-      "player": "Ashton Jeanty",
-      "team": "LV",
-      "bet": "under 42.5 rush yards",
+      "id": "00-0036555|player_rush_yds|over",
+      "player": "Chuba Hubbard",
+      "team": "CAR",
+      "bet": "over 65.5 rush yards",
       "price": -113,
-      "model_prob": 0.6336,
-      "edge": 0.1336,
+      "model_prob": 0.6633,
+      "edge": 0.1612,
+      "tier": "A",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0039491|player_receptions|under",
+      "player": "Jalen Coker",
+      "team": "CAR",
+      "bet": "under 3.5 receptions",
+      "price": -104,
+      "model_prob": 0.5743,
+      "edge": 0.0931,
       "tier": "A",
       "flagged": false,
       "anchor": false,
       "moneyline": false
      },
      {
-      "id": "00-0038563|player_receptions|over",
-      "player": "Tre Tucker",
-      "team": "LV",
-      "bet": "over 2.5 receptions",
-      "price": 110,
-      "model_prob": 0.5736,
-      "edge": 0.1285,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "LV@CLE|moneyline|CLE",
-      "player": "CLE",
-      "team": "CLE",
+      "id": "CAR@TB|moneyline|CAR",
+      "player": "CAR",
+      "team": "CAR",
       "bet": "moneyline",
-      "price": -260,
-      "model_prob": 0.6947,
+      "price": 147,
+      "model_prob": 0.3893,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
-      "anchor": true,
+      "anchor": false,
       "moneyline": true
      }
     ],
     "leg_ids": [
-     "00-0038563|player_receptions|over",
-     "00-0040122|player_rush_yds|under",
-     "LV@CLE|moneyline|CLE"
+     "00-0036555|player_rush_yds|over",
+     "00-0039491|player_receptions|under",
+     "CAR@TB|moneyline|CAR"
     ],
-    "anchor": "LV@CLE|moneyline|CLE",
-    "anchor_player": "CLE",
-    "decimal": 5.481,
-    "price": 448,
-    "model_prob": 0.2525,
-    "implied_prob": 0.1546,
-    "value": 0.3838,
+    "anchor": "00-0036555|player_rush_yds|over",
+    "anchor_player": "Chuba Hubbard",
+    "decimal": 9.133,
+    "price": 813,
+    "model_prob": 0.1483,
+    "implied_prob": 0.0941,
+    "value": 0.3543,
     "rooting_conflict": false,
-    "flagged_legs": 1
+    "flagged_legs": 0
    }
   ]
  },
  "game_sgps": {
-  "LV@CLE": {
-   "two_leg": [
-    {
-     "size": 2,
-     "group": "LV@CLE: LV ahead",
-     "game": "LV@CLE",
-     "book": "FD",
-     "legs": [
-      {
-       "id": "00-0040784|player_rush_yds|under",
-       "player": "Quinshon Judkins",
-       "team": "CLE",
-       "bet": "under 61.5 rush yards",
-       "price": -113,
-       "model_prob": 0.6907,
-       "edge": 0.1907,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "LV@CLE|moneyline|LV",
-       "player": "LV",
-       "team": "LV",
-       "bet": "moneyline",
-       "price": 215,
-       "model_prob": 0.3053,
-       "edge": 0.0,
-       "tier": null,
-       "flagged": false,
-       "anchor": true,
-       "moneyline": true
-      }
-     ],
-     "leg_ids": [
-      "00-0040784|player_rush_yds|under",
-      "LV@CLE|moneyline|LV"
-     ],
-     "anchor": "LV@CLE|moneyline|LV",
-     "anchor_player": "LV",
-     "decimal": 5.938,
-     "price": 494,
-     "model_prob": 0.2109,
-     "implied_prob": 0.1527,
-     "value": 0.2521,
-     "rooting_conflict": false,
-     "flagged_legs": 0
-    },
-    {
-     "size": 2,
-     "group": "LV@CLE: LV ahead",
-     "game": "LV@CLE",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0040784|player_rush_yds|under",
-       "player": "Quinshon Judkins",
-       "team": "CLE",
-       "bet": "under 61.5 rush yards",
-       "price": -113,
-       "model_prob": 0.6907,
-       "edge": 0.1886,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "LV@CLE|moneyline|LV",
-       "player": "LV",
-       "team": "LV",
-       "bet": "moneyline",
-       "price": 219,
-       "model_prob": 0.3013,
-       "edge": 0.0,
-       "tier": null,
-       "flagged": false,
-       "anchor": true,
-       "moneyline": true
-      }
-     ],
-     "leg_ids": [
-      "00-0040784|player_rush_yds|under",
-      "LV@CLE|moneyline|LV"
-     ],
-     "anchor": "LV@CLE|moneyline|LV",
-     "anchor_player": "LV",
-     "decimal": 6.013,
-     "price": 501,
-     "model_prob": 0.2081,
-     "implied_prob": 0.1513,
-     "value": 0.2514,
-     "rooting_conflict": false,
-     "flagged_legs": 0
-    }
-   ],
-   "three_leg": [
-    {
-     "size": 3,
-     "group": "LV@CLE: CLE ahead",
-     "game": "LV@CLE",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0040122|player_rush_yds|under",
-       "player": "Ashton Jeanty",
-       "team": "LV",
-       "bet": "under 43.5 rush yards",
-       "price": -112,
-       "model_prob": 0.6457,
-       "edge": 0.1457,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0036407|player_receptions|under",
-       "player": "Jerry Jeudy",
-       "team": "CLE",
-       "bet": "under 2.5 receptions",
-       "price": -122,
-       "model_prob": 0.6721,
-       "edge": 0.1546,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "LV@CLE|moneyline|CLE",
-       "player": "CLE",
-       "team": "CLE",
-       "bet": "moneyline",
-       "price": -266,
-       "model_prob": 0.6987,
-       "edge": 0.0,
-       "tier": null,
-       "flagged": false,
-       "anchor": true,
-       "moneyline": true
-      }
-     ],
-     "leg_ids": [
-      "00-0036407|player_receptions|under",
-      "00-0040122|player_rush_yds|under",
-      "LV@CLE|moneyline|CLE"
-     ],
-     "anchor": "LV@CLE|moneyline|CLE",
-     "anchor_player": "CLE",
-     "decimal": 4.739,
-     "price": 374,
-     "model_prob": 0.3032,
-     "implied_prob": 0.1808,
-     "value": 0.437,
-     "rooting_conflict": false,
-     "flagged_legs": 1
-    },
-    {
-     "size": 3,
-     "group": "LV@CLE: CLE ahead",
-     "game": "LV@CLE",
-     "book": "FD",
-     "legs": [
-      {
-       "id": "00-0040122|player_rush_yds|under",
-       "player": "Ashton Jeanty",
-       "team": "LV",
-       "bet": "under 42.5 rush yards",
-       "price": -113,
-       "model_prob": 0.6336,
-       "edge": 0.1336,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0038563|player_receptions|over",
-       "player": "Tre Tucker",
-       "team": "LV",
-       "bet": "over 2.5 receptions",
-       "price": 110,
-       "model_prob": 0.5736,
-       "edge": 0.1285,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "LV@CLE|moneyline|CLE",
-       "player": "CLE",
-       "team": "CLE",
-       "bet": "moneyline",
-       "price": -260,
-       "model_prob": 0.6947,
-       "edge": 0.0,
-       "tier": null,
-       "flagged": false,
-       "anchor": true,
-       "moneyline": true
-      }
-     ],
-     "leg_ids": [
-      "00-0038563|player_receptions|over",
-      "00-0040122|player_rush_yds|under",
-      "LV@CLE|moneyline|CLE"
-     ],
-     "anchor": "LV@CLE|moneyline|CLE",
-     "anchor_player": "CLE",
-     "decimal": 5.481,
-     "price": 448,
-     "model_prob": 0.2525,
-     "implied_prob": 0.1546,
-     "value": 0.3838,
-     "rooting_conflict": false,
-     "flagged_legs": 1
-    }
-   ]
-  },
   "CAR@TB": {
    "two_leg": [
     {
@@ -2426,8 +1306,8 @@
        "team": "TB",
        "bet": "under 2.5 receptions",
        "price": 110,
-       "model_prob": 0.6467,
-       "edge": 0.1972,
+       "model_prob": 0.6483,
+       "edge": 0.1988,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -2439,8 +1319,8 @@
        "team": "TB",
        "bet": "anytime TD",
        "price": -125,
-       "model_prob": 0.6176,
-       "edge": 0.1692,
+       "model_prob": 0.6209,
+       "edge": 0.1719,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -2455,9 +1335,9 @@
      "anchor_player": "Bucky Irving",
      "decimal": 3.78,
      "price": 278,
-     "model_prob": 0.3994,
-     "implied_prob": 0.2015,
-     "value": 0.5097,
+     "model_prob": 0.4025,
+     "implied_prob": 0.2018,
+     "value": 0.5216,
      "rooting_conflict": false,
      "flagged_legs": 0
     },
@@ -2465,29 +1345,29 @@
      "size": 2,
      "group": "CAR@TB: TB ahead",
      "game": "CAR@TB",
-     "book": "DK",
+     "book": "FD",
      "legs": [
       {
        "id": "00-0038129|player_receptions|under",
        "player": "Cade Otton",
        "team": "TB",
        "bet": "under 2.5 receptions",
-       "price": 110,
-       "model_prob": 0.6467,
-       "edge": 0.1972,
+       "price": 106,
+       "model_prob": 0.6483,
+       "edge": 0.1941,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0039361|player_rush_attempts|over",
+       "id": "00-0039361|player_rush_yds|over",
        "player": "Bucky Irving",
        "team": "TB",
-       "bet": "over 18.5 rush attempts",
-       "price": -107,
-       "model_prob": 0.5677,
-       "edge": 0.0802,
+       "bet": "over 81.5 rush yards",
+       "price": -113,
+       "model_prob": 0.5859,
+       "edge": 0.0859,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -2496,15 +1376,15 @@
      ],
      "leg_ids": [
       "00-0038129|player_receptions|under",
-      "00-0039361|player_rush_attempts|over"
+      "00-0039361|player_rush_yds|over"
      ],
-     "anchor": "00-0039361|player_rush_attempts|over",
+     "anchor": "00-0039361|player_rush_yds|over",
      "anchor_player": "Bucky Irving",
-     "decimal": 4.063,
-     "price": 306,
-     "model_prob": 0.3671,
-     "implied_prob": 0.2191,
-     "value": 0.4915,
+     "decimal": 3.883,
+     "price": 288,
+     "model_prob": 0.3798,
+     "implied_prob": 0.2271,
+     "value": 0.4749,
      "rooting_conflict": false,
      "flagged_legs": 0
     }
@@ -2522,8 +1402,8 @@
        "team": "TB",
        "bet": "under 2.5 receptions",
        "price": 110,
-       "model_prob": 0.6467,
-       "edge": 0.1972,
+       "model_prob": 0.6483,
+       "edge": 0.1988,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -2535,8 +1415,8 @@
        "team": "TB",
        "bet": "anytime TD",
        "price": -125,
-       "model_prob": 0.6176,
-       "edge": 0.1692,
+       "model_prob": 0.6209,
+       "edge": 0.1719,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -2548,8 +1428,8 @@
        "team": "TB",
        "bet": "under 2.5 receptions",
        "price": -103,
-       "model_prob": 0.6378,
-       "edge": 0.1596,
+       "model_prob": 0.6385,
+       "edge": 0.1603,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -2565,9 +1445,9 @@
      "anchor_player": "Bucky Irving",
      "decimal": 7.45,
      "price": 645,
-     "model_prob": 0.2547,
-     "implied_prob": 0.0963,
-     "value": 0.8978,
+     "model_prob": 0.257,
+     "implied_prob": 0.0965,
+     "value": 0.9147,
      "rooting_conflict": false,
      "flagged_legs": 0
     },
@@ -2583,8 +1463,8 @@
        "team": "TB",
        "bet": "under 2.5 receptions",
        "price": 110,
-       "model_prob": 0.6467,
-       "edge": 0.1972,
+       "model_prob": 0.6483,
+       "edge": 0.1988,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -2596,21 +1476,21 @@
        "team": "TB",
        "bet": "under 2.5 receptions",
        "price": -103,
-       "model_prob": 0.6378,
-       "edge": 0.1596,
+       "model_prob": 0.6385,
+       "edge": 0.1603,
        "tier": "A",
        "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0039361|player_rush_attempts|over",
+       "id": "00-0039361|player_rush_yds|over",
        "player": "Bucky Irving",
        "team": "TB",
-       "bet": "over 18.5 rush attempts",
-       "price": -107,
-       "model_prob": 0.5677,
-       "edge": 0.0802,
+       "bet": "over 82.5 rush yards",
+       "price": -114,
+       "model_prob": 0.5763,
+       "edge": 0.0721,
        "tier": "A",
        "flagged": false,
        "anchor": true,
@@ -2620,71 +1500,22 @@
      "leg_ids": [
       "00-0033921|player_receptions|under",
       "00-0038129|player_receptions|under",
-      "00-0039361|player_rush_attempts|over"
+      "00-0039361|player_rush_yds|over"
      ],
-     "anchor": "00-0039361|player_rush_attempts|over",
+     "anchor": "00-0039361|player_rush_yds|over",
      "anchor_player": "Bucky Irving",
-     "decimal": 8.007,
-     "price": 701,
-     "model_prob": 0.2342,
-     "implied_prob": 0.1048,
-     "value": 0.8749,
+     "decimal": 7.769,
+     "price": 677,
+     "model_prob": 0.2386,
+     "implied_prob": 0.1084,
+     "value": 0.8534,
      "rooting_conflict": false,
      "flagged_legs": 0
     }
    ]
   }
  },
- "inactives": [
-  {
-   "game": "LV@CLE",
-   "team": "CLE",
-   "player": "Denzel Boston",
-   "player_id": "00-0041037",
-   "position": "WR",
-   "was": "out"
-  },
-  {
-   "game": "LV@CLE",
-   "team": "CLE",
-   "player": "Dillon Gabriel",
-   "player_id": "00-0040704",
-   "position": "QB",
-   "was": "out"
-  },
-  {
-   "game": "LV@CLE",
-   "team": "CLE",
-   "player": "Taylen Green",
-   "player_id": "00-0041092",
-   "position": "QB",
-   "was": "out"
-  },
-  {
-   "game": "LV@CLE",
-   "team": "LV",
-   "player": "Brock Bowers",
-   "player_id": "00-0039338",
-   "position": "TE",
-   "was": "out"
-  },
-  {
-   "game": "LV@CLE",
-   "team": "LV",
-   "player": "Dont'e Thornton Jr.",
-   "player_id": "00-0040581",
-   "position": "WR",
-   "was": "active"
-  },
-  {
-   "game": "LV@CLE",
-   "team": "LV",
-   "player": "Malik Benson",
-   "player_id": "00-0040894",
-   "position": "WR",
-   "was": "active"
-  }
- ],
+ "inactives": [],
  "boosts": [
   {
    "name": "50% boost",
@@ -2705,8 +1536,8 @@
       "team": "TB",
       "bet": "anytime TD",
       "price": -125,
-      "model_prob": 0.6176,
-      "edge": 0.1692,
+      "model_prob": 0.6209,
+      "edge": 0.1719,
       "tier": "A",
       "flagged": false,
       "anchor": true,
@@ -2718,8 +1549,8 @@
       "team": "TB",
       "bet": "under 38.5 receiving yards",
       "price": -115,
-      "model_prob": 0.6444,
-      "edge": 0.1381,
+      "model_prob": 0.6451,
+      "edge": 0.1388,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -2734,13 +1565,13 @@
     "anchor_player": "Bucky Irving",
     "decimal": 3.365,
     "price": 237,
-    "model_prob": 0.398,
-    "implied_prob": 0.227,
-    "value": 0.3393,
+    "model_prob": 0.4005,
+    "implied_prob": 0.2273,
+    "value": 0.3479,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boosted_price": 355,
-    "boosted_value": 0.8099
+    "boosted_value": 0.8213
    },
    "alternative": null,
    "note": null
@@ -2752,99 +1583,31 @@
    "legs": 3,
    "range": "+300 to +400",
    "pick": "best",
-   "ticket": {
-    "size": 3,
-    "group": "LV@CLE: CLE ahead",
-    "game": "LV@CLE",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0040122|player_rush_yds|under",
-      "player": "Ashton Jeanty",
-      "team": "LV",
-      "bet": "under 43.5 rush yards",
-      "price": -112,
-      "model_prob": 0.6457,
-      "edge": 0.1457,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0036407|player_receptions|under",
-      "player": "Jerry Jeudy",
-      "team": "CLE",
-      "bet": "under 2.5 receptions",
-      "price": -122,
-      "model_prob": 0.6721,
-      "edge": 0.1546,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "LV@CLE|moneyline|CLE",
-      "player": "CLE",
-      "team": "CLE",
-      "bet": "moneyline",
-      "price": -266,
-      "model_prob": 0.6987,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": true,
-      "moneyline": true
-     }
-    ],
-    "leg_ids": [
-     "00-0036407|player_receptions|under",
-     "00-0040122|player_rush_yds|under",
-     "LV@CLE|moneyline|CLE"
-    ],
-    "anchor": "LV@CLE|moneyline|CLE",
-    "anchor_player": "CLE",
-    "decimal": 4.739,
-    "price": 374,
-    "model_prob": 0.3032,
-    "implied_prob": 0.1808,
-    "value": 0.437,
-    "rooting_conflict": false,
-    "flagged_legs": 1,
-    "boosted_price": 748,
-    "boosted_value": 1.5705
-   },
+   "ticket": null,
    "alternative": null,
-   "note": null
+   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +412 at FD: Bucky Irving anytime TD + Emeka Egbuka under 38.5 receiving yards + TB moneyline."
   }
  ],
  "anchor_rule": true,
  "credits": {
-  "this_run": 13,
-  "used": 986,
-  "remaining": 19014
+  "this_run": 8,
+  "used": 994,
+  "remaining": 19006
  },
  "sources": {
-  "odds_pulled_utc": "2026-11-30T00:01:11+00:00",
-  "status_generated_utc": "2026-11-30T00:01:13+00:00",
+  "odds_pulled_utc": "2026-11-30T04:07:33+00:00",
+  "status_generated_utc": "2026-11-30T04:07:34+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-11-30T00:01:11+00:00",
+  "nflverse_fetched_utc": "2026-11-30T04:07:32+00:00",
   "last_completed_week": 12
  },
  "notes": [
-  "37 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
-  "4 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
+  "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
+  "23 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "CAR@TB: Ja'Tavion Sanders has no games with CAR this season, so he is not priced",
-  "LV@CLE: Connor Heyward has no games with LV this season, so he is not priced",
-  "8 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-11-30T04:07+00:00",
-   "arizona": "Sun Nov 29 9:07 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-11-30T13:37+00:00",
    "arizona": "Mon Nov 30 6:37 AM MST",
@@ -2863,6 +1626,11 @@
   {
    "utc": "2026-12-01T04:07+00:00",
    "arizona": "Mon Nov 30 9:07 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-01T13:37+00:00",
+   "arizona": "Tue Dec 1 6:37 AM MST",
    "why": "daily run"
   }
  ],

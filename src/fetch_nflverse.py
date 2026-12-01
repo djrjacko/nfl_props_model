@@ -191,6 +191,17 @@ def fetch_file(tag: str, filename: str, manifest: dict, force: bool = False) -> 
                 with open(part, "wb") as fh:
                     for chunk in r.iter_content(chunk_size=1 << 20):
                         fh.write(chunk)
+                # A download can finish and still not be the file: on 2026-11-30 the 9:07 PM run saved a
+                # snap_counts file that was not a parquet file, and the board stopped when it tried to read it.
+                # So the copy is opened before it replaces the one on disk, and a bad one is fetched again.
+                problem = unreadable(part)
+                if problem:
+                    part.unlink(missing_ok=True)
+                    last_error = RuntimeError(f"the download was not a readable parquet file ({problem})")
+                    headers = {}  # ask for the whole file again, whatever was on disk
+                    if attempt < 4:
+                        time.sleep(3 * attempt)
+                    continue
                 part.replace(dest)
                 manifest[filename] = {
                     "url": url,
@@ -207,6 +218,17 @@ def fetch_file(tag: str, filename: str, manifest: dict, force: bool = False) -> 
     if not_found:
         raise FileNotFoundError(f"nflverse has no file {filename} in release '{tag}' ({url})")
     raise RuntimeError(f"could not download {url} after 4 tries: {last_error}")
+
+
+def unreadable(path) -> str | None:
+    """Why a downloaded file cannot be used, or None when it opens as a parquet file."""
+    if not str(path).removesuffix(".part").endswith(".parquet"):
+        return None
+    try:
+        pq.read_metadata(path)
+    except Exception as exc:  # pyarrow raises its own error types for a file that is cut short or is not parquet
+        return f"{type(exc).__name__}: {str(exc)[:120]}"
+    return None
 
 
 def resolve_seasons(games: pd.DataFrame, requested: list[int] | None, today: date) -> tuple[int, list[int], int]:

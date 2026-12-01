@@ -828,7 +828,8 @@ function renderGames() {
 }
 
 // ---------------------------------------------------------------- history
-// docs/record.json comes from src/grade.py. Names: rc = the file, rg = a graded game, rl = a graded leg or skip.
+// docs/record.json comes from src/grade.py. Names: rc = the file, rg = a graded game, rl = a graded leg or skip,
+// tf = the "TD favourites" block and tp = one of its periods.
 // The official record is each game's last board before kickoff, at flat 1-unit stakes: a push counts as staked and a
 // void (the player did not play) does not count at all.
 const WINDOWS = [["7", "Last 7 days"], ["30", "Last 30 days"], ["season", "Season"]];
@@ -914,6 +915,22 @@ function skipsCard(skips) {  // what skipping cost or saved: the skipped bets' o
   });
   return add(el("div", "card"), el("div", "who", "Skips"), el("div", "meta", "How the skipped bets did. A skipped bet that lost is a unit saved; one that won cost what it paid."),
     lines.length ? table(["", "n", "W-L", "Skipping"], lines) : el("div", "meta", "No graded skips in this period."));
+}
+function watchCard(rc) {  // a pattern the TD back-test turned up, kept in view so it can be seen holding up or fading
+  const tf = rc.td_favourites;
+  if (!tf) return null;
+  const lines = tf.periods.map((tp) => {
+    const gap = tp.n ? tp.scored / tp.n - tp.book : null;
+    const cell = el("span", "num " + (gap === null ? "" : gap > 0 ? "good" : "bad"),
+      gap === null ? "–" : `${gap >= 0 ? "+" : "−"}${Math.abs(gap * 100).toFixed(1)}${tp.margin ? " ±" + (tp.margin * 100).toFixed(0) : ""}`);
+    if (gap !== null) cell.title = "Scored minus what the book said, in points. The ± is how far luck alone could move it.";
+    return [el("span", null, tp.label), String(tp.n), tp.n ? pct(tp.scored / tp.n, 1) : "–", tp.n ? pct(tp.book, 1) : "–", cell];
+  });
+  const card = add(el("div", "card"), el("div", "who", `Watching: TD favourites under +${tf.under}`),
+    el("div", "meta", `Do players priced under +200 to score keep scoring more often than the book's price says with the vig taken off? Every such player the board would price, leg or not. ${tf.note}`),
+    table(["", "n", "Scored", "Book said", "Gap"], lines));
+  card.id = "h-watch";
+  return card;
 }
 function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability in 5-point buckets against the result
   const bins = new Map();
@@ -1031,7 +1048,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(latelyCard(rc), skipsCard(inWindow(rc.skips)), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

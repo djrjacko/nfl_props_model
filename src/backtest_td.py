@@ -14,7 +14,8 @@ What it does, in the order it prints:
      (model.TD_SHARE) only if it is clearly better out of sample. The formula in force was fitted on weeks 5 to 11
      themselves (2026-11-24), so its own numbers on those weeks flatter it a little.
   2. The book. Every anytime TD price kept for a finished game: the closing snapshots bought with backfill_td.py,
-     the live pull still in data/odds/props/, and the last prices before kickoff in logs/td_log.csv. A player-game
+     the live pull still in data/odds/props/, and the last prices before kickoff in private_logs/td_log.csv (the
+     private repository's copy, brought up to date first: see private_logs.py). A player-game
      counts once, in the price bucket of his longest price, and "the book" is his price with the vig removed
      (model.td_devig()), averaged over the books that posted him. Three ways of removing the vig are compared first,
      because a badly de-vigged price makes the book look worse than it is.
@@ -46,6 +47,7 @@ import board
 import fetch_nflverse as nfl
 import fetch_odds as odds
 import model
+import private_logs
 from common import norm_name
 
 FIRST_SCORED_WEEK = 5
@@ -59,14 +61,22 @@ POSITIONS = model.MARKETS["player_anytime_td"]["positions"]
 # ------------------------------------------------------------ the season table
 
 
+def waiting_for_snaps(t: model.Tables) -> list[str]:
+    """Games that have stats but no snap counts yet. Snap counts are what tell a player who played and did nothing
+    from one who did not play, so such a game is neither fitted on nor scored until they are out."""
+    snapped = set(t.player_games.loc[t.player_games["offense_pct"].notna(), "game_id"])
+    return sorted(set(t.player_games["game_id"]) - snapped)
+
+
 def season_table(t: model.Tables) -> pd.DataFrame:
     """Every RB, WR and TE player-game from week 2 on, projected from earlier games only, with the outcome of an
-    anytime TD bet on him."""
+    anytime TD bet on him. A game still waiting for its snap counts is left out."""
     stats = nfl.load("player_week", ["game_id", "player_id", "rushing_tds", "receiving_tds", "special_teams_tds"])
     scored = stats[stats[["rushing_tds", "receiving_tds", "special_teams_tds"]].fillna(0).sum(axis=1) >= 1]
     scorers = set(zip(scored["game_id"], scored["player_id"]))
+    waiting = set(waiting_for_snaps(t))
     rows = []
-    for game in t.team_games[t.team_games["week"] >= 2].itertuples():
+    for game in t.team_games[(t.team_games["week"] >= 2) & ~t.team_games["game_id"].isin(waiting)].itertuples():
         played = t.player_games[(t.player_games["game_id"] == game.game_id) & (t.player_games["team"] == game.team)]
         for actual in played[played["position"].isin(POSITIONS)].itertuples():
             proj = model.project_player(t, actual.gsis_id, game.team, game.opponent, game.kick, game.fav, game.total_line)
@@ -287,12 +297,15 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
     rng = np.random.default_rng(7)
+    print(private_logs.sync())
     t = model.load_tables()
     season, fits = walk_forward(season_table(t))
     last_week = int(season["week"].max())
     board_games = season[gated(season)]
     print(f"\nTOUCHDOWN BACK-TEST | season {t.season} | weeks 2-{last_week}: {len(season):,} RB, WR and TE player-games, "
           f"{len(board_games):,} of them with 35% of snaps (the ones the board prices a TD for), {board_games['scored'].mean():.1%} of those scored")
+    if waiting_for_snaps(t):
+        print(f"waiting for nflverse's snap counts, so left out for now: {', '.join(waiting_for_snaps(t))}")
 
     print("\n1. the refit, walk-forward: each week priced with numbers fitted on earlier weeks only")
     print("| Week priced | Fitted on | Player-games | Floor | x red-zone share | x touch share |")

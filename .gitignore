@@ -12,6 +12,9 @@ data/nflverse/
 # raw Odds API responses: the API's terms do not allow republishing them as files
 data/odds/
 
+# the price logs (volume_log.csv, td_log.csv): a clone of the private "_logs" repository, see src/private_logs.py
+private_logs/
+
 # player status built from ESPN on every run
 data/status/
 

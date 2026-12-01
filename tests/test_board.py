@@ -811,7 +811,7 @@ class OfficialInactivesTests(unittest.TestCase):
 
 
 class VolumeLogTests(unittest.TestCase):
-    """logs/volume_log.csv: every run's rush attempts and receptions lines, written when new or moved."""
+    """The private volume log: every run's rush attempts and receptions lines, written when new or moved."""
 
     LINES = [
         {"game_id": "2026_12_LV_CLE", "game": "LV@CLE", "kickoff_utc": "2026-11-30T01:20+00:00", "player": "Quinshon Judkins",
@@ -845,7 +845,7 @@ class VolumeLogTests(unittest.TestCase):
 
 
 class TdLogTests(unittest.TestCase):
-    """logs/td_log.csv: every run's anytime TD prices, written when a price is new or has moved, or the model's
+    """The private TD log: every run's anytime TD prices, written when a price is new or has moved, or the model's
     chance has moved a whole point."""
 
     BASE = {"game_id": "2026_12_GB_LA", "game": "GB@LA", "kickoff_utc": "2026-11-26T01:00+00:00", "player": "Blake Corum",

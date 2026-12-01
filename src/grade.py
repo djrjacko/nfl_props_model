@@ -7,6 +7,8 @@ Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here t
     logs/picks_log.csv   one row per leg per board run
     logs/skips_log.csv   one row per skip per board run
     logs/slate_log.csv   the games each run covered, with the spread and total it saw
+    private_logs/td_log.csv   every anytime TD price each run saw (the private repository, see private_logs.py);
+                         only the "TD favourites" line reads it, and without it that line keeps its last numbers
     nflverse             schedule (final scores), player stats, snap counts, the player id table
 
 The rules:
@@ -23,6 +25,12 @@ The rules:
   * Skips are graded on the bet that was skipped: for a popular skip, the over or the touchdown the model
     faded. Skipping saved a unit when that bet lost and cost what it would have paid when it won.
   * Profit is at flat 1-unit stakes: a win pays the price, a loss costs 1, a push or a void is 0.
+
+The "TD favourites" line is not about the board's picks. It watches a pattern the touchdown back-test turned up on
+2026-11-30: players priced under +200 to score had scored more often than the book's price says once the vig is
+taken off (48% against 42% on 370). td_favourites() counts every such player the board would price (35% of snaps,
+his longest price before kickoff under +200) in the games it was noticed on and, separately, in the games since,
+so it can be seen holding up or fading.
 """
 from __future__ import annotations
 
@@ -34,13 +42,23 @@ import sys
 import pandas as pd
 
 import fetch_nflverse as nfl
-from common import ROOT, az, norm_name, utc_now
+from common import PRIVATE_LOGS, ROOT, az, norm_name, utc_now
 
 PICKS_LOG = ROOT / "logs" / "picks_log.csv"
 SKIPS_LOG = ROOT / "logs" / "skips_log.csv"
 SLATE_LOG = ROOT / "logs" / "slate_log.csv"
 GRADED_FILE = ROOT / "logs" / "graded.csv"
 RECORD_FILE = ROOT / "docs" / "record.json"
+TD_LOG = PRIVATE_LOGS / "td_log.csv"
+# The "TD favourites" line: a favourite's longest anytime TD price before kickoff is shorter than this, and he is a
+# player the board prices a touchdown for (the model's PART_TIME_SNAPS).
+TD_FAVOURITE_UNDER = 200
+TD_SNAP_GATE = 0.35
+# The pattern was noticed on the games that kicked off before this moment: weeks 5 to 11 and the four games of
+# Thanksgiving week whose prices were on hand that night. Everything from Friday 2026-11-27 on came after.
+TD_NOTICED_UTC = "2026-11-27T12:00:00+00:00"
+TD_PERIODS = (("since", "Since it was noticed"), ("before", "When it was noticed"))
+TD_NOTE = "It was noticed on weeks 5 to 12, through Thanksgiving. The first line counts every game from Friday Nov 27 on."
 
 MARKET_KEYS = {"rush attempts": "player_rush_attempts", "rush yards": "player_rush_yds", "receptions": "player_receptions",
                "receiving yards": "player_reception_yds", "anytime TD": "player_anytime_td"}
@@ -296,6 +314,81 @@ def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict
                         for game_id, item in labels.items()]}
 
 
+# ------------------------------------------------------ the TD favourites
+
+
+def closing_td_prices(log: pd.DataFrame) -> pd.DataFrame:
+    """One row per player and game from the TD log: his last price before kickoff at each book, then his longest
+    price ("price"), the books' chances with the vig removed averaged ("book"), the chance the model priced him at
+    averaged ("model"), and his snap share going in ("snap")."""
+    columns = ["game_id", "player_id", "kick", "price", "book", "model", "snap"]
+    if not len(log):
+        return pd.DataFrame(columns=columns)
+    log = log.copy()
+    log["run"] = pd.to_datetime(log["run_utc"], utc=True)
+    log["kick"] = pd.to_datetime(log["kickoff_utc"], utc=True)
+    before = log[log["run"] < log["kick"]].sort_values("run", kind="stable")
+    last = before.groupby(["game_id", "player_id", "book"], sort=False).last().reset_index()
+    for column in ("price", "fair_prob", "model_prob", "snap_share"):
+        last[column] = pd.to_numeric(last[column], errors="coerce")
+    return last.groupby(["game_id", "player_id"], sort=False).agg(
+        kick=("kick", "first"), price=("price", "max"), book=("fair_prob", "mean"), model=("model_prob", "mean"),
+        snap=("snap_share", "max")).reset_index()[columns]
+
+
+def td_favourites(log: pd.DataFrame, boxes: dict[str, dict]) -> dict:
+    """How often touchdown favourites scored against what the book's price said, in the games the pattern was
+    noticed on and in the games since. A player counts when the board would price him (TD_SNAP_GATE of snaps), his
+    longest price before kickoff was under +200, his game can be graded and he played."""
+    noticed = pd.Timestamp(TD_NOTICED_UTC)
+    found: dict[str, list[tuple[float, float, float | None]]] = {key: [] for key, _ in TD_PERIODS}
+    for row in closing_td_prices(log).itertuples():
+        box = boxes.get(row.game_id)
+        if pd.isna(row.price) or row.price >= TD_FAVOURITE_UNDER or pd.isna(row.snap) or row.snap < TD_SNAP_GATE or pd.isna(row.book):
+            continue
+        if not box or not box["ready"]:
+            continue
+        actual = actual_stat(box, row.player_id, "anytime TD")
+        if actual is None:
+            continue  # he did not play: a void at the books
+        found["before" if row.kick < noticed else "since"].append(
+            (float(actual >= 1), float(row.book), None if pd.isna(row.model) else float(row.model)))
+    periods = []
+    for key, label in TD_PERIODS:
+        rows = found[key]
+        scored, book = [r[0] for r in rows], [r[1] for r in rows]
+        model = [r[2] for r in rows if r[2] is not None]
+        gaps = [s - b for s, b in zip(scored, book)]
+        mean_gap = sum(gaps) / len(gaps) if gaps else None
+        # how far the gap could be off by luck alone: 1.96 standard errors of the average of (scored - book said)
+        margin = (1.96 * math.sqrt(sum((g - mean_gap) ** 2 for g in gaps) / (len(gaps) - 1) / len(gaps)) if len(gaps) > 1 else None)
+        periods.append({"key": key, "label": label, "n": len(rows), "scored": int(sum(scored)),
+                        "book": round(sum(book) / len(book), 4) if book else None,
+                        "model": round(sum(model) / len(model), 4) if model else None,
+                        "margin": None if margin is None else round(margin, 4)})
+    return {"under": TD_FAVOURITE_UNDER, "noticed_utc": TD_NOTICED_UTC, "note": TD_NOTE, "periods": periods}
+
+
+def kept_favourites() -> dict | None:
+    """The line as the last record has it, for a run that cannot see the TD log."""
+    if not RECORD_FILE.exists():
+        return None
+    try:
+        return json.loads(RECORD_FILE.read_text(encoding="utf-8")).get("td_favourites")
+    except ValueError:
+        return None
+
+
+def favourites_text(block: dict | None) -> str:
+    since = next((period for period in (block or {}).get("periods", []) if period["key"] == "since"), None)
+    if not since:
+        return ""
+    if not since["n"]:
+        return " | TD favourites since noticed: none graded yet"
+    return (f" | TD favourites since noticed: {since['scored']} of {since['n']} scored ({since['scored'] / since['n']:.1%}) "
+            f"against the book's {since['book']:.1%}")
+
+
 # ------------------------------------------------------------- the files
 
 
@@ -346,14 +439,18 @@ def main() -> int:
         sys.stdout.reconfigure(errors="replace")
     legs, skips = read_log(PICKS_LOG, []), read_log(SKIPS_LOG, [])
     slates = read_log(SLATE_LOG, ["run_utc", "game_id", "kickoff_utc", "home_spread", "total", "favorite"])
+    td_log = read_log(TD_LOG, [])
     season = nfl.run_info()["current_season"]
     games = nfl.load("schedules", GAME_COLUMNS)
-    games = games[games["game_id"].isin(set(legs.get("game_id", [])) | set(skips.get("game_id", [])))]
+    games = games[games["game_id"].isin(set(legs.get("game_id", [])) | set(skips.get("game_id", [])) | set(td_log.get("game_id", [])))]
     boxes = box_scores(games, nfl.load("player_week", STAT_COLUMNS), nfl.load("snap_counts", SNAP_COLUMNS),
                        nfl.load("players", PLAYER_COLUMNS))
     graded, waiting = grade(legs, skips, slates, boxes)
-    changed = save(graded, record_json(graded, boxes, waiting, season))
-    print(summary(graded, waiting) + ("" if changed else " | record unchanged"))
+    record = record_json(graded, boxes, waiting, season)
+    # without the private TD log (its checkout failed, or this is a PC that has not cloned it) the line keeps its last numbers
+    record["td_favourites"] = td_favourites(td_log, boxes) if len(td_log) else kept_favourites()
+    changed = save(graded, record)
+    print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + ("" if changed else " | record unchanged"))
     if not args.quiet and len(graded):
         final = graded[graded["on_final_board"] & (graded["kind"] == "leg")]
         for game, rows in final.groupby("game", sort=False):

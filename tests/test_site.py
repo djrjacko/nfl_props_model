@@ -46,7 +46,8 @@ def published() -> tuple[dict, dict, dict | None]:
 def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str, list[dict]]:
     """For each variable name the page uses, the objects in the published files that it stands for. record.json
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
-    for its stats; until the grader has written the file there is nothing to check them against."""
+    for its stats, tf for the "TD favourites" block and tp for one of its periods; until the grader has written the
+    file there is nothing to check them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
@@ -63,6 +64,8 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
     }
     if record is not None:
         held.update(rc=[record], rg=record["games"], rl=record["legs"] + record["skips"], rw=record["waiting"])
+        watched = record.get("td_favourites") or {}
+        held.update(tf=[watched] if watched else [], tp=watched.get("periods", []))
     return held
 
 
@@ -579,6 +582,30 @@ class BrowserTests(unittest.TestCase):
             wins = sum(leg["result"] == "win" for leg in bins[k])
             self.assertEqual(int(row[1][0]), len(bins[k]))
             self.assertEqual(row[4][0], self.fixed(wins / len(bins[k]) * 100, 0) + "%")
+
+    def test_history_watches_td_favourites_against_the_books_number(self):
+        watched = self.record().get("td_favourites")
+        if not watched:
+            self.skipTest("docs/record.json has no TD favourites block yet")
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-watch .who"), "Watching: TD favourites under +200")
+        rows = self.table("#h-watch .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], [period["label"] for period in watched["periods"]])
+        self.assertEqual([period["key"] for period in watched["periods"]], ["since", "before"])  # the games since come first
+        for row, period in zip(rows, watched["periods"]):
+            with self.subTest(period=period["key"]):
+                self.assertEqual(int(row[1][0]), period["n"])
+                if not period["n"]:
+                    self.assertEqual([cell[0] for cell in row[2:]], ["–", "–", "–"])
+                    continue
+                rate = period["scored"] / period["n"]
+                self.assertEqual(row[2][0], self.fixed(rate * 100, 1) + "%")
+                self.assertEqual(row[3][0], self.fixed(period["book"] * 100, 1) + "%")
+                gap = rate - period["book"]
+                self.assertTrue(row[4][0].startswith(("+" if gap >= 0 else "−") + self.fixed(abs(gap) * 100, 1)), row[4][0])
+                self.assertIn("good" if gap > 0 else "bad", row[4][1].split())
+                if period["margin"]:
+                    self.assertTrue(row[4][0].endswith(" ±" + self.fixed(period["margin"] * 100, 0)), row[4][0])
 
     def test_whats_hitting_lately_lists_the_best_and_worst_buckets_of_15_or_more(self):
         record = self.record()

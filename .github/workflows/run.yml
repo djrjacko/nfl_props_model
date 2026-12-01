@@ -27,6 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check out the private price logs
+        # volume_log.csv and td_log.csv hold the books' prices, so they are kept in a private repository named
+        # after this one with "_logs" on the end, not here. The deploy key in the secret PRIVATE_LOGS_KEY can
+        # read and write that repository and nothing else. If the checkout fails the board is still built; this
+        # run's lines are then not kept, and the last step says so.
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}_logs
+          ssh-key: ${{ secrets.PRIVATE_LOGS_KEY }}
+          path: private_logs
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -77,6 +89,27 @@ jobs:
             exit 0
           fi
           python src/grade.py
+
+      - name: Push the private price logs
+        # The rows the board just wrote to private_logs/. A problem here must never stop the board from being
+        # published, so it cannot fail the run.
+        continue-on-error: true
+        run: |
+          if [ ! -d private_logs/.git ]; then
+            echo "::warning::The private price logs were not checked out, so the lines this run saw were not kept."
+            exit 0
+          fi
+          cd private_logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No new or moved lines."
+            exit 0
+          fi
+          git commit -m "Price logs $(TZ=America/Phoenix date '+%a %b %d %-I:%M %p') MST"
+          git pull --rebase
+          git push
 
       - name: Commit docs and logs
         run: |

@@ -51,14 +51,14 @@ from earlier games only) showed three things, and each has a measured correction
   red-zone option. On the season it changed calibration by less than the noise; see the README.
   An anytime TD longer than +500 is never A tier (LONGSHOT_FLAG).
 
-  Touchdowns against the books (2026-11-30, src/backtest_td.py, 1,318 priced player-games in weeks 5-12
+  Touchdowns against the books (2026-12-01, src/backtest_td.py, 1,465 priced player-games in weeks 5-12
   with closing prices). The formula and the books' prices with the vig removed are about equally
   accurate, and a mix of the two beats either, so the chance a TD is priced at is the formula's own
   moved TD_ANCHOR (0.25) of the way toward the books' price. A walk-forward refit of the floor and the
   two weights was not better than the numbers above, so they stayed. Until the model beats the book
   in a price range, an anytime TD priced there carries TD_RANGE_FLAG: never A tier, never in a boost.
   TD_OPEN names the ranges that are open: under +200 only, the owner's call on 2026-11-30. The legs
-  the board's rule would have picked show why: under +200 they scored as often as the model said (52%
+  the board's rule would have picked show why: under +200 they scored as often as the model said (51%
   against 51%); from +200 to +500 they scored 22% against 30%, and over +500 5% against 16%.
 
   Volume (2026-11-29). Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR
@@ -160,19 +160,19 @@ YARDS_MARKETS = ("player_rush_yds", "player_reception_yds")
 # A yards or touchdown leg whose player's attempts or receptions leg was benched as too large to trust
 VOLUME_FLAG = "book disagrees on his volume"
 # Longshot touchdowns: an anytime TD priced longer than this cannot be A tier (it carries LONGSHOT_FLAG), and
-# board.py never builds a ticket on one at that price. Across all 362 priced player-games over +500 in weeks 5-12 the
-# formula was right on average (10.0% said, 10.5% scored), but the 39 it would have made legs of, the ones it put 5%
+# board.py never builds a ticket on one at that price. Across all 408 priced player-games over +500 in weeks 5-12 the
+# formula was right on average (9.9% said, 9.6% scored), but the 41 it would have made legs of, the ones it put 5%
 # or more above the book, scored twice (5%) against the 16% it gave them: when the two disagree about a longshot, the
 # book has been right. (The first count, 4.9% of 41 on 2026-11-30, mixed in players under 35% of snaps, whom the
-# board never prices and the formula does overstate: 7.5% said, 4.3% scored on 776.)
+# board never prices and the formula does overstate: 7.5% said, 4.0% scored on 865.)
 LONGSHOT_PRICE = 500
 LONGSHOT_FLAG = "longshot TD: longer than +500"
 # A TD leg goes into a same-game ticket or boost only if the player has this share of his team's touches or targets
 TICKET_SHARE = 0.08
 # Touchdowns against the books. The chance a TD is priced at is the formula's own moved TD_ANCHOR of the way toward
 # the books' price with the vig removed (0 = the formula's own, 1 = the book's), like VOLUME_ANCHOR for volume.
-# src/backtest_td.py chose it by the same rule on 1,318 priced player-games (2026-11-30): 0.25 was clearly better
-# than no blend (log loss 0.5051 against 0.5077), and 0.5 was better again but not clearly.
+# src/backtest_td.py chose it by the same rule on 1,465 priced player-games (2026-12-01): 0.25 was clearly better
+# than no blend (log loss 0.4997 against 0.5026), and 0.5 was better again but not clearly.
 TD_ANCHOR = 0.25
 # How the vig comes off a book's Yes-only touchdown list, see td_devig(): "proportional", "power" or "odds".
 TD_DEVIG = "proportional"
@@ -978,8 +978,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     games = _slate_games(t, lines)
     pool = t.players[(t.players["last_season"] == t.season) & ~t.players["status"].isin(NOT_ON_TEAM)]
     legs, skips, gated, notes, projections, priced = [], [], [], [], [], []
-    volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for logs/volume_log.csv
-    td_lines: list[dict] = []  # every anytime TD price for a player the model can project, for logs/td_log.csv
+    volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for the private volume log
+    td_lines: list[dict] = []  # every anytime TD price for a player the model can project, for the private TD log
     benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 

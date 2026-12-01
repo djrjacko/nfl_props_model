@@ -11,8 +11,9 @@ nflverse data on disk, then writes:
     docs/board.txt      the same board as plain text, for pasting into Notepad
     docs/changes.json   what changed since the previous run, in plain words
     logs/picks_log.csv  one row per recommended leg per run, so results can be graded later
-    logs/volume_log.csv and logs/td_log.csv  the attempts and receptions lines and the anytime TD prices this run
-                        saw, a row when one is new or has moved, for the back-tests
+    private_logs/volume_log.csv and private_logs/td_log.csv  the attempts and receptions lines and the anytime TD
+                        prices this run saw, a row when one is new or has moved, for the back-tests. They are book
+                        prices, so they go to the private repository (src/private_logs.py), not to this one
 
 Same-game tickets. Legs are grouped by game script (see model.py): everything in a group is helped by the
 same team being ahead. A ticket takes one leg per player from one group, all priced at the same book. The
@@ -51,7 +52,7 @@ import fetch_odds
 import fetch_status
 import model
 import pregame
-from common import ROOT, az, daily_board_runs, load_config, outside_schedule, utc_now
+from common import PRIVATE_LOGS, ROOT, az, daily_board_runs, load_config, outside_schedule, utc_now
 
 DOCS = ROOT / "docs"
 PICKS_FILE, TEXT_FILE, CHANGES_FILE = DOCS / "picks.json", DOCS / "board.txt", DOCS / "changes.json"
@@ -74,13 +75,14 @@ SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home",
                     "recalibration"]
 # Every priced player's rush attempts and receptions lines, for back-testing model.VOLUME_ANCHOR. A row is written
 # when a line is new or has moved, so the line in force at any run is the latest row for it at or before that run.
-VOLUME_LOG = ROOT / "logs" / "volume_log.csv"
+# This log and the next hold book prices, so they are written to the private repository's folder, never to logs/.
+VOLUME_LOG = PRIVATE_LOGS / "volume_log.csv"
 VOLUME_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
                      "market_key", "book", "line", "over", "under"]
 # Every anytime TD price for a back, receiver or tight end the model can project, with the book's chance once the vig
 # is off and the model's own, for back-testing the touchdown formula against the books (src/backtest_td.py). A row
 # is written when a price is new or has moved, or the model's chance has moved a point.
-TD_LOG = ROOT / "logs" / "td_log.csv"
+TD_LOG = PRIVATE_LOGS / "td_log.csv"
 TD_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
                  "book", "price", "fair_prob", "own_prob", "model_prob", "snap_share"]
 LEG_FIELDS = ["id", "game", "game_id", "kickoff_utc", "player", "player_id", "position", "team", "opponent", "market",

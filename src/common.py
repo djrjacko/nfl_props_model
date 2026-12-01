@@ -10,6 +10,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# The books' prices the board logs for its back-tests (volume_log.csv and td_log.csv) are kept out of this public
+# repository, because The Odds API's terms do not allow republishing its data. They live in a private repository
+# named after this one with "_logs" on the end, which run.yml checks out into this folder and src/private_logs.py
+# clones on a PC. The folder is in .gitignore.
+PRIVATE_LOGS = ROOT / "private_logs"
 # Arizona is UTC-7 all year with no daylight saving, so a fixed offset is exact and needs no time-zone
 # database (plain Python on Windows has none, and the 15-minute pregame check installs nothing).
 ARIZONA = timezone(timedelta(hours=-7), "MST")

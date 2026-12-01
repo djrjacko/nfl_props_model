@@ -35,11 +35,13 @@ Outputs:
 - `logs/slate_log.csv` one row per game per run, with the spread and total that run saw and any refit it
   priced with; it tells the grader which run was the last before each kickoff, even one that listed no leg
 - `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
-- `logs/volume_log.csv` every priced player's rush attempts and receptions lines, a row each time a line
-  is new or moves, for back-testing the volume anchor (see Volume)
-- `logs/td_log.csv` every anytime TD price for a back, receiver or tight end the model can project, a row
-  each time a price is new or moves, for back-testing touchdowns against the books (see Touchdowns against
-  the books)
+- `private_logs/volume_log.csv` every priced player's rush attempts and receptions lines, a row each time
+  a line is new or moves, for back-testing the volume anchor (see Volume)
+- `private_logs/td_log.csv` every anytime TD price for a back, receiver or tight end the model can project,
+  a row each time a price is new or moves, for back-testing touchdowns against the books (see Touchdowns
+  against the books)
+
+Those last two hold the books' prices, so they are not in this repository: see "The private price logs".
 - `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
@@ -197,20 +199,26 @@ tickets built with Bartholomew (4% of touches, 7% of targets), including four fr
 
 ### Touchdowns against the books
 
-On 2026-11-30 the touchdown formula was tested against the books' own prices, with `src/backtest_td.py`.
+The touchdown formula was tested against the books' own prices on 2026-11-30, with `src/backtest_td.py`,
+and again on 2026-12-01 with week 12 added. The numbers below are from the second run.
 
 **The prices.** `src/backfill_td.py` bought The Odds API's closing anytime TD prices, from the snapshot
-about 10 minutes before kickoff, for all 99 games of weeks 5 to 11: 998 credits. With the four Thanksgiving
-games in the live cache that gives 1,318 priced player-games of the kind the board prices a touchdown for
-(a back, receiver or tight end with 35% of snaps). The raw responses stay in `data/odds/history/td/`,
-uncommitted like the rest of the odds cache. From 2026-12-01 every board run also writes the TD prices it
-sees to `logs/td_log.csv`: one row per player and book when a price is new or has moved, with the book's
-chance once the vig is off, the formula's own chance and the chance the leg was priced at. So later weeks
-need no purchase, and the last row before kickoff is the closing price.
+about 10 minutes before kickoff, for 111 games: all 99 of weeks 5 to 11 and 12 of week 12, for 1,119
+credits. The other four games of week 12 were still in the live cache from the pull the day before
+Thanksgiving. That gives 1,465 priced player-games of the kind the board prices a touchdown for (a back,
+receiver or tight end with 35% of snaps) in 114 games; Monday night's CAR@TB waits for its snap counts.
+The raw responses stay in `data/odds/history/td/`, uncommitted like the rest of the odds cache. From
+2026-12-01 every board run also writes the TD prices it sees to the private TD log: one row per player and
+book when a price is new or has moved, with the book's chance once the vig is off, the formula's own
+chance, the chance the leg was priced at and his snap share. So later weeks need no purchase, and the
+last row before kickoff is the closing price. The bought games are in that log too, written by `--to-log`
+in the same form, which is how the nightly grader sees them (see "The private price logs").
 
 ```
-python src/backfill_td.py --weeks 5 6 7 8 9 10 11      # dry run: the games, what is cached, the most it can cost
-python src/backfill_td.py --weeks 5 6 7 8 9 10 11 --buy   # buy what is not cached, never more than --max-credits
+python src/backfill_td.py --weeks 12                   # dry run: the games, what is cached, the most it can cost
+python src/backfill_td.py --weeks 12 --buy             # buy what is not cached, never more than --max-credits
+python src/backfill_td.py --to-log                     # write the bought games into the private TD log (free)
+python src/private_logs.py --push                      # send those rows to the private repository
 python src/backtest_td.py                              # every table below, from current data
 ```
 
@@ -233,29 +241,29 @@ used on that week. Nothing was fitted on the games being scored.
 | 10 | weeks 2-9 | 1,520 | 0.025 | 0.00 | 0.78 |
 | 11 | weeks 2-10 | 1,701 | 0.029 | 0.00 | 0.75 |
 | 12 | weeks 2-11 | 1,873 | 0.030 | 0.00 | 0.74 |
-| next | weeks 2-12 | 2,082 | 0.027 | 0.00 | 0.77 |
+| next | weeks 2-12 | 2,069 | 0.027 | 0.00 | 0.76 |
 | in force | | | 0.015 | 0.20 | 0.60 |
 
-On the 1,487 player-games of weeks 5 to 12 the refit's log loss was 0.5016 against 0.5014 for the formula
-in force, a difference of +0.0002 with an interval of −0.0029 to +0.0034. So the formula stays as it was.
-The refit wanted a higher floor, not a lower one, and no weight on red-zone share once touch share is
-known, but neither made it more accurate. (The formula in force was fitted on weeks 5 to 11 themselves on
-2026-11-24, which flatters it a little here.)
+On the 1,474 player-games of weeks 5 to 12 the refit's log loss was 0.5005 against 0.5001 for the formula
+in force, a difference of +0.0003 with an interval of −0.0026 to +0.0036. So the formula stays as it was,
+which is also the owner's decision of 2026-12-01. The refit wanted a higher floor, not a lower one, and no
+weight on red-zone share once touch share is known, but neither made it more accurate. (The formula in
+force was fitted on weeks 5 to 11 themselves on 2026-11-24, which flatters it a little here.)
 
 **2. The formula and the book are about equally good, and a mix beats both.** Log loss by the book's
 price, with the formula's chance moved part of the way to the book's:
 
-| | All (1,318) | Under +200 (370) | +200 to +500 (586) | Over +500 (362) |
+| | All (1,465) | Under +200 (401) | +200 to +500 (656) | Over +500 (408) |
 |---|---|---|---|---|
-| Formula alone (before) | 0.5077 | 0.6943 | 0.4987 | 0.3318 |
-| 25% of the way to the book (now) | 0.5051 | 0.6896 | 0.4952 | 0.3324 |
-| 50% of the way | 0.5039 | 0.6869 | 0.4931 | 0.3341 |
-| 75% of the way | 0.5040 | 0.6862 | 0.4923 | 0.3368 |
-| The book alone | 0.5055 | 0.6874 | 0.4925 | 0.3408 |
+| Formula alone (before) | 0.5026 | 0.6899 | 0.5078 | 0.3101 |
+| 25% of the way to the book (now) | 0.4997 | 0.6852 | 0.5040 | 0.3106 |
+| 50% of the way | 0.4983 | 0.6825 | 0.5016 | 0.3120 |
+| 75% of the way | 0.4982 | 0.6817 | 0.5005 | 0.3143 |
+| The book alone | 0.4995 | 0.6827 | 0.5004 | 0.3178 |
 
 The weight was chosen by the volume anchor's rule: another weight replaces the current one only when it
-is clearly better, and then the nearest one that is. A quarter of the way beat no blend by 0.0027
-(interval 0.0006 to 0.0047). Half way was better again by 0.0012, but not clearly (−0.0031 to +0.0007).
+is clearly better, and then the nearest one that is. A quarter of the way beat no blend by 0.0029
+(interval 0.0010 to 0.0049). Half way was better again by 0.0014, but not clearly (−0.0032 to +0.0004).
 So `TD_ANCHOR` is 0.25: a touchdown is priced at the formula's chance moved a quarter of the way to the
 books', and the leg's reasoning shows both numbers. The rules as written never see the book.
 
@@ -263,33 +271,35 @@ books', and the leg's reasoning shows both numbers. The rules as written never s
 
 | Price | Player-games | Book said | Before | Now | Scored |
 |---|---|---|---|---|---|
-| Under +200 | 370 | 41.7% | 39.6% | 40.1% | 48.4% |
-| +200 to +500 | 586 | 21.2% | 19.5% | 19.9% | 19.6% |
-| Over +500 | 362 | 9.2% | 10.0% | 9.8% | 10.5% |
+| Under +200 | 401 | 41.5% | 39.4% | 39.9% | 46.9% |
+| +200 to +500 | 656 | 21.0% | 19.4% | 19.8% | 20.1% |
+| Over +500 | 408 | 9.2% | 9.9% | 9.7% | 9.6% |
 
-The walk-forward refit alone said 39.9%, 20.6% and 11.9%. Two things stand out:
+The walk-forward refit alone said 39.7%, 20.6% and 11.8%. Two things stand out:
 
 - **Over +500 the formula was right on average.** The 4.9% of the first count does not hold up. Players
-  under 35% of snaps are a different matter: over +500 the formula gives them 7.5% and 4.3% scored, on
-  776 player-games. The board does not price them.
+  under 35% of snaps are a different matter: over +500 the formula gives them 7.5% and 4.0% scored, on
+  865 player-games. The board does not price them.
 - **Under +200 the formula and the book's price with the vig removed were both well short.** Favourites
-  scored 48.4%. Taking the vig evenly off every price takes too much off favourites. Two other ways of
-  removing it were tried and neither was clearly better (the best, by 0.0011 with an interval of −0.0031
-  to +0.0010), so the even way stays for now.
+  scored 46.9%. Taking the vig evenly off every price takes too much off favourites. Two other ways of
+  removing it were tried and neither was clearly better (the best, by 0.0007 with an interval of −0.0027
+  to +0.0013), so the even way stays for now. This was noticed on the games through Thanksgiving (48%
+  against 42%), and the first 31 favourites after that went the other way: 9 scored. The History tab
+  keeps count from here (see Grading).
 
 **4. Where the model's own legs went wrong.** These are the touchdowns the board's rule would have made
 legs of, the ones it put 5% up to 20% above the book, before the blend and now:
 
 | Price | Before: legs | Model said | Book said | Scored | Return | Now: legs | Model said | Book said | Scored | Return |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Under +200 | 79 | 51% | 41% | 52% | +8% | 63 | 50% | 41% | 56% | +17% |
-| +200 to +500 | 51 | 30% | 20% | 22% | +2% | 37 | 30% | 20% | 24% | +11% |
-| Over +500 | 39 | 16% | 8% | 5% | −64% | 20 | 16% | 9% | 10% | −30% |
+| Under +200 | 85 | 51% | 41% | 51% | +7% | 69 | 49% | 41% | 54% | +14% |
+| +200 to +500 | 58 | 30% | 20% | 22% | +3% | 44 | 29% | 20% | 25% | +11% |
+| Over +500 | 41 | 16% | 8% | 5% | −66% | 21 | 16% | 9% | 10% | −33% |
 
 Returns are at a flat unit each at the closing price, and on this few legs they are mostly noise: for all
-the legs as priced now, +7% with an interval of −17% to +35%. The hit rates are the point. Under +200 the
+the legs as priced now, +6% with an interval of −18% to +32%. The hit rates are the point. Under +200 the
 legs scored as often as the model said. From +200 up they scored about as often as the book said: 22%
-against the model's 30%, and over +500 2 of 39 against the model's 16%. When the model and the book
+against the model's 30%, and over +500 2 of 41 against the model's 16%. When the model and the book
 disagree about a longer price, the book has been right.
 
 **5. The price-range gate.** Until the model beats the book out of sample in a price range, an anytime TD
@@ -299,9 +309,9 @@ from +200 up, open under +200 (`TD_OPEN` in `src/model.py`). On log loss no rang
 
 | Price | Player-games | Model as priced | Book | Model minus book | State |
 |---|---|---|---|---|---|
-| Under +200 | 370 | 0.6896 | 0.6874 | +0.0022 (−0.0116 to +0.0159) | open |
-| +200 to +500 | 586 | 0.4952 | 0.4925 | +0.0027 (−0.0058 to +0.0117) | closed |
-| Over +500 | 362 | 0.3324 | 0.3408 | −0.0084 (−0.0191 to +0.0005) | closed |
+| Under +200 | 401 | 0.6852 | 0.6827 | +0.0025 (−0.0100 to +0.0157) | open |
+| +200 to +500 | 656 | 0.5040 | 0.5004 | +0.0036 (−0.0045 to +0.0117) | closed |
+| Over +500 | 408 | 0.3106 | 0.3178 | −0.0072 (−0.0162 to +0.0014) | closed |
 
 `backtest_td.py` says when the state should change. A closed range opens when the model clearly beats the
 book there on at least 100 player-games, however the vig is removed. An open one closes when the book
@@ -330,8 +340,9 @@ attempts and receptions props. Two rules keep them consistent:
   anchor.
 
 **The lines are kept.** Every board run writes each priced player's rush attempts and receptions lines
-to `logs/volume_log.csv`, one row whenever a line is new or moves. So the line in force at any run is the
-latest row for it at or before that run, and the last row before kickoff is the closing line. On top of
+to the private volume log (`private_logs/volume_log.csv`, see "The private price logs"), one row whenever
+a line is new or moves. So the line in force at any run is the latest row for it at or before that run,
+and the last row before kickoff is the closing line. On top of
 that, `src/backfill_volume.py` bought The Odds API's historical lines for the two markets, from the
 snapshot 10 minutes before kickoff, for every game of weeks 10 to 12 not already cached. That was 38
 games for 764 credits on 2026-11-30, and the raw responses stay in `data/odds/history/`, uncommitted
@@ -386,9 +397,10 @@ fall below the 5% edge.
   that when the legs move together, so check the real price before using a boost.
 - A moneyline on a ticket is priced from the book's own odds. The model does not predict winners, so a
   ticket's edge comes only from its other legs.
-- Touchdown favourites: under +200, players scored 48% of the time against the 42% the book's price says
-  once the vig is taken off evenly, and the 40% the model says (see "Touchdowns against the books"). An
-  edge on a favourite's touchdown is measured against a book number that is probably too low.
+- Touchdown favourites: under +200, players scored 47% of the time against the 42% the book's price says
+  once the vig is taken off evenly, and the 40% the model says (see "Touchdowns against the books"). If
+  that holds, an edge on a favourite's touchdown is measured against a book number that is too low. The
+  first 31 favourites after it was noticed did not follow it (9 scored), and the History tab keeps count.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
 
@@ -469,6 +481,15 @@ python src/grade.py           # grade what can be graded, and print each game's 
   "missed by 2 carries".
 - **Skips are graded on the bet that was skipped**, so the record shows whether skipping was right.
 - Profit is at flat one-unit stakes at the listed price.
+
+**Watching: TD favourites under +200.** One card on the History tab is not about the board's picks. The
+touchdown back-test noticed that players priced under +200 to score had scored more often than the book's
+price says once the vig is off: 48% against 42% on the games through Thanksgiving. The card counts every
+such player the board would price a touchdown for (35% of snaps, his longest price before kickoff under
++200, and he played), whether or not he was a leg. Its first line is the games since it was noticed, from
+Friday 2026-11-27 on, and its second the games it was noticed on, each with how many scored, what the
+book's number said, and the gap with a ± for how far luck alone could move it. The grader works it out
+each night from the private TD log; on a night it cannot read that log the card keeps its last numbers.
 
 ### The monthly refit
 
@@ -738,11 +759,35 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
   market (see The monthly refit). Leave it out for none.
 
 The Odds API key lives in `.env` locally and in the repository secret `ODDS_API_KEY` for Actions. It is
-never printed, logged or cached.
+never printed, logged or cached. The only other secret is `PRIVATE_LOGS_KEY`, the deploy key the board
+runs use to reach the private price logs (next section).
+
+## The private price logs
+
+Two of the board's logs are the books' own prices: `volume_log.csv` (rush attempts and receptions lines)
+and `td_log.csv` (anytime TD prices). The Odds API's terms do not allow republishing its data, so since
+2026-12-01 they are kept out of this public repository. They live in a private repository with this
+one's name and `_logs` on the end.
+
+- **The board runs** check that repository out into `private_logs/` and push their new rows back after
+  the board is built. They reach it with a deploy key: its private half is the Actions secret
+  `PRIVATE_LOGS_KEY` here, its public half is under Settings, Deploy keys in the private repository with
+  write access. The key opens that one repository and nothing else. If the checkout or the push fails,
+  the board is still published; that run's lines are simply not kept, and the run's log says so.
+- **On your PC** `private_logs/` is an ordinary clone made with your own GitHub sign-in. The two
+  back-tests bring it up to date before they read it, and `python src/private_logs.py` does the same by
+  hand. The folder is in `.gitignore`, so nothing in it can be committed here by accident.
+- **The nightly grader** reads the TD log there for the History tab's "TD favourites" card.
+- **If the key is lost or leaked,** delete it under Settings, Deploy keys in the private repository, make
+  a new pair with `ssh-keygen -t ed25519`, add the `.pub` file there as a deploy key with write access,
+  and put the private file's contents in the `PRIVATE_LOGS_KEY` secret here.
+
+The board's own picks, skips and graded results stay in `logs/` here: the grader and the site need them.
 
 ## Data sources
 
 - [nflverse](https://github.com/nflverse/nflverse-data) release files for usage data
 - [The Odds API](https://the-odds-api.com) for lines; raw responses are cached in `data/odds/` and not
-  committed, because its terms do not allow republishing the data as files
+  committed, because its terms do not allow republishing the data as files. The two logs of its prices
+  are kept in a private repository for the same reason (see "The private price logs")
 - ESPN's public JSON endpoints for player status; they are unofficial and may change without notice

@@ -30,7 +30,8 @@ yet, counting only players with a stat line, so it leaves out anyone who played 
 check, not the result.
 
 The lines: data/odds/history/ (closing snapshots bought with backfill_volume.py), the live pull still in
-data/odds/props/, and each finished game's last lines before kickoff in logs/volume_log.csv.
+data/odds/props/, and each finished game's last lines before kickoff in private_logs/volume_log.csv (the private
+repository's copy, brought up to date first: see private_logs.py).
 """
 from __future__ import annotations
 
@@ -46,6 +47,7 @@ import board
 import fetch_nflverse as nfl
 import grade
 import model
+import private_logs
 from common import norm_name
 
 WEIGHTS = (0.0, 0.25, 0.5, 0.75, 1.0)
@@ -55,7 +57,7 @@ RESAMPLES = 2000
 
 
 def logged_lines(games: pd.DataFrame) -> pd.DataFrame:
-    """logs/volume_log.csv as fetch_odds' props table: for each finished game, every line in force at its kickoff."""
+    """The private volume log as fetch_odds' props table: for each finished game, every line in force at its kickoff."""
     if not board.VOLUME_LOG.exists():
         return pd.DataFrame()
     log = pd.read_csv(board.VOLUME_LOG, dtype={"game_id": str, "player_id": str})
@@ -218,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
     current = model.VOLUME_ANCHOR if args.against is None else args.against
+    print(private_logs.sync())
     rows, info = score(model.load_tables(), args.include_unsnapped)
     if rows.empty:
         print("No finished game with attempts or receptions lines and published stats yet.")

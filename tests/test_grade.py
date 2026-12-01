@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import board  # noqa: E402
+import common  # noqa: E402
 import grade  # noqa: E402
+import model  # noqa: E402
 
 KICK = "2026-11-26T18:00+00:00"  # Thursday 11:00 AM in Arizona
 RUNS = ["2026-11-26T04:07:04+00:00", "2026-11-26T13:37:04+00:00", "2026-11-26T16:45:18+00:00"]  # 9:07 PM, 6:37 AM, 9:45 AM
@@ -261,6 +265,100 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(text.index("- name: Build the board"), text.index("- name: Grade finished games"))
         self.assertLess(text.index("- name: Grade finished games"), text.index("- name: Commit docs and logs"))
         self.assertNotIn("ODDS_API_KEY", step)  # the grader makes no Odds API calls
+
+
+TD_GAME = {"game_id": "2026_13_AAA_BBB", "game": "AAA@BBB", "kickoff_utc": "2026-12-06T18:00+00:00"}
+
+
+def td_row(player: str, book: str, price: int, fair: float, run: str = "2026-12-06T13:37:00+00:00", snap: float | None = 0.6,
+           model_prob: float | None = 0.4, **other) -> dict:
+    return {**TD_GAME, "run_utc": run, "player": player, "player_id": player, "team": "BBB", "position": "RB", "book": book,
+            "price": price, "fair_prob": fair, "own_prob": 0.4, "model_prob": model_prob, "snap_share": snap, **other}
+
+
+def td_box(tds: dict[str, int], played: tuple[str, ...] = (), ready: bool = True) -> dict:
+    return {"ready": ready, "why": "" if ready else "no snap counts yet", "stats": {player: {"tds": count} for player, count in tds.items()},
+            "played": set(played) | set(tds)}
+
+
+class TdFavouritesTests(unittest.TestCase):
+    """The History tab's "TD favourites" line: players priced under +200 to score, against the book's own number."""
+
+    def block(self, rows: list[dict], boxes: dict[str, dict]) -> dict:
+        return grade.td_favourites(pd.DataFrame(rows), boxes)
+
+    def period(self, block: dict, key: str) -> dict:
+        return next(period for period in block["periods"] if period["key"] == key)
+
+    def test_a_favourite_counts_once_at_his_longest_price_with_the_books_averaged(self):
+        rows = [td_row("scorer", "DK", -120, 0.48), td_row("scorer", "FD", -110, 0.46),
+                td_row("blank", "DK", 150, 0.36), td_row("blank", "FD", 180, 0.32),
+                td_row("edge", "DK", 190, 0.31), td_row("edge", "FD", 200, 0.30)]  # +200 at one book: not under +200
+        block = self.block(rows, {TD_GAME["game_id"]: td_box({"scorer": 2, "blank": 0, "edge": 1})})
+        since = self.period(block, "since")
+        self.assertEqual((since["n"], since["scored"]), (2, 1))
+        self.assertAlmostEqual(since["book"], (0.47 + 0.34) / 2)
+        self.assertAlmostEqual(since["model"], 0.4)
+        self.assertEqual(self.period(block, "before")["n"], 0)
+        self.assertEqual((block["under"], [period["key"] for period in block["periods"]]), (200, ["since", "before"]))
+
+    def test_only_the_last_price_before_kickoff_counts(self):
+        rows = [td_row("mover", "DK", 150, 0.36, run="2026-12-05T13:37:00+00:00"),
+                td_row("mover", "DK", 230, 0.27, run="2026-12-06T17:01:00+00:00"),  # drifted out to +230 by kickoff
+                td_row("late", "DK", 400, 0.18, run="2026-12-06T17:01:00+00:00"),
+                td_row("late", "DK", -150, 0.55, run="2026-12-06T19:30:00+00:00")]  # a live price after kickoff
+        block = self.block(rows, {TD_GAME["game_id"]: td_box({"mover": 1, "late": 1})})
+        self.assertEqual(self.period(block, "since")["n"], 0)
+
+    def test_players_the_board_would_not_price_or_who_did_not_play_are_left_out(self):
+        rows = [td_row("starter", "DK", 120, 0.40), td_row("part timer", "DK", 150, 0.36, snap=0.30),
+                td_row("no snaps known", "DK", 150, 0.36, snap=None), td_row("scratched", "DK", 110, 0.42),
+                td_row("no stat line", "DK", 160, 0.34)]
+        block = self.block(rows, {TD_GAME["game_id"]: td_box({"starter": 1}, played=("no stat line",))})
+        since = self.period(block, "since")
+        self.assertEqual((since["n"], since["scored"]), (2, 1))  # the starter, and the one who played and did nothing
+        self.assertEqual(grade.TD_SNAP_GATE, model.PART_TIME_SNAPS)  # the same players the board prices a TD for
+
+    def test_a_game_waiting_for_its_stats_is_not_counted_yet(self):
+        block = self.block([td_row("starter", "DK", 120, 0.40)], {TD_GAME["game_id"]: td_box({"starter": 1}, ready=False)})
+        self.assertEqual(self.period(block, "since")["n"], 0)
+        self.assertEqual(self.period(self.block([td_row("starter", "DK", 120, 0.40)], {}), "since")["n"], 0)
+
+    def test_games_from_before_it_was_noticed_are_kept_apart(self):
+        thanksgiving = {"game_id": "2026_12_KC_BUF", "game": "KC@BUF", "kickoff_utc": "2026-11-27T01:20+00:00"}
+        friday = {"game_id": "2026_12_DEN_PIT", "game": "DEN@PIT", "kickoff_utc": "2026-11-27T20:00+00:00"}
+        rows = [td_row("old", "DK", 120, 0.40, run="2026-11-27T01:10:00+00:00", **thanksgiving),
+                td_row("new", "DK", 120, 0.40, run="2026-11-27T19:50:00+00:00", **friday)]
+        block = self.block(rows, {"2026_12_KC_BUF": td_box({"old": 1}), "2026_12_DEN_PIT": td_box({"new": 0})})
+        self.assertEqual((self.period(block, "before")["n"], self.period(block, "before")["scored"]), (1, 1))
+        self.assertEqual((self.period(block, "since")["n"], self.period(block, "since")["scored"]), (1, 0))
+        self.assertEqual(block["noticed_utc"], "2026-11-27T12:00:00+00:00")
+
+    def test_the_margin_says_how_far_luck_alone_could_move_the_gap(self):
+        rows = [td_row(f"p{number}", "DK", 120, 0.40) for number in range(40)]
+        box = td_box({f"p{number}": int(number < 20) for number in range(40)})  # 20 of 40 scored: 50% against 40%
+        since = self.period(self.block(rows, {TD_GAME["game_id"]: box}), "since")
+        self.assertEqual((since["n"], since["scored"], since["book"]), (40, 20, 0.4))
+        self.assertAlmostEqual(since["margin"], 1.96 * math.sqrt(0.25 * 40 / 39 / 40), places=4)
+        one = self.period(self.block(rows[:1], {TD_GAME["game_id"]: box}), "since")
+        self.assertIsNone(one["margin"])  # one player says nothing about luck
+
+    def test_an_empty_log_gives_empty_periods_and_a_missing_one_keeps_the_last_numbers(self):
+        block = grade.td_favourites(pd.DataFrame(), {})
+        self.assertEqual([(period["n"], period["book"], period["margin"]) for period in block["periods"]], [(0, None, None)] * 2)
+        with tempfile.TemporaryDirectory() as folder:
+            record = Path(folder) / "record.json"
+            with mock.patch.object(grade, "RECORD_FILE", record):
+                self.assertIsNone(grade.kept_favourites())
+                record.write_text(json.dumps({"td_favourites": {"periods": [{"key": "since", "n": 31, "scored": 9, "book": 0.39}]}}), encoding="utf-8")
+                self.assertEqual(grade.kept_favourites()["periods"][0]["n"], 31)
+                self.assertIn("9 of 31 scored (29.0%) against the book's 39.0%", grade.favourites_text(grade.kept_favourites()))
+        self.assertEqual(grade.favourites_text(None), "")
+        self.assertIn("none graded yet", grade.favourites_text(block))
+
+    def test_the_td_log_is_read_from_the_private_folder(self):
+        self.assertEqual(grade.TD_LOG, common.PRIVATE_LOGS / "td_log.csv")
+        self.assertEqual(grade.TD_LOG, board.TD_LOG)
 
 
 if __name__ == "__main__":

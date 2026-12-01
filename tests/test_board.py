@@ -199,6 +199,51 @@ class LongshotTests(unittest.TestCase):
         self.assertIn(f"expected {ticket['value']:+.0%} a unit staked", board.ticket_lines(ticket)[0])
 
 
+class TouchdownRangeTests(unittest.TestCase):
+    """An anytime TD priced where the model has not beaten the book (from +200 up, model.TD_OPEN) can be in a parlay
+    but never in a boost."""
+
+    def legs(self, td_price: int) -> list[dict]:
+        scorer = {**leg("scorer", "yes", price=td_price, prob=0.40, tier="B"), "touch_share": 0.25, "target_share": 0.05}
+        return [leg("back", price=-700, prob=0.92), leg("other", price=130, prob=0.50), scorer]
+
+    def boost(self, legs: list[dict]) -> dict:
+        tickets = {2: board.ticket_candidates(legs, 2), 3: []}
+        return next(b for b in board.allocate_boosts(tickets, RULES) if b["name"] == "50% boost")
+
+    def test_only_a_touchdown_in_an_unproven_price_range_is_kept_out(self):
+        back, _, scorer = self.legs(200)
+        self.assertTrue(board.boost_worthy(back, -700))
+        self.assertFalse(board.boost_worthy(scorer, 200))
+        self.assertFalse(board.boost_worthy(scorer, 900))
+        self.assertTrue(board.boost_worthy(scorer, 199))  # judged at the ticket's book, like the anchor rule
+        with mock.patch.object(model, "TD_OPEN", frozenset(model.TD_BUCKETS)):
+            self.assertTrue(board.boost_worthy(scorer, 200))
+
+    def test_the_parlay_is_still_listed_but_the_boost_goes_to_the_next_ticket(self):
+        legs = self.legs(200)
+        pairs = {tuple(t["leg_ids"]): t for t in board.ticket_candidates(legs, 2)}
+        with_td, without = pairs[("back|rush yards|over", "scorer|anytime TD|yes")], pairs[("back|rush yards|over", "other|rush yards|over")]
+        self.assertEqual((with_td["boostable"], without["boostable"]), (False, True))
+        self.assertTrue(150 <= with_td["price"] <= 250 and 150 <= without["price"] <= 250)  # both are in the boost's range
+        self.assertGreater(with_td["value"], without["value"])  # and the touchdown ticket is the one worth more
+        self.assertIn(with_td, board.suggest(list(pairs.values())))  # still offered as a parlay
+        self.assertEqual(self.boost(legs)["ticket"]["leg_ids"], without["leg_ids"])
+
+    def test_a_touchdown_under_plus_200_can_take_the_boost(self):
+        picked = self.boost(self.legs(199))["ticket"]
+        self.assertEqual(picked["leg_ids"], ["back|rush yards|over", "scorer|anytime TD|yes"])
+        self.assertTrue(picked["boostable"])
+
+    def test_a_board_with_nothing_else_to_boost_says_why(self):
+        back, _, scorer = self.legs(200)
+        boost = self.boost([back, scorer])
+        self.assertIsNone(boost["ticket"])
+        self.assertEqual(boost["note"], "No 2-leg same-script ticket on this slate can take a boost. Tickets holding an anytime TD "
+                                        "priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten "
+                                        "the book at those prices.")
+
+
 class AnchorTests(unittest.TestCase):
     def test_what_counts_as_an_anchor(self):
         self.assertTrue(board.is_anchor(leg("a", "over", market="rush attempts")))
@@ -799,6 +844,41 @@ class VolumeLogTests(unittest.TestCase):
             self.assertEqual(board.append_volume_log(path, board.volume_rows(self.LATER, moved)), 0)  # read back, it compares equal
 
 
+class TdLogTests(unittest.TestCase):
+    """logs/td_log.csv: every run's anytime TD prices, written when a price is new or has moved, or the model's
+    chance has moved a whole point."""
+
+    BASE = {"game_id": "2026_12_GB_LA", "game": "GB@LA", "kickoff_utc": "2026-11-26T01:00+00:00", "player": "Blake Corum",
+            "player_id": "00-0039738", "team": "LA", "position": "RB", "own_prob": 0.4159, "model_prob": 0.4003, "snap_share": 0.425}
+    LINES = [{**BASE, "book": "DK", "price": 145, "fair_prob": 0.3383}, {**BASE, "book": "FD", "price": 130, "fair_prob": 0.3687}]
+    RUN = {"generated_utc": "2026-11-25T13:37:04+00:00", "generated_arizona": "Wed Nov 25 6:37 AM MST"}
+    LATER = {"generated_utc": "2026-11-25T22:37:02+00:00", "generated_arizona": "Wed Nov 25 3:37 PM MST"}
+
+    def test_each_run_writes_only_what_is_new_or_has_moved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "td_log.csv"
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.RUN, self.LINES)), 2)
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.LATER, self.LINES)), 0)  # nothing moved
+            drift = [{**line, "model_prob": 0.4040, "fair_prob": line["fair_prob"] + 0.002} for line in self.LINES]
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.LATER, drift)), 0)  # under a point: not worth a row
+            moved = [dict(self.LINES[0]), {**self.LINES[1], "price": 120, "fair_prob": 0.3801}]
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.LATER, moved)), 1)  # FanDuel's price moved
+            rethought = [{**line, "model_prob": 0.4212} for line in moved]
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.LATER, rethought)), 2)  # the model moved two points
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.LATER, rethought)), 0)  # read back, it compares equal
+            rows = pd.read_csv(path, dtype=str, keep_default_na=False)
+            self.assertEqual(list(rows.columns), board.TD_LOG_FIELDS)
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(rows.iloc[2][["run_arizona", "book", "price", "fair_prob", "own_prob", "model_prob", "snap_share"]].tolist(),
+                             ["Wed Nov 25 3:37 PM MST", "FD", "120", "0.3801", "0.4159", "0.4003", "0.425"])
+
+    def test_a_player_with_no_snap_counts_yet_is_still_logged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "td_log.csv"
+            self.assertEqual(board.append_td_log(path, board.td_rows(self.RUN, [{**self.LINES[0], "snap_share": None}])), 1)
+            self.assertEqual(pd.read_csv(path, dtype=str, keep_default_na=False).iloc[0]["snap_share"], "")
+
+
 class MissedRunNoteTests(unittest.TestCase):
     """The pregame check writes a notice when a run after inactives was given up on. Boards built after that
     game has kicked off repeat it in their notes for twelve hours."""
@@ -881,6 +961,14 @@ class TextTests(unittest.TestCase):
         self.assertNotIn("moneyline", off)
         with_back = self.board_text(legs + [leg("back", "over", market="rush attempts", prob=0.9)], rule_on=True)
         self.assertIn("- back over 20.5 rush attempts (-150)  [anchor]", with_back)
+
+    def test_board_text_says_which_touchdowns_stay_out_of_boosts(self):
+        legs = [leg(str(i), "under", market="receiving yards") for i in range(4)]
+        text = " ".join(self.board_text(legs, rule_on=True).split())
+        self.assertIn("No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the book at those prices",
+                      text)
+        with mock.patch.object(model, "TD_OPEN", frozenset(model.TD_BUCKETS)):
+            self.assertNotIn("No boost uses an anytime TD", " ".join(self.board_text(legs, rule_on=True).split()))
 
 
 if __name__ == "__main__":

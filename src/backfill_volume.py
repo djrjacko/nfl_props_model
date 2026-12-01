@@ -14,6 +14,8 @@ the time asked for: kickoff minus 5 minutes here, or an hour before kickoff when
 A game whose lines are already cached is never bought: data/odds/history/ (what this script bought) or the live
 props cache in data/odds/props/, which still holds the pull of 2026-11-25 for four Thanksgiving games. Both folders
 are gitignored like the rest of the odds cache, and every paid call is a row in logs/odds_credits.csv.
+
+src/backfill_td.py buys anytime TD prices the same way, through run() below, into data/odds/history/td/.
 """
 from __future__ import annotations
 
@@ -34,7 +36,6 @@ HISTORY_DIR = odds.CACHE_DIR / "history"
 MARKETS = ("player_rush_attempts", "player_receptions")  # model.VOLUME_MARKETS
 LEAD = timedelta(minutes=5)  # the snapshot asked for: this long before kickoff
 RETRY_LEAD = timedelta(hours=1)  # asked once more, this early, when the first snapshot has no lines
-COST_PER_GAME = 10 * len(MARKETS)  # both markets returned, one bookmaker group (DraftKings and FanDuel)
 OVER_AFTER = timedelta(hours=4)  # a game is treated as over this long after kickoff
 DEFAULT_MAX_CREDITS = 800
 
@@ -51,24 +52,25 @@ def game_key(away: str, home: str, kickoff_utc: str) -> tuple[str, str, str]:
     return away, home, kickoff_utc[:10]
 
 
-def cached_records() -> dict[tuple[str, str, str], Path]:
-    """(away, home, kickoff date in UTC) -> the cached response that holds attempts or receptions lines for that game:
-    one this script bought, else one from a live pull."""
+def cached_records(markets: tuple[str, ...] | None = None, folders: tuple[Path, ...] | None = None) -> dict[tuple[str, str, str], Path]:
+    """(away, home, kickoff date in UTC) -> the cached response that holds lines in one of `markets` (attempts or
+    receptions unless told otherwise) for that game: one bought as history, else one from a live pull."""
+    markets = MARKETS if markets is None else markets
     found: dict[tuple[str, str, str], Path] = {}
-    for folder in (HISTORY_DIR, odds.PROPS_DIR):
+    for folder in ((HISTORY_DIR, odds.PROPS_DIR) if folders is None else folders):
         for path in sorted(folder.glob("*.json")):
             event = json.loads(path.read_text(encoding="utf-8")).get("data") or {}
-            markets = {m["key"] for b in event.get("bookmakers", []) for m in b.get("markets", [])}
-            if event.get("home_team") and markets & set(MARKETS):
+            returned = {m["key"] for b in event.get("bookmakers", []) for m in b.get("markets", [])}
+            if event.get("home_team") and returned & set(markets):
                 found.setdefault(game_key(odds._abbr(event["away_team"]), odds._abbr(event["home_team"]), event["commence_time"]), path)
     return found
 
 
-def history_props() -> pd.DataFrame:
+def history_props(folders: tuple[Path, ...] | None = None) -> pd.DataFrame:
     """Every cached game's lines as one table (fetch_odds' props columns plus "snapshot_utc", the time the lines are
     from): the bought snapshots, then the live pulls of games not bought."""
     rows, seen = [], set()
-    for folder in (HISTORY_DIR, odds.PROPS_DIR):
+    for folder in ((HISTORY_DIR, odds.PROPS_DIR) if folders is None else folders):
         for path in sorted(folder.glob("*.json")):
             record = json.loads(path.read_text(encoding="utf-8"))
             event = record.get("data") or {}
@@ -88,48 +90,60 @@ def week_events(key: str, first_kick: datetime) -> tuple[list[dict], dict]:
     return (data.get("data") or []), credits
 
 
-def buy_lines(key: str, event: dict, kick: datetime) -> tuple[dict | None, int, dict]:
-    """The attempts and receptions lines of one game at the last snapshot before kickoff. Returns (saved record or
-    None, credits spent, the usage headers of the last call)."""
+def buy_lines(key: str, event: dict, kick: datetime, markets: tuple[str, ...] | None = None,
+              folder: Path | None = None) -> tuple[dict | None, int, dict]:
+    """One game's lines in `markets` (attempts and receptions unless told otherwise) at the last snapshot before
+    kickoff, saved in `folder`. Returns (saved record or None, credits spent, the usage headers of the last call)."""
+    markets, folder = MARKETS if markets is None else markets, HISTORY_DIR if folder is None else folder
     spent, credits = 0, {}
     for lead in (LEAD, RETRY_LEAD):
         endpoint = f"/historical/sports/{odds.SPORT}/events/{event['id']}/odds"
-        params = {"bookmakers": ",".join(odds.BOOKMAKERS), "markets": ",".join(MARKETS), "oddsFormat": "american",
+        params = {"bookmakers": ",".join(odds.BOOKMAKERS), "markets": ",".join(markets), "oddsFormat": "american",
                   "dateFormat": "iso", "date": odds._z(kick - lead)}
         data, credits = odds.api_get(endpoint, params, key)
         found = data.get("data") or {}
         returned = {m["key"] for b in found.get("bookmakers", []) for m in b.get("markets", [])}
-        odds._log("historical props", credits, event, asked=len(MARKETS), returned=len(returned))
+        odds._log("historical props", credits, event, asked=len(markets), returned=len(returned))
         spent += credits.get("cost") or 0
         time.sleep(0.4)  # stay well inside the rate limit
         if returned:
             record = {"fetched_utc": utc_now().isoformat(timespec="seconds"), "snapshot_utc": data.get("timestamp"),
                       "endpoint": endpoint, "params": params, "credits": credits, "data": found}
-            HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-            (HISTORY_DIR / f"{event['id']}.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{event['id']}.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
             return record, spent, credits
     return None, spent, credits
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Buy historical attempts and receptions lines for finished games.")
+    return run(argv, markets=MARKETS, folder=HISTORY_DIR, also=(odds.PROPS_DIR,), title="HISTORICAL VOLUME LINES",
+               noun="attempts or receptions lines", about="Buy historical attempts and receptions lines for finished games.",
+               default_cap=DEFAULT_MAX_CREDITS)
+
+
+def run(argv: list[str] | None, markets: tuple[str, ...], folder: Path, also: tuple[Path, ...], title: str, noun: str,
+        about: str, default_cap: int) -> int:
+    """The dry run or the purchase for one set of markets: bought into `folder`, and never a game whose lines are
+    in `folder` or in one of `also` already."""
+    parser = argparse.ArgumentParser(description=about)
     parser.add_argument("--weeks", type=int, nargs="+", required=True, help="weeks of this season, e.g. 10 11 12")
     parser.add_argument("--buy", action="store_true", help="spend credits (without it, a free dry run)")
-    parser.add_argument("--max-credits", type=int, default=DEFAULT_MAX_CREDITS, help="never spend more than this")
+    parser.add_argument("--max-credits", type=int, default=default_cap, help="never spend more than this")
     parser.add_argument("--limit", type=int, default=None, help="buy at most this many games")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
+    per_game = 10 * len(markets)  # every market returned, one bookmaker group (DraftKings and FanDuel)
 
     games = finished_games(args.weeks, utc_now())
-    have = cached_records()
+    have = cached_records(markets, (folder, *also))
     games["cached"] = [have.get(game_key(g.away_team, g.home_team, g.kick.strftime("%Y-%m-%d"))) for g in games.itertuples()]
     wanted = games[games["cached"].isna()]
     if args.limit is not None:
         wanted = wanted.head(args.limit)
     weeks_to_list = sorted(wanted["week"].unique())
-    most = len(weeks_to_list) + COST_PER_GAME * len(wanted)
-    print(f"\nHISTORICAL VOLUME LINES | {az(utc_now())} | weeks {', '.join(map(str, args.weeks))}")
+    most = len(weeks_to_list) + per_game * len(wanted)
+    print(f"\n{title} | {az(utc_now())} | weeks {', '.join(map(str, args.weeks))}")
     for week, part in games.groupby("week"):
         print(f"\nweek {week}: {len(part)} finished games")
         for g in part.itertuples():
@@ -141,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
                          if record.get("snapshot_utc") else f"cached: live pull {az(datetime.fromisoformat(record['fetched_utc']))}")
             print(f"  {g.away_team + '@' + g.home_team:<9}{az(g.kick.to_pydatetime()):<26} {state}")
     print(f"\n{len(wanted)} games to buy: at most {most} credits ({len(weeks_to_list)} for the events lists, "
-          f"{COST_PER_GAME} per game); cap {args.max_credits}")
+          f"{per_game} per game); cap {args.max_credits}")
     if not args.buy:
         print("Dry run: nothing was bought. Add --buy to spend.")
         return 0
@@ -162,17 +176,17 @@ def main(argv: list[str] | None = None) -> int:
             if event is None or abs(odds._kickoff(event) - g.kick.to_pydatetime()) > timedelta(hours=12):
                 print(f"  {g.away_team}@{g.home_team}: not in The Odds API's events list for that week, skipped")
                 continue
-            if spent + COST_PER_GAME > args.max_credits:
+            if spent + per_game > args.max_credits:
                 print(f"  stopping: the next game could take the spend past the cap of {args.max_credits}")
                 break
-            record, cost, credits = buy_lines(key, event, g.kick.to_pydatetime())
+            record, cost, credits = buy_lines(key, event, g.kick.to_pydatetime(), markets, folder)
             spent += cost
-            if bought == 0 and record and cost > COST_PER_GAME:
-                print(f"  {g.away_team}@{g.home_team} cost {cost} credits, more than the {COST_PER_GAME} expected: stopping to check")
+            if bought == 0 and record and cost > per_game:
+                print(f"  {g.away_team}@{g.home_team} cost {cost} credits, more than the {per_game} expected: stopping to check")
                 return 1
             if record is None:
                 empty.append(f"{g.away_team}@{g.home_team}")
-                print(f"  {g.away_team}@{g.home_team}: no attempts or receptions lines in either snapshot ({cost} credits)")
+                print(f"  {g.away_team}@{g.home_team}: no {noun} in either snapshot ({cost} credits)")
                 continue
             bought += 1
             table = pd.DataFrame(odds._prop_rows(record), columns=odds.PROP_COLUMNS)
@@ -182,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {g.away_team + '@' + g.home_team:<9}snapshot {snapshot:<26} {cost} credits | players: {counts}")
     print(f"\nbought {bought} games" + (f"; no lines for {', '.join(empty)}" if empty else "") + f"; spent {spent} credits. "
           + odds._credit_line(credits))
-    print(f"saved to {_shown(HISTORY_DIR)} (not committed); credit log: {_shown(odds.CREDIT_LOG)}")
+    print(f"saved to {_shown(folder)} (not committed); credit log: {_shown(odds.CREDIT_LOG)}")
     return 0
 
 

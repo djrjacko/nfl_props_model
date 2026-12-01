@@ -540,7 +540,7 @@ function otherPrice(leg) {
   return `${other} ${leg.line !== null && bk.line !== null && bk.line !== leg.line ? bk.line + " at " : ""}${signed(price)}`;
 }
 function flagBadge(flag) {
-  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["longshot TD", "longshot", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
+  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["longshot TD", "longshot", "w"], ["unproven TD", "unproven", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
     ["books differ", "books differ", ""], ["role change", "role", ""], ["only ", "thin history", ""], ["did not play", "missed games", ""],
     ["no status data", "no status", "w"], ["blowout", "alt line", ""]].find(([start]) => flag.startsWith(start));
   return short ? [short[1], short[2], flag] : [flag.split(/[:(]/)[0].trim().slice(0, 16), "", flag];

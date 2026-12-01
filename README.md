@@ -37,6 +37,9 @@ Outputs:
 - `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
 - `logs/volume_log.csv` every priced player's rush attempts and receptions lines, a row each time a line
   is new or moves, for back-testing the volume anchor (see Volume)
+- `logs/td_log.csv` every anytime TD price for a back, receiver or tight end the model can project, a row
+  each time a price is new or moves, for back-testing touchdowns against the books (see Touchdowns against
+  the books)
 - `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
@@ -55,9 +58,11 @@ QB anytime touchdowns.
    has allowed to his position.
 4. **Anytime TD.** His share of the team's scoring chances times the touchdowns the spread and total imply.
    His red-zone share is pulled toward what his role usually gets (RB1, RB2, WR1 to WR3, TE1, TE2), so a
-   few looks cannot make a backup a big red-zone option (see "Touchdowns" below). A quarterback's
-   anytime TD is not priced: a share of touches does not describe how a quarterback scores, so those
-   props are left off every tier and ticket and counted in the board's notes.
+   few looks cannot make a backup a big red-zone option (see "Touchdowns" below). The chance a touchdown
+   is priced at is that formula's own moved a quarter of the way toward the books' price with the vig
+   removed (see "Touchdowns against the books"). A quarterback's anytime TD is not priced: a share of
+   touches does not describe how a quarterback scores, so those props are left off every tier and ticket
+   and counted in the board's notes.
 5. **Probability and edge.** Counts use a Poisson-family distribution. Rushing yards use a right-skewed
    gamma curve and receiving yards a normal curve centred on the typical game (see "The yards curves"
    below). Edge is the model probability minus the book's probability with the vig removed. Anytime TD is
@@ -72,6 +77,10 @@ QB anytime touchdowns.
    flips the literal lean", which puts it in B tier and keeps it out of every ticket and boost.
    **Longshot touchdowns.** An anytime TD priced longer than +500 is never A tier: it gets the flag
    "longshot TD: longer than +500".
+   **Unproven TD price ranges.** Until the model beats the book on touchdowns at a range of prices, an
+   anytime TD priced there is never A tier and never part of a boost. Today that is everything from +200
+   up. From +200 to +500 the leg gets the flag "unproven TD price range"; over +500 it already has the
+   longshot flag.
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
    flagged. The official inactives are read but not used yet, because no source of the official list is
@@ -91,7 +100,9 @@ QB anytime touchdowns.
     to "any legs that share a game script".
 11. **Boosts.** The 50% boost goes to the 2-leg ticket priced +150 to +250, and the 100% boost to the 3-leg
     ticket priced +300 to +400, with the most expected profit per unit staked at the boosted price. (Until
-    2026-11-30 the 50% boost took the likeliest ticket instead.) The same anchor leg is never on both.
+    2026-11-30 the 50% boost took the likeliest ticket instead.) The same anchor leg is never on both. A
+    ticket holding an anytime TD priced +200 or longer is still listed as a parlay, but it is not offered
+    for a boost.
 
 ### The calibration layer
 
@@ -172,22 +183,131 @@ Back-tested on 2026-11-30, the prior barely moves calibration:
   games only. Log loss was 0.3909 without the prior and 0.3915 with it, a difference of +0.0006 with a 95%
   interval of −0.0008 to +0.0020. The prior pulls the many backups with almost no red-zone share up
   toward their role's average as much as it pulls outliers like Bartholomew down.
-- **By the book's price:** 122 player-games in 15 games with a kept anytime TD price, each at its longest
-  price. These are the Thanksgiving cache's TD props, the TD legs and skips on Sunday's final boards, and
-  Friday's graded legs, scored on any rushing, receiving or return touchdown.
+- **By the book's price:** the first count that day used the 122 player-games with a kept anytime TD
+  price, and it misled. Of 41 players priced over +500 only 2 had scored, against the 10% the model gave
+  them, so the formula looked far too high on longshots. That count was small, and it mixed in players
+  under 35% of snaps, whom the board never prices. The next section has the count on 1,318 player-games:
+  over +500 the formula was right on average.
 
-| Price | Player-games | Book said | Model, no prior | Model, with prior | Scored |
+The longshot rules that count led to stay, for the reason the next section gives: when the model and the
+book disagree about a long price, the book has been right. An anytime TD longer than +500 is never A tier,
+and never anchors a ticket at that price. A TD leg also needs 8% of its team's touches or targets to go
+into any same-game ticket or boost. On the 9:45 AM board of 2026-11-29 that removes the eight listed
+tickets built with Bartholomew (4% of touches, 7% of targets), including four from +2539 to +7246.
+
+### Touchdowns against the books
+
+On 2026-11-30 the touchdown formula was tested against the books' own prices, with `src/backtest_td.py`.
+
+**The prices.** `src/backfill_td.py` bought The Odds API's closing anytime TD prices, from the snapshot
+about 10 minutes before kickoff, for all 99 games of weeks 5 to 11: 998 credits. With the four Thanksgiving
+games in the live cache that gives 1,318 priced player-games of the kind the board prices a touchdown for
+(a back, receiver or tight end with 35% of snaps). The raw responses stay in `data/odds/history/td/`,
+uncommitted like the rest of the odds cache. From 2026-12-01 every board run also writes the TD prices it
+sees to `logs/td_log.csv`: one row per player and book when a price is new or has moved, with the book's
+chance once the vig is off, the formula's own chance and the chance the leg was priced at. So later weeks
+need no purchase, and the last row before kickoff is the closing price.
+
+```
+python src/backfill_td.py --weeks 5 6 7 8 9 10 11      # dry run: the games, what is cached, the most it can cost
+python src/backfill_td.py --weeks 5 6 7 8 9 10 11 --buy   # buy what is not cached, never more than --max-credits
+python src/backtest_td.py                              # every table below, from current data
+```
+
+A player-game counts once, in the bucket of his longest price. "The book" is his price with the vig
+removed, averaged over the two books. Lower log loss is better, and every interval is a 95% interval from
+resampling whole games.
+
+**1. The refit did not beat the formula.** The formula is a floor, plus a weight on red-zone share, plus a
+weight on his share of carries and targets. The three numbers were refitted walk-forward: for each week
+from 5 on they were fitted on earlier weeks only, on the player-games the board would price, and then
+used on that week. Nothing was fitted on the games being scored.
+
+| Week priced | Fitted on | Player-games | Floor | × red-zone share | × touch share |
 |---|---|---|---|---|---|
-| Under +200 | 45 | 41.5% | 38.6% | 38.3% | 42.2% |
-| +200 to +500 | 36 | 21.1% | 22.3% | 22.0% | 16.7% |
-| Over +500 | 41 | 7.4% | 10.3% | 10.7% | 4.9% |
+| 5 | weeks 2-4 | 595 | 0.033 | 0.00 | 0.62 |
+| 6 | weeks 2-5 | 784 | 0.028 | 0.00 | 0.71 |
+| 7 | weeks 2-6 | 965 | 0.030 | 0.00 | 0.70 |
+| 8 | weeks 2-7 | 1,147 | 0.026 | 0.09 | 0.66 |
+| 9 | weeks 2-8 | 1,330 | 0.026 | 0.05 | 0.74 |
+| 10 | weeks 2-9 | 1,520 | 0.025 | 0.00 | 0.78 |
+| 11 | weeks 2-10 | 1,701 | 0.029 | 0.00 | 0.75 |
+| 12 | weeks 2-11 | 1,873 | 0.030 | 0.00 | 0.74 |
+| next | weeks 2-12 | 2,082 | 0.027 | 0.00 | 0.77 |
+| in force | | | 0.015 | 0.20 | 0.60 |
 
-The prior's log loss there was 0.4263 against 0.4290 without it. The clear finding is the last row. For
-players the book had longer than +500, the model said about 10%, the book 7.4%, and 2 of 41 scored. So an
-anytime TD longer than +500 is never A tier, and never anchors a ticket at that price. A TD leg also needs
-8% of its team's touches or targets to go into any same-game ticket or boost. On the 9:45 AM board of
-2026-11-29 that removes the eight listed tickets built with Bartholomew (4% of touches, 7% of targets),
-including four from +2539 to +7246.
+On the 1,487 player-games of weeks 5 to 12 the refit's log loss was 0.5016 against 0.5014 for the formula
+in force, a difference of +0.0002 with an interval of −0.0029 to +0.0034. So the formula stays as it was.
+The refit wanted a higher floor, not a lower one, and no weight on red-zone share once touch share is
+known, but neither made it more accurate. (The formula in force was fitted on weeks 5 to 11 themselves on
+2026-11-24, which flatters it a little here.)
+
+**2. The formula and the book are about equally good, and a mix beats both.** Log loss by the book's
+price, with the formula's chance moved part of the way to the book's:
+
+| | All (1,318) | Under +200 (370) | +200 to +500 (586) | Over +500 (362) |
+|---|---|---|---|---|
+| Formula alone (before) | 0.5077 | 0.6943 | 0.4987 | 0.3318 |
+| 25% of the way to the book (now) | 0.5051 | 0.6896 | 0.4952 | 0.3324 |
+| 50% of the way | 0.5039 | 0.6869 | 0.4931 | 0.3341 |
+| 75% of the way | 0.5040 | 0.6862 | 0.4923 | 0.3368 |
+| The book alone | 0.5055 | 0.6874 | 0.4925 | 0.3408 |
+
+The weight was chosen by the volume anchor's rule: another weight replaces the current one only when it
+is clearly better, and then the nearest one that is. A quarter of the way beat no blend by 0.0027
+(interval 0.0006 to 0.0047). Half way was better again by 0.0012, but not clearly (−0.0031 to +0.0007).
+So `TD_ANCHOR` is 0.25: a touchdown is priced at the formula's chance moved a quarter of the way to the
+books', and the leg's reasoning shows both numbers. The rules as written never see the book.
+
+**3. Calibration by the book's price, before and now.**
+
+| Price | Player-games | Book said | Before | Now | Scored |
+|---|---|---|---|---|---|
+| Under +200 | 370 | 41.7% | 39.6% | 40.1% | 48.4% |
+| +200 to +500 | 586 | 21.2% | 19.5% | 19.9% | 19.6% |
+| Over +500 | 362 | 9.2% | 10.0% | 9.8% | 10.5% |
+
+The walk-forward refit alone said 39.9%, 20.6% and 11.9%. Two things stand out:
+
+- **Over +500 the formula was right on average.** The 4.9% of the first count does not hold up. Players
+  under 35% of snaps are a different matter: over +500 the formula gives them 7.5% and 4.3% scored, on
+  776 player-games. The board does not price them.
+- **Under +200 the formula and the book's price with the vig removed were both well short.** Favourites
+  scored 48.4%. Taking the vig evenly off every price takes too much off favourites. Two other ways of
+  removing it were tried and neither was clearly better (the best, by 0.0011 with an interval of −0.0031
+  to +0.0010), so the even way stays for now.
+
+**4. Where the model's own legs went wrong.** These are the touchdowns the board's rule would have made
+legs of, the ones it put 5% up to 20% above the book, before the blend and now:
+
+| Price | Before: legs | Model said | Book said | Scored | Return | Now: legs | Model said | Book said | Scored | Return |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Under +200 | 79 | 51% | 41% | 52% | +8% | 63 | 50% | 41% | 56% | +17% |
+| +200 to +500 | 51 | 30% | 20% | 22% | +2% | 37 | 30% | 20% | 24% | +11% |
+| Over +500 | 39 | 16% | 8% | 5% | −64% | 20 | 16% | 9% | 10% | −30% |
+
+Returns are at a flat unit each at the closing price, and on this few legs they are mostly noise: for all
+the legs as priced now, +7% with an interval of −17% to +35%. The hit rates are the point. Under +200 the
+legs scored as often as the model said. From +200 up they scored about as often as the book said: 22%
+against the model's 30%, and over +500 2 of 39 against the model's 16%. When the model and the book
+disagree about a longer price, the book has been right.
+
+**5. The price-range gate.** Until the model beats the book out of sample in a price range, an anytime TD
+priced there is never A tier, and a ticket holding it at that price is not offered for a boost. It can
+still be a B tier leg and part of a listed parlay. The state was set by the owner on 2026-11-30: closed
+from +200 up, open under +200 (`TD_OPEN` in `src/model.py`). On log loss no range is settled either way:
+
+| Price | Player-games | Model as priced | Book | Model minus book | State |
+|---|---|---|---|---|---|
+| Under +200 | 370 | 0.6896 | 0.6874 | +0.0022 (−0.0116 to +0.0159) | open |
+| +200 to +500 | 586 | 0.4952 | 0.4925 | +0.0027 (−0.0058 to +0.0117) | closed |
+| Over +500 | 362 | 0.3324 | 0.3408 | −0.0084 (−0.0191 to +0.0005) | closed |
+
+`backtest_td.py` says when the state should change. A closed range opens when the model clearly beats the
+book there on at least 100 player-games, however the vig is removed. An open one closes when the book
+clearly beats the model. It prints what `TD_SHARE`, `TD_ANCHOR` and `TD_OPEN` should be and whether
+`src/model.py` already agrees, and changes nothing itself. It needs the bought prices, so it is run by
+hand on the machine that holds them, not in the automatic runs.
 
 ### Volume: the books' attempts and receptions lines
 
@@ -266,6 +386,11 @@ fall below the 5% edge.
   that when the legs move together, so check the real price before using a boost.
 - A moneyline on a ticket is priced from the book's own odds. The model does not predict winners, so a
   ticket's edge comes only from its other legs.
+- Touchdown favourites: under +200, players scored 48% of the time against the 42% the book's price says
+  once the vig is taken off evenly, and the 40% the model says (see "Touchdowns against the books"). An
+  edge on a favourite's touchdown is measured against a book number that is probably too low.
+- No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
+  legs did there, on eight weeks of games.
 
 ## The website
 

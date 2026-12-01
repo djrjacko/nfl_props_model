@@ -49,8 +49,17 @@ from earlier games only) showed three things, and each has a measured correction
   share is pulled toward what the player's role (RB1, RB2, WR1 to WR3, TE1, TE2) usually gets, by
   empirical Bayes (role_priors(), shrink_share()), so a few looks cannot make a backup a big
   red-zone option. On the season it changed calibration by less than the noise; see the README.
-  An anytime TD longer than +500 is never A tier (LONGSHOT_FLAG): the book was closer than the model
-  on those.
+  An anytime TD longer than +500 is never A tier (LONGSHOT_FLAG).
+
+  Touchdowns against the books (2026-11-30, src/backtest_td.py, 1,318 priced player-games in weeks 5-12
+  with closing prices). The formula and the books' prices with the vig removed are about equally
+  accurate, and a mix of the two beats either, so the chance a TD is priced at is the formula's own
+  moved TD_ANCHOR (0.25) of the way toward the books' price. A walk-forward refit of the floor and the
+  two weights was not better than the numbers above, so they stayed. Until the model beats the book
+  in a price range, an anytime TD priced there carries TD_RANGE_FLAG: never A tier, never in a boost.
+  TD_OPEN names the ranges that are open: under +200 only, the owner's call on 2026-11-30. The legs
+  the board's rule would have picked show why: under +200 they scored as often as the model said (52%
+  against 51%); from +200 to +500 they scored 22% against 30%, and over +500 5% against 16%.
 
   Volume (2026-11-29). Yards and touchdowns are priced on carries and catches moved VOLUME_ANCHOR
   (0.5) of the way from the model's own toward what the books' rush attempts and receptions lines
@@ -151,12 +160,30 @@ YARDS_MARKETS = ("player_rush_yds", "player_reception_yds")
 # A yards or touchdown leg whose player's attempts or receptions leg was benched as too large to trust
 VOLUME_FLAG = "book disagrees on his volume"
 # Longshot touchdowns: an anytime TD priced longer than this cannot be A tier (it carries LONGSHOT_FLAG), and
-# board.py never builds a ticket on one at that price. On the priced TD props kept by 2026-11-30, the model said
-# about 10% for players the book had over +500, the book 7.4%, and 4.9% scored (41 player-games).
+# board.py never builds a ticket on one at that price. Across all 362 priced player-games over +500 in weeks 5-12 the
+# formula was right on average (10.0% said, 10.5% scored), but the 39 it would have made legs of, the ones it put 5%
+# or more above the book, scored twice (5%) against the 16% it gave them: when the two disagree about a longshot, the
+# book has been right. (The first count, 4.9% of 41 on 2026-11-30, mixed in players under 35% of snaps, whom the
+# board never prices and the formula does overstate: 7.5% said, 4.3% scored on 776.)
 LONGSHOT_PRICE = 500
 LONGSHOT_FLAG = "longshot TD: longer than +500"
 # A TD leg goes into a same-game ticket or boost only if the player has this share of his team's touches or targets
 TICKET_SHARE = 0.08
+# Touchdowns against the books. The chance a TD is priced at is the formula's own moved TD_ANCHOR of the way toward
+# the books' price with the vig removed (0 = the formula's own, 1 = the book's), like VOLUME_ANCHOR for volume.
+# src/backtest_td.py chose it by the same rule on 1,318 priced player-games (2026-11-30): 0.25 was clearly better
+# than no blend (log loss 0.5051 against 0.5077), and 0.5 was better again but not clearly.
+TD_ANCHOR = 0.25
+# How the vig comes off a book's Yes-only touchdown list, see td_devig(): "proportional", "power" or "odds".
+TD_DEVIG = "proportional"
+# The three price ranges the touchdown back-test (src/backtest_td.py) reports, see td_bucket().
+TD_BUCKETS = ("under +200", "+200 to +500", "over +500")
+# The price ranges that are open. Anywhere else an anytime TD carries TD_RANGE_FLAG: it cannot be A tier and board.py
+# keeps it out of every boost, until the model beats the book there out of sample. Set by the owner on 2026-11-30:
+# everything from +200 up is closed. On log loss no range is settled either way yet (src/backtest_td.py prints where
+# each stands and says when one should open or close); the legs the board would have picked are what separate them.
+TD_OPEN: frozenset[str] = frozenset({"under +200"})
+TD_RANGE_FLAG = "unproven TD price range"
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -202,6 +229,7 @@ def use_literal_rules() -> None:
         YARDS_CURVE[stat] = "normal"
     globals()["TD_SHARE"] = (0.0, 1.0, 0.0)
     globals()["VOLUME_ANCHOR"] = 0.0
+    globals()["TD_ANCHOR"] = 0.0
     globals()["RED_ZONE_PRIOR"] = False
     RECALIBRATION.clear()
     globals()["LITERAL_RULES"] = True
@@ -441,6 +469,65 @@ def expected_scorers(total: float) -> float:
 
 def implied_team_tds(implied_points: float) -> float:
     return max(TD_FLOOR, TD_INTERCEPT + TD_SLOPE * implied_points)
+
+
+def td_devig(implied, total: float, method: str | None = None):
+    """The vig on one book's Yes-only touchdown list for a game. `implied` is every price on that list as a
+    probability; the list is brought down to the number of different scorers a game with this total usually has
+    (expected_scorers()). Returns the function that turns one price's implied probability into the book's own chance.
+
+      proportional  every price is divided by the same number
+      power         every probability is raised to the same power, which takes more off a longshot
+      odds          every price's odds are divided by the same number, which also takes more off a longshot
+
+    A list that already adds up to no more than the target is left as it is."""
+    listed = np.asarray(list(implied), dtype=float)
+    target = expected_scorers(total)
+    method = TD_DEVIG if method is None else method
+    if not len(listed) or listed.sum() <= target:
+        return lambda chance: chance
+    if method == "proportional":
+        scale = float(listed.sum() / target)
+        return lambda chance: chance / scale
+
+    def solve(total_at, low: float, high: float) -> float:  # total_at() falls as its argument grows
+        for _ in range(60):
+            middle = (low + high) / 2
+            low, high = (middle, high) if total_at(middle) > target else (low, middle)
+        return (low + high) / 2
+
+    if method == "power":
+        power = solve(lambda k: float((listed ** k).sum()), 1.0, 30.0)
+        return lambda chance: chance ** power
+    if method == "odds":
+        ratio = solve(lambda c: float((listed / (listed + c * (1.0 - listed))).sum()), 1.0, 500.0)
+        return lambda chance: chance / (chance + ratio * (1.0 - chance))
+    raise ValueError(f"unknown way to remove the vig from a touchdown list: {method!r}")
+
+
+def td_bucket(price: float) -> str:
+    """The price range an anytime TD price falls in: "under +200", "+200 to +500" or "over +500"."""
+    return TD_BUCKETS[0] if price < 200 else (TD_BUCKETS[1] if price <= LONGSHOT_PRICE else TD_BUCKETS[2])
+
+
+def td_range_open(price: float) -> bool:
+    """Is an anytime TD at this price in an open range (TD_OPEN): one whose legs may be A tier and go in a boost?"""
+    return td_bucket(price) in TD_OPEN
+
+
+def td_range_flag(price: float) -> str:
+    return f"{TD_RANGE_FLAG} ({td_bucket(price)}): the model has not beaten the book there"
+
+
+def td_closed_text() -> str:
+    """The price ranges that are not open, in words: "+200 to +500 or over +500". Empty when every range is open."""
+    return " or ".join(name for name in TD_BUCKETS if name not in TD_OPEN)
+
+
+def td_blend(own: float, market: float | None) -> float:
+    """The chance of a touchdown as priced: the formula's own, moved TD_ANCHOR of the way toward the books' price
+    with the vig removed (the average over the books that post him)."""
+    return own if market is None else own + TD_ANCHOR * (market - own)
 
 
 # -------------------------------------------------------------------- tables
@@ -892,6 +979,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     pool = t.players[(t.players["last_season"] == t.season) & ~t.players["status"].isin(NOT_ON_TEAM)]
     legs, skips, gated, notes, projections, priced = [], [], [], [], [], []
     volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for logs/volume_log.csv
+    td_lines: list[dict] = []  # every anytime TD price for a player the model can project, for logs/td_log.csv
     benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 
@@ -902,10 +990,9 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         if game["game_id"] is None:
             notes.append(f"{game['game']}: could not find this game in the nflverse schedule")
 
-        # vig on the Yes-only touchdown list: scale each book's list to the expected number of scorers
+        # vig on the Yes-only touchdown list: each book's list is brought down to the expected number of scorers
         td_rows = rows[(rows["market"] == "player_anytime_td") & (rows["side"] == "Yes")]
-        td_scale = {book: max(1.0, grp["price"].map(american_to_prob).sum() / expected_scorers(game["total"]))
-                    for book, grp in td_rows.groupby("book")}
+        td_fair = {book: td_devig(grp["price"].map(american_to_prob), game["total"]) for book, grp in td_rows.groupby("book")}
 
         # who is being priced, and what the model projects for each
         players: dict[str, dict] = {}
@@ -999,6 +1086,22 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                 mean = proj[stat]
                 spread = proj["cv2"].get(stat)  # the fitted yards spread; None for counts and touchdowns
                 offers = _offers(market_rows)
+                td_fairs: dict[str, float] = {}  # book -> the book's own chance of his touchdown, vig removed
+                td_priced = None  # the chance his touchdown is priced at: the formula's own moved toward the books'
+                if kind == "td":
+                    td_fairs = {book: td_fair[book](american_to_prob(offer["yes"])) if book in td_fair else american_to_prob(offer["yes"])
+                                for book, offer in offers.items() if "yes" in offer}
+                    own = model_probability(stat, None, mean)[0]
+                    market_view = sum(td_fairs.values()) / len(td_fairs) if td_fairs else None
+                    mixed = td_blend(own, market_view)
+                    td_priced = recalibrated(market, mixed, 1.0 - mixed)[0]
+                    proj["td_view"] = {"own": own, "market": market_view, "used": mixed}
+                    for book, fair in td_fairs.items():
+                        td_lines.append({"game_id": game["game_id"], "game": game["game"], "kickoff_utc": game["kickoff_utc"],
+                                         "player": proj["name"], "player_id": gsis_id, "team": team, "position": proj["position"],
+                                         "book": BOOK_NAME.get(book, book), "price": int(offers[book]["yes"]), "fair_prob": round(fair, 4),
+                                         "own_prob": round(own, 4), "model_prob": round(td_priced, 4),
+                                         "snap_share": None if proj["snap_share"] is None else round(proj["snap_share"], 3)})
                 if ((stat in ("rush_att", "rush_yds") and proj["raw"]["rush_att"] < MIN_ROLE["carries"])
                         or (stat in ("rec", "rec_yds") and proj["raw"]["targets"] < MIN_ROLE["targets"])
                         or (stat == "td" and (proj["snap_share"] or 0.0) < PART_TIME_SNAPS)):
@@ -1010,8 +1113,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                 for book, offer in offers.items():
                     if kind == "td":
                         if "yes" in offer:
-                            fair = american_to_prob(offer["yes"]) / td_scale.get(book, 1.0)
-                            options.append(("yes", book, None, offer["yes"], recalibrated(market, *model_probability(stat, None, mean))[0], fair))
+                            options.append(("yes", book, None, offer["yes"], td_priced, td_fairs[book]))
                         continue
                     if offer["line"] is None or "over" not in offer or "under" not in offer:
                         continue
@@ -1036,6 +1138,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     flags.append(FLIP_FLAG)
                 if kind == "td" and price > LONGSHOT_PRICE:
                     flags.append(LONGSHOT_FLAG)
+                elif kind == "td" and not td_range_open(price):
+                    flags.append(td_range_flag(price))
                 if proj["status_flag"]:
                     flags.append(proj["status_flag"])
                 book_lines = {b: o["line"] for b, o in offers.items() if o["line"] is not None}
@@ -1161,6 +1265,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         "legs": legs, "skips": skips, "gated": gated, "notes": sorted(set(notes)), "projections": projections,
         "priced": priced,  # every prop the model put a number on, leg or not: board.py uses it to explain changes
         "volume_lines": volume_lines,
+        "td_lines": td_lines,
     }
 
 
@@ -1265,8 +1370,11 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
     pulled = "" if p["rz_prior"] is None or abs(p["rz_share"] - p["rz_raw"]) < 0.01 else (
         f" (his own {p['rz_raw']:.0%} over {p['rz_plays'] / p['rz_effective']:.0f} red-zone plays, pulled toward the "
         f"{p['rz_prior'][0]:.0%} {'an' if p['role'].startswith('RB') else 'a'} {p['role']} usually gets)")
-    return (f"Model gives {1 - math.exp(-p['td']):.0%} to score: {p['rz_share']:.0%} of {team}'s red-zone chances{pulled} and "
-            f"{p['touch_share']:.0%} of their touches, with {team} priced for {p['team_tds']:.1f} touchdowns."
+    view = p.get("td_view") or {"own": 1 - math.exp(-p["td"]), "market": None, "used": 1 - math.exp(-p["td"])}
+    toward = "" if view["market"] is None or abs(view["used"] - view["own"]) < 0.005 else (
+        f" Moved {TD_ANCHOR:.0%} of the way to the books' {view['market']:.0%}: {view['used']:.0%}.")
+    return (f"The formula gives {view['own']:.0%} to score: {p['rz_share']:.0%} of {team}'s red-zone chances{pulled} and "
+            f"{p['touch_share']:.0%} of their touches, with {team} priced for {p['team_tds']:.1f} touchdowns.{toward}"
             f"{_volume_note(p, ('rush_att', 'rec'))}")
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -166,6 +167,47 @@ class MathTests(unittest.TestCase):
         yes, no = model.model_probability("td", None, 0.5)
         self.assertAlmostEqual(yes, 1 - 2.718281828459045 ** -0.5)
         self.assertAlmostEqual(yes + no, 1.0)
+
+    def test_the_vig_comes_off_a_touchdown_list_three_ways(self):
+        listed = [0.60, 0.45, 0.30, 0.25, 0.20, 0.15, 0.12, 0.10, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02] * 2  # adds up to 4.9
+        target = model.expected_scorers(45.0)  # 4.28 different scorers in a game with a total of 45
+        scale = sum(listed) / target
+        for method in ("proportional", "power", "odds"):
+            fair = model.td_devig(listed, 45.0, method)
+            self.assertAlmostEqual(sum(fair(chance) for chance in listed), target, places=6)
+            self.assertLess(fair(0.60), 0.60)
+        self.assertEqual(model.TD_DEVIG, "proportional")
+        self.assertAlmostEqual(model.td_devig(listed, 45.0)(0.30), 0.30 / scale)  # the one in use: every price divided alike
+        for method in ("power", "odds"):  # the other two take less off a favourite and more off a longshot
+            fair = model.td_devig(listed, 45.0, method)
+            self.assertGreater(fair(0.60), 0.60 / scale)
+            self.assertLess(fair(0.02), 0.02 / scale)
+        self.assertEqual(model.td_devig([0.5, 0.4, 0.3], 45.0)(0.4), 0.4)  # a list under the target is left alone
+        self.assertEqual(model.td_devig([], 45.0)(0.4), 0.4)
+        with self.assertRaises(ValueError):
+            model.td_devig(listed, 45.0, "a guess")
+
+    def test_touchdown_price_ranges_and_the_move_toward_the_books(self):
+        self.assertEqual([model.td_bucket(price) for price in (-150, 199, 200, 500, 501, 1300)],
+                         ["under +200", "under +200", "+200 to +500", "+200 to +500", "over +500", "over +500"])
+        self.assertEqual(model.TD_OPEN, frozenset({"under +200"}))  # the owner's call on 2026-11-30: closed from +200 up
+        self.assertTrue(model.td_range_open(150))
+        self.assertFalse(model.td_range_open(200) or model.td_range_open(900))
+        self.assertEqual(model.td_closed_text(), "+200 to +500 or over +500")
+        self.assertEqual(model.td_range_flag(250), "unproven TD price range (+200 to +500): the model has not beaten the book there")
+        self.assertEqual(model.TD_ANCHOR, 0.25)
+        self.assertAlmostEqual(model.td_blend(0.40, 0.30), 0.375)  # a quarter of the way from the formula to the books
+        self.assertEqual(model.td_blend(0.40, None), 0.40)  # no book price to move toward
+        with mock.patch.object(model, "TD_ANCHOR", 0.0):
+            self.assertEqual(model.td_blend(0.40, 0.30), 0.40)
+        with mock.patch.object(model, "TD_OPEN", frozenset(model.TD_BUCKETS)):
+            self.assertEqual(model.td_closed_text(), "")
+
+    def test_the_rules_as_written_switch_the_touchdown_blend_off(self):
+        code = ("import model; model.use_literal_rules(); "
+                "print(model.TD_ANCHOR, model.VOLUME_ANCHOR, model.TD_SHARE, model.RED_ZONE_PRIOR)")
+        out = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT / "src"), capture_output=True, text=True, timeout=120)
+        self.assertEqual(out.stdout.strip(), "0.0 0.0 (0.0, 1.0, 0.0) False", out.stderr)
 
     def test_names_match_across_sources(self):
         self.assertEqual(norm_name("Kenneth Walker III"), "kenneth walker")
@@ -646,14 +688,69 @@ class CachedGameTests(unittest.TestCase):
     def test_a_touchdown_longer_than_plus_500_is_never_a_tier(self):
         props = self.props.copy()
         props.loc[(props["player"] == "Tucker Kraft") & (props["market"] == "player_anytime_td"), "price"] = 650
-        result = self.price(props=props)
+        with mock.patch.object(model, "TD_ANCHOR", 0.0):  # the formula's own number, where his edge is A-tier size
+            result = self.price(props=props)
         kraft = next(l for l in result["legs"] if l["player"] == "Tucker Kraft" and l["market"] == "anytime TD")
-        self.assertEqual((kraft["price"], kraft["tier"], kraft["flags"]), (650, "B", [model.LONGSHOT_FLAG]))
+        self.assertEqual((kraft["price"], kraft["tier"], kraft["flags"]), (650, "B", [model.LONGSHOT_FLAG]))  # one flag, not two
         self.assertGreaterEqual(kraft["edge"], model.A_TIER_EDGE)  # A tier on its edge alone, with no other flag
         self.assertTrue(0 < kraft["touch_share"] < 1 and 0 <= kraft["target_share"] < 1)
         props.loc[(props["player"] == "Tucker Kraft") & (props["market"] == "player_anytime_td"), "price"] = 500
-        at_500 = [l for l in self.price(props=props)["legs"] if l["player"] == "Tucker Kraft" and l["market"] == "anytime TD"]
+        with mock.patch.object(model, "TD_ANCHOR", 0.0):
+            at_500 = [l for l in self.price(props=props)["legs"] if l["player"] == "Tucker Kraft" and l["market"] == "anytime TD"]
+        self.assertTrue(at_500)
         self.assertFalse([l for l in at_500 if model.LONGSHOT_FLAG in l["flags"]])  # +500 itself is not a longshot
+        self.assertEqual(at_500[0]["flags"], [model.td_range_flag(500)])  # but it is in a range the model has not proven
+
+    # ---- touchdowns against the books: the blend, the unproven price ranges, the price log
+
+    def corum_td(self, price: int | None = None) -> dict:
+        """Blake Corum's anytime TD leg on the cached game (DK +145, FD +130), or with both books moved to `price`."""
+        props = self.props.copy()
+        if price is not None:
+            props.loc[(props["player"] == "Blake Corum") & (props["market"] == "player_anytime_td"), "price"] = price
+        return next(l for l in self.price(props=props)["legs"] if l["player"] == "Blake Corum" and l["market"] == "anytime TD")
+
+    def test_a_touchdown_is_priced_a_quarter_of_the_way_to_the_books(self):
+        with mock.patch.object(model, "TD_ANCHOR", 0.0):
+            own = self.corum_td()
+        corum = self.corum_td()
+        self.assertEqual(len(corum["offers"]), 2)
+        books = sum(offer["implied_prob"] for offer in corum["offers"]) / 2  # DraftKings and FanDuel with the vig removed
+        self.assertAlmostEqual(corum["model_prob"], own["model_prob"] + 0.25 * (books - own["model_prob"]), places=3)
+        self.assertLess(corum["model_prob"], own["model_prob"])
+        self.assertAlmostEqual(corum["edge"], corum["model_prob"] - corum["implied_prob"], places=3)
+        self.assertEqual(corum["implied_prob"], own["implied_prob"])  # the book's side of the edge is not touched
+        self.assertEqual(corum["literal_prob"], own["literal_prob"])  # and the rules as written never see the book
+        self.assertIn(f"The formula gives {own['model_prob']:.0%} to score", corum["reasoning"])
+        self.assertIn(f"Moved 25% of the way to the books' {books:.0%}: {corum['model_prob']:.0%}.", corum["reasoning"])
+        self.assertNotIn("Moved 25% of the way to the books'", own["reasoning"])
+
+    def test_a_touchdown_from_plus_200_up_is_not_a_tier_until_the_model_beats_the_book_there(self):
+        longer, shorter = self.corum_td(250), self.corum_td(195)
+        for leg in (longer, shorter):
+            self.assertGreaterEqual(leg["edge"], model.A_TIER_EDGE)  # both are A tier on the edge alone
+        self.assertEqual((longer["tier"], longer["flags"]),
+                         ("B", ["unproven TD price range (+200 to +500): the model has not beaten the book there"]))
+        self.assertEqual((shorter["tier"], shorter["flags"]), ("A", []))
+        with mock.patch.object(model, "TD_OPEN", frozenset(model.TD_BUCKETS)):  # once the back-test opens the range
+            opened = self.corum_td(250)
+        self.assertEqual((opened["tier"], opened["flags"]), ("A", []))
+
+    def test_every_touchdown_price_the_model_can_project_is_kept_for_the_log(self):
+        lines = self.result["td_lines"]
+        corum = sorted((line for line in lines if line["player"] == "Blake Corum"), key=lambda line: line["book"])
+        self.assertEqual([(line["book"], line["price"]) for line in corum], [("DK", 145), ("FD", 130)])
+        leg = self.corum_td()  # his leg is at DraftKings
+        self.assertEqual({k: corum[0][k] for k in ("player_id", "team", "position", "game", "game_id", "fair_prob", "model_prob")},
+                         {"player_id": self.ids["Blake Corum"], "team": "LA", "position": "RB", "game": "GB@LA",
+                          "game_id": "2026_12_GB_LA", "fair_prob": leg["implied_prob"], "model_prob": leg["model_prob"]})
+        self.assertGreater(corum[0]["own_prob"], corum[0]["model_prob"])  # the formula's own, before the move toward the books
+        self.assertLess(corum[0]["fair_prob"], model.american_to_prob(145))
+        self.assertEqual(set(corum[0]), {"game_id", "game", "kickoff_utc", "player", "player_id", "team", "position", "book", "price",
+                                         "fair_prob", "own_prob", "model_prob", "snap_share"})
+        names = {line["player"] for line in lines}
+        self.assertLessEqual({"CJ Daniels", "Max Klare", "Mark Redman"}, names)  # too small a role for a leg, still logged
+        self.assertEqual({line["position"] for line in lines} - {"RB", "WR", "TE"}, set())  # no quarterbacks, no defenses
 
     def test_every_priced_players_attempts_and_receptions_lines_are_kept_for_the_log(self):
         kyren = [line for line in self.result["volume_lines"] if line["player"] == "Kyren Williams"]

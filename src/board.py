@@ -11,6 +11,8 @@ nflverse data on disk, then writes:
     docs/board.txt      the same board as plain text, for pasting into Notepad
     docs/changes.json   what changed since the previous run, in plain words
     logs/picks_log.csv  one row per recommended leg per run, so results can be graded later
+    logs/volume_log.csv and logs/td_log.csv  the attempts and receptions lines and the anytime TD prices this run
+                        saw, a row when one is new or has moved, for the back-tests
 
 Same-game tickets. Legs are grouped by game script (see model.py): everything in a group is helped by the
 same team being ahead. A ticket takes one leg per player from one group, all priced at the same book. The
@@ -19,7 +21,10 @@ legs move together, so check the real price before using a boost on it.
 
 Two rules decide which legs a ticket may use:
 
-  - A leg the calibrated model and the rules as written disagree on (model.FLIP_FLAG) is never used.
+  - A leg the calibrated model and the rules as written disagree on (model.FLIP_FLAG) is never used. Nor is one
+    whose volume the book disagrees with (model.VOLUME_FLAG), nor an anytime TD for a player with under 8% of his
+    team's touches and targets. And a ticket holding an anytime TD priced outside the open price ranges
+    (model.TD_OPEN; today everything from +200 up is closed) is listed as a parlay but never offered for a boost.
   - The anchor rule (config.json "require_anchor", on by default): every ticket starts from an anchor leg,
     which is a running back's rush attempts or rush yards over, an anytime TD, or a team moneyline, and
     the other legs come from the same game script. So no ticket is made of unders alone. The model has no
@@ -72,6 +77,12 @@ SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home",
 VOLUME_LOG = ROOT / "logs" / "volume_log.csv"
 VOLUME_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
                      "market_key", "book", "line", "over", "under"]
+# Every anytime TD price for a back, receiver or tight end the model can project, with the book's chance once the vig
+# is off and the model's own, for back-testing the touchdown formula against the books (src/backtest_td.py). A row
+# is written when a price is new or has moved, or the model's chance has moved a point.
+TD_LOG = ROOT / "logs" / "td_log.csv"
+TD_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
+                 "book", "price", "fair_prob", "own_prob", "model_prob", "snap_share"]
 LEG_FIELDS = ["id", "game", "game_id", "kickoff_utc", "player", "player_id", "position", "team", "opponent", "market",
               "market_key", "side", "line", "book", "price", "books", "projection", "model_prob", "implied_prob", "edge",
               "literal_prob", "literal_agrees", "tier", "flags", "tags", "rooting_conflict", "status", "correlation_group",
@@ -319,6 +330,12 @@ def ticket_worthy(leg: dict) -> bool:
     return True
 
 
+def boost_worthy(leg: dict, price: int) -> bool:
+    """Can a ticket holding this leg at this price take a boost? An anytime TD only when it is priced in an open
+    range (model.TD_OPEN, closed until the model beats the book there); every other leg can."""
+    return leg.get("market_key") != "player_anytime_td" or model.td_range_open(price)
+
+
 def moneyline_legs(slate: list[dict], rooting: set[str] | frozenset[str] = frozenset()) -> list[dict]:
     """One leg-shaped entry for each team with a posted moneyline, for anchoring tickets only.
 
@@ -351,7 +368,8 @@ def ticket_candidates(legs: list[dict], size: int, moneylines: list[dict] | tupl
     `moneylines` are offered as anchors; the anchor recorded is the likeliest of the ticket's anchor legs. Without it
     the moneylines are ignored, any same-script legs can be combined and the anchor is simply the likeliest leg.
     "value" is the expected profit per unit staked: the chance all legs hit (taken as independent) times the decimal
-    price, less the stake.
+    price, less the stake. "boostable" is False for a ticket holding an anytime TD at a price where the model has not
+    beaten the book (boost_worthy()): it is still a parlay, but allocate_boosts() passes over it.
     """
     groups: dict[str, list[dict]] = {}
     for leg in list(legs) + (list(moneylines) if require_anchor else []):
@@ -389,6 +407,7 @@ def ticket_candidates(legs: list[dict], size: int, moneylines: list[dict] | tupl
                     "value": round(model_prob * decimal - 1.0, 4),
                     "rooting_conflict": any(leg["rooting_conflict"] for leg, _ in combo),
                     "flagged_legs": sum(1 for leg, _ in combo if leg["flags"]),
+                    "boostable": all(boost_worthy(leg, offer["price"]) for leg, offer in combo),
                 })
     return tickets
 
@@ -410,14 +429,19 @@ def suggest(tickets: list[dict], limit: int = SUGGESTED_PER_SIZE) -> list[dict]:
 
 def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], require_anchor: bool = False) -> list[dict]:
     """One ticket per boost: in its price range, the one with the most expected profit per unit staked at the
-    boosted price. The bigger boost chooses first, and no ticket's anchor leg appears on another. `require_anchor`
+    boosted price. The bigger boost chooses first, and no ticket's anchor leg appears on another. A ticket holding
+    an anytime TD priced where the model has not beaten the book is never offered ("boostable"). `require_anchor`
     only changes the wording when nothing can be offered."""
     kind = "anchored same-script" if require_anchor else "same-script"
     taken_anchors: set[str] = set()
     taken_legs: set[str] = set()
     out = []
+    unproven = (f" Tickets holding an anytime TD priced {model.td_closed_text()} are not offered for a boost: the model has "
+                "not beaten the book at those prices.")
     for rule in sorted(rules, key=lambda r: -r["boost"]):
-        pool = tickets_by_size.get(rule["legs"], [])
+        everything = tickets_by_size.get(rule["legs"], [])
+        pool = [t for t in everything if t.get("boostable", True)]
+        left_out = unproven if len(pool) < len(everything) else ""
         in_range = [t for t in pool if rule["min_price"] <= t["price"] <= rule["max_price"]]
         free = [t for t in in_range if t["anchor"] not in taken_legs and not (set(t["leg_ids"]) & taken_anchors)]
 
@@ -450,7 +474,9 @@ def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], r
             nearest = min(pool, key=lambda t: min(abs(t["price"] - rule["min_price"]), abs(t["price"] - rule["max_price"])))
             entry["note"] = (f"No {rule['legs']}-leg {kind} ticket is priced {entry['range']} on this slate. "
                              f"The nearest is {nearest['price']:+d} at {nearest['book']}: "
-                             + " + ".join(f"{leg['player']} {leg['bet']}" for leg in nearest["legs"]) + ".")
+                             + " + ".join(f"{leg['player']} {leg['bet']}" for leg in nearest["legs"]) + "." + left_out)
+        elif everything:
+            entry["note"] = f"No {rule['legs']}-leg {kind} ticket on this slate can take a boost." + left_out
         else:
             entry["note"] = (f"No {rule['legs']}-leg {kind} ticket can be built from this board's legs."
                              + (f" A ticket has to start from {ANCHOR_RULE}." if require_anchor else ""))
@@ -731,6 +757,9 @@ def render_text(board: dict, changes: dict) -> str:
             out += wrap(boost["note"], "    ")
     out += ["  Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than",
             "  that when the legs move together, so check the real price is still in range before boosting."]
+    if model.td_closed_text():
+        out += wrap(f"No boost uses an anytime TD priced {model.td_closed_text()}: the model has not beaten the book at those "
+                    "prices, so those legs are B tier at most and stay out of boosts.", "  ")
 
     for label, key in (("SAME GAME PARLAYS, 2 LEGS", "two_leg"), ("SAME GAME PARLAYS, 3 LEGS", "three_leg")):
         out += ["", label]
@@ -819,20 +848,39 @@ def volume_rows(board: dict, lines: list[dict]) -> list[dict]:
 def append_volume_log(path, rows: list[dict]) -> int:
     """Add the lines that are new or have moved since the last row for the same game, player, market and book.
     Returns the rows written."""
-    def text(value) -> str:  # how the CSV writer spells a value, so a line read back compares equal
+    return append_changed(path, VOLUME_LOG_FIELDS, rows, ("game_id", "player_id", "market_key", "book"),
+                          lambda row: (row["line"], row["over"], row["under"]))
+
+
+def td_rows(board: dict, lines: list[dict]) -> list[dict]:
+    """This run's anytime TD prices (model.price_slate's "td_lines"), stamped with the run."""
+    return [{"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], **line} for line in lines]
+
+
+def append_td_log(path, rows: list[dict]) -> int:
+    """Add the prices that are new or have moved since the last row for the same game, player and book, and the
+    ones whose model chance has moved a whole point. Returns the rows written."""
+    return append_changed(path, TD_LOG_FIELDS, rows, ("game_id", "player_id", "book"),
+                          lambda row: (row["price"], f"{float(row['model_prob']):.2f}"))
+
+
+def append_changed(path, fields: list[str], rows: list[dict], key_fields: tuple[str, ...], signature) -> int:
+    """Add the rows whose signature differs from the last row in the log with the same key. `signature` is given a
+    row with every value spelled the way the CSV writer spells it, so a row read back compares equal."""
+    def text(value) -> str:
         return "" if value is None else str(value)
-    key_fields, value_fields = ("game_id", "player_id", "market_key", "book"), ("line", "over", "under")
     last: dict[tuple, tuple] = {}
     if path.exists():
         for row in pd.read_csv(path, dtype=str, keep_default_na=False).to_dict("records"):
-            last[tuple(row[k] for k in key_fields)] = tuple(row[k] for k in value_fields)
+            last[tuple(row[k] for k in key_fields)] = signature(row)
     fresh = []
     for row in rows:
-        key, value = tuple(text(row[k]) for k in key_fields), tuple(text(row[k]) for k in value_fields)
+        spelled = {k: text(v) for k, v in row.items()}
+        key, value = tuple(spelled[k] for k in key_fields), signature(spelled)
         if last.get(key) != value:
             fresh.append(row)
             last[key] = value
-    return append_rows(path, VOLUME_LOG_FIELDS, fresh)
+    return append_rows(path, fields, fresh)
 
 
 def append_rows(path, fields: list[str], rows: list[dict]) -> int:
@@ -874,10 +922,13 @@ def main() -> int:
     append_rows(SLATE_LOG, SLATE_LOG_FIELDS, slate_rows(board))
     lines = volume_rows(board, result.get("volume_lines", []))
     moved = append_volume_log(VOLUME_LOG, lines)
+    td_prices = td_rows(board, result.get("td_lines", []))
+    td_moved = append_td_log(TD_LOG, td_prices)
     print(text)
     print(f"wrote {PICKS_FILE.relative_to(ROOT)}, {TEXT_FILE.relative_to(ROOT)}, {CHANGES_FILE.relative_to(ROOT)}; "
           f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}; {len(lines)} attempts and receptions lines seen, "
-          f"{moved} new or moved, added to {VOLUME_LOG.relative_to(ROOT)}")
+          f"{moved} new or moved, added to {VOLUME_LOG.relative_to(ROOT)}; {len(td_prices)} anytime TD prices seen, "
+          f"{td_moved} new or moved, added to {TD_LOG.relative_to(ROOT)}")
     return 0
 
 

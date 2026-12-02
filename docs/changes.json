@@ -1,137 +1,154 @@
 {
- "generated_utc": "2026-12-01T22:38:02+00:00",
- "generated_arizona": "Tue Dec 1 3:38 PM MST",
- "previous_utc": "2026-12-01T13:37:42+00:00",
- "previous_arizona": "Tue Dec 1 6:37 AM MST",
- "headline": "2 added, 2 removed, 4 line moved, 4 price moved since Tue Dec 1 6:37 AM MST.",
- "added": [
-  {
-   "id": "00-0038134|player_rush_yds|over",
-   "text": "Added: Kenneth Walker III over 60.5 rush yards (FD -114), B tier, because the edge is now 9.1%.",
-   "game": "KC@LA",
-   "player": "Kenneth Walker III",
-   "bet": "over 60.5 rush yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 9.1%"
-  },
-  {
-   "id": "00-0033110|player_reception_yds|under",
-   "text": "Added: Tyler Higbee under 29.5 receiving yards (FD -114), B tier, because the edge is now 5.7%.",
-   "game": "KC@LA",
-   "player": "Tyler Higbee",
-   "bet": "under 29.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.7%"
-  }
- ],
+ "generated_utc": "2026-12-02T04:07:58+00:00",
+ "generated_arizona": "Tue Dec 1 9:07 PM MST",
+ "previous_utc": "2026-12-01T22:38:02+00:00",
+ "previous_arizona": "Tue Dec 1 3:38 PM MST",
+ "headline": "14 removed since Tue Dec 1 3:38 PM MST.",
+ "added": [],
  "removed": [
   {
-   "id": "00-0038997|player_receptions|under",
-   "text": "Removed: Josh Downs under 3.5 receptions (DK -140), the model's edge grew to 20%, which is too large to trust.",
-   "game": "KC@LA",
-   "player": "Josh Downs",
-   "bet": "under 3.5 receptions",
-   "old": "DK -140",
-   "new": null,
-   "why": "the model's edge grew to 20%, which is too large to trust"
-  },
-  {
-   "id": "00-0039067|player_reception_yds|under",
-   "text": "Removed: Rashee Rice under 47.5 receiving yards (FD -114), line moved 47.5 to 43.5 and the edge is now 4.3%.",
-   "game": "KC@LA",
-   "player": "Rashee Rice",
-   "bet": "under 47.5 receiving yards",
-   "old": "FD -114",
-   "new": null,
-   "why": "line moved 47.5 to 43.5 and the edge is now 4.3%"
-  }
- ],
- "line_moved": [
-  {
-   "id": "00-0039894|player_reception_yds|over",
-   "text": "Line moved: Xavier Worthy receiving yards 19.5 to 17.5 (DK); still over, edge 10.1%.",
-   "game": "KC@LA",
-   "player": "Xavier Worthy",
-   "bet": "over 17.5 receiving yards",
-   "old": "19.5",
-   "new": "17.5",
-   "why": null
-  },
-  {
-   "id": "00-0041013|player_receptions|over",
-   "text": "Line moved: Emmett Johnson receptions 1.5 to 2.5 (DK); still over, edge 7.7%.",
-   "game": "KC@LA",
-   "player": "Emmett Johnson",
-   "bet": "over 2.5 receptions",
-   "old": "1.5",
-   "new": "2.5",
-   "why": null
-  },
-  {
-   "id": "00-0040590|player_reception_yds|under",
-   "text": "Line moved: Konata Mumpfield receiving yards 50.5 to 46.5 (FD); still under, edge 16.0%.",
-   "game": "KC@LA",
-   "player": "Konata Mumpfield",
-   "bet": "under 46.5 receiving yards",
-   "old": "50.5",
-   "new": "46.5",
-   "why": null
-  },
-  {
-   "id": "00-0030506|player_reception_yds|under",
-   "text": "Line moved: Travis Kelce receiving yards 52.5 to 48.5 (DK); still under, edge 8.4%.",
-   "game": "KC@LA",
-   "player": "Travis Kelce",
-   "bet": "under 48.5 receiving yards",
-   "old": "52.5",
-   "new": "48.5",
-   "why": null
-  }
- ],
- "price_moved": [
-  {
-   "id": "00-0039067|player_receptions|under",
-   "text": "Price moved: Rashee Rice under 4.5 receptions was FD -148, now DK -155; edge 10.8%.",
-   "game": "KC@LA",
-   "player": "Rashee Rice",
-   "bet": "under 4.5 receptions",
-   "old": "FD -148",
-   "new": "DK -155",
-   "why": null
-  },
-  {
    "id": "00-0041013|player_anytime_td|yes",
-   "text": "Price moved: Emmett Johnson anytime TD was DK +285, now FD +290; edge 16.2%.",
+   "text": "Removed: Emmett Johnson anytime TD (FD +290), its game is outside this run's window.",
    "game": "KC@LA",
    "player": "Emmett Johnson",
    "bet": "anytime TD",
-   "old": "DK +285",
-   "new": "FD +290",
-   "why": null
+   "old": "FD +290",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0037840|player_receptions|under",
-   "text": "Price moved: Kyren Williams under 3.5 receptions was DK -128, now FD -140; edge 7.1%.",
+   "id": "00-0040590|player_reception_yds|under",
+   "text": "Removed: Konata Mumpfield under 46.5 receiving yards (FD -114), its game is outside this run's window.",
    "game": "KC@LA",
-   "player": "Kyren Williams",
-   "bet": "under 3.5 receptions",
-   "old": "DK -128",
-   "new": "FD -140",
-   "why": null
+   "player": "Konata Mumpfield",
+   "bet": "under 46.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039067|player_receptions|under",
+   "text": "Removed: Rashee Rice under 4.5 receptions (DK -155), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Rashee Rice",
+   "bet": "under 4.5 receptions",
+   "old": "DK -155",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0038134|player_receptions|over",
-   "text": "Price moved: Kenneth Walker III over 2.5 receptions was DK -122, now DK -106; edge 10.6%.",
+   "text": "Removed: Kenneth Walker III over 2.5 receptions (DK -106), its game is outside this run's window.",
    "game": "KC@LA",
    "player": "Kenneth Walker III",
    "bet": "over 2.5 receptions",
-   "old": "DK -122",
-   "new": "DK -106",
-   "why": null
+   "old": "DK -106",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039894|player_reception_yds|over",
+   "text": "Removed: Xavier Worthy over 17.5 receiving yards (DK -116), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Xavier Worthy",
+   "bet": "over 17.5 receiving yards",
+   "old": "DK -116",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039894|player_receptions|over",
+   "text": "Removed: Xavier Worthy over 2.5 receptions (DK +137), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Xavier Worthy",
+   "bet": "over 2.5 receptions",
+   "old": "DK +137",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0030506|player_receptions|under",
+   "text": "Removed: Travis Kelce under 4.5 receptions (DK -144), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Travis Kelce",
+   "bet": "under 4.5 receptions",
+   "old": "DK -144",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038134|player_rush_yds|over",
+   "text": "Removed: Kenneth Walker III over 60.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Kenneth Walker III",
+   "bet": "over 60.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0030506|player_reception_yds|under",
+   "text": "Removed: Travis Kelce under 48.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Travis Kelce",
+   "bet": "under 48.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041013|player_receptions|over",
+   "text": "Removed: Emmett Johnson over 2.5 receptions (DK +125), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Emmett Johnson",
+   "bet": "over 2.5 receptions",
+   "old": "DK +125",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037840|player_receptions|under",
+   "text": "Removed: Kyren Williams under 3.5 receptions (FD -140), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Kyren Williams",
+   "bet": "under 3.5 receptions",
+   "old": "FD -140",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038134|player_anytime_td|yes",
+   "text": "Removed: Kenneth Walker III anytime TD (DK -115), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Kenneth Walker III",
+   "bet": "anytime TD",
+   "old": "DK -115",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039738|player_rush_attempts|over",
+   "text": "Removed: Blake Corum over 16.5 rush attempts (DK -130), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Blake Corum",
+   "bet": "over 16.5 rush attempts",
+   "old": "DK -130",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033110|player_reception_yds|under",
+   "text": "Removed: Tyler Higbee under 29.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "KC@LA",
+   "player": "Tyler Higbee",
+   "bet": "under 29.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
   }
  ],
+ "line_moved": [],
+ "price_moved": [],
  "status_changed": [],
  "tier_changed": [],
  "kicked_off": 0

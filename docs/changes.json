@@ -1,67 +1,98 @@
 {
- "generated_utc": "2026-12-02T22:37:51+00:00",
- "generated_arizona": "Wed Dec 2 3:37 PM MST",
- "previous_utc": "2026-12-02T13:37:48+00:00",
- "previous_arizona": "Wed Dec 2 6:37 AM MST",
- "headline": "2 line moved, 1 price moved, 2 status changed since Wed Dec 2 6:37 AM MST.",
- "added": [],
- "removed": [],
+ "generated_utc": "2026-12-03T04:07:43+00:00",
+ "generated_arizona": "Wed Dec 2 9:07 PM MST",
+ "previous_utc": "2026-12-02T22:37:51+00:00",
+ "previous_arizona": "Wed Dec 2 3:37 PM MST",
+ "headline": "2 added, 1 removed, 3 line moved, 2 price moved since Wed Dec 2 3:37 PM MST.",
+ "added": [
+  {
+   "id": "00-0038997|player_receptions|under",
+   "text": "Added: Josh Downs under 3.5 receptions (FD -114), B tier, because the edge is now 20.0%.",
+   "game": "KC@LA",
+   "player": "Josh Downs",
+   "bet": "under 3.5 receptions",
+   "old": null,
+   "new": "FD -114",
+   "why": "the edge is now 20.0%"
+  },
+  {
+   "id": "00-0041013|player_rush_yds|over",
+   "text": "Added: Emmett Johnson over 22.5 rush yards (DK -111), B tier, because the edge is now 19.9%.",
+   "game": "KC@LA",
+   "player": "Emmett Johnson",
+   "bet": "over 22.5 rush yards",
+   "old": null,
+   "new": "DK -111",
+   "why": "the edge is now 19.9%"
+  }
+ ],
+ "removed": [
+  {
+   "id": "00-0038134|player_anytime_td|yes",
+   "text": "Removed: Kenneth Walker III anytime TD (DK -115), the edge fell from 6.8% to 4.5%.",
+   "game": "KC@LA",
+   "player": "Kenneth Walker III",
+   "bet": "anytime TD",
+   "old": "DK -115",
+   "new": null,
+   "why": "the edge fell from 6.8% to 4.5%"
+  }
+ ],
  "line_moved": [
   {
-   "id": "00-0040590|player_reception_yds|under",
-   "text": "Line moved: Konata Mumpfield receiving yards 46.5 to 44.5 (FD); still under, edge 15.9%.",
+   "id": "00-0033110|player_reception_yds|under",
+   "text": "Line moved: Tyler Higbee receiving yards 30.5 to 29.5 (DK); still under, edge 5.6%.",
    "game": "KC@LA",
-   "player": "Konata Mumpfield",
-   "bet": "under 44.5 receiving yards",
-   "old": "46.5",
-   "new": "44.5",
+   "player": "Tyler Higbee",
+   "bet": "under 29.5 receiving yards",
+   "old": "30.5",
+   "new": "29.5",
    "why": null
   },
   {
-   "id": "00-0033110|player_reception_yds|under",
-   "text": "Line moved: Tyler Higbee receiving yards 29.5 to 30.5 (DK); still under, edge 6.4%.",
+   "id": "00-0039738|player_rush_attempts|over",
+   "text": "Line moved: Blake Corum rush attempts 15.5 to 16.5 (DK); still over, edge 13.3%.",
    "game": "KC@LA",
-   "player": "Tyler Higbee",
-   "bet": "under 30.5 receiving yards",
-   "old": "29.5",
-   "new": "30.5",
+   "player": "Blake Corum",
+   "bet": "over 16.5 rush attempts",
+   "old": "15.5",
+   "new": "16.5",
+   "why": null
+  },
+  {
+   "id": "00-0037840|player_receptions|under",
+   "text": "Line moved: Kyren Williams receptions 3.5 to 2.5 (FD); still under, edge 9.2%.",
+   "game": "KC@LA",
+   "player": "Kyren Williams",
+   "bet": "under 2.5 receptions",
+   "old": "3.5",
+   "new": "2.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0037840|player_receptions|under",
-   "text": "Price moved: Kyren Williams under 3.5 receptions was FD -140, now DK -133; edge 7.9%.",
+   "id": "00-0038134|player_receptions|over",
+   "text": "Price moved: Kenneth Walker III over 2.5 receptions was FD -108, now DK -112; edge 9.6%.",
    "game": "KC@LA",
-   "player": "Kyren Williams",
-   "bet": "under 3.5 receptions",
-   "old": "FD -140",
-   "new": "DK -133",
-   "why": null
-  }
- ],
- "status_changed": [
-  {
-   "id": "00-0033110|player_reception_yds|under",
-   "text": "Status changed: Tyler Higbee was questionable, now active.",
-   "game": "KC@LA",
-   "player": "Tyler Higbee",
-   "bet": "under 30.5 receiving yards",
-   "old": "questionable",
-   "new": "active",
+   "player": "Kenneth Walker III",
+   "bet": "over 2.5 receptions",
+   "old": "FD -108",
+   "new": "DK -112",
    "why": null
   },
   {
-   "id": "00-0037840|player_receptions|under",
-   "text": "Status changed: Kyren Williams was questionable, now active.",
+   "id": "00-0041013|player_anytime_td|yes",
+   "text": "Price moved: Emmett Johnson anytime TD was FD +290, now FD +320; edge 16.5%.",
    "game": "KC@LA",
-   "player": "Kyren Williams",
-   "bet": "under 3.5 receptions",
-   "old": "questionable",
-   "new": "active",
+   "player": "Emmett Johnson",
+   "bet": "anytime TD",
+   "old": "FD +290",
+   "new": "FD +320",
    "why": null
   }
  ],
+ "status_changed": [],
  "tier_changed": [],
  "kicked_off": 0
 }

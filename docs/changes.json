@@ -1,174 +1,104 @@
 {
- "generated_utc": "2026-12-03T22:37:54+00:00",
- "generated_arizona": "Thu Dec 3 3:37 PM MST",
- "previous_utc": "2026-12-03T13:38:04+00:00",
- "previous_arizona": "Thu Dec 3 6:38 AM MST",
- "headline": "1 added, 2 removed, 7 line moved, 6 price moved since Thu Dec 3 6:38 AM MST.",
+ "generated_utc": "2026-12-04T00:01:06+00:00",
+ "generated_arizona": "Thu Dec 3 5:01 PM MST",
+ "previous_utc": "2026-12-03T22:37:54+00:00",
+ "previous_arizona": "Thu Dec 3 3:37 PM MST",
+ "headline": "2 added, 1 removed, 4 line moved, 2 price moved since Thu Dec 3 3:37 PM MST.",
  "added": [
   {
-   "id": "00-0038997|player_reception_yds|under",
-   "text": "Added: Josh Downs under 40.5 receiving yards (DK -114), B tier, because the edge is now 5.3%.",
+   "id": "00-0036637|player_receptions|over",
+   "text": "Added: Noah Gray over 1.5 receptions (DK -109), B tier, because the edge is now 11.1%.",
    "game": "KC@LA",
-   "player": "Josh Downs",
-   "bet": "under 40.5 receiving yards",
+   "player": "Noah Gray",
+   "bet": "over 1.5 receptions",
    "old": null,
-   "new": "DK -114",
-   "why": "the edge is now 5.3%"
+   "new": "DK -109",
+   "why": "the edge is now 11.1%"
+  },
+  {
+   "id": "00-0036637|player_reception_yds|over",
+   "text": "Added: Noah Gray over 11.5 receiving yards (DK -116), B tier, because the edge is now 8.5%.",
+   "game": "KC@LA",
+   "player": "Noah Gray",
+   "bet": "over 11.5 receiving yards",
+   "old": null,
+   "new": "DK -116",
+   "why": "the edge is now 8.5%"
   }
  ],
  "removed": [
   {
-   "id": "00-0041013|player_rush_yds|over",
-   "text": "Removed: Emmett Johnson over 22.5 rush yards (DK -111), the model's edge grew to 21%, which is too large to trust.",
+   "id": "00-0040590|player_reception_yds|under",
+   "text": "Removed: Konata Mumpfield under 44.5 receiving yards (DK -110), the books no longer offer it.",
    "game": "KC@LA",
-   "player": "Emmett Johnson",
-   "bet": "over 22.5 rush yards",
-   "old": "DK -111",
-   "new": null,
-   "why": "the model's edge grew to 21%, which is too large to trust"
-  },
-  {
-   "id": "00-0039067|player_reception_yds|under",
-   "text": "Removed: Rashee Rice under 44.5 receiving yards (DK -111), line moved 44.5 to 43.5 and the edge is now 3.7%.",
-   "game": "KC@LA",
-   "player": "Rashee Rice",
+   "player": "Konata Mumpfield",
    "bet": "under 44.5 receiving yards",
-   "old": "DK -111",
+   "old": "DK -110",
    "new": null,
-   "why": "line moved 44.5 to 43.5 and the edge is now 3.7%"
+   "why": "the books no longer offer it"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0037840|player_receptions|under",
-   "text": "Line moved: Kyren Williams receptions 2.5 to 3.5 (DK); still under, edge 10.4%.",
+   "id": "00-0030506|player_receptions|under",
+   "text": "Line moved: Travis Kelce receptions 4.5 to 3.5 (DK); still under, edge 5.1%.",
    "game": "KC@LA",
-   "player": "Kyren Williams",
-   "bet": "under 3.5 receptions",
-   "old": "2.5",
-   "new": "3.5",
-   "why": null
-  },
-  {
-   "id": "00-0039894|player_reception_yds|over",
-   "text": "Line moved: Xavier Worthy receiving yards 18.5 to 17.5 (FD); still over, edge 10.3%.",
-   "game": "KC@LA",
-   "player": "Xavier Worthy",
-   "bet": "over 17.5 receiving yards",
-   "old": "18.5",
-   "new": "17.5",
-   "why": null
-  },
-  {
-   "id": "00-0039067|player_receptions|under",
-   "text": "Line moved: Rashee Rice receptions 4.5 to 3.5 (FD); still under, edge 11.2%.",
-   "game": "KC@LA",
-   "player": "Rashee Rice",
+   "player": "Travis Kelce",
    "bet": "under 3.5 receptions",
    "old": "4.5",
    "new": "3.5",
    "why": null
   },
   {
-   "id": "00-0041013|player_receptions|over",
-   "text": "Line moved: Emmett Johnson receptions 1.5 to 2.5 (DK); still over, edge 8.0%.",
-   "game": "KC@LA",
-   "player": "Emmett Johnson",
-   "bet": "over 2.5 receptions",
-   "old": "1.5",
-   "new": "2.5",
-   "why": null
-  },
-  {
-   "id": "00-0030506|player_reception_yds|under",
-   "text": "Line moved: Travis Kelce receiving yards 48.5 to 47.5 (DK); still under, edge 8.7%.",
-   "game": "KC@LA",
-   "player": "Travis Kelce",
-   "bet": "under 47.5 receiving yards",
-   "old": "48.5",
-   "new": "47.5",
-   "why": null
-  },
-  {
-   "id": "00-0039738|player_rush_attempts|over",
-   "text": "Line moved: Blake Corum rush attempts 16.5 to 15.5 (DK); still over, edge 12.3%.",
-   "game": "KC@LA",
-   "player": "Blake Corum",
-   "bet": "over 15.5 rush attempts",
-   "old": "16.5",
-   "new": "15.5",
-   "why": null
-  },
-  {
    "id": "00-0033110|player_reception_yds|under",
-   "text": "Line moved: Tyler Higbee receiving yards 29.5 to 30.5 (DK); still under, edge 6.4%.",
+   "text": "Line moved: Tyler Higbee receiving yards 30.5 to 29.5 (FD); still under, edge 5.9%.",
    "game": "KC@LA",
    "player": "Tyler Higbee",
-   "bet": "under 30.5 receiving yards",
-   "old": "29.5",
-   "new": "30.5",
+   "bet": "under 29.5 receiving yards",
+   "old": "30.5",
+   "new": "29.5",
+   "why": null
+  },
+  {
+   "id": "00-0039894|player_receptions|over",
+   "text": "Line moved: Xavier Worthy receptions 2.5 to 1.5 (DK); still over, edge 14.4%.",
+   "game": "KC@LA",
+   "player": "Xavier Worthy",
+   "bet": "over 1.5 receptions",
+   "old": "2.5",
+   "new": "1.5",
+   "why": null
+  },
+  {
+   "id": "00-0038997|player_reception_yds|under",
+   "text": "Line moved: Josh Downs receiving yards 40.5 to 39.5 (DK); still under, edge 5.1%.",
+   "game": "KC@LA",
+   "player": "Josh Downs",
+   "bet": "under 39.5 receiving yards",
+   "old": "40.5",
+   "new": "39.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0040590|player_reception_yds|under",
-   "text": "Price moved: Konata Mumpfield under 44.5 receiving yards was FD -113, now DK -110; edge 16.0%.",
+   "id": "00-0039894|player_reception_yds|over",
+   "text": "Price moved: Xavier Worthy over 17.5 receiving yards was FD -113, now DK -111; edge 10.2%.",
    "game": "KC@LA",
-   "player": "Konata Mumpfield",
-   "bet": "under 44.5 receiving yards",
+   "player": "Xavier Worthy",
+   "bet": "over 17.5 receiving yards",
    "old": "FD -113",
-   "new": "DK -110",
-   "why": null
-  },
-  {
-   "id": "00-0038134|player_receptions|over",
-   "text": "Price moved: Kenneth Walker III over 2.5 receptions was DK -121, now FD -114; edge 9.4%.",
-   "game": "KC@LA",
-   "player": "Kenneth Walker III",
-   "bet": "over 2.5 receptions",
-   "old": "DK -121",
-   "new": "FD -114",
+   "new": "DK -111",
    "why": null
   },
   {
    "id": "00-0038997|player_receptions|under",
-   "text": "Price moved: Josh Downs under 3.5 receptions was FD -114, now DK -118; edge 18.9%.",
+   "text": "Price moved: Josh Downs under 3.5 receptions was DK -118, now FD -130; edge 16.8%.",
    "game": "KC@LA",
    "player": "Josh Downs",
    "bet": "under 3.5 receptions",
-   "old": "FD -114",
-   "new": "DK -118",
-   "why": null
-  },
-  {
-   "id": "00-0030506|player_receptions|under",
-   "text": "Price moved: Travis Kelce under 4.5 receptions was FD -154, now DK -159; edge 6.9%.",
-   "game": "KC@LA",
-   "player": "Travis Kelce",
-   "bet": "under 4.5 receptions",
-   "old": "FD -154",
-   "new": "DK -159",
-   "why": null
-  },
-  {
-   "id": "00-0039894|player_receptions|over",
-   "text": "Price moved: Xavier Worthy over 2.5 receptions was DK +137, now FD +158; edge 13.8%.",
-   "game": "KC@LA",
-   "player": "Xavier Worthy",
-   "bet": "over 2.5 receptions",
-   "old": "DK +137",
-   "new": "FD +158",
-   "why": null
-  },
-  {
-   "id": "00-0041013|player_anytime_td|yes",
-   "text": "Price moved: Emmett Johnson anytime TD was FD +310, now DK +320; edge 16.6%.",
-   "game": "KC@LA",
-   "player": "Emmett Johnson",
-   "bet": "anytime TD",
-   "old": "FD +310",
-   "new": "DK +320",
+   "old": "DK -118",
+   "new": "FD -130",
    "why": null
   }
  ],

@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-03T22:37:54+00:00",
- "generated_arizona": "Thu Dec 3 3:37 PM MST",
+ "generated_utc": "2026-12-04T00:01:06+00:00",
+ "generated_arizona": "Thu Dec 3 5:01 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "LA": {
      "DK": {
-      "price": -105,
-      "fair": 0.4912
+      "price": -108,
+      "fair": 0.4978
      },
      "FD": {
-      "price": -108,
-      "fair": 0.5
+      "price": -110,
+      "fair": 0.5045
      }
     },
     "KC": {
      "DK": {
-      "price": -113,
-      "fair": 0.5088
+      "price": -110,
+      "fair": 0.5022
      },
      "FD": {
-      "price": -108,
-      "fair": 0.5
+      "price": -106,
+      "fair": 0.4955
      }
     }
    },
@@ -35,18 +35,18 @@
    "away": "KC",
    "home": "LA",
    "kickoff_utc": "2026-12-04T01:15+00:00",
-   "home_spread": 1.5,
+   "home_spread": 0.0,
    "total": 43.5,
    "fav": {
-    "LA": -1.5,
-    "KC": 1.5
+    "LA": -0.0,
+    "KC": 0.0
    },
    "implied_points": {
-    "LA": 21.0,
-    "KC": 22.5
+    "LA": 21.75,
+    "KC": 21.75
    },
    "blowout": false,
-   "favorite": "KC",
+   "favorite": null,
    "kickoff_arizona": "Thu Dec 3 6:15 PM MST",
    "away_record": "8-3",
    "home_record": "7-4",
@@ -69,6 +69,14 @@
      "position": "RB",
      "status": "out",
      "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Garrett Nussmeier",
+     "team": "KC",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
      "injury": null
     },
     {
@@ -174,17 +182,25 @@
      "status": "out",
      "designation": "Injured Reserve",
      "injury": null
+    },
+    {
+     "player": "Ty Simpson",
+     "team": "LA",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
     }
    ]
   }
  ],
  "summary": {
-  "legs": 15,
-  "overs": 6,
-  "unders": 8,
+  "legs": 16,
+  "overs": 8,
+  "unders": 7,
   "tds": 1,
-  "under_share": 0.533,
-  "line": "15 legs: 6 overs, 8 unders, 1 TD",
+  "under_share": 0.438,
+  "line": "16 legs: 8 overs, 7 unders, 1 TD",
   "warning": null
  },
  "legs": [
@@ -202,13 +218,13 @@
    "market_key": "player_receptions",
    "side": "under",
    "line": 3.5,
-   "book": "DK",
-   "price": -118,
+   "book": "FD",
+   "price": -130,
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -108.0,
-     "under": -118.0
+     "over": 104.0,
+     "under": -133.0
     },
     "FD": {
      "line": 3.5,
@@ -216,11 +232,11 @@
      "under": -130.0
     }
    },
-   "projection": 2.74,
-   "model_prob": 0.6997,
-   "implied_prob": 0.5104,
-   "edge": 0.1893,
-   "literal_prob": 0.6668,
+   "projection": 2.76,
+   "model_prob": 0.696,
+   "implied_prob": 0.5282,
+   "edge": 0.1679,
+   "literal_prob": 0.6618,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -231,7 +247,7 @@
    "status": "active",
    "correlation_group": "KC@LA: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.7 catches against 3.5: 14% of about 33 team targets (14% this season, 14% over his last 3), at a 63% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "Projects 2.8 catches against 3.5: 14% of about 33 team targets (14% this season, 14% over his last 3), at a 63% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0041013|player_anytime_td|yes",
@@ -248,22 +264,22 @@
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": 320,
+   "price": 330,
    "books": {
     "DK": {
      "line": null,
-     "yes": 320.0
+     "yes": 330.0
     },
     "FD": {
      "line": null,
      "yes": 320.0
     }
    },
-   "projection": 0.56,
-   "model_prob": 0.3749,
-   "implied_prob": 0.209,
-   "edge": 0.1659,
-   "literal_prob": 0.4713,
+   "projection": 0.53,
+   "model_prob": 0.3602,
+   "implied_prob": 0.2023,
+   "edge": 0.1578,
+   "literal_prob": 0.4529,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -276,54 +292,7 @@
    "status": "active",
    "correlation_group": "KC@LA: KC ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 43% to score: 22% of KC's red-zone chances (his own 26% over 46 red-zone plays, pulled toward the 9% an RB2 usually gets) and 28% of their touches, with KC priced for 2.5 touchdowns. Moved 25% of the way to the books' 21%: 37%. Volume moved 50% of the way to the market: 18.6 carries to 12.5 (the book's line says 6.5); 2.8 catches to 2.6 (the book's line says 2.4)."
-  },
-  {
-   "id": "00-0040590|player_reception_yds|under",
-   "game": "KC@LA",
-   "game_id": "2026_13_KC_LA",
-   "kickoff_utc": "2026-12-04T01:15+00:00",
-   "player": "Konata Mumpfield",
-   "player_id": "00-0040590",
-   "position": "WR",
-   "team": "LA",
-   "opponent": "KC",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 44.5,
-   "book": "DK",
-   "price": -110,
-   "books": {
-    "DK": {
-     "line": 44.5,
-     "over": -114.0,
-     "under": -110.0
-    },
-    "FD": {
-     "line": 44.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 32.45,
-   "model_prob": 0.6562,
-   "implied_prob": 0.4958,
-   "edge": 0.1604,
-   "literal_prob": 0.6213,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "snap share moved 54% to 90%",
-    "role change: Puka Nacua is out but played in 1 of the last 3 games",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "KC@LA: LA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 32 yards against 44.5: 10% of about 29 team targets (8% this season, 15% over his last 3) at 8.0 a target (his 9.0 blended with the 6.4 KC allow). Volume moved 50% of the way to the market: 1.8 catches to 2.7 (the book's line says 3.7). Their run rate was 57% over five games as 5.5-point favourites on average; as 1.5-point underdogs it is set at 55%."
+   "reasoning": "The formula gives 41% to score: 22% of KC's red-zone chances (his own 26% over 46 red-zone plays, pulled toward the 9% an RB2 usually gets) and 28% of their touches, with KC priced for 2.3 touchdowns. Moved 25% of the way to the books' 21%: 36%. Volume moved 50% of the way to the market: 18.4 carries to 12.5 (the book's line says 6.6); 2.8 catches to 2.6 (the book's line says 2.4)."
   },
   {
    "id": "00-0039894|player_receptions|over",
@@ -338,14 +307,14 @@
    "market": "receptions",
    "market_key": "player_receptions",
    "side": "over",
-   "line": 2.5,
-   "book": "FD",
-   "price": 158,
+   "line": 1.5,
+   "book": "DK",
+   "price": -161,
    "books": {
     "DK": {
      "line": 1.5,
-     "over": -189.0,
-     "under": 147.0
+     "over": -161.0,
+     "under": 126.0
     },
     "FD": {
      "line": 2.5,
@@ -353,11 +322,11 @@
      "under": -215.0
     }
    },
-   "projection": 2.77,
-   "model_prob": 0.4998,
-   "implied_prob": 0.3622,
-   "edge": 0.1376,
-   "literal_prob": 0.3497,
+   "projection": 2.79,
+   "model_prob": 0.7261,
+   "implied_prob": 0.5823,
+   "edge": 0.1438,
+   "literal_prob": 0.6239,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -369,7 +338,7 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "target_volume",
-   "reasoning": "Projects 2.8 catches against 2.5: 15% of about 33 team targets (17% this season, 10% over his last 3), at a 61% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "Projects 2.8 catches against 1.5: 15% of about 33 team targets (17% this season, 10% over his last 3), at a 61% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0039738|player_rush_attempts|over",
@@ -394,11 +363,11 @@
      "under": 102.0
     }
    },
-   "projection": 18.78,
-   "model_prob": 0.6566,
+   "projection": 18.92,
+   "model_prob": 0.6642,
    "implied_prob": 0.5331,
-   "edge": 0.1235,
-   "literal_prob": 0.8792,
+   "edge": 0.1311,
+   "literal_prob": 0.8862,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -409,7 +378,52 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "Projects 18.8 carries against 15.5: LA run about 38 times and he has taken 54% of them over his last 3 games. Their run rate was 57% over five games as 5.5-point favourites on average; as 1.5-point underdogs it is set at 55%."
+   "reasoning": "Projects 18.9 carries against 15.5: LA run about 39 times and he has taken 54% of them over his last 3 games. Their run rate was 57% over five games as 5.5-point favourites on average; as 0-point underdogs it is set at 56%."
+  },
+  {
+   "id": "00-0036637|player_receptions|over",
+   "game": "KC@LA",
+   "game_id": "2026_13_KC_LA",
+   "kickoff_utc": "2026-12-04T01:15+00:00",
+   "player": "Noah Gray",
+   "player_id": "00-0036637",
+   "position": "TE",
+   "team": "KC",
+   "opponent": "LA",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "over",
+   "line": 1.5,
+   "book": "DK",
+   "price": -109,
+   "books": {
+    "DK": {
+     "line": 1.5,
+     "over": -109.0,
+     "under": -117.0
+    },
+    "FD": {
+     "line": 1.5,
+     "over": -122.0,
+     "under": -108.0
+    }
+   },
+   "projection": 2.18,
+   "model_prob": 0.6029,
+   "implied_prob": 0.4917,
+   "edge": 0.1112,
+   "literal_prob": 0.7709,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "role change: Kenneth Walker III missed the last 3 and may return"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "KC@LA: LA ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Projects 2.2 catches against 1.5: 9% of about 33 team targets (8% this season, 11% over his last 3), at a 75% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0039067|player_receptions|under",
@@ -430,8 +444,8 @@
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -155.0,
-     "under": 122.0
+     "over": -149.0,
+     "under": 117.0
     },
     "FD": {
      "line": 3.5,
@@ -439,11 +453,11 @@
      "under": 134.0
     }
    },
-   "projection": 3.71,
-   "model_prob": 0.5111,
+   "projection": 3.74,
+   "model_prob": 0.5063,
    "implied_prob": 0.3993,
-   "edge": 0.1118,
-   "literal_prob": 0.4133,
+   "edge": 0.107,
+   "literal_prob": 0.4073,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -456,53 +470,53 @@
    "status": "active",
    "correlation_group": "KC@LA: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.7 catches against 3.5: 17% of about 33 team targets (17% this season, 17% over his last 3), at a 72% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "Projects 3.7 catches against 3.5: 17% of about 33 team targets (17% this season, 17% over his last 3), at a 72% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
-   "id": "00-0037840|player_receptions|under",
+   "id": "00-0041013|player_receptions|over",
    "game": "KC@LA",
    "game_id": "2026_13_KC_LA",
    "kickoff_utc": "2026-12-04T01:15+00:00",
-   "player": "Kyren Williams",
-   "player_id": "00-0037840",
+   "player": "Emmett Johnson",
+   "player_id": "00-0041013",
    "position": "RB",
-   "team": "LA",
-   "opponent": "KC",
+   "team": "KC",
+   "opponent": "LA",
    "market": "receptions",
    "market_key": "player_receptions",
-   "side": "under",
-   "line": 3.5,
+   "side": "over",
+   "line": 2.5,
    "book": "DK",
-   "price": -121,
+   "price": 137,
    "books": {
     "DK": {
-     "line": 3.5,
-     "over": -105.0,
-     "under": -121.0
+     "line": 2.5,
+     "over": 137.0,
+     "under": -176.0
     },
     "FD": {
-     "line": 3.5,
-     "over": -102.0,
-     "under": -130.0
+     "line": 1.5,
+     "over": -225.0,
+     "under": 164.0
     }
    },
-   "projection": 3.14,
-   "model_prob": 0.6203,
-   "implied_prob": 0.5167,
-   "edge": 0.1037,
-   "literal_prob": 0.4429,
-   "literal_agrees": false,
+   "projection": 2.79,
+   "model_prob": 0.5032,
+   "implied_prob": 0.3982,
+   "edge": 0.105,
+   "literal_prob": 0.771,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean",
-    "role change: Puka Nacua is out but played in 1 of the last 3 games"
+    "books differ: DK 2.5, FD 1.5",
+    "role change: Kenneth Walker III missed the last 3 and may return"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.1 catches against 3.5: 16% of about 29 team targets (15% this season, 18% over his last 3), at a 76% catch rate. Their run rate was 57% over five games as 5.5-point favourites on average; as 1.5-point underdogs it is set at 55%."
+   "correlation_role": "target_volume",
+   "reasoning": "Projects 2.8 catches against 2.5: 11% of about 33 team targets (9% this season, 15% over his last 3), at a 85% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0039894|player_reception_yds|over",
@@ -518,13 +532,13 @@
    "market_key": "player_reception_yds",
    "side": "over",
    "line": 17.5,
-   "book": "FD",
-   "price": -113,
+   "book": "DK",
+   "price": -111,
    "books": {
     "DK": {
      "line": 17.5,
-     "over": -114.0,
-     "under": -111.0
+     "over": -111.0,
+     "under": -113.0
     },
     "FD": {
      "line": 17.5,
@@ -532,11 +546,11 @@
      "under": -113.0
     }
    },
-   "projection": 24.32,
-   "model_prob": 0.6031,
-   "implied_prob": 0.5,
-   "edge": 0.1031,
-   "literal_prob": 0.5922,
+   "projection": 24.04,
+   "model_prob": 0.5995,
+   "implied_prob": 0.4979,
+   "edge": 0.1016,
+   "literal_prob": 0.5948,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -547,52 +561,7 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 24 yards against 17.5: 15% of about 33 team targets (17% this season, 10% over his last 3) at 6.8 a target (his 6.3 blended with the 7.4 LA allow). Volume moved 50% of the way to the market: 2.8 catches to 2.5 (the book's line says 2.2). Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
-  },
-  {
-   "id": "00-0038134|player_rush_yds|over",
-   "game": "KC@LA",
-   "game_id": "2026_13_KC_LA",
-   "kickoff_utc": "2026-12-04T01:15+00:00",
-   "player": "Kenneth Walker III",
-   "player_id": "00-0038134",
-   "position": "RB",
-   "team": "KC",
-   "opponent": "LA",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "over",
-   "line": 60.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 62.5,
-     "over": -115.0,
-     "under": -109.0
-    },
-    "FD": {
-     "line": 60.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 68.32,
-   "model_prob": 0.5956,
-   "implied_prob": 0.5,
-   "edge": 0.0956,
-   "literal_prob": 0.7006,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "did not play in KC's last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "KC@LA: KC ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 68 yards against 60.5: 16.0 carries at 4.6 a carry (his 5.3 blended with the 3.5 LA allow). Volume moved 50% of the way to the market: 16.1 carries to 16.0 (the book's line says 15.9). Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "A typical game is about 24 yards against 17.5: 15% of about 33 team targets (17% this season, 10% over his last 3) at 6.8 a target (his 6.3 blended with the 7.4 LA allow). Volume moved 50% of the way to the market: 2.8 catches to 2.5 (the book's line says 2.1). Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0038134|player_receptions|over",
@@ -613,8 +582,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -122.0,
-     "under": -104.0
+     "over": -119.0,
+     "under": -107.0
     },
     "FD": {
      "line": 2.5,
@@ -622,11 +591,11 @@
      "under": -114.0
     }
    },
-   "projection": 3.24,
-   "model_prob": 0.5942,
+   "projection": 3.26,
+   "model_prob": 0.5985,
    "implied_prob": 0.5,
-   "edge": 0.0942,
-   "literal_prob": 0.661,
+   "edge": 0.0985,
+   "literal_prob": 0.666,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -637,7 +606,98 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "target_volume",
-   "reasoning": "Projects 3.2 catches against 2.5: 14% of about 33 team targets (15% this season, 14% over his last 3), at a 75% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "Projects 3.3 catches against 2.5: 14% of about 33 team targets (15% this season, 14% over his last 3), at a 75% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
+  },
+  {
+   "id": "00-0037840|player_receptions|under",
+   "game": "KC@LA",
+   "game_id": "2026_13_KC_LA",
+   "kickoff_utc": "2026-12-04T01:15+00:00",
+   "player": "Kyren Williams",
+   "player_id": "00-0037840",
+   "position": "RB",
+   "team": "LA",
+   "opponent": "KC",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": -131,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": 103.0,
+     "under": -131.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": 106.0,
+     "under": -140.0
+    }
+   },
+   "projection": 3.11,
+   "model_prob": 0.6259,
+   "implied_prob": 0.5351,
+   "edge": 0.0908,
+   "literal_prob": 0.4508,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "role change: Puka Nacua is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "KC@LA: LA ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 3.1 catches against 3.5: 16% of about 28 team targets (15% this season, 18% over his last 3), at a 76% catch rate. Their run rate was 57% over five games as 5.5-point favourites on average; as 0-point underdogs it is set at 56%."
+  },
+  {
+   "id": "00-0038134|player_rush_yds|over",
+   "game": "KC@LA",
+   "game_id": "2026_13_KC_LA",
+   "kickoff_utc": "2026-12-04T01:15+00:00",
+   "player": "Kenneth Walker III",
+   "player_id": "00-0038134",
+   "position": "RB",
+   "team": "KC",
+   "opponent": "LA",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
+   "side": "over",
+   "line": 60.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 61.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 60.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 67.51,
+   "model_prob": 0.5861,
+   "implied_prob": 0.5,
+   "edge": 0.0861,
+   "literal_prob": 0.6932,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "did not play in KC's last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "KC@LA: KC ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "A typical game is about 68 yards against 60.5: 15.8 carries at 4.6 a carry (his 5.3 blended with the 3.5 LA allow). Volume moved 50% of the way to the market: 16.0 carries to 15.8 (the book's line says 15.7). Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0030506|player_reception_yds|under",
@@ -654,12 +714,12 @@
    "side": "under",
    "line": 47.5,
    "book": "DK",
-   "price": -110,
+   "price": -111,
    "books": {
     "DK": {
      "line": 47.5,
-     "over": -114.0,
-     "under": -110.0
+     "over": -113.0,
+     "under": -111.0
     },
     "FD": {
      "line": 47.5,
@@ -667,11 +727,11 @@
      "under": -113.0
     }
    },
-   "projection": 40.41,
-   "model_prob": 0.5831,
-   "implied_prob": 0.4958,
-   "edge": 0.0874,
-   "literal_prob": 0.4811,
+   "projection": 40.34,
+   "model_prob": 0.584,
+   "implied_prob": 0.4979,
+   "edge": 0.0861,
+   "literal_prob": 0.4768,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -684,46 +744,44 @@
    "status": "active",
    "correlation_group": "KC@LA: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 40 yards against 47.5: 19% of about 33 team targets (19% this season, 19% over his last 3) at 7.9 a target (his 9.4 blended with the 5.7 LA allow). Volume moved 50% of the way to the market: 3.9 catches to 4.1 (the book's line says 4.2). Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "A typical game is about 40 yards against 47.5: 19% of about 33 team targets (19% this season, 19% over his last 3) at 7.9 a target (his 9.4 blended with the 5.7 LA allow). Volume moved 50% of the way to the market: 3.9 catches to 4.0 (the book's line says 4.2). Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
-   "id": "00-0041013|player_receptions|over",
+   "id": "00-0036637|player_reception_yds|over",
    "game": "KC@LA",
    "game_id": "2026_13_KC_LA",
    "kickoff_utc": "2026-12-04T01:15+00:00",
-   "player": "Emmett Johnson",
-   "player_id": "00-0041013",
-   "position": "RB",
+   "player": "Noah Gray",
+   "player_id": "00-0036637",
+   "position": "TE",
    "team": "KC",
    "opponent": "LA",
-   "market": "receptions",
-   "market_key": "player_receptions",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
    "side": "over",
-   "line": 2.5,
+   "line": 11.5,
    "book": "DK",
-   "price": 125,
+   "price": -116,
    "books": {
     "DK": {
-     "line": 2.5,
-     "over": 125.0,
-     "under": -160.0
+     "line": 11.5,
+     "over": -116.0,
+     "under": -108.0
     },
     "FD": {
-     "line": 1.5,
-     "over": -225.0,
-     "under": 164.0
+     "line": 12.5,
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 2.77,
-   "model_prob": 0.4991,
-   "implied_prob": 0.4194,
-   "edge": 0.0797,
-   "literal_prob": 0.7665,
-   "literal_agrees": false,
+   "projection": 16.81,
+   "model_prob": 0.5932,
+   "implied_prob": 0.5084,
+   "edge": 0.0848,
+   "literal_prob": 0.7192,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean",
-    "books differ: DK 2.5, FD 1.5",
     "role change: Kenneth Walker III missed the last 3 and may return"
    ],
    "tags": [],
@@ -731,53 +789,7 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "target_volume",
-   "reasoning": "Projects 2.8 catches against 2.5: 11% of about 33 team targets (9% this season, 15% over his last 3), at a 85% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
-  },
-  {
-   "id": "00-0030506|player_receptions|under",
-   "game": "KC@LA",
-   "game_id": "2026_13_KC_LA",
-   "kickoff_utc": "2026-12-04T01:15+00:00",
-   "player": "Travis Kelce",
-   "player_id": "00-0030506",
-   "position": "TE",
-   "team": "KC",
-   "opponent": "LA",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 4.5,
-   "book": "DK",
-   "price": -159,
-   "books": {
-    "DK": {
-     "line": 4.5,
-     "over": 124.0,
-     "under": -159.0
-    },
-    "FD": {
-     "line": 4.5,
-     "over": 140.0,
-     "under": -188.0
-    }
-   },
-   "projection": 3.9,
-   "model_prob": 0.6479,
-   "implied_prob": 0.579,
-   "edge": 0.0689,
-   "literal_prob": 0.5565,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "snap share moved 52% to 79%",
-    "role change: Kenneth Walker III missed the last 3 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "KC@LA: KC ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.9 catches against 4.5: 19% of about 33 team targets (19% this season, 19% over his last 3), at a 70% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "A typical game is about 17 yards against 11.5: 9% of about 33 team targets (8% this season, 11% over his last 3) at 7.0 a target (his 7.8 blended with the 5.7 LA allow). Volume moved 50% of the way to the market: 2.2 catches to 2.0 (the book's line says 1.8). Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0033110|player_reception_yds|under",
@@ -792,14 +804,14 @@
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "under",
-   "line": 30.5,
-   "book": "DK",
-   "price": -115,
+   "line": 29.5,
+   "book": "FD",
+   "price": -113,
    "books": {
     "DK": {
-     "line": 30.5,
-     "over": -109.0,
-     "under": -115.0
+     "line": 28.5,
+     "over": -114.0,
+     "under": -110.0
     },
     "FD": {
      "line": 29.5,
@@ -807,11 +819,11 @@
      "under": -113.0
     }
    },
-   "projection": 25.73,
-   "model_prob": 0.5707,
-   "implied_prob": 0.5063,
-   "edge": 0.0644,
-   "literal_prob": 0.5481,
+   "projection": 25.54,
+   "model_prob": 0.559,
+   "implied_prob": 0.5,
+   "edge": 0.059,
+   "literal_prob": 0.5371,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -824,7 +836,54 @@
    "status": "active",
    "correlation_group": "KC@LA: LA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 26 yards against 30.5: 13% of about 29 team targets (12% this season, 14% over his last 3) at 6.8 a target (his 7.0 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 2.4 catches to 2.9 (the book's line says 3.5). Their run rate was 57% over five games as 5.5-point favourites on average; as 1.5-point underdogs it is set at 55%."
+   "reasoning": "A typical game is about 26 yards against 29.5: 13% of about 28 team targets (12% this season, 14% over his last 3) at 6.8 a target (his 7.0 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 2.4 catches to 2.9 (the book's line says 3.4). Their run rate was 57% over five games as 5.5-point favourites on average; as 0-point underdogs it is set at 56%."
+  },
+  {
+   "id": "00-0030506|player_receptions|under",
+   "game": "KC@LA",
+   "game_id": "2026_13_KC_LA",
+   "kickoff_utc": "2026-12-04T01:15+00:00",
+   "player": "Travis Kelce",
+   "player_id": "00-0030506",
+   "position": "TE",
+   "team": "KC",
+   "opponent": "LA",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": 124,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": -158.0,
+     "under": 124.0
+    },
+    "FD": {
+     "line": 4.5,
+     "over": 140.0,
+     "under": -188.0
+    }
+   },
+   "projection": 3.92,
+   "model_prob": 0.4725,
+   "implied_prob": 0.4216,
+   "edge": 0.0509,
+   "literal_prob": 0.3584,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "books differ: DK 3.5, FD 4.5",
+    "snap share moved 52% to 79%",
+    "role change: Kenneth Walker III missed the last 3 and may return"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "KC@LA: KC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 3.9 catches against 3.5: 19% of about 33 team targets (19% this season, 19% over his last 3), at a 70% catch rate. Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   },
   {
    "id": "00-0038997|player_reception_yds|under",
@@ -839,14 +898,14 @@
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "under",
-   "line": 40.5,
+   "line": 39.5,
    "book": "DK",
-   "price": -114,
+   "price": -111,
    "books": {
     "DK": {
-     "line": 40.5,
-     "over": -110.0,
-     "under": -114.0
+     "line": 39.5,
+     "over": -113.0,
+     "under": -111.0
     },
     "FD": {
      "line": 39.5,
@@ -854,11 +913,11 @@
      "under": -113.0
     }
    },
-   "projection": 35.96,
-   "model_prob": 0.5571,
-   "implied_prob": 0.5042,
-   "edge": 0.0529,
-   "literal_prob": 0.5428,
+   "projection": 35.64,
+   "model_prob": 0.5487,
+   "implied_prob": 0.4979,
+   "edge": 0.0508,
+   "literal_prob": 0.5255,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -869,7 +928,7 @@
    "status": "active",
    "correlation_group": "KC@LA: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 36 yards against 40.5: 14% of about 33 team targets (14% this season, 14% over his last 3) at 8.0 a target (his 8.4 blended with the 7.4 LA allow). Volume moved 50% of the way to the market: 2.7 catches to 3.2 (the book's line says 3.7). Their run rate was 43% over five games as 4.9-point favourites on average; as 1.5-point favourites it is set at 42%."
+   "reasoning": "A typical game is about 36 yards against 39.5: 14% of about 33 team targets (14% this season, 14% over his last 3) at 8.0 a target (his 8.4 blended with the 7.4 LA allow). Volume moved 50% of the way to the market: 2.8 catches to 3.2 (the book's line says 3.6). Their run rate was 43% over five games as 4.9-point favourites on average; as 0-point underdogs it is set at 41%."
   }
  ],
  "skips": [
@@ -884,10 +943,10 @@
    "line": 43.5,
    "book": "FD",
    "price": -113,
-   "projection": 40.36,
-   "model_prob": 0.4629,
+   "projection": 40.35,
+   "model_prob": 0.4628,
    "implied_prob": 0.5,
-   "edge": -0.0371,
+   "edge": -0.0372,
    "kind": "popular",
    "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 40.4 against a line of 43.5."
   },
@@ -901,31 +960,13 @@
    "side": "over",
    "line": 5.5,
    "book": "DK",
-   "price": -131,
-   "projection": 18.56,
-   "model_prob": 0.9915,
-   "implied_prob": 0.5351,
-   "edge": 0.4564,
+   "price": -135,
+   "projection": 18.38,
+   "model_prob": 0.9909,
+   "implied_prob": 0.542,
+   "edge": 0.4489,
    "kind": "not trusted",
-   "reason": "Model edge of 46% is too large to trust; the book probably knows something the model does not. role change: Kenneth Walker III missed the last 3 and may return."
-  },
-  {
-   "id": "00-0040590|player_receptions|under",
-   "game": "KC@LA",
-   "player": "Konata Mumpfield",
-   "team": "LA",
-   "position": "WR",
-   "market": "receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "DK",
-   "price": -118,
-   "projection": 1.78,
-   "model_prob": 0.8718,
-   "implied_prob": 0.5104,
-   "edge": 0.3614,
-   "kind": "not trusted",
-   "reason": "Model edge of 36% is too large to trust; the book probably knows something the model does not. snap share moved 54% to 90%; role change: Puka Nacua is out but played in 1 of the last 3 games."
+   "reason": "Model edge of 45% is too large to trust; the book probably knows something the model does not. role change: Kenneth Walker III missed the last 3 and may return."
   },
   {
    "id": "00-0033110|player_receptions|under",
@@ -937,11 +978,11 @@
    "side": "under",
    "line": 3.5,
    "book": "DK",
-   "price": -140,
-   "projection": 2.41,
-   "model_prob": 0.7622,
-   "implied_prob": 0.5506,
-   "edge": 0.2117,
+   "price": -146,
+   "projection": 2.39,
+   "model_prob": 0.7662,
+   "implied_prob": 0.5595,
+   "edge": 0.2067,
    "kind": "not trusted",
    "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not. snap share moved 74% to 51%; role change: Puka Nacua is out but played in 1 of the last 3 games."
   },
@@ -956,17 +997,113 @@
    "line": 21.5,
    "book": "FD",
    "price": -113,
-   "projection": 38.47,
-   "model_prob": 0.7056,
+   "projection": 38.26,
+   "model_prob": 0.7038,
    "implied_prob": 0.5,
-   "edge": 0.2056,
+   "edge": 0.2038,
    "kind": "not trusted",
-   "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not. role change: Kenneth Walker III missed the last 3 and may return."
+   "reason": "Model edge of 20% is too large to trust; the book probably knows something the model does not. role change: Kenneth Walker III missed the last 3 and may return."
   }
  ],
  "gated": [],
  "sgps": {
   "two_leg": [
+   {
+    "size": 2,
+    "group": "KC@LA: LA ahead",
+    "game": "KC@LA",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0039738|player_rush_attempts|over",
+      "player": "Blake Corum",
+      "team": "LA",
+      "bet": "over 15.5 rush attempts",
+      "price": -130,
+      "model_prob": 0.6642,
+      "edge": 0.1311,
+      "tier": "B",
+      "flagged": true,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0041013|player_receptions|over",
+      "player": "Emmett Johnson",
+      "team": "KC",
+      "bet": "over 2.5 receptions",
+      "price": 137,
+      "model_prob": 0.5032,
+      "edge": 0.105,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0039738|player_rush_attempts|over",
+     "00-0041013|player_receptions|over"
+    ],
+    "anchor": "00-0039738|player_rush_attempts|over",
+    "anchor_player": "Blake Corum",
+    "decimal": 4.193,
+    "price": 319,
+    "model_prob": 0.3342,
+    "implied_prob": 0.2123,
+    "value": 0.4014,
+    "rooting_conflict": false,
+    "flagged_legs": 2,
+    "boostable": true
+   },
+   {
+    "size": 2,
+    "group": "KC@LA: LA ahead",
+    "game": "KC@LA",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0039894|player_receptions|over",
+      "player": "Xavier Worthy",
+      "team": "KC",
+      "bet": "over 1.5 receptions",
+      "price": -161,
+      "model_prob": 0.7261,
+      "edge": 0.1438,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0039738|player_rush_attempts|over",
+      "player": "Blake Corum",
+      "team": "LA",
+      "bet": "over 15.5 rush attempts",
+      "price": -130,
+      "model_prob": 0.6642,
+      "edge": 0.1311,
+      "tier": "B",
+      "flagged": true,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0039738|player_rush_attempts|over",
+     "00-0039894|player_receptions|over"
+    ],
+    "anchor": "00-0039738|player_rush_attempts|over",
+    "anchor_player": "Blake Corum",
+    "decimal": 2.868,
+    "price": 187,
+    "model_prob": 0.4823,
+    "implied_prob": 0.3104,
+    "value": 0.3832,
+    "rooting_conflict": false,
+    "flagged_legs": 2,
+    "boostable": true
+   },
    {
     "size": 2,
     "group": "KC@LA: KC ahead",
@@ -979,8 +1116,8 @@
       "team": "KC",
       "bet": "under 3.5 receptions",
       "price": -130,
-      "model_prob": 0.6997,
-      "edge": 0.1715,
+      "model_prob": 0.696,
+      "edge": 0.1679,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -992,8 +1129,8 @@
       "team": "KC",
       "bet": "over 60.5 rush yards",
       "price": -113,
-      "model_prob": 0.5956,
-      "edge": 0.0956,
+      "model_prob": 0.5861,
+      "edge": 0.0861,
       "tier": "B",
       "flagged": true,
       "anchor": true,
@@ -1008,9 +1145,9 @@
     "anchor_player": "Kenneth Walker III",
     "decimal": 3.335,
     "price": 233,
-    "model_prob": 0.4167,
+    "model_prob": 0.4079,
     "implied_prob": 0.2641,
-    "value": 0.3898,
+    "value": 0.3604,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true
@@ -1026,9 +1163,9 @@
       "player": "Josh Downs",
       "team": "KC",
       "bet": "under 3.5 receptions",
-      "price": -118,
-      "model_prob": 0.6997,
-      "edge": 0.1893,
+      "price": -133,
+      "model_prob": 0.696,
+      "edge": 0.158,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1038,10 +1175,10 @@
       "id": "00-0038134|player_rush_yds|over",
       "player": "Kenneth Walker III",
       "team": "KC",
-      "bet": "over 62.5 rush yards",
-      "price": -115,
-      "model_prob": 0.5707,
-      "edge": 0.0644,
+      "bet": "over 61.5 rush yards",
+      "price": -114,
+      "model_prob": 0.5736,
+      "edge": 0.0694,
       "tier": "B",
       "flagged": true,
       "anchor": true,
@@ -1054,65 +1191,19 @@
     ],
     "anchor": "00-0038134|player_rush_yds|over",
     "anchor_player": "Kenneth Walker III",
-    "decimal": 3.454,
-    "price": 245,
-    "model_prob": 0.3993,
-    "implied_prob": 0.2584,
-    "value": 0.3792,
+    "decimal": 3.289,
+    "price": 229,
+    "model_prob": 0.3992,
+    "implied_prob": 0.2713,
+    "value": 0.3129,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true
-   },
+   }
+  ],
+  "three_leg": [
    {
-    "size": 2,
-    "group": "KC@LA: LA ahead",
-    "game": "KC@LA",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0039738|player_rush_attempts|over",
-      "player": "Blake Corum",
-      "team": "LA",
-      "bet": "over 15.5 rush attempts",
-      "price": -130,
-      "model_prob": 0.6566,
-      "edge": 0.1235,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "00-0039894|player_reception_yds|over",
-      "player": "Xavier Worthy",
-      "team": "KC",
-      "bet": "over 17.5 receiving yards",
-      "price": -114,
-      "model_prob": 0.6031,
-      "edge": 0.1,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0039738|player_rush_attempts|over",
-     "00-0039894|player_reception_yds|over"
-    ],
-    "anchor": "00-0039738|player_rush_attempts|over",
-    "anchor_player": "Blake Corum",
-    "decimal": 3.321,
-    "price": 232,
-    "model_prob": 0.396,
-    "implied_prob": 0.2682,
-    "value": 0.3152,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": true
-   },
-   {
-    "size": 2,
+    "size": 3,
     "group": "KC@LA: LA ahead",
     "game": "KC@LA",
     "book": "DK",
@@ -1122,9 +1213,9 @@
       "player": "Xavier Worthy",
       "team": "KC",
       "bet": "over 1.5 receptions",
-      "price": -189,
-      "model_prob": 0.7229,
-      "edge": 0.1052,
+      "price": -161,
+      "model_prob": 0.7261,
+      "edge": 0.1438,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1136,31 +1227,105 @@
       "team": "LA",
       "bet": "over 15.5 rush attempts",
       "price": -130,
-      "model_prob": 0.6566,
-      "edge": 0.1235,
+      "model_prob": 0.6642,
+      "edge": 0.1311,
       "tier": "B",
       "flagged": true,
       "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0041013|player_receptions|over",
+      "player": "Emmett Johnson",
+      "team": "KC",
+      "bet": "over 2.5 receptions",
+      "price": 137,
+      "model_prob": 0.5032,
+      "edge": 0.105,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
       "moneyline": false
      }
     ],
     "leg_ids": [
      "00-0039738|player_rush_attempts|over",
-     "00-0039894|player_receptions|over"
+     "00-0039894|player_receptions|over",
+     "00-0041013|player_receptions|over"
     ],
     "anchor": "00-0039738|player_rush_attempts|over",
     "anchor_player": "Blake Corum",
-    "decimal": 2.705,
-    "price": 171,
-    "model_prob": 0.4747,
-    "implied_prob": 0.3292,
-    "value": 0.2841,
+    "decimal": 6.797,
+    "price": 580,
+    "model_prob": 0.2427,
+    "implied_prob": 0.1236,
+    "value": 0.6496,
     "rooting_conflict": false,
-    "flagged_legs": 2,
+    "flagged_legs": 3,
     "boostable": true
-   }
-  ],
-  "three_leg": [
+   },
+   {
+    "size": 3,
+    "group": "KC@LA: LA ahead",
+    "game": "KC@LA",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0039738|player_rush_attempts|over",
+      "player": "Blake Corum",
+      "team": "LA",
+      "bet": "over 15.5 rush attempts",
+      "price": -130,
+      "model_prob": 0.6642,
+      "edge": 0.1311,
+      "tier": "B",
+      "flagged": true,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "00-0036637|player_receptions|over",
+      "player": "Noah Gray",
+      "team": "KC",
+      "bet": "over 1.5 receptions",
+      "price": -109,
+      "model_prob": 0.6029,
+      "edge": 0.1112,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0041013|player_receptions|over",
+      "player": "Emmett Johnson",
+      "team": "KC",
+      "bet": "over 2.5 receptions",
+      "price": 137,
+      "model_prob": 0.5032,
+      "edge": 0.105,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0036637|player_receptions|over",
+     "00-0039738|player_rush_attempts|over",
+     "00-0041013|player_receptions|over"
+    ],
+    "anchor": "00-0039738|player_rush_attempts|over",
+    "anchor_player": "Blake Corum",
+    "decimal": 8.04,
+    "price": 704,
+    "model_prob": 0.2015,
+    "implied_prob": 0.1044,
+    "value": 0.6201,
+    "rooting_conflict": false,
+    "flagged_legs": 3,
+    "boostable": true
+   },
    {
     "size": 3,
     "group": "KC@LA: KC ahead",
@@ -1172,9 +1337,9 @@
       "player": "Josh Downs",
       "team": "KC",
       "bet": "under 3.5 receptions",
-      "price": -118,
-      "model_prob": 0.6997,
-      "edge": 0.1893,
+      "price": -133,
+      "model_prob": 0.696,
+      "edge": 0.158,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1184,10 +1349,10 @@
       "id": "00-0038134|player_rush_yds|over",
       "player": "Kenneth Walker III",
       "team": "KC",
-      "bet": "over 62.5 rush yards",
-      "price": -115,
-      "model_prob": 0.5707,
-      "edge": 0.0644,
+      "bet": "over 61.5 rush yards",
+      "price": -114,
+      "model_prob": 0.5736,
+      "edge": 0.0694,
       "tier": "B",
       "flagged": true,
       "anchor": true,
@@ -1197,10 +1362,10 @@
       "id": "00-0030506|player_receptions|under",
       "player": "Travis Kelce",
       "team": "KC",
-      "bet": "under 4.5 receptions",
-      "price": -159,
-      "model_prob": 0.6479,
-      "edge": 0.0689,
+      "bet": "under 3.5 receptions",
+      "price": 124,
+      "model_prob": 0.4725,
+      "edge": 0.0509,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1214,135 +1379,11 @@
     ],
     "anchor": "00-0038134|player_rush_yds|over",
     "anchor_player": "Kenneth Walker III",
-    "decimal": 5.626,
-    "price": 463,
-    "model_prob": 0.2587,
-    "implied_prob": 0.1496,
-    "value": 0.4556,
-    "rooting_conflict": false,
-    "flagged_legs": 3,
-    "boostable": true
-   },
-   {
-    "size": 3,
-    "group": "KC@LA: LA ahead",
-    "game": "KC@LA",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0039738|player_rush_attempts|over",
-      "player": "Blake Corum",
-      "team": "LA",
-      "bet": "over 15.5 rush attempts",
-      "price": -130,
-      "model_prob": 0.6566,
-      "edge": 0.1235,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "00-0039894|player_reception_yds|over",
-      "player": "Xavier Worthy",
-      "team": "KC",
-      "bet": "over 17.5 receiving yards",
-      "price": -114,
-      "model_prob": 0.6031,
-      "edge": 0.1,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_receptions|over",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "over 2.5 receptions",
-      "price": -122,
-      "model_prob": 0.5942,
-      "edge": 0.0755,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0038134|player_receptions|over",
-     "00-0039738|player_rush_attempts|over",
-     "00-0039894|player_reception_yds|over"
-    ],
-    "anchor": "00-0039738|player_rush_attempts|over",
-    "anchor_player": "Blake Corum",
-    "decimal": 6.043,
-    "price": 504,
-    "model_prob": 0.2353,
-    "implied_prob": 0.1391,
-    "value": 0.422,
-    "rooting_conflict": false,
-    "flagged_legs": 3,
-    "boostable": true
-   },
-   {
-    "size": 3,
-    "group": "KC@LA: LA ahead",
-    "game": "KC@LA",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0039894|player_receptions|over",
-      "player": "Xavier Worthy",
-      "team": "KC",
-      "bet": "over 1.5 receptions",
-      "price": -189,
-      "model_prob": 0.7229,
-      "edge": 0.1052,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0039738|player_rush_attempts|over",
-      "player": "Blake Corum",
-      "team": "LA",
-      "bet": "over 15.5 rush attempts",
-      "price": -130,
-      "model_prob": 0.6566,
-      "edge": 0.1235,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_receptions|over",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "over 2.5 receptions",
-      "price": -122,
-      "model_prob": 0.5942,
-      "edge": 0.0755,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0038134|player_receptions|over",
-     "00-0039738|player_rush_attempts|over",
-     "00-0039894|player_receptions|over"
-    ],
-    "anchor": "00-0039738|player_rush_attempts|over",
-    "anchor_player": "Blake Corum",
-    "decimal": 4.923,
-    "price": 392,
-    "model_prob": 0.282,
-    "implied_prob": 0.1708,
-    "value": 0.3884,
+    "decimal": 7.367,
+    "price": 637,
+    "model_prob": 0.1886,
+    "implied_prob": 0.1144,
+    "value": 0.3896,
     "rooting_conflict": false,
     "flagged_legs": 3,
     "boostable": true
@@ -1359,8 +1400,8 @@
       "team": "KC",
       "bet": "under 3.5 receptions",
       "price": -130,
-      "model_prob": 0.6997,
-      "edge": 0.1715,
+      "model_prob": 0.696,
+      "edge": 0.1679,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1372,8 +1413,8 @@
       "team": "KC",
       "bet": "over 60.5 rush yards",
       "price": -113,
-      "model_prob": 0.5956,
-      "edge": 0.0956,
+      "model_prob": 0.5861,
+      "edge": 0.0861,
       "tier": "B",
       "flagged": true,
       "anchor": true,
@@ -1384,8 +1425,8 @@
       "player": "KC",
       "team": "KC",
       "bet": "moneyline",
-      "price": -108,
-      "model_prob": 0.5,
+      "price": -106,
+      "model_prob": 0.4955,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1400,11 +1441,11 @@
     ],
     "anchor": "00-0038134|player_rush_yds|over",
     "anchor_player": "Kenneth Walker III",
-    "decimal": 6.423,
-    "price": 542,
-    "model_prob": 0.2084,
-    "implied_prob": 0.1321,
-    "value": 0.3383,
+    "decimal": 6.481,
+    "price": 548,
+    "model_prob": 0.2021,
+    "implied_prob": 0.1309,
+    "value": 0.31,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true
@@ -1416,79 +1457,79 @@
    "two_leg": [
     {
      "size": 2,
-     "group": "KC@LA: KC ahead",
+     "group": "KC@LA: LA ahead",
      "game": "KC@LA",
-     "book": "FD",
+     "book": "DK",
      "legs": [
       {
-       "id": "00-0038997|player_receptions|under",
-       "player": "Josh Downs",
-       "team": "KC",
-       "bet": "under 3.5 receptions",
+       "id": "00-0039738|player_rush_attempts|over",
+       "player": "Blake Corum",
+       "team": "LA",
+       "bet": "over 15.5 rush attempts",
        "price": -130,
-       "model_prob": 0.6997,
-       "edge": 0.1715,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0038134|player_rush_yds|over",
-       "player": "Kenneth Walker III",
-       "team": "KC",
-       "bet": "over 60.5 rush yards",
-       "price": -113,
-       "model_prob": 0.5956,
-       "edge": 0.0956,
+       "model_prob": 0.6642,
+       "edge": 0.1311,
        "tier": "B",
        "flagged": true,
        "anchor": true,
        "moneyline": false
+      },
+      {
+       "id": "00-0041013|player_receptions|over",
+       "player": "Emmett Johnson",
+       "team": "KC",
+       "bet": "over 2.5 receptions",
+       "price": 137,
+       "model_prob": 0.5032,
+       "edge": 0.105,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
       }
      ],
      "leg_ids": [
-      "00-0038134|player_rush_yds|over",
-      "00-0038997|player_receptions|under"
+      "00-0039738|player_rush_attempts|over",
+      "00-0041013|player_receptions|over"
      ],
-     "anchor": "00-0038134|player_rush_yds|over",
-     "anchor_player": "Kenneth Walker III",
-     "decimal": 3.335,
-     "price": 233,
-     "model_prob": 0.4167,
-     "implied_prob": 0.2641,
-     "value": 0.3898,
+     "anchor": "00-0039738|player_rush_attempts|over",
+     "anchor_player": "Blake Corum",
+     "decimal": 4.193,
+     "price": 319,
+     "model_prob": 0.3342,
+     "implied_prob": 0.2123,
+     "value": 0.4014,
      "rooting_conflict": false,
      "flagged_legs": 2,
      "boostable": true
     },
     {
      "size": 2,
-     "group": "KC@LA: KC ahead",
+     "group": "KC@LA: LA ahead",
      "game": "KC@LA",
      "book": "DK",
      "legs": [
       {
-       "id": "00-0038997|player_receptions|under",
-       "player": "Josh Downs",
+       "id": "00-0039894|player_receptions|over",
+       "player": "Xavier Worthy",
        "team": "KC",
-       "bet": "under 3.5 receptions",
-       "price": -118,
-       "model_prob": 0.6997,
-       "edge": 0.1893,
+       "bet": "over 1.5 receptions",
+       "price": -161,
+       "model_prob": 0.7261,
+       "edge": 0.1438,
        "tier": "B",
        "flagged": true,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0038134|player_rush_yds|over",
-       "player": "Kenneth Walker III",
-       "team": "KC",
-       "bet": "over 62.5 rush yards",
-       "price": -115,
-       "model_prob": 0.5707,
-       "edge": 0.0644,
+       "id": "00-0039738|player_rush_attempts|over",
+       "player": "Blake Corum",
+       "team": "LA",
+       "bet": "over 15.5 rush attempts",
+       "price": -130,
+       "model_prob": 0.6642,
+       "edge": 0.1311,
        "tier": "B",
        "flagged": true,
        "anchor": true,
@@ -1496,16 +1537,16 @@
       }
      ],
      "leg_ids": [
-      "00-0038134|player_rush_yds|over",
-      "00-0038997|player_receptions|under"
+      "00-0039738|player_rush_attempts|over",
+      "00-0039894|player_receptions|over"
      ],
-     "anchor": "00-0038134|player_rush_yds|over",
-     "anchor_player": "Kenneth Walker III",
-     "decimal": 3.454,
-     "price": 245,
-     "model_prob": 0.3993,
-     "implied_prob": 0.2584,
-     "value": 0.3792,
+     "anchor": "00-0039738|player_rush_attempts|over",
+     "anchor_player": "Blake Corum",
+     "decimal": 2.868,
+     "price": 187,
+     "model_prob": 0.4823,
+     "implied_prob": 0.3104,
+     "value": 0.3832,
      "rooting_conflict": false,
      "flagged_legs": 2,
      "boostable": true
@@ -1514,44 +1555,44 @@
    "three_leg": [
     {
      "size": 3,
-     "group": "KC@LA: KC ahead",
+     "group": "KC@LA: LA ahead",
      "game": "KC@LA",
      "book": "DK",
      "legs": [
       {
-       "id": "00-0038997|player_receptions|under",
-       "player": "Josh Downs",
+       "id": "00-0039894|player_receptions|over",
+       "player": "Xavier Worthy",
        "team": "KC",
-       "bet": "under 3.5 receptions",
-       "price": -118,
-       "model_prob": 0.6997,
-       "edge": 0.1893,
+       "bet": "over 1.5 receptions",
+       "price": -161,
+       "model_prob": 0.7261,
+       "edge": 0.1438,
        "tier": "B",
        "flagged": true,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0038134|player_rush_yds|over",
-       "player": "Kenneth Walker III",
-       "team": "KC",
-       "bet": "over 62.5 rush yards",
-       "price": -115,
-       "model_prob": 0.5707,
-       "edge": 0.0644,
+       "id": "00-0039738|player_rush_attempts|over",
+       "player": "Blake Corum",
+       "team": "LA",
+       "bet": "over 15.5 rush attempts",
+       "price": -130,
+       "model_prob": 0.6642,
+       "edge": 0.1311,
        "tier": "B",
        "flagged": true,
        "anchor": true,
        "moneyline": false
       },
       {
-       "id": "00-0030506|player_receptions|under",
-       "player": "Travis Kelce",
+       "id": "00-0041013|player_receptions|over",
+       "player": "Emmett Johnson",
        "team": "KC",
-       "bet": "under 4.5 receptions",
-       "price": -159,
-       "model_prob": 0.6479,
-       "edge": 0.0689,
+       "bet": "over 2.5 receptions",
+       "price": 137,
+       "model_prob": 0.5032,
+       "edge": 0.105,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1559,17 +1600,17 @@
       }
      ],
      "leg_ids": [
-      "00-0030506|player_receptions|under",
-      "00-0038134|player_rush_yds|over",
-      "00-0038997|player_receptions|under"
+      "00-0039738|player_rush_attempts|over",
+      "00-0039894|player_receptions|over",
+      "00-0041013|player_receptions|over"
      ],
-     "anchor": "00-0038134|player_rush_yds|over",
-     "anchor_player": "Kenneth Walker III",
-     "decimal": 5.626,
-     "price": 463,
-     "model_prob": 0.2587,
-     "implied_prob": 0.1496,
-     "value": 0.4556,
+     "anchor": "00-0039738|player_rush_attempts|over",
+     "anchor_player": "Blake Corum",
+     "decimal": 6.797,
+     "price": 580,
+     "model_prob": 0.2427,
+     "implied_prob": 0.1236,
+     "value": 0.6496,
      "rooting_conflict": false,
      "flagged_legs": 3,
      "boostable": true
@@ -1586,34 +1627,34 @@
        "team": "LA",
        "bet": "over 15.5 rush attempts",
        "price": -130,
-       "model_prob": 0.6566,
-       "edge": 0.1235,
+       "model_prob": 0.6642,
+       "edge": 0.1311,
        "tier": "B",
        "flagged": true,
        "anchor": true,
        "moneyline": false
       },
       {
-       "id": "00-0039894|player_reception_yds|over",
-       "player": "Xavier Worthy",
+       "id": "00-0036637|player_receptions|over",
+       "player": "Noah Gray",
        "team": "KC",
-       "bet": "over 17.5 receiving yards",
-       "price": -114,
-       "model_prob": 0.6031,
-       "edge": 0.1,
+       "bet": "over 1.5 receptions",
+       "price": -109,
+       "model_prob": 0.6029,
+       "edge": 0.1112,
        "tier": "B",
        "flagged": true,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0038134|player_receptions|over",
-       "player": "Kenneth Walker III",
+       "id": "00-0041013|player_receptions|over",
+       "player": "Emmett Johnson",
        "team": "KC",
        "bet": "over 2.5 receptions",
-       "price": -122,
-       "model_prob": 0.5942,
-       "edge": 0.0755,
+       "price": 137,
+       "model_prob": 0.5032,
+       "edge": 0.105,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1621,17 +1662,17 @@
       }
      ],
      "leg_ids": [
-      "00-0038134|player_receptions|over",
+      "00-0036637|player_receptions|over",
       "00-0039738|player_rush_attempts|over",
-      "00-0039894|player_reception_yds|over"
+      "00-0041013|player_receptions|over"
      ],
      "anchor": "00-0039738|player_rush_attempts|over",
      "anchor_player": "Blake Corum",
-     "decimal": 6.043,
-     "price": 504,
-     "model_prob": 0.2353,
-     "implied_prob": 0.1391,
-     "value": 0.422,
+     "decimal": 8.04,
+     "price": 704,
+     "model_prob": 0.2015,
+     "implied_prob": 0.1044,
+     "value": 0.6201,
      "rooting_conflict": false,
      "flagged_legs": 3,
      "boostable": true
@@ -1650,53 +1691,53 @@
    "pick": "best expected value",
    "ticket": {
     "size": 2,
-    "group": "KC@LA: KC ahead",
+    "group": "KC@LA: LA ahead",
     "game": "KC@LA",
-    "book": "FD",
+    "book": "DK",
     "legs": [
      {
-      "id": "00-0038997|player_receptions|under",
-      "player": "Josh Downs",
-      "team": "KC",
-      "bet": "under 3.5 receptions",
+      "id": "00-0039738|player_rush_attempts|over",
+      "player": "Blake Corum",
+      "team": "LA",
+      "bet": "over 15.5 rush attempts",
       "price": -130,
-      "model_prob": 0.6997,
-      "edge": 0.1715,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_rush_yds|over",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "over 60.5 rush yards",
-      "price": -113,
-      "model_prob": 0.5956,
-      "edge": 0.0956,
+      "model_prob": 0.6642,
+      "edge": 0.1311,
       "tier": "B",
       "flagged": true,
       "anchor": true,
       "moneyline": false
+     },
+     {
+      "id": "00-0036637|player_receptions|over",
+      "player": "Noah Gray",
+      "team": "KC",
+      "bet": "over 1.5 receptions",
+      "price": -109,
+      "model_prob": 0.6029,
+      "edge": 0.1112,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
      }
     ],
     "leg_ids": [
-     "00-0038134|player_rush_yds|over",
-     "00-0038997|player_receptions|under"
+     "00-0036637|player_receptions|over",
+     "00-0039738|player_rush_attempts|over"
     ],
-    "anchor": "00-0038134|player_rush_yds|over",
-    "anchor_player": "Kenneth Walker III",
-    "decimal": 3.335,
-    "price": 233,
-    "model_prob": 0.4167,
-    "implied_prob": 0.2641,
-    "value": 0.3898,
+    "anchor": "00-0039738|player_rush_attempts|over",
+    "anchor_player": "Blake Corum",
+    "decimal": 3.392,
+    "price": 239,
+    "model_prob": 0.4004,
+    "implied_prob": 0.2621,
+    "value": 0.3585,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true,
-    "boosted_price": 350,
-    "boosted_value": 0.8762
+    "boosted_price": 359,
+    "boosted_value": 0.837
    },
    "alternative": null,
    "note": null
@@ -1708,85 +1749,22 @@
    "legs": 3,
    "range": "+300 to +400",
    "pick": "best expected value",
-   "ticket": {
-    "size": 3,
-    "group": "KC@LA: LA ahead",
-    "game": "KC@LA",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0039894|player_receptions|over",
-      "player": "Xavier Worthy",
-      "team": "KC",
-      "bet": "over 1.5 receptions",
-      "price": -189,
-      "model_prob": 0.7229,
-      "edge": 0.1052,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0039738|player_rush_attempts|over",
-      "player": "Blake Corum",
-      "team": "LA",
-      "bet": "over 15.5 rush attempts",
-      "price": -130,
-      "model_prob": 0.6566,
-      "edge": 0.1235,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_receptions|over",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "over 2.5 receptions",
-      "price": -122,
-      "model_prob": 0.5942,
-      "edge": 0.0755,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0038134|player_receptions|over",
-     "00-0039738|player_rush_attempts|over",
-     "00-0039894|player_receptions|over"
-    ],
-    "anchor": "00-0039738|player_rush_attempts|over",
-    "anchor_player": "Blake Corum",
-    "decimal": 4.923,
-    "price": 392,
-    "model_prob": 0.282,
-    "implied_prob": 0.1708,
-    "value": 0.3884,
-    "rooting_conflict": false,
-    "flagged_legs": 3,
-    "boostable": true,
-    "boosted_price": 785,
-    "boosted_value": 1.4946
-   },
+   "ticket": null,
    "alternative": null,
-   "note": null
+   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +402 at FD: Noah Gray over 1.5 receptions + Emmett Johnson over 1.5 receptions + LA moneyline."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 8,
-  "used": 1191,
-  "remaining": 18809
+  "used": 1199,
+  "remaining": 18801
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-03T22:37:52+00:00",
-  "status_generated_utc": "2026-12-03T22:37:53+00:00",
+  "odds_pulled_utc": "2026-12-04T00:01:03+00:00",
+  "status_generated_utc": "2026-12-04T00:01:04+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-03T22:37:51+00:00",
+  "nflverse_fetched_utc": "2026-12-04T00:01:02+00:00",
   "last_completed_week": 12
  },
  "notes": [
@@ -1794,14 +1772,10 @@
   "24 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "KC@LA: Jack Stoll has no games with LA this season, so he is not priced",
   "KC@LA: John FitzPatrick has no games with KC this season, so he is not priced",
-  "4 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "3 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket.",
+  "Inactives for KC@LA are not used: no source of the official list is trusted yet (ESPN's game-day roster named players who then played), so nobody is marked out from a list and questionable players keep their flag."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-04T00:00+00:00",
-   "arizona": "Thu Dec 3 5:00 PM MST",
-   "why": "after inactives for KC@LA"
-  },
   {
    "utc": "2026-12-04T04:07+00:00",
    "arizona": "Thu Dec 3 9:07 PM MST",
@@ -1820,6 +1794,11 @@
   {
    "utc": "2026-12-05T04:07+00:00",
    "arizona": "Fri Dec 4 9:07 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-05T13:37+00:00",
+   "arizona": "Sat Dec 5 6:37 AM MST",
    "why": "daily run"
   }
  ],

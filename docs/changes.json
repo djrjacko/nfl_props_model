@@ -1,1120 +1,1425 @@
 {
- "generated_utc": "2026-12-04T22:38:04+00:00",
- "generated_arizona": "Fri Dec 4 3:38 PM MST",
- "previous_utc": "2026-12-04T13:38:03+00:00",
- "previous_arizona": "Fri Dec 4 6:38 AM MST",
- "headline": "30 added, 12 removed, 27 line moved, 28 price moved, 5 status changed, 8 tier changed since Fri Dec 4 6:38 AM MST.",
- "added": [
+ "generated_utc": "2026-12-05T04:07:40+00:00",
+ "generated_arizona": "Fri Dec 4 9:07 PM MST",
+ "previous_utc": "2026-12-04T22:38:04+00:00",
+ "previous_arizona": "Fri Dec 4 3:38 PM MST",
+ "headline": "141 removed since Fri Dec 4 3:38 PM MST.",
+ "added": [],
+ "removed": [
   {
    "id": "00-0037248|player_rush_attempts|over",
-   "text": "Added: James Cook over 19.5 rush attempts (DK -108), A tier, because the edge is now 19.8%.",
+   "text": "Removed: James Cook over 19.5 rush attempts (DK -108), its game is outside this run's window.",
    "game": "BUF@NE",
    "player": "James Cook",
    "bet": "over 19.5 rush attempts",
-   "old": null,
-   "new": "DK -108",
-   "why": "the edge is now 19.8%"
+   "old": "DK -108",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0035261|player_rush_attempts|under",
-   "text": "Added: Tony Pollard under 20.5 rush attempts (DK -120), A tier, because the edge is now 19.8%.",
+   "text": "Removed: Tony Pollard under 20.5 rush attempts (DK -120), its game is outside this run's window.",
    "game": "WAS@TEN",
    "player": "Tony Pollard",
    "bet": "under 20.5 rush attempts",
-   "old": null,
-   "new": "DK -120",
-   "why": "the edge is now 19.8%"
-  },
-  {
-   "id": "00-0037248|player_rush_yds|over",
-   "text": "Added: James Cook over 89.5 rush yards (FD -114), A tier, because the edge is now 9.8%.",
-   "game": "BUF@NE",
-   "player": "James Cook",
-   "bet": "over 89.5 rush yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 9.8%"
-  },
-  {
-   "id": "00-0037248|player_anytime_td|yes",
-   "text": "Added: James Cook anytime TD (DK -170), A tier, because the edge is now 9.3%.",
-   "game": "BUF@NE",
-   "player": "James Cook",
-   "bet": "anytime TD",
-   "old": null,
-   "new": "DK -170",
-   "why": "the edge is now 9.3%"
-  },
-  {
-   "id": "00-0040142|player_anytime_td|yes",
-   "text": "Added: Kaleb Johnson anytime TD (DK +425), B tier, because the edge is now 18.9%.",
-   "game": "GB@NO",
-   "player": "Kaleb Johnson",
-   "bet": "anytime TD",
-   "old": null,
-   "new": "DK +425",
-   "why": "the edge is now 18.9%"
-  },
-  {
-   "id": "00-0038994|player_receptions|under",
-   "text": "Added: Jordan Addison under 3.5 receptions (DK -101), B tier, because the edge is now 17.8%.",
-   "game": "CAR@MIN",
-   "player": "Jordan Addison",
-   "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "DK -101",
-   "why": "the edge is now 17.8%"
-  },
-  {
-   "id": "00-0036407|player_receptions|over",
-   "text": "Added: Jerry Jeudy over 1.5 receptions (FD -148), B tier, because the edge is now 17.1%.",
-   "game": "CIN@CLE",
-   "player": "Jerry Jeudy",
-   "bet": "over 1.5 receptions",
-   "old": null,
-   "new": "FD -148",
-   "why": "the edge is now 17.1%"
-  },
-  {
-   "id": "00-0036970|player_receptions|under",
-   "text": "Added: Kyle Pitts under 3.5 receptions (FD -108), B tier, because the edge is now 16.3%.",
-   "game": "DET@ATL",
-   "player": "Kyle Pitts",
-   "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "FD -108",
-   "why": "the edge is now 16.3%"
-  },
-  {
-   "id": "00-0041042|player_receptions|under",
-   "text": "Added: Malachi Fields under 3.5 receptions (DK -150), B tier, because the edge is now 13.6%.",
-   "game": "SF@NYG",
-   "player": "Malachi Fields",
-   "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "DK -150",
-   "why": "the edge is now 13.6%"
-  },
-  {
-   "id": "00-0030279|player_receptions|under",
-   "text": "Added: Keenan Allen under 2.5 receptions (DK +136), B tier, because the edge is now 12.1%.",
-   "game": "SF@NYG",
-   "player": "Keenan Allen",
-   "bet": "under 2.5 receptions",
-   "old": null,
-   "new": "DK +136",
-   "why": "the edge is now 12.1%"
-  },
-  {
-   "id": "00-0039746|player_rush_yds|over",
-   "text": "Added: Will Shipley over 19.5 rush yards (DK -109), B tier, because the edge is now 11.4%.",
-   "game": "PHI@ARI",
-   "player": "Will Shipley",
-   "bet": "over 19.5 rush yards",
-   "old": null,
-   "new": "DK -109",
-   "why": "the edge is now 11.4%"
-  },
-  {
-   "id": "00-0036407|player_reception_yds|over",
-   "text": "Added: Jerry Jeudy over 20.5 receiving yards (FD -114), B tier, because the edge is now 10.1%.",
-   "game": "CIN@CLE",
-   "player": "Jerry Jeudy",
-   "bet": "over 20.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 10.1%"
-  },
-  {
-   "id": "00-0038621|player_reception_yds|over",
-   "text": "Added: DeMario Douglas over 23.5 receiving yards (DK -112), B tier, because the edge is now 8.6%.",
-   "game": "BUF@NE",
-   "player": "DeMario Douglas",
-   "bet": "over 23.5 receiving yards",
-   "old": null,
-   "new": "DK -112",
-   "why": "the edge is now 8.6%"
-  },
-  {
-   "id": "00-0038994|player_reception_yds|under",
-   "text": "Added: Jordan Addison under 49.5 receiving yards (FD -114), B tier, because the edge is now 8.3%.",
-   "game": "CAR@MIN",
-   "player": "Jordan Addison",
-   "bet": "under 49.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 8.3%"
-  },
-  {
-   "id": "00-0036894|player_reception_yds|over",
-   "text": "Added: Pat Freiermuth over 14.5 receiving yards (DK -113), B tier, because the edge is now 8.3%.",
-   "game": "HOU@PIT",
-   "player": "Pat Freiermuth",
-   "bet": "over 14.5 receiving yards",
-   "old": null,
-   "new": "DK -113",
-   "why": "the edge is now 8.3%"
-  },
-  {
-   "id": "00-0041042|player_reception_yds|under",
-   "text": "Added: Malachi Fields under 46.5 receiving yards (FD -114), B tier, because the edge is now 7.5%.",
-   "game": "SF@NYG",
-   "player": "Malachi Fields",
-   "bet": "under 46.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 7.5%"
-  },
-  {
-   "id": "00-0040170|player_receptions|under",
-   "text": "Added: Elic Ayomanor under 2.5 receptions (DK -127), B tier, because the edge is now 6.5%.",
-   "game": "WAS@TEN",
-   "player": "Elic Ayomanor",
-   "bet": "under 2.5 receptions",
-   "old": null,
-   "new": "DK -127",
-   "why": "the edge is now 6.5%"
-  },
-  {
-   "id": "00-0037261|player_receptions|under",
-   "text": "Added: Khalil Shakir under 3.5 receptions (FD -106), B tier, because the edge is now 6.4%.",
-   "game": "BUF@NE",
-   "player": "Khalil Shakir",
-   "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "FD -106",
-   "why": "the edge is now 6.4%"
-  },
-  {
-   "id": "00-0041547|player_reception_yds|over",
-   "text": "Added: KC Concepcion over 38.5 receiving yards (DK -114), B tier, because the edge is now 6.3%.",
-   "game": "CIN@CLE",
-   "player": "KC Concepcion",
-   "bet": "over 38.5 receiving yards",
-   "old": null,
-   "new": "DK -114",
-   "why": "the edge is now 6.3%"
-  },
-  {
-   "id": "00-0038597|player_receptions|over",
-   "text": "Added: Chase Brown over 3.5 receptions (DK +101), B tier, because the edge is now 6.2%.",
-   "game": "CIN@CLE",
-   "player": "Chase Brown",
-   "bet": "over 3.5 receptions",
-   "old": null,
-   "new": "DK +101",
-   "why": "the edge is now 6.2%"
-  },
-  {
-   "id": "00-0036309|player_receptions|under",
-   "text": "Added: Darnell Mooney under 1.5 receptions (FD -108), B tier, because the edge is now 6.0%.",
-   "game": "SF@NYG",
-   "player": "Darnell Mooney",
-   "bet": "under 1.5 receptions",
-   "old": null,
-   "new": "FD -108",
-   "why": "the edge is now 6.0%"
-  },
-  {
-   "id": "00-0033555|player_reception_yds|over",
-   "text": "Added: Mack Hollins over 26.5 receiving yards (FD -114), B tier, because the edge is now 5.9%.",
-   "game": "BUF@NE",
-   "player": "Mack Hollins",
-   "bet": "over 26.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.9%"
-  },
-  {
-   "id": "00-0030279|player_reception_yds|over",
-   "text": "Added: Keenan Allen over 26.5 receiving yards (FD -114), B tier, because the edge is now 5.7%.",
-   "game": "SF@NYG",
-   "player": "Keenan Allen",
-   "bet": "over 26.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.7%"
-  },
-  {
-   "id": "00-0038977|player_receptions|over",
-   "text": "Added: Tank Dell over 2.5 receptions (FD -102), B tier, because the edge is now 5.7%.",
-   "game": "HOU@PIT",
-   "player": "Tank Dell",
-   "bet": "over 2.5 receptions",
-   "old": null,
-   "new": "FD -102",
-   "why": "the edge is now 5.7%"
-  },
-  {
-   "id": "00-0040162|player_receptions|over",
-   "text": "Added: Dylan Sampson over 2.5 receptions (DK -168), B tier, because the edge is now 5.7%.",
-   "game": "CIN@CLE",
-   "player": "Dylan Sampson",
-   "bet": "over 2.5 receptions",
-   "old": null,
-   "new": "DK -168",
-   "why": "the edge is now 5.7%"
-  },
-  {
-   "id": "00-0041547|player_receptions|over",
-   "text": "Added: KC Concepcion over 3.5 receptions (DK -133), B tier, because the edge is now 5.6%.",
-   "game": "CIN@CLE",
-   "player": "KC Concepcion",
-   "bet": "over 3.5 receptions",
-   "old": null,
-   "new": "DK -133",
-   "why": "the edge is now 5.6%"
-  },
-  {
-   "id": "00-0040170|player_reception_yds|over",
-   "text": "Added: Elic Ayomanor over 25.5 receiving yards (FD -114), B tier, because the edge is now 5.6%.",
-   "game": "WAS@TEN",
-   "player": "Elic Ayomanor",
-   "bet": "over 25.5 receiving yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.6%"
-  },
-  {
-   "id": "00-0039361|player_anytime_td|yes",
-   "text": "Added: Bucky Irving anytime TD (FD -210), B tier, because the edge is now 5.5%.",
-   "game": "LAC@TB",
-   "player": "Bucky Irving",
-   "bet": "anytime TD",
-   "old": null,
-   "new": "FD -210",
-   "why": "the edge is now 5.5%"
-  },
-  {
-   "id": "00-0034844|player_rush_yds|under",
-   "text": "Added: Saquon Barkley under 51.5 rush yards (FD -114), B tier, because the edge is now 5.4%.",
-   "game": "PHI@ARI",
-   "player": "Saquon Barkley",
-   "bet": "under 51.5 rush yards",
-   "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.4%"
-  },
-  {
-   "id": "00-0034829|player_reception_yds|over",
-   "text": "Added: Mike Gesicki over 19.5 receiving yards (DK -110), B tier, because the edge is now 5.3%.",
-   "game": "CIN@CLE",
-   "player": "Mike Gesicki",
-   "bet": "over 19.5 receiving yards",
-   "old": null,
-   "new": "DK -110",
-   "why": "the edge is now 5.3%"
-  }
- ],
- "removed": [
-  {
-   "id": "00-0036555|player_rush_attempts|over",
-   "text": "Removed: Chuba Hubbard over 17.5 rush attempts (DK -105), the model's edge grew to 20%, which is too large to trust.",
-   "game": "CAR@MIN",
-   "player": "Chuba Hubbard",
-   "bet": "over 17.5 rush attempts",
-   "old": "DK -105",
+   "old": "DK -120",
    "new": null,
-   "why": "the model's edge grew to 20%, which is too large to trust"
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0039915|player_receptions|under",
-   "text": "Removed: Ladd McConkey under 3.5 receptions (FD -125), the model's edge grew to 20%, which is too large to trust.",
-   "game": "LAC@TB",
-   "player": "Ladd McConkey",
-   "bet": "under 3.5 receptions",
-   "old": "FD -125",
-   "new": null,
-   "why": "the model's edge grew to 20%, which is too large to trust"
-  },
-  {
-   "id": "00-0040556|player_rush_attempts|over",
-   "text": "Removed: Corey Kiner over 5.5 rush attempts (DK -118), the model's edge grew to 22%, which is too large to trust.",
-   "game": "BUF@NE",
-   "player": "Corey Kiner",
-   "bet": "over 5.5 rush attempts",
-   "old": "DK -118",
-   "new": null,
-   "why": "the model's edge grew to 22%, which is too large to trust"
-  },
-  {
-   "id": "00-0036875|player_receptions|under",
-   "text": "Removed: Rhamondre Stevenson under 2.5 receptions (FD +128), the model's edge grew to 20%, which is too large to trust.",
-   "game": "BUF@NE",
-   "player": "Rhamondre Stevenson",
-   "bet": "under 2.5 receptions",
-   "old": "FD +128",
-   "new": null,
-   "why": "the model's edge grew to 20%, which is too large to trust"
-  },
-  {
-   "id": "00-0038544|player_reception_yds|over",
-   "text": "Removed: Quentin Johnston over 17.5 receiving yards (DK -108), the books no longer offer it.",
-   "game": "LAC@TB",
-   "player": "Quentin Johnston",
-   "bet": "over 17.5 receiving yards",
-   "old": "DK -108",
-   "new": null,
-   "why": "the books no longer offer it"
-  },
-  {
-   "id": "00-0038542|player_rush_yds|under",
-   "text": "Removed: Bijan Robinson under 93.5 rush yards (DK -114), line moved 93.5 to 88.5 and the edge is now 3.7%.",
-   "game": "DET@ATL",
-   "player": "Bijan Robinson",
-   "bet": "under 93.5 rush yards",
-   "old": "DK -114",
-   "new": null,
-   "why": "line moved 93.5 to 88.5 and the edge is now 3.7%"
-  },
-  {
-   "id": "00-0036275|player_anytime_td|yes",
-   "text": "Removed: D'Andre Swift anytime TD (FD -105), the edge fell from 6.1% to 3.1%.",
-   "game": "JAX@CHI",
-   "player": "D'Andre Swift",
-   "bet": "anytime TD",
-   "old": "FD -105",
-   "new": null,
-   "why": "the edge fell from 6.1% to 3.1%"
-  },
-  {
-   "id": "00-0040727|player_receptions|under",
-   "text": "Removed: Tre Harris under 3.5 receptions (DK -156), the edge fell from 5.4% to 4.9%.",
-   "game": "LAC@TB",
-   "player": "Tre Harris",
-   "bet": "under 3.5 receptions",
-   "old": "DK -156",
-   "new": null,
-   "why": "the edge fell from 5.4% to 4.9%"
-  },
-  {
-   "id": "00-0034844|player_anytime_td|yes",
-   "text": "Removed: Saquon Barkley anytime TD (DK +115), the edge fell from 5.4% to 3.3%.",
-   "game": "PHI@ARI",
-   "player": "Saquon Barkley",
-   "bet": "anytime TD",
-   "old": "DK +115",
-   "new": null,
-   "why": "the edge fell from 5.4% to 3.3%"
-  },
-  {
-   "id": "00-0036554|player_reception_yds|under",
-   "text": "Removed: Nico Collins under 58.5 receiving yards (DK -111), the edge fell from 5.4% to 4.9%.",
-   "game": "HOU@PIT",
-   "player": "Nico Collins",
-   "bet": "under 58.5 receiving yards",
-   "old": "DK -111",
-   "new": null,
-   "why": "the edge fell from 5.4% to 4.9%"
-  },
-  {
-   "id": "00-0038977|player_reception_yds|over",
-   "text": "Removed: Tank Dell over 30.5 receiving yards (FD -114), the edge fell from 5.3% to 4.3%.",
-   "game": "HOU@PIT",
-   "player": "Tank Dell",
-   "bet": "over 30.5 receiving yards",
-   "old": "FD -114",
-   "new": null,
-   "why": "the edge fell from 5.3% to 4.3%"
-  },
-  {
-   "id": "00-0041048|player_receptions|under",
-   "text": "Removed: Ted Hurst III under 2.5 receptions (DK -195), the edge fell from 5.0% to 4.9%.",
-   "game": "LAC@TB",
-   "player": "Ted Hurst III",
-   "bet": "under 2.5 receptions",
-   "old": "DK -195",
-   "new": null,
-   "why": "the edge fell from 5.0% to 4.9%"
-  }
- ],
- "line_moved": [
-  {
-   "id": "00-0039065|player_reception_yds|under",
-   "text": "Line moved: Sam LaPorta receiving yards 43.5 to 42.5 (DK); still under, edge 8.6%.",
-   "game": "DET@ATL",
-   "player": "Sam LaPorta",
-   "bet": "under 42.5 receiving yards",
-   "old": "43.5",
-   "new": "42.5",
-   "why": null
-  },
-  {
-   "id": "00-0038933|player_reception_yds|under",
-   "text": "Line moved: Dalton Kincaid receiving yards 41.5 to 40.5 (DK); still under, edge 14.1%.",
-   "game": "BUF@NE",
-   "player": "Dalton Kincaid",
-   "bet": "under 40.5 receiving yards",
-   "old": "41.5",
-   "new": "40.5",
-   "why": null
-  },
-  {
-   "id": "00-0038618|player_reception_yds|over",
-   "text": "Line moved: Xavier Hutchinson receiving yards 22.5 to 21.5 (FD); still over, edge 11.3%.",
-   "game": "HOU@PIT",
-   "player": "Xavier Hutchinson",
-   "bet": "over 21.5 receiving yards",
-   "old": "22.5",
-   "new": "21.5",
-   "why": null
-  },
-  {
-   "id": "00-0036252|player_reception_yds|over",
-   "text": "Line moved: Michael Pittman receiving yards 14.5 to 15.5 (DK); still over, edge 11.3%.",
-   "game": "HOU@PIT",
-   "player": "Michael Pittman",
-   "bet": "over 15.5 receiving yards",
-   "old": "14.5",
-   "new": "15.5",
-   "why": null
-  },
-  {
-   "id": "00-0036410|player_reception_yds|under",
-   "text": "Line moved: Tee Higgins receiving yards 55.5 to 51.5 (DK); still under, edge 5.9%.",
-   "game": "CIN@CLE",
-   "player": "Tee Higgins",
-   "bet": "under 51.5 receiving yards",
-   "old": "55.5",
-   "new": "51.5",
-   "why": null
-  },
-  {
-   "id": "00-0040735|player_receptions|under",
-   "text": "Line moved: Luther Burden III receptions 5.5 to 4.5 (DK); still under, edge 15.9%.",
-   "game": "JAX@CHI",
-   "player": "Luther Burden III",
-   "bet": "under 4.5 receptions",
-   "old": "5.5",
-   "new": "4.5",
-   "why": null
-  },
-  {
-   "id": "00-0041100|player_reception_yds|under",
-   "text": "Line moved: Josh Cameron receiving yards 41.5 to 42.5 (DK); still under, edge 6.6%.",
-   "game": "JAX@CHI",
-   "player": "Josh Cameron",
-   "bet": "under 42.5 receiving yards",
-   "old": "41.5",
-   "new": "42.5",
-   "why": null
-  },
-  {
-   "id": "00-0039893|player_reception_yds|over",
-   "text": "Line moved: Brian Thomas Jr. receiving yards 17.5 to 19.5 (DK); still over, edge 5.0%.",
-   "game": "JAX@CHI",
-   "player": "Brian Thomas Jr.",
-   "bet": "over 19.5 receiving yards",
-   "old": "17.5",
-   "new": "19.5",
-   "why": null
-  },
-  {
-   "id": "00-0037261|player_reception_yds|over",
-   "text": "Line moved: Khalil Shakir receiving yards 36.5 to 37.5 (DK); still over, edge 7.2%.",
-   "game": "BUF@NE",
-   "player": "Khalil Shakir",
-   "bet": "over 37.5 receiving yards",
-   "old": "36.5",
-   "new": "37.5",
-   "why": null
-  },
-  {
-   "id": "00-0038124|player_reception_yds|under",
-   "text": "Line moved: Christian Watson receiving yards 70.5 to 73.5 (FD); still under, edge 17.0%.",
-   "game": "GB@NO",
-   "player": "Christian Watson",
-   "bet": "under 73.5 receiving yards",
-   "old": "70.5",
-   "new": "73.5",
-   "why": null
-  },
-  {
-   "id": "00-0040242|player_rush_yds|under",
-   "text": "Line moved: Jacory Croskey-Merritt rush yards 58.5 to 54.5 (FD); still under, edge 12.3%.",
-   "game": "WAS@TEN",
-   "player": "Jacory Croskey-Merritt",
-   "bet": "under 54.5 rush yards",
-   "old": "58.5",
-   "new": "54.5",
-   "why": null
-  },
-  {
-   "id": "00-0033526|player_rush_yds|under",
-   "text": "Line moved: Samaje Perine rush yards 37.5 to 39.5 (DK); still under, edge 9.5%.",
-   "game": "CIN@CLE",
-   "player": "Samaje Perine",
-   "bet": "under 39.5 rush yards",
-   "old": "37.5",
-   "new": "39.5",
-   "why": null
-  },
-  {
-   "id": "00-0036875|player_rush_yds|under",
-   "text": "Line moved: Rhamondre Stevenson rush yards 55.5 to 56.5 (DK); still under, edge 14.9%.",
-   "game": "BUF@NE",
-   "player": "Rhamondre Stevenson",
-   "bet": "under 56.5 rush yards",
-   "old": "55.5",
-   "new": "56.5",
-   "why": null
-  },
-  {
-   "id": "00-0034383|player_reception_yds|over",
-   "text": "Line moved: Dalton Schultz receiving yards 20.5 to 23.5 (FD); still over, edge 6.1%.",
-   "game": "HOU@PIT",
-   "player": "Dalton Schultz",
-   "bet": "over 23.5 receiving yards",
-   "old": "20.5",
-   "new": "23.5",
-   "why": null
-  },
-  {
-   "id": "00-0036275|player_rush_yds|under",
-   "text": "Line moved: D'Andre Swift rush yards 46.5 to 45.5 (FD); still under, edge 6.0%.",
-   "game": "JAX@CHI",
-   "player": "D'Andre Swift",
-   "bet": "under 45.5 rush yards",
-   "old": "46.5",
-   "new": "45.5",
-   "why": null
-  },
-  {
-   "id": "00-0037238|player_reception_yds|under",
-   "text": "Line moved: Drake London receiving yards 87.5 to 77.5 (DK); still under, edge 10.2%.",
-   "game": "DET@ATL",
-   "player": "Drake London",
-   "bet": "under 77.5 receiving yards",
-   "old": "87.5",
-   "new": "77.5",
-   "why": null
-  },
-  {
-   "id": "00-0037838|player_reception_yds|under",
-   "text": "Line moved: Isaiah Likely receiving yards 46.5 to 50.5 (DK); still under, edge 9.8%.",
-   "game": "SF@NYG",
-   "player": "Isaiah Likely",
-   "bet": "under 50.5 receiving yards",
-   "old": "46.5",
-   "new": "50.5",
-   "why": null
-  },
-  {
-   "id": "00-0041523|player_reception_yds|over",
-   "text": "Line moved: Caleb Douglas receiving yards 38.5 to 37.5 (DK); still over, edge 10.2%.",
+   "id": "00-0041496|player_rush_attempts|under",
+   "text": "Removed: Jonah Coleman under 19.5 rush attempts (DK -103), its game is outside this run's window.",
    "game": "MIA@DEN",
-   "player": "Caleb Douglas",
-   "bet": "over 37.5 receiving yards",
-   "old": "38.5",
-   "new": "37.5",
-   "why": null
-  },
-  {
-   "id": "00-0040663|player_receptions|over",
-   "text": "Line moved: Harold Fannin Jr. receptions 4.5 to 3.5 (DK); still over, edge 10.7%.",
-   "game": "CIN@CLE",
-   "player": "Harold Fannin Jr.",
-   "bet": "over 3.5 receptions",
-   "old": "4.5",
-   "new": "3.5",
-   "why": null
-  },
-  {
-   "id": "00-0034827|player_reception_yds|under",
-   "text": "Line moved: DJ Moore receiving yards 54.5 to 55.5 (DK); still under, edge 6.5%.",
-   "game": "BUF@NE",
-   "player": "DJ Moore",
-   "bet": "under 55.5 receiving yards",
-   "old": "54.5",
-   "new": "55.5",
-   "why": null
-  },
-  {
-   "id": "00-0037240|player_reception_yds|under",
-   "text": "Line moved: Jameson Williams receiving yards 56.5 to 55.5 (DK); still under, edge 10.8%.",
-   "game": "DET@ATL",
-   "player": "Jameson Williams",
-   "bet": "under 55.5 receiving yards",
-   "old": "56.5",
-   "new": "55.5",
-   "why": null
-  },
-  {
-   "id": "00-0039139|player_rush_yds|under",
-   "text": "Line moved: Jahmyr Gibbs rush yards 105.5 to 107.5 (DK); still under, edge 8.1%.",
-   "game": "DET@ATL",
-   "player": "Jahmyr Gibbs",
-   "bet": "under 107.5 rush yards",
-   "old": "105.5",
-   "new": "107.5",
-   "why": null
-  },
-  {
-   "id": "00-0036900|player_reception_yds|under",
-   "text": "Line moved: Ja'Marr Chase receiving yards 81.5 to 74.5 (DK); still under, edge 8.7%.",
-   "game": "CIN@CLE",
-   "player": "Ja'Marr Chase",
-   "bet": "under 74.5 receiving yards",
-   "old": "81.5",
-   "new": "74.5",
-   "why": null
-  },
-  {
-   "id": "00-0035229|player_reception_yds|under",
-   "text": "Line moved: T.J. Hockenson receiving yards 46.5 to 47.5 (DK); still under, edge 10.7%.",
-   "game": "CAR@MIN",
-   "player": "T.J. Hockenson",
-   "bet": "under 47.5 receiving yards",
-   "old": "46.5",
-   "new": "47.5",
-   "why": null
-  },
-  {
-   "id": "00-0038597|player_rush_attempts|under",
-   "text": "Line moved: Chase Brown rush attempts 11.5 to 10.5 (DK); still under, edge 16.1%.",
-   "game": "CIN@CLE",
-   "player": "Chase Brown",
-   "bet": "under 10.5 rush attempts",
-   "old": "11.5",
-   "new": "10.5",
-   "why": null
-  },
-  {
-   "id": "00-0041052|player_rush_yds|under",
-   "text": "Line moved: Kaelon Black rush yards 31.5 to 32.5 (DK); still under, edge 11.0%.",
-   "game": "SF@NYG",
-   "player": "Kaelon Black",
-   "bet": "under 32.5 rush yards",
-   "old": "31.5",
-   "new": "32.5",
-   "why": null
-  },
-  {
-   "id": "00-0036970|player_reception_yds|under",
-   "text": "Line moved: Kyle Pitts receiving yards 39.5 to 37.5 (DK); still under, edge 8.6%.",
-   "game": "DET@ATL",
-   "player": "Kyle Pitts",
-   "bet": "under 37.5 receiving yards",
-   "old": "39.5",
-   "new": "37.5",
-   "why": null
-  }
- ],
- "price_moved": [
-  {
-   "id": "00-0040584|player_reception_yds|over",
-   "text": "Price moved: Gunnar Helm over 19.5 receiving yards was FD -114, now DK -111; edge 6.8%.",
-   "game": "WAS@TEN",
-   "player": "Gunnar Helm",
-   "bet": "over 19.5 receiving yards",
-   "old": "FD -114",
-   "new": "DK -111",
-   "why": null
-  },
-  {
-   "id": "00-0034383|player_receptions|over",
-   "text": "Price moved: Dalton Schultz over 2.5 receptions was FD +106, now FD -114; edge 5.9%.",
-   "game": "HOU@PIT",
-   "player": "Dalton Schultz",
-   "bet": "over 2.5 receptions",
-   "old": "FD +106",
-   "new": "FD -114",
-   "why": null
+   "player": "Jonah Coleman",
+   "bet": "under 19.5 rush attempts",
+   "old": "DK -103",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0037838|player_receptions|under",
-   "text": "Price moved: Isaiah Likely under 4.5 receptions was FD -114, now FD +112; edge 19.6%.",
+   "text": "Removed: Isaiah Likely under 4.5 receptions (FD +112), its game is outside this run's window.",
    "game": "SF@NYG",
    "player": "Isaiah Likely",
    "bet": "under 4.5 receptions",
-   "old": "FD -114",
-   "new": "FD +112",
-   "why": null
+   "old": "FD +112",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0040583|player_anytime_td|yes",
-   "text": "Price moved: Woody Marks anytime TD was DK +330, now DK +350; edge 9.2%.",
+   "id": "00-0038996|player_receptions|under",
+   "text": "Removed: Tucker Kraft under 3.5 receptions (DK -103), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Tucker Kraft",
+   "bet": "under 3.5 receptions",
+   "old": "DK -103",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040583|player_rush_attempts|over",
+   "text": "Removed: Woody Marks over 7.5 rush attempts (DK -139), its game is outside this run's window.",
    "game": "HOU@PIT",
    "player": "Woody Marks",
-   "bet": "anytime TD",
-   "old": "DK +330",
-   "new": "DK +350",
-   "why": null
-  },
-  {
-   "id": "00-0037238|player_receptions|under",
-   "text": "Price moved: Drake London under 5.5 receptions was DK +108, now DK -121; edge 11.0%.",
-   "game": "DET@ATL",
-   "player": "Drake London",
-   "bet": "under 5.5 receptions",
-   "old": "DK +108",
-   "new": "DK -121",
-   "why": null
+   "bet": "over 7.5 rush attempts",
+   "old": "DK -139",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0036139|player_rush_attempts|under",
-   "text": "Price moved: Rico Dowdle under 9.5 rush attempts was DK -101, now DK +100; edge 17.9%.",
+   "text": "Removed: Rico Dowdle under 9.5 rush attempts (DK +100), its game is outside this run's window.",
    "game": "HOU@PIT",
    "player": "Rico Dowdle",
    "bet": "under 9.5 rush attempts",
-   "old": "DK -101",
-   "new": "DK +100",
-   "why": null
+   "old": "DK +100",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0040134|player_reception_yds|over|alt",
-   "text": "Price moved: Pat Bryant over 24.5 receiving yards (alt line) was DK -125, now FD -132; edge 5.9%.",
+   "id": "00-0041496|player_receptions|over",
+   "text": "Removed: Jonah Coleman over 2.5 receptions (DK -117), its game is outside this run's window.",
    "game": "MIA@DEN",
-   "player": "Pat Bryant",
-   "bet": "over 24.5 receiving yards (alt line)",
-   "old": "DK -125",
-   "new": "FD -132",
-   "why": null
+   "player": "Jonah Coleman",
+   "bet": "over 2.5 receptions",
+   "old": "DK -117",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0035261|player_receptions|under",
-   "text": "Price moved: Tony Pollard under 3.5 receptions was FD -174, now DK -168; edge 11.2%.",
-   "game": "WAS@TEN",
-   "player": "Tony Pollard",
-   "bet": "under 3.5 receptions",
-   "old": "FD -174",
-   "new": "DK -168",
-   "why": null
-  },
-  {
-   "id": "00-0041052|player_rush_attempts|under",
-   "text": "Price moved: Kaelon Black under 7.5 rush attempts was DK -107, now DK +108; edge 18.6%.",
-   "game": "SF@NYG",
-   "player": "Kaelon Black",
-   "bet": "under 7.5 rush attempts",
-   "old": "DK -107",
-   "new": "DK +108",
-   "why": null
-  },
-  {
-   "id": "00-0038933|player_receptions|under",
-   "text": "Price moved: Dalton Kincaid under 3.5 receptions was DK -143, now FD -178; edge 5.6%.",
-   "game": "BUF@NE",
-   "player": "Dalton Kincaid",
-   "bet": "under 3.5 receptions",
-   "old": "DK -143",
-   "new": "FD -178",
-   "why": null
-  },
-  {
-   "id": "00-0039746|player_anytime_td|yes",
-   "text": "Price moved: Will Shipley anytime TD was FD +430, now FD +470; edge 13.2%.",
-   "game": "PHI@ARI",
-   "player": "Will Shipley",
-   "bet": "anytime TD",
-   "old": "FD +430",
-   "new": "FD +470",
-   "why": null
-  },
-  {
-   "id": "00-0041489|player_reception_yds|over",
-   "text": "Price moved: Germie Bernard over 22.5 receiving yards was DK -112, now FD -114; edge 9.0%.",
-   "game": "HOU@PIT",
-   "player": "Germie Bernard",
-   "bet": "over 22.5 receiving yards",
-   "old": "DK -112",
-   "new": "FD -114",
-   "why": null
-  },
-  {
-   "id": "00-0037525|player_anytime_td|yes",
-   "text": "Price moved: Jordan Mason anytime TD was FD +155, now DK +150; edge 11.6%.",
+   "id": "00-0037525|player_rush_attempts|under",
+   "text": "Removed: Jordan Mason under 13.5 rush attempts (DK -118), its game is outside this run's window.",
    "game": "CAR@MIN",
    "player": "Jordan Mason",
-   "bet": "anytime TD",
-   "old": "FD +155",
-   "new": "DK +150",
-   "why": null
+   "bet": "under 13.5 rush attempts",
+   "old": "DK -118",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0038542|player_receptions|under",
-   "text": "Price moved: Bijan Robinson under 3.5 receptions was DK -103, now FD +118; edge 19.2%.",
-   "game": "DET@ATL",
-   "player": "Bijan Robinson",
-   "bet": "under 3.5 receptions",
-   "old": "DK -103",
-   "new": "FD +118",
-   "why": null
-  },
-  {
-   "id": "00-0038685|player_anytime_td|yes",
-   "text": "Price moved: Chris Brooks anytime TD was FD +700, now FD +750; edge 9.3%.",
-   "game": "GB@NO",
-   "player": "Chris Brooks",
-   "bet": "anytime TD",
-   "old": "FD +700",
-   "new": "FD +750",
-   "why": null
-  },
-  {
-   "id": "00-0033280|player_rush_attempts|under",
-   "text": "Price moved: Christian McCaffrey under 14.5 rush attempts was DK -111, now DK +100; edge 16.1%.",
-   "game": "SF@NYG",
-   "player": "Christian McCaffrey",
-   "bet": "under 14.5 rush attempts",
-   "old": "DK -111",
-   "new": "DK +100",
-   "why": null
-  },
-  {
-   "id": "00-0040124|player_reception_yds|under",
-   "text": "Price moved: Tetairoa McMillan under 58.5 receiving yards was DK -110, now FD -114; edge 5.3%.",
-   "game": "CAR@MIN",
-   "player": "Tetairoa McMillan",
-   "bet": "under 58.5 receiving yards",
+   "id": "00-0038933|player_reception_yds|under",
+   "text": "Removed: Dalton Kincaid under 40.5 receiving yards (DK -110), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Dalton Kincaid",
+   "bet": "under 40.5 receiving yards",
    "old": "DK -110",
-   "new": "FD -114",
-   "why": null
-  },
-  {
-   "id": "00-0040009|player_anytime_td|yes",
-   "text": "Price moved: Savion Williams anytime TD was DK +475, now DK +450; edge 5.5%.",
-   "game": "GB@NO",
-   "player": "Savion Williams",
-   "bet": "anytime TD",
-   "old": "DK +475",
-   "new": "DK +450",
-   "why": null
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0039065|player_receptions|under",
-   "text": "Price moved: Sam LaPorta under 3.5 receptions was DK +102, now FD -102; edge 13.9%.",
+   "text": "Removed: Sam LaPorta under 3.5 receptions (FD -102), its game is outside this run's window.",
    "game": "DET@ATL",
    "player": "Sam LaPorta",
    "bet": "under 3.5 receptions",
-   "old": "DK +102",
-   "new": "FD -102",
-   "why": null
+   "old": "FD -102",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0036139|player_rush_yds|under",
-   "text": "Price moved: Rico Dowdle under 39.5 rush yards was DK -114, now FD -114; edge 9.8%.",
-   "game": "HOU@PIT",
-   "player": "Rico Dowdle",
-   "bet": "under 39.5 rush yards",
-   "old": "DK -114",
-   "new": "FD -114",
-   "why": null
+   "id": "00-0040198|player_rush_attempts|under",
+   "text": "Removed: Ollie Gordon II under 15.5 rush attempts (DK -121), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Ollie Gordon II",
+   "bet": "under 15.5 rush attempts",
+   "old": "DK -121",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0032464|player_reception_yds|over",
-   "text": "Price moved: Kalif Raymond over 23.5 receiving yards was DK -112, now FD -114; edge 7.9%.",
+   "id": "00-0036275|player_rush_attempts|under",
+   "text": "Removed: D'Andre Swift under 12.5 rush attempts (DK -125), its game is outside this run's window.",
    "game": "JAX@CHI",
-   "player": "Kalif Raymond",
-   "bet": "over 23.5 receiving yards",
-   "old": "DK -112",
-   "new": "FD -114",
-   "why": null
+   "player": "D'Andre Swift",
+   "bet": "under 12.5 rush attempts",
+   "old": "DK -125",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0040236|player_anytime_td|yes",
-   "text": "Price moved: Kyle Monangai anytime TD was FD +180, now DK +175; edge 6.5%.",
+   "id": "00-0040198|player_rush_yds|over",
+   "text": "Removed: Ollie Gordon II over 49.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Ollie Gordon II",
+   "bet": "over 49.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033293|player_rush_attempts|under",
+   "text": "Removed: Aaron Jones under 9.5 rush attempts (DK -106), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Aaron Jones",
+   "bet": "under 9.5 rush attempts",
+   "old": "DK -106",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039139|player_receptions|under",
+   "text": "Removed: Jahmyr Gibbs under 4.5 receptions (DK -146), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Jahmyr Gibbs",
+   "bet": "under 4.5 receptions",
+   "old": "DK -146",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040236|player_rush_attempts|over",
+   "text": "Removed: Kyle Monangai over 8.5 rush attempts (DK -101), its game is outside this run's window.",
    "game": "JAX@CHI",
    "player": "Kyle Monangai",
-   "bet": "anytime TD",
-   "old": "FD +180",
-   "new": "DK +175",
-   "why": null
-  },
-  {
-   "id": "00-0035700|player_anytime_td|yes",
-   "text": "Price moved: Josh Jacobs anytime TD was FD -130, now DK -120; edge 10.1%.",
-   "game": "GB@NO",
-   "player": "Josh Jacobs",
-   "bet": "anytime TD",
-   "old": "FD -130",
-   "new": "DK -120",
-   "why": null
-  },
-  {
-   "id": "00-0040556|player_rush_yds|over",
-   "text": "Price moved: Corey Kiner over 14.5 rush yards was FD -114, now DK -109; edge 13.7%.",
-   "game": "BUF@NE",
-   "player": "Corey Kiner",
-   "bet": "over 14.5 rush yards",
-   "old": "FD -114",
-   "new": "DK -109",
-   "why": null
-  },
-  {
-   "id": "00-0038542|player_rush_attempts|under",
-   "text": "Price moved: Bijan Robinson under 19.5 rush attempts was DK -112, now DK -127; edge 5.1%.",
-   "game": "DET@ATL",
-   "player": "Bijan Robinson",
-   "bet": "under 19.5 rush attempts",
-   "old": "DK -112",
-   "new": "DK -127",
-   "why": null
-  },
-  {
-   "id": "00-0033280|player_receptions|under",
-   "text": "Price moved: Christian McCaffrey under 4.5 receptions was FD -160, now DK -149; edge 12.0%.",
-   "game": "SF@NYG",
-   "player": "Christian McCaffrey",
-   "bet": "under 4.5 receptions",
-   "old": "FD -160",
-   "new": "DK -149",
-   "why": null
-  },
-  {
-   "id": "00-0040024|player_receptions|under",
-   "text": "Price moved: Darius Cooper under 2.5 receptions was DK -152, now DK -183; edge 11.7%.",
-   "game": "PHI@ARI",
-   "player": "Darius Cooper",
-   "bet": "under 2.5 receptions",
-   "old": "DK -152",
-   "new": "DK -183",
-   "why": null
-  },
-  {
-   "id": "00-0036410|player_receptions|under",
-   "text": "Price moved: Tee Higgins under 4.5 receptions was FD -138, now FD -166; edge 11.3%.",
-   "game": "CIN@CLE",
-   "player": "Tee Higgins",
-   "bet": "under 4.5 receptions",
-   "old": "FD -138",
-   "new": "FD -166",
-   "why": null
-  }
- ],
- "status_changed": [
-  {
-   "id": "00-0037742|player_reception_yds|over",
-   "text": "Status changed: Treylon Burks was questionable, now active.",
-   "game": "WAS@TEN",
-   "player": "Treylon Burks",
-   "bet": "over 23.5 receiving yards",
-   "old": "questionable",
-   "new": "active",
-   "why": null
-  },
-  {
-   "id": "00-0039746|player_anytime_td|yes",
-   "text": "Status changed: Will Shipley was questionable, now active.",
-   "game": "PHI@ARI",
-   "player": "Will Shipley",
-   "bet": "anytime TD",
-   "old": "questionable",
-   "new": "active",
-   "why": null
-  },
-  {
-   "id": "00-0037252|player_reception_yds|over",
-   "text": "Status changed: Greg Dulcich was questionable, now active.",
-   "game": "MIA@DEN",
-   "player": "Greg Dulcich",
-   "bet": "over 22.5 receiving yards",
-   "old": "questionable",
-   "new": "active",
-   "why": null
-  },
-  {
-   "id": "00-0034960|player_receptions|under",
-   "text": "Status changed: Jakobi Meyers was questionable, now active.",
-   "game": "JAX@CHI",
-   "player": "Jakobi Meyers",
-   "bet": "under 4.5 receptions",
-   "old": "questionable",
-   "new": "active",
-   "why": null
-  },
-  {
-   "id": null,
-   "text": "Ruled out: starting QB Carson Beck is out. Legs that depend on it are off the board.",
-   "game": "PHI@ARI",
-   "player": "Elijah Higgins",
-   "bet": null,
-   "old": null,
+   "bet": "over 8.5 rush attempts",
+   "old": "DK -101",
    "new": null,
-   "why": "starting QB Carson Beck is out"
-  }
- ],
- "tier_changed": [
-  {
-   "id": "00-0038597|player_anytime_td|yes",
-   "text": "Tier changed: Chase Brown anytime TD went from A to B (new flag: QB Joe Burrow questionable (Ankle; practice: limited Wed, full Thu, limited Thu, full Fri)).",
-   "game": "CIN@CLE",
-   "player": "Chase Brown",
-   "bet": "anytime TD",
-   "old": "A",
-   "new": "B",
-   "why": "new flag: QB Joe Burrow questionable (Ankle; practice: limited Wed, full Thu, limited Thu, full Fri)"
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0037261|player_reception_yds|over",
-   "text": "Tier changed: Khalil Shakir over 37.5 receiving yards went from A to B (edge 8.3% to 7.2%).",
-   "game": "BUF@NE",
-   "player": "Khalil Shakir",
-   "bet": "over 37.5 receiving yards",
-   "old": "A",
-   "new": "B",
-   "why": "edge 8.3% to 7.2%"
-  },
-  {
-   "id": "00-0038933|player_receptions|under",
-   "text": "Tier changed: Dalton Kincaid under 3.5 receptions went from A to B (edge 9.9% to 5.6%).",
-   "game": "BUF@NE",
-   "player": "Dalton Kincaid",
+   "id": "00-0040129|player_receptions|under",
+   "text": "Removed: Emeka Egbuka under 3.5 receptions (DK +115), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Emeka Egbuka",
    "bet": "under 3.5 receptions",
-   "old": "A",
-   "new": "B",
-   "why": "edge 9.9% to 5.6%"
+   "old": "DK +115",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0036555|player_rush_yds|over",
-   "text": "Tier changed: Chuba Hubbard over 68.5 rush yards went from A to B (new flag: book disagrees on his volume).",
-   "game": "CAR@MIN",
-   "player": "Chuba Hubbard",
-   "bet": "over 68.5 rush yards",
-   "old": "A",
-   "new": "B",
-   "why": "new flag: book disagrees on his volume"
+   "id": "00-0033921|player_reception_yds|over",
+   "text": "Removed: Chris Godwin Jr. over 21.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Chris Godwin Jr.",
+   "bet": "over 21.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0034383|player_reception_yds|over",
-   "text": "Tier changed: Dalton Schultz over 23.5 receiving yards went from A to B (edge 9.3% to 6.1%).",
+   "id": "00-0038618|player_reception_yds|over",
+   "text": "Removed: Xavier Hutchinson over 21.5 receiving yards (FD -114), its game is outside this run's window.",
    "game": "HOU@PIT",
-   "player": "Dalton Schultz",
-   "bet": "over 23.5 receiving yards",
-   "old": "A",
-   "new": "B",
-   "why": "edge 9.3% to 6.1%"
+   "player": "Xavier Hutchinson",
+   "bet": "over 21.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038129|player_reception_yds|over",
+   "text": "Removed: Cade Otton over 24.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Cade Otton",
+   "bet": "over 24.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037248|player_rush_yds|over",
+   "text": "Removed: James Cook over 89.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "James Cook",
+   "bet": "over 89.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0037838|player_reception_yds|under",
-   "text": "Tier changed: Isaiah Likely under 50.5 receiving yards went from B to A (edge 7.7% to 9.8%).",
+   "text": "Removed: Isaiah Likely under 50.5 receiving yards (DK -112), its game is outside this run's window.",
    "game": "SF@NYG",
    "player": "Isaiah Likely",
    "bet": "under 50.5 receiving yards",
-   "old": "B",
-   "new": "A",
-   "why": "edge 7.7% to 9.8%"
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
-   "id": "00-0040236|player_anytime_td|yes",
-   "text": "Tier changed: Kyle Monangai anytime TD went from A to B (edge 9.3% to 6.5%).",
-   "game": "JAX@CHI",
-   "player": "Kyle Monangai",
+   "id": "00-0036139|player_rush_yds|under",
+   "text": "Removed: Rico Dowdle under 39.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Rico Dowdle",
+   "bet": "under 39.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040583|player_rush_yds|over",
+   "text": "Removed: Woody Marks over 25.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Woody Marks",
+   "bet": "over 25.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037248|player_anytime_td|yes",
+   "text": "Removed: James Cook anytime TD (DK -170), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "James Cook",
    "bet": "anytime TD",
-   "old": "A",
-   "new": "B",
-   "why": "edge 9.3% to 6.5%"
+   "old": "DK -170",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041489|player_reception_yds|over",
+   "text": "Removed: Germie Bernard over 22.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Germie Bernard",
+   "bet": "over 22.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039065|player_reception_yds|under",
+   "text": "Removed: Sam LaPorta under 42.5 receiving yards (DK -110), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Sam LaPorta",
+   "bet": "under 42.5 receiving yards",
+   "old": "DK -110",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037228|player_receptions|under",
+   "text": "Removed: Jaylen Warren under 2.5 receptions (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Jaylen Warren",
+   "bet": "under 2.5 receptions",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038542|player_receptions|under",
+   "text": "Removed: Bijan Robinson under 3.5 receptions (FD +118), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Bijan Robinson",
+   "bet": "under 3.5 receptions",
+   "old": "FD +118",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040142|player_anytime_td|yes",
+   "text": "Removed: Kaleb Johnson anytime TD (DK +425), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Kaleb Johnson",
+   "bet": "anytime TD",
+   "old": "DK +425",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041052|player_rush_attempts|under",
+   "text": "Removed: Kaelon Black under 7.5 rush attempts (DK +108), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Kaelon Black",
+   "bet": "under 7.5 rush attempts",
+   "old": "DK +108",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038994|player_receptions|under",
+   "text": "Removed: Jordan Addison under 3.5 receptions (DK -101), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Jordan Addison",
+   "bet": "under 3.5 receptions",
+   "old": "DK -101",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036407|player_receptions|over",
+   "text": "Removed: Jerry Jeudy over 1.5 receptions (FD -148), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Jerry Jeudy",
+   "bet": "over 1.5 receptions",
+   "old": "FD -148",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038124|player_reception_yds|under",
+   "text": "Removed: Christian Watson under 73.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Christian Watson",
+   "bet": "under 73.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036555|player_rush_yds|over",
+   "text": "Removed: Chuba Hubbard over 68.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Chuba Hubbard",
+   "bet": "over 68.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036970|player_receptions|under",
+   "text": "Removed: Kyle Pitts under 3.5 receptions (FD -108), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Kyle Pitts",
+   "bet": "under 3.5 receptions",
+   "old": "FD -108",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033280|player_rush_attempts|under",
+   "text": "Removed: Christian McCaffrey under 14.5 rush attempts (DK +100), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Christian McCaffrey",
+   "bet": "under 14.5 rush attempts",
+   "old": "DK +100",
+   "new": null,
+   "why": "its game is outside this run's window"
   },
   {
    "id": "00-0038597|player_rush_attempts|under",
-   "text": "Tier changed: Chase Brown under 10.5 rush attempts went from A to B (new flag: QB Joe Burrow questionable (Ankle; practice: limited Wed, full Thu, limited Thu, full Fri)).",
+   "text": "Removed: Chase Brown under 10.5 rush attempts (DK -109), its game is outside this run's window.",
    "game": "CIN@CLE",
    "player": "Chase Brown",
    "bet": "under 10.5 rush attempts",
-   "old": "A",
-   "new": "B",
-   "why": "new flag: QB Joe Burrow questionable (Ankle; practice: limited Wed, full Thu, limited Thu, full Fri)"
+   "old": "DK -109",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040735|player_receptions|under",
+   "text": "Removed: Luther Burden III under 4.5 receptions (DK +121), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Luther Burden III",
+   "bet": "under 4.5 receptions",
+   "old": "DK +121",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036875|player_rush_yds|under",
+   "text": "Removed: Rhamondre Stevenson under 56.5 rush yards (DK -115), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Rhamondre Stevenson",
+   "bet": "under 56.5 rush yards",
+   "old": "DK -115",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040867|player_receptions|under",
+   "text": "Removed: Makai Lemon under 3.5 receptions (DK +104), its game is outside this run's window.",
+   "game": "PHI@ARI",
+   "player": "Makai Lemon",
+   "bet": "under 3.5 receptions",
+   "old": "DK +104",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036322|player_reception_yds|under",
+   "text": "Removed: Justin Jefferson under 84.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Justin Jefferson",
+   "bet": "under 84.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033288|player_receptions|under",
+   "text": "Removed: George Kittle under 4.5 receptions (DK -104), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "George Kittle",
+   "bet": "under 4.5 receptions",
+   "old": "DK -104",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040556|player_rush_yds|over",
+   "text": "Removed: Corey Kiner over 14.5 rush yards (DK -109), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Corey Kiner",
+   "bet": "over 14.5 rush yards",
+   "old": "DK -109",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041042|player_receptions|under",
+   "text": "Removed: Malachi Fields under 3.5 receptions (DK -150), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Malachi Fields",
+   "bet": "under 3.5 receptions",
+   "old": "DK -150",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041529|player_reception_yds|over",
+   "text": "Removed: Kevin Coleman Jr. over 10.5 receiving yards (DK -113), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Kevin Coleman Jr.",
+   "bet": "over 10.5 receiving yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034348|player_reception_yds|over|alt",
+   "text": "Removed: Courtland Sutton over 24.5 receiving yards (alt line) (FD +102), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Courtland Sutton",
+   "bet": "over 24.5 receiving yards (alt line)",
+   "old": "FD +102",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039746|player_anytime_td|yes",
+   "text": "Removed: Will Shipley anytime TD (FD +470), its game is outside this run's window.",
+   "game": "PHI@ARI",
+   "player": "Will Shipley",
+   "bet": "anytime TD",
+   "old": "FD +470",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037742|player_receptions|under",
+   "text": "Removed: Treylon Burks under 1.5 receptions (FD +158), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Treylon Burks",
+   "bet": "under 1.5 receptions",
+   "old": "FD +158",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040242|player_rush_yds|under",
+   "text": "Removed: Jacory Croskey-Merritt under 54.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Jacory Croskey-Merritt",
+   "bet": "under 54.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0030279|player_receptions|under",
+   "text": "Removed: Keenan Allen under 2.5 receptions (DK +136), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Keenan Allen",
+   "bet": "under 2.5 receptions",
+   "old": "DK +136",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036275|player_receptions|over",
+   "text": "Removed: D'Andre Swift over 2.5 receptions (FD +116), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "D'Andre Swift",
+   "bet": "over 2.5 receptions",
+   "old": "FD +116",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033280|player_receptions|under",
+   "text": "Removed: Christian McCaffrey under 4.5 receptions (DK -149), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Christian McCaffrey",
+   "bet": "under 4.5 receptions",
+   "old": "DK -149",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037240|player_receptions|under",
+   "text": "Removed: Jameson Williams under 3.5 receptions (FD +100), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Jameson Williams",
+   "bet": "under 3.5 receptions",
+   "old": "FD +100",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036963|player_reception_yds|under",
+   "text": "Removed: Amon-Ra St. Brown under 77.5 receiving yards (DK -111), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Amon-Ra St. Brown",
+   "bet": "under 77.5 receiving yards",
+   "old": "DK -111",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040024|player_receptions|under",
+   "text": "Removed: Darius Cooper under 2.5 receptions (DK -183), its game is outside this run's window.",
+   "game": "PHI@ARI",
+   "player": "Darius Cooper",
+   "bet": "under 2.5 receptions",
+   "old": "DK -183",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037525|player_anytime_td|yes",
+   "text": "Removed: Jordan Mason anytime TD (DK +150), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Jordan Mason",
+   "bet": "anytime TD",
+   "old": "DK +150",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037252|player_reception_yds|over",
+   "text": "Removed: Greg Dulcich over 22.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Greg Dulcich",
+   "bet": "over 22.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039746|player_rush_yds|over",
+   "text": "Removed: Will Shipley over 19.5 rush yards (DK -109), its game is outside this run's window.",
+   "game": "PHI@ARI",
+   "player": "Will Shipley",
+   "bet": "over 19.5 rush yards",
+   "old": "DK -109",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036252|player_reception_yds|over",
+   "text": "Removed: Michael Pittman over 15.5 receiving yards (DK -110), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Michael Pittman",
+   "bet": "over 15.5 receiving yards",
+   "old": "DK -110",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036410|player_receptions|under",
+   "text": "Removed: Tee Higgins under 4.5 receptions (FD -166), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Tee Higgins",
+   "bet": "under 4.5 receptions",
+   "old": "FD -166",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035261|player_receptions|under",
+   "text": "Removed: Tony Pollard under 3.5 receptions (DK -168), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Tony Pollard",
+   "bet": "under 3.5 receptions",
+   "old": "DK -168",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037238|player_receptions|under",
+   "text": "Removed: Drake London under 5.5 receptions (DK -121), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Drake London",
+   "bet": "under 5.5 receptions",
+   "old": "DK -121",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041052|player_rush_yds|under",
+   "text": "Removed: Kaelon Black under 32.5 rush yards (DK -112), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Kaelon Black",
+   "bet": "under 32.5 rush yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037240|player_reception_yds|under",
+   "text": "Removed: Jameson Williams under 55.5 receiving yards (DK -111), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Jameson Williams",
+   "bet": "under 55.5 receiving yards",
+   "old": "DK -111",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035229|player_reception_yds|under",
+   "text": "Removed: T.J. Hockenson under 47.5 receiving yards (DK -114), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "T.J. Hockenson",
+   "bet": "under 47.5 receiving yards",
+   "old": "DK -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040663|player_receptions|over",
+   "text": "Removed: Harold Fannin Jr. over 3.5 receptions (DK -131), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Harold Fannin Jr.",
+   "bet": "over 3.5 receptions",
+   "old": "DK -131",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040667|player_reception_yds|under",
+   "text": "Removed: Matthew Golden under 73.5 receiving yards (DK -110), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Matthew Golden",
+   "bet": "under 73.5 receiving yards",
+   "old": "DK -110",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041523|player_receptions|over",
+   "text": "Removed: Caleb Douglas over 3.5 receptions (FD +116), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Caleb Douglas",
+   "bet": "over 3.5 receptions",
+   "old": "FD +116",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038597|player_anytime_td|yes",
+   "text": "Removed: Chase Brown anytime TD (DK +150), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Chase Brown",
+   "bet": "anytime TD",
+   "old": "DK +150",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041525|player_reception_yds|over",
+   "text": "Removed: Chris Bell over 17.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Chris Bell",
+   "bet": "over 17.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037238|player_reception_yds|under",
+   "text": "Removed: Drake London under 77.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Drake London",
+   "bet": "under 77.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041523|player_reception_yds|over",
+   "text": "Removed: Caleb Douglas over 37.5 receiving yards (DK -113), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Caleb Douglas",
+   "bet": "over 37.5 receiving yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033288|player_reception_yds|under",
+   "text": "Removed: George Kittle under 51.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "George Kittle",
+   "bet": "under 51.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035700|player_anytime_td|yes",
+   "text": "Removed: Josh Jacobs anytime TD (DK -120), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Josh Jacobs",
+   "bet": "anytime TD",
+   "old": "DK -120",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036407|player_reception_yds|over",
+   "text": "Removed: Jerry Jeudy over 20.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Jerry Jeudy",
+   "bet": "over 20.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040735|player_reception_yds|under",
+   "text": "Removed: Luther Burden III under 63.5 receiving yards (DK -114), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Luther Burden III",
+   "bet": "under 63.5 receiving yards",
+   "old": "DK -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034827|player_receptions|under",
+   "text": "Removed: DJ Moore under 3.5 receptions (DK +114), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "DJ Moore",
+   "bet": "under 3.5 receptions",
+   "old": "DK +114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040198|player_receptions|under",
+   "text": "Removed: Ollie Gordon II under 2.5 receptions (FD +112), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Ollie Gordon II",
+   "bet": "under 2.5 receptions",
+   "old": "FD +112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033526|player_rush_yds|under",
+   "text": "Removed: Samaje Perine under 39.5 rush yards (DK -109), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Samaje Perine",
+   "bet": "under 39.5 rush yards",
+   "old": "DK -109",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035537|player_receptions|over",
+   "text": "Removed: Ty Johnson over 2.5 receptions (DK +136), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Ty Johnson",
+   "bet": "over 2.5 receptions",
+   "old": "DK +136",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038685|player_anytime_td|yes",
+   "text": "Removed: Chris Brooks anytime TD (FD +750), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Chris Brooks",
+   "bet": "anytime TD",
+   "old": "FD +750",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034960|player_receptions|under",
+   "text": "Removed: Jakobi Meyers under 4.5 receptions (DK -128), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Jakobi Meyers",
+   "bet": "under 4.5 receptions",
+   "old": "DK -128",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040583|player_anytime_td|yes",
+   "text": "Removed: Woody Marks anytime TD (DK +350), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Woody Marks",
+   "bet": "anytime TD",
+   "old": "DK +350",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033881|player_reception_yds|over|alt",
+   "text": "Removed: Evan Engram over 14.5 receiving yards (alt line) (DK -135), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Evan Engram",
+   "bet": "over 14.5 receiving yards (alt line)",
+   "old": "DK -135",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039893|player_receptions|under",
+   "text": "Removed: Brian Thomas Jr. under 1.5 receptions (FD +122), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Brian Thomas Jr.",
+   "bet": "under 1.5 receptions",
+   "old": "FD +122",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036900|player_reception_yds|under",
+   "text": "Removed: Ja'Marr Chase under 74.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Ja'Marr Chase",
+   "bet": "under 74.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035700|player_receptions|under",
+   "text": "Removed: Josh Jacobs under 2.5 receptions (FD +102), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Josh Jacobs",
+   "bet": "under 2.5 receptions",
+   "old": "FD +102",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036970|player_reception_yds|under",
+   "text": "Removed: Kyle Pitts under 37.5 receiving yards (DK -113), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Kyle Pitts",
+   "bet": "under 37.5 receiving yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038621|player_reception_yds|over",
+   "text": "Removed: DeMario Douglas over 23.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "DeMario Douglas",
+   "bet": "over 23.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038994|player_reception_yds|under",
+   "text": "Removed: Jordan Addison under 49.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Jordan Addison",
+   "bet": "under 49.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038129|player_receptions|under",
+   "text": "Removed: Cade Otton under 3.5 receptions (DK -176), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Cade Otton",
+   "bet": "under 3.5 receptions",
+   "old": "DK -176",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036894|player_reception_yds|over",
+   "text": "Removed: Pat Freiermuth over 14.5 receiving yards (DK -113), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Pat Freiermuth",
+   "bet": "over 14.5 receiving yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039139|player_rush_yds|under",
+   "text": "Removed: Jahmyr Gibbs under 107.5 rush yards (DK -113), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Jahmyr Gibbs",
+   "bet": "under 107.5 rush yards",
+   "old": "DK -113",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037252|player_receptions|over",
+   "text": "Removed: Greg Dulcich over 2.5 receptions (DK -152), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Greg Dulcich",
+   "bet": "over 2.5 receptions",
+   "old": "DK -152",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033526|player_anytime_td|yes",
+   "text": "Removed: Samaje Perine anytime TD (DK +215), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Samaje Perine",
+   "bet": "anytime TD",
+   "old": "DK +215",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0032464|player_reception_yds|over",
+   "text": "Removed: Kalif Raymond over 23.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Kalif Raymond",
+   "bet": "over 23.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041042|player_reception_yds|under",
+   "text": "Removed: Malachi Fields under 46.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Malachi Fields",
+   "bet": "under 46.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040584|player_receptions|under",
+   "text": "Removed: Gunnar Helm under 2.5 receptions (DK -115), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Gunnar Helm",
+   "bet": "under 2.5 receptions",
+   "old": "DK -115",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036555|player_receptions|under",
+   "text": "Removed: Chuba Hubbard under 2.5 receptions (DK +119), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Chuba Hubbard",
+   "bet": "under 2.5 receptions",
+   "old": "DK +119",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037261|player_reception_yds|over",
+   "text": "Removed: Khalil Shakir over 37.5 receiving yards (DK -115), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Khalil Shakir",
+   "bet": "over 37.5 receiving yards",
+   "old": "DK -115",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039901|player_reception_yds|over",
+   "text": "Removed: Keon Coleman over 19.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Keon Coleman",
+   "bet": "over 19.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033293|player_anytime_td|yes",
+   "text": "Removed: Aaron Jones anytime TD (DK +125), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Aaron Jones",
+   "bet": "anytime TD",
+   "old": "DK +125",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0035229|player_receptions|under",
+   "text": "Removed: T.J. Hockenson under 4.5 receptions (DK -110), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "T.J. Hockenson",
+   "bet": "under 4.5 receptions",
+   "old": "DK -110",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039919|player_reception_yds|under",
+   "text": "Removed: Rome Odunze under 52.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Rome Odunze",
+   "bet": "under 52.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040584|player_reception_yds|over",
+   "text": "Removed: Gunnar Helm over 19.5 receiving yards (DK -111), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Gunnar Helm",
+   "bet": "over 19.5 receiving yards",
+   "old": "DK -111",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039491|player_receptions|under",
+   "text": "Removed: Jalen Coker under 3.5 receptions (DK +105), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Jalen Coker",
+   "bet": "under 3.5 receptions",
+   "old": "DK +105",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041100|player_reception_yds|under",
+   "text": "Removed: Josh Cameron under 42.5 receiving yards (DK -114), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Josh Cameron",
+   "bet": "under 42.5 receiving yards",
+   "old": "DK -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040170|player_receptions|under",
+   "text": "Removed: Elic Ayomanor under 2.5 receptions (DK -127), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Elic Ayomanor",
+   "bet": "under 2.5 receptions",
+   "old": "DK -127",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040236|player_anytime_td|yes",
+   "text": "Removed: Kyle Monangai anytime TD (DK +175), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Kyle Monangai",
+   "bet": "anytime TD",
+   "old": "DK +175",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034827|player_reception_yds|under",
+   "text": "Removed: DJ Moore under 55.5 receiving yards (DK -114), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "DJ Moore",
+   "bet": "under 55.5 receiving yards",
+   "old": "DK -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037742|player_reception_yds|over",
+   "text": "Removed: Treylon Burks over 23.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Treylon Burks",
+   "bet": "over 23.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0037261|player_receptions|under",
+   "text": "Removed: Khalil Shakir under 3.5 receptions (FD -106), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Khalil Shakir",
+   "bet": "under 3.5 receptions",
+   "old": "FD -106",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033293|player_rush_yds|under",
+   "text": "Removed: Aaron Jones under 40.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Aaron Jones",
+   "bet": "under 40.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041547|player_reception_yds|over",
+   "text": "Removed: KC Concepcion over 38.5 receiving yards (DK -114), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "KC Concepcion",
+   "bet": "over 38.5 receiving yards",
+   "old": "DK -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038597|player_receptions|over",
+   "text": "Removed: Chase Brown over 3.5 receptions (DK +101), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Chase Brown",
+   "bet": "over 3.5 receptions",
+   "old": "DK +101",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034383|player_reception_yds|over",
+   "text": "Removed: Dalton Schultz over 23.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Dalton Schultz",
+   "bet": "over 23.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036309|player_receptions|under",
+   "text": "Removed: Darnell Mooney under 1.5 receptions (FD -108), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Darnell Mooney",
+   "bet": "under 1.5 receptions",
+   "old": "FD -108",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036275|player_rush_yds|under",
+   "text": "Removed: D'Andre Swift under 45.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "D'Andre Swift",
+   "bet": "under 45.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033555|player_reception_yds|over",
+   "text": "Removed: Mack Hollins over 26.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Mack Hollins",
+   "bet": "over 26.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034383|player_receptions|over",
+   "text": "Removed: Dalton Schultz over 2.5 receptions (FD -114), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Dalton Schultz",
+   "bet": "over 2.5 receptions",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041048|player_reception_yds|over",
+   "text": "Removed: Ted Hurst III over 22.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Ted Hurst III",
+   "bet": "over 22.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040134|player_reception_yds|over|alt",
+   "text": "Removed: Pat Bryant over 24.5 receiving yards (alt line) (FD -132), its game is outside this run's window.",
+   "game": "MIA@DEN",
+   "player": "Pat Bryant",
+   "bet": "over 24.5 receiving yards (alt line)",
+   "old": "FD -132",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0036410|player_reception_yds|under",
+   "text": "Removed: Tee Higgins under 51.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Tee Higgins",
+   "bet": "under 51.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0033526|player_rush_attempts|under",
+   "text": "Removed: Samaje Perine under 9.5 rush attempts (DK -116), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Samaje Perine",
+   "bet": "under 9.5 rush attempts",
+   "old": "DK -116",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0030279|player_reception_yds|over",
+   "text": "Removed: Keenan Allen over 26.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "SF@NYG",
+   "player": "Keenan Allen",
+   "bet": "over 26.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040124|player_receptions|under",
+   "text": "Removed: Tetairoa McMillan under 4.5 receptions (DK -106), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Tetairoa McMillan",
+   "bet": "under 4.5 receptions",
+   "old": "DK -106",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038977|player_receptions|over",
+   "text": "Removed: Tank Dell over 2.5 receptions (FD -102), its game is outside this run's window.",
+   "game": "HOU@PIT",
+   "player": "Tank Dell",
+   "bet": "over 2.5 receptions",
+   "old": "FD -102",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040162|player_receptions|over",
+   "text": "Removed: Dylan Sampson over 2.5 receptions (DK -168), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Dylan Sampson",
+   "bet": "over 2.5 receptions",
+   "old": "DK -168",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0041547|player_receptions|over",
+   "text": "Removed: KC Concepcion over 3.5 receptions (DK -133), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "KC Concepcion",
+   "bet": "over 3.5 receptions",
+   "old": "DK -133",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040170|player_reception_yds|over",
+   "text": "Removed: Elic Ayomanor over 25.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Elic Ayomanor",
+   "bet": "over 25.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038933|player_receptions|under",
+   "text": "Removed: Dalton Kincaid under 3.5 receptions (FD -178), its game is outside this run's window.",
+   "game": "BUF@NE",
+   "player": "Dalton Kincaid",
+   "bet": "under 3.5 receptions",
+   "old": "FD -178",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040009|player_anytime_td|yes",
+   "text": "Removed: Savion Williams anytime TD (DK +450), its game is outside this run's window.",
+   "game": "GB@NO",
+   "player": "Savion Williams",
+   "bet": "anytime TD",
+   "old": "DK +450",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039361|player_anytime_td|yes",
+   "text": "Removed: Bucky Irving anytime TD (FD -210), its game is outside this run's window.",
+   "game": "LAC@TB",
+   "player": "Bucky Irving",
+   "bet": "anytime TD",
+   "old": "FD -210",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0031588|player_receptions|under",
+   "text": "Removed: Stefon Diggs under 4.5 receptions (DK -149), its game is outside this run's window.",
+   "game": "WAS@TEN",
+   "player": "Stefon Diggs",
+   "bet": "under 4.5 receptions",
+   "old": "DK -149",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034844|player_rush_yds|under",
+   "text": "Removed: Saquon Barkley under 51.5 rush yards (FD -114), its game is outside this run's window.",
+   "game": "PHI@ARI",
+   "player": "Saquon Barkley",
+   "bet": "under 51.5 rush yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0040124|player_reception_yds|under",
+   "text": "Removed: Tetairoa McMillan under 58.5 receiving yards (FD -114), its game is outside this run's window.",
+   "game": "CAR@MIN",
+   "player": "Tetairoa McMillan",
+   "bet": "under 58.5 receiving yards",
+   "old": "FD -114",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0034829|player_reception_yds|over",
+   "text": "Removed: Mike Gesicki over 19.5 receiving yards (DK -110), its game is outside this run's window.",
+   "game": "CIN@CLE",
+   "player": "Mike Gesicki",
+   "bet": "over 19.5 receiving yards",
+   "old": "DK -110",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0038542|player_rush_attempts|under",
+   "text": "Removed: Bijan Robinson under 19.5 rush attempts (DK -127), its game is outside this run's window.",
+   "game": "DET@ATL",
+   "player": "Bijan Robinson",
+   "bet": "under 19.5 rush attempts",
+   "old": "DK -127",
+   "new": null,
+   "why": "its game is outside this run's window"
+  },
+  {
+   "id": "00-0039893|player_reception_yds|over",
+   "text": "Removed: Brian Thomas Jr. over 19.5 receiving yards (DK -112), its game is outside this run's window.",
+   "game": "JAX@CHI",
+   "player": "Brian Thomas Jr.",
+   "bet": "over 19.5 receiving yards",
+   "old": "DK -112",
+   "new": null,
+   "why": "its game is outside this run's window"
   }
  ],
+ "line_moved": [],
+ "price_moved": [],
+ "status_changed": [],
+ "tier_changed": [],
  "kicked_off": 0
 }

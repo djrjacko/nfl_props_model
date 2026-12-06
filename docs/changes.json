@@ -1,309 +1,180 @@
 {
- "generated_utc": "2026-12-06T19:46:06+00:00",
- "generated_arizona": "Sun Dec 6 12:46 PM MST",
- "previous_utc": "2026-12-06T16:46:12+00:00",
- "previous_arizona": "Sun Dec 6 9:46 AM MST",
- "headline": "3 added, 4 removed, 11 line moved, 8 price moved, 3 tier changed since Sun Dec 6 9:46 AM MST. 70 earlier legs dropped off because the game kicked off.",
+ "generated_utc": "2026-12-06T20:05:07+00:00",
+ "generated_arizona": "Sun Dec 6 1:05 PM MST",
+ "previous_utc": "2026-12-06T19:46:06+00:00",
+ "previous_arizona": "Sun Dec 6 12:46 PM MST",
+ "headline": "1 added, 2 removed, 8 line moved, 3 price moved, 1 status changed, 1 tier changed since Sun Dec 6 12:46 PM MST.",
  "added": [
   {
-   "id": "00-0036555|player_rush_attempts|over",
-   "text": "Added: Chuba Hubbard over 17.5 rush attempts (DK -105), A tier, because the edge is now 19.5%.",
-   "game": "CAR@MIN",
-   "player": "Chuba Hubbard",
-   "bet": "over 17.5 rush attempts",
-   "old": null,
-   "new": "DK -105",
-   "why": "the edge is now 19.5%"
-  },
-  {
-   "id": "00-0037248|player_rush_attempts|over",
-   "text": "Added: James Cook over 19.5 rush attempts (DK -117), A tier, because the edge is now 17.6%.",
+   "id": "00-0038933|player_receptions|under",
+   "text": "Added: Dalton Kincaid under 3.5 receptions (DK -170), B tier, because the edge is now 5.7%.",
    "game": "BUF@NE",
-   "player": "James Cook",
-   "bet": "over 19.5 rush attempts",
+   "player": "Dalton Kincaid",
+   "bet": "under 3.5 receptions",
    "old": null,
-   "new": "DK -117",
-   "why": "the edge is now 17.6%"
-  },
-  {
-   "id": "00-0038621|player_receptions|under",
-   "text": "Added: DeMario Douglas under 2.5 receptions (DK +103), B tier, because the edge is now 5.1%.",
-   "game": "BUF@NE",
-   "player": "DeMario Douglas",
-   "bet": "under 2.5 receptions",
-   "old": null,
-   "new": "DK +103",
-   "why": "the edge is now 5.1%"
+   "new": "DK -170",
+   "why": "the edge is now 5.7%"
   }
  ],
  "removed": [
   {
-   "id": "00-0037005|player_receptions|under",
-   "text": "Removed: Tommy Tremble under 1.5 receptions (FD +172), the books no longer offer it.",
-   "game": "CAR@MIN",
-   "player": "Tommy Tremble",
-   "bet": "under 1.5 receptions",
-   "old": "FD +172",
+   "id": "00-0039901|player_reception_yds|over",
+   "text": "Removed: Keon Coleman over 19.5 receiving yards (FD -113), the books no longer offer it.",
+   "game": "BUF@NE",
+   "player": "Keon Coleman",
+   "bet": "over 19.5 receiving yards",
+   "old": "FD -113",
    "new": null,
    "why": "the books no longer offer it"
   },
   {
-   "id": "00-0038933|player_receptions|under",
-   "text": "Removed: Dalton Kincaid under 3.5 receptions (FD -178), the edge fell from 5.6% to 4.4%.",
-   "game": "BUF@NE",
-   "player": "Dalton Kincaid",
-   "bet": "under 3.5 receptions",
-   "old": "FD -178",
+   "id": "00-0041525|player_receptions|under",
+   "text": "Removed: Chris Bell under 2.5 receptions (DK -168), the edge fell from 5.2% to 4.3%.",
+   "game": "MIA@DEN",
+   "player": "Chris Bell",
+   "bet": "under 2.5 receptions",
+   "old": "DK -168",
    "new": null,
-   "why": "the edge fell from 5.6% to 4.4%"
-  },
-  {
-   "id": "00-0033090|player_reception_yds|under",
-   "text": "Removed: Hunter Henry under 30.5 receiving yards (DK -113), line moved 30.5 to 27.5 and the edge is now 1.4%.",
-   "game": "BUF@NE",
-   "player": "Hunter Henry",
-   "bet": "under 30.5 receiving yards",
-   "old": "DK -113",
-   "new": null,
-   "why": "line moved 30.5 to 27.5 and the edge is now 1.4%"
-  },
-  {
-   "id": "00-0037261|player_anytime_td|yes",
-   "text": "Removed: Khalil Shakir anytime TD (DK +310), the edge fell from 5.3% to 4.9%.",
-   "game": "BUF@NE",
-   "player": "Khalil Shakir",
-   "bet": "anytime TD",
-   "old": "DK +310",
-   "new": null,
-   "why": "the edge fell from 5.3% to 4.9%"
+   "why": "the edge fell from 5.2% to 4.3%"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0040124|player_reception_yds|under",
-   "text": "Line moved: Tetairoa McMillan receiving yards 58.5 to 59.5 (FD); still under, edge 5.5%.",
-   "game": "CAR@MIN",
-   "player": "Tetairoa McMillan",
-   "bet": "under 59.5 receiving yards",
-   "old": "58.5",
-   "new": "59.5",
-   "why": null
-  },
-  {
-   "id": "00-0037248|player_rush_yds|over",
-   "text": "Line moved: James Cook rush yards 88.5 to 89.5 (DK); still over, edge 10.7%.",
-   "game": "BUF@NE",
-   "player": "James Cook",
-   "bet": "over 89.5 rush yards",
-   "old": "88.5",
-   "new": "89.5",
-   "why": null
-  },
-  {
-   "id": "00-0037816|player_receptions|under",
-   "text": "Line moved: Romeo Doubs receptions 2.5 to 1.5 (DK); still under, edge 5.1%.",
-   "game": "BUF@NE",
-   "player": "Romeo Doubs",
-   "bet": "under 1.5 receptions",
-   "old": "2.5",
-   "new": "1.5",
-   "why": null
-  },
-  {
-   "id": "00-0037816|player_reception_yds|over",
-   "text": "Line moved: Romeo Doubs receiving yards 20.5 to 18.5 (FD); still over, edge 8.6%.",
-   "game": "BUF@NE",
-   "player": "Romeo Doubs",
-   "bet": "over 18.5 receiving yards",
-   "old": "20.5",
-   "new": "18.5",
+   "id": "00-0034844|player_rush_yds|under",
+   "text": "Line moved: Saquon Barkley rush yards 51.5 to 55.5 (DK); still under, edge 8.6%.",
+   "game": "PHI@ARI",
+   "player": "Saquon Barkley",
+   "bet": "under 55.5 rush yards",
+   "old": "51.5",
+   "new": "55.5",
    "why": null
   },
   {
    "id": "00-0036322|player_reception_yds|under",
-   "text": "Line moved: Justin Jefferson receiving yards 84.5 to 85.5 (DK); still under, edge 14.7%.",
+   "text": "Line moved: Justin Jefferson receiving yards 85.5 to 86.5 (DK); still under, edge 15.5%.",
    "game": "CAR@MIN",
    "player": "Justin Jefferson",
-   "bet": "under 85.5 receiving yards",
-   "old": "84.5",
-   "new": "85.5",
+   "bet": "under 86.5 receiving yards",
+   "old": "85.5",
+   "new": "86.5",
    "why": null
   },
   {
-   "id": "00-0036875|player_rush_yds|under",
-   "text": "Line moved: Rhamondre Stevenson rush yards 54.5 to 53.5 (DK); still under, edge 11.9%.",
+   "id": "00-0038933|player_reception_yds|under",
+   "text": "Line moved: Dalton Kincaid receiving yards 38.5 to 39.5 (DK); still under, edge 12.6%.",
    "game": "BUF@NE",
-   "player": "Rhamondre Stevenson",
-   "bet": "under 53.5 rush yards",
-   "old": "54.5",
-   "new": "53.5",
+   "player": "Dalton Kincaid",
+   "bet": "under 39.5 receiving yards",
+   "old": "38.5",
+   "new": "39.5",
+   "why": null
+  },
+  {
+   "id": "00-0034348|player_reception_yds|over|alt",
+   "text": "Line moved: Courtland Sutton receiving yards (alt line) 24.5 to 19.5 (FD); still over, edge 9.1%.",
+   "game": "MIA@DEN",
+   "player": "Courtland Sutton",
+   "bet": "over 19.5 receiving yards (alt line)",
+   "old": "24.5",
+   "new": "19.5",
+   "why": null
+  },
+  {
+   "id": "00-0037261|player_reception_yds|over",
+   "text": "Line moved: Khalil Shakir receiving yards 38.5 to 36.5 (DK); still over, edge 9.2%.",
+   "game": "BUF@NE",
+   "player": "Khalil Shakir",
+   "bet": "over 36.5 receiving yards",
+   "old": "38.5",
+   "new": "36.5",
+   "why": null
+  },
+  {
+   "id": "00-0034827|player_reception_yds|under",
+   "text": "Line moved: DJ Moore receiving yards 55.5 to 56.5 (DK); still under, edge 7.8%.",
+   "game": "BUF@NE",
+   "player": "DJ Moore",
+   "bet": "under 56.5 receiving yards",
+   "old": "55.5",
+   "new": "56.5",
+   "why": null
+  },
+  {
+   "id": "00-0034827|player_receptions|under",
+   "text": "Line moved: DJ Moore receptions 3.5 to 4.5 (DK); still under, edge 11.4%.",
+   "game": "BUF@NE",
+   "player": "DJ Moore",
+   "bet": "under 4.5 receptions",
+   "old": "3.5",
+   "new": "4.5",
    "why": null
   },
   {
    "id": "00-0037525|player_rush_yds|under",
-   "text": "Line moved: Jordan Mason rush yards 55.5 to 57.5 (DK); still under, edge 9.3%.",
+   "text": "Line moved: Jordan Mason rush yards 57.5 to 58.5 (DK); still under, edge 9.4%.",
    "game": "CAR@MIN",
    "player": "Jordan Mason",
-   "bet": "under 57.5 rush yards",
-   "old": "55.5",
-   "new": "57.5",
-   "why": null
-  },
-  {
-   "id": "00-0038621|player_reception_yds|over",
-   "text": "Line moved: DeMario Douglas receiving yards 23.5 to 26.5 (FD); still over, edge 5.2%.",
-   "game": "BUF@NE",
-   "player": "DeMario Douglas",
-   "bet": "over 26.5 receiving yards",
-   "old": "23.5",
-   "new": "26.5",
-   "why": null
-  },
-  {
-   "id": "00-0036139|player_rush_yds|under",
-   "text": "Line moved: Rico Dowdle rush yards 39.5 to 38.5 (DK); still under, edge 8.4%.",
-   "game": "HOU@PIT",
-   "player": "Rico Dowdle",
-   "bet": "under 38.5 rush yards",
-   "old": "39.5",
-   "new": "38.5",
-   "why": null
-  },
-  {
-   "id": "00-0041489|player_reception_yds|over",
-   "text": "Line moved: Germie Bernard receiving yards 21.5 to 22.5 (DK); still over, edge 10.4%.",
-   "game": "HOU@PIT",
-   "player": "Germie Bernard",
-   "bet": "over 22.5 receiving yards",
-   "old": "21.5",
-   "new": "22.5",
-   "why": null
-  },
-  {
-   "id": "00-0041529|player_reception_yds|over",
-   "text": "Line moved: Kevin Coleman Jr. receiving yards 11.5 to 10.5 (FD); still over, edge 14.6%.",
-   "game": "MIA@DEN",
-   "player": "Kevin Coleman Jr.",
-   "bet": "over 10.5 receiving yards",
-   "old": "11.5",
-   "new": "10.5",
+   "bet": "under 58.5 rush yards",
+   "old": "57.5",
+   "new": "58.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0040124|player_receptions|under",
-   "text": "Price moved: Tetairoa McMillan under 4.5 receptions was DK -101, now FD +104; edge 8.5%.",
-   "game": "CAR@MIN",
-   "player": "Tetairoa McMillan",
-   "bet": "under 4.5 receptions",
-   "old": "DK -101",
-   "new": "FD +104",
-   "why": null
-  },
-  {
-   "id": "00-0034348|player_reception_yds|over|alt",
-   "text": "Price moved: Courtland Sutton over 24.5 receiving yards (alt line) was FD +102, now FD -106; edge 12.2%.",
-   "game": "MIA@DEN",
-   "player": "Courtland Sutton",
-   "bet": "over 24.5 receiving yards (alt line)",
-   "old": "FD +102",
-   "new": "FD -106",
-   "why": null
-  },
-  {
-   "id": "00-0039746|player_anytime_td|yes",
-   "text": "Price moved: Will Shipley anytime TD was FD +550, now DK +550; edge 14.0%.",
-   "game": "PHI@ARI",
-   "player": "Will Shipley",
-   "bet": "anytime TD",
-   "old": "FD +550",
-   "new": "DK +550",
-   "why": null
-  },
-  {
-   "id": "00-0034844|player_rush_yds|under",
-   "text": "Price moved: Saquon Barkley under 51.5 rush yards was FD -113, now DK -111; edge 6.2%.",
-   "game": "PHI@ARI",
-   "player": "Saquon Barkley",
-   "bet": "under 51.5 rush yards",
+   "id": "00-0038621|player_reception_yds|over",
+   "text": "Price moved: DeMario Douglas over 26.5 receiving yards was FD -113, now DK -112; edge 5.2%.",
+   "game": "BUF@NE",
+   "player": "DeMario Douglas",
+   "bet": "over 26.5 receiving yards",
    "old": "FD -113",
-   "new": "DK -111",
+   "new": "DK -112",
    "why": null
   },
   {
    "id": "00-0037525|player_anytime_td|yes",
-   "text": "Price moved: Jordan Mason anytime TD was DK +155, now FD +155; edge 10.7%.",
+   "text": "Price moved: Jordan Mason anytime TD was FD +155, now DK +155; edge 10.6%.",
    "game": "CAR@MIN",
    "player": "Jordan Mason",
    "bet": "anytime TD",
-   "old": "DK +155",
-   "new": "FD +155",
+   "old": "FD +155",
+   "new": "DK +155",
    "why": null
   },
   {
-   "id": "00-0038933|player_reception_yds|under",
-   "text": "Price moved: Dalton Kincaid under 38.5 receiving yards was FD -113, now DK -114; edge 11.1%.",
+   "id": "00-0037261|player_receptions|under",
+   "text": "Price moved: Khalil Shakir under 3.5 receptions was FD -106, now DK -102; edge 6.8%.",
    "game": "BUF@NE",
-   "player": "Dalton Kincaid",
-   "bet": "under 38.5 receiving yards",
-   "old": "FD -113",
-   "new": "DK -114",
-   "why": null
-  },
-  {
-   "id": "00-0040556|player_rush_yds|over",
-   "text": "Price moved: Corey Kiner over 14.5 rush yards was FD -113, now DK -111; edge 13.4%.",
-   "game": "BUF@NE",
-   "player": "Corey Kiner",
-   "bet": "over 14.5 rush yards",
-   "old": "FD -113",
-   "new": "DK -111",
-   "why": null
-  },
-  {
-   "id": "00-0038994|player_receptions|under",
-   "text": "Price moved: Jordan Addison under 3.5 receptions was DK -123, now FD -130; edge 12.4%.",
-   "game": "CAR@MIN",
-   "player": "Jordan Addison",
+   "player": "Khalil Shakir",
    "bet": "under 3.5 receptions",
-   "old": "DK -123",
-   "new": "FD -130",
+   "old": "FD -106",
+   "new": "DK -102",
    "why": null
   }
  ],
- "status_changed": [],
+ "status_changed": [
+  {
+   "id": null,
+   "text": "Ruled out: starting QB Carson Beck is inactive. Legs that depend on it are off the board.",
+   "game": "PHI@ARI",
+   "player": "Elijah Higgins",
+   "bet": null,
+   "old": null,
+   "new": null,
+   "why": "starting QB Carson Beck is inactive"
+  }
+ ],
  "tier_changed": [
   {
-   "id": "00-0037248|player_rush_yds|over",
-   "text": "Tier changed: James Cook over 89.5 rush yards went from B to A (flag cleared: book disagrees on his volume).",
+   "id": "00-0038933|player_reception_yds|under",
+   "text": "Tier changed: Dalton Kincaid under 39.5 receiving yards went from A to B (new flag: books differ: DK 39.5, FD 36.5).",
    "game": "BUF@NE",
-   "player": "James Cook",
-   "bet": "over 89.5 rush yards",
-   "old": "B",
-   "new": "A",
-   "why": "flag cleared: book disagrees on his volume"
-  },
-  {
-   "id": "00-0036139|player_rush_yds|under",
-   "text": "Tier changed: Rico Dowdle under 38.5 rush yards went from A to B (new flag: books differ: DK 38.5, FD 35.5).",
-   "game": "HOU@PIT",
-   "player": "Rico Dowdle",
-   "bet": "under 38.5 rush yards",
+   "player": "Dalton Kincaid",
+   "bet": "under 39.5 receiving yards",
    "old": "A",
    "new": "B",
-   "why": "new flag: books differ: DK 38.5, FD 35.5"
-  },
-  {
-   "id": "00-0040198|player_rush_yds|over",
-   "text": "Tier changed: Ollie Gordon II over 51.5 rush yards went from B to A (flag cleared: books differ: DK 51.5, FD 54.5).",
-   "game": "MIA@DEN",
-   "player": "Ollie Gordon II",
-   "bet": "over 51.5 rush yards",
-   "old": "B",
-   "new": "A",
-   "why": "flag cleared: books differ: DK 51.5, FD 54.5"
+   "why": "new flag: books differ: DK 39.5, FD 36.5"
   }
  ],
- "kicked_off": 70
+ "kicked_off": 0
 }

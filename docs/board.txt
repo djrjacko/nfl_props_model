@@ -1,271 +1,148 @@
 NFL PROP BOARD
-Updated Sun Dec 6 5:01 PM MST | Odds API credits: 13 this run, 1,770 used, 18,230 left
-Window: games kicking off in the next 60 hours | calibration on
+Updated Sun Dec 6 9:08 PM MST | Odds API credits: 8 this run, 1,778 used, 18,222 left
+Window: games kicking off in the next 36 hours | calibration on
 
-  HOU@PIT  Sun Dec 6 6:20 PM MST    PIT +2.5, total 36.5
-  DAL@SEA  Mon Dec 7 6:15 PM MST    SEA -6.75, total 51.5
+  DAL@SEA  Mon Dec 7 6:15 PM MST    SEA -6.5, total 51.5
 
-25 legs: 12 overs, 12 unders, 1 TD
+10 legs: 2 overs, 8 unders, 0 TDs
+WARNING: 80% of this board is unders. The calibration may be shrinking too hard for this slate.
 
 BOOSTS
   Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD
   or a team moneyline, then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    DK about +228: model 45% against 27% implied, expected +48% a unit staked [HOU@PIT: HOU ahead]
-      - Woody Marks over 7.5 rush attempts (-136)  [anchor]
-      - Michael Pittman over 15.5 receiving yards (-112)  (flagged)
-      with the boost about +343
+    DK about +230: model 36% against 27% implied, expected +18% a unit staked [DAL@SEA: DAL ahead]
+      - Javonte Williams over 16.5 rush attempts (-120)  [anchor]
+      - Ryan Flournoy under 2.5 receptions (-125)
+      with the boost about +345
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
     No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +472 at DK: Woody Marks over 7.5 rush attempts + Rico Dowdle under 37.5 rush yards + HOU
-    moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered
-    for a boost: the model has not beaten the book at those prices.
+    +1055 at DK: Javonte Williams over 16.5 rush attempts + Ryan Flournoy under 2.5 receptions +
+    DAL moneyline.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +251: model 48% against 25% implied, expected +68% a unit staked [HOU@PIT: HOU ahead]
-    - Woody Marks over 7.5 rush attempts (-136)  [anchor]
-    - Rico Dowdle under 9.5 rush attempts (+102)
-  DK about +829: model 17% against 8% implied, expected +60% a unit staked [HOU@PIT: HOU ahead]
-    - Rico Dowdle under 9.5 rush attempts (+102)
-    - Woody Marks anytime TD (+360)  [anchor]  (flagged)
-  DK about +237: model 36% against 26% implied, expected +20% a unit staked [DAL@SEA: DAL ahead]
-    - Javonte Williams over 16.5 rush attempts (-115)  [anchor]
-    - Ryan Flournoy under 2.5 receptions (-125)
-  DK about +146: model 48% against 37% implied, expected +19% a unit staked [DAL@SEA: SEA ahead]
+  DK about +150: model 48% against 36% implied, expected +19% a unit staked [DAL@SEA: SEA ahead]
     - Cooper Kupp under 2.5 receptions (-113)
-    - SEA moneyline (-329)  [anchor: the book's own odds, no model edge]
+    - SEA moneyline (-307)  [anchor: the book's own odds, no model edge]
+  DK about +230: model 36% against 27% implied, expected +18% a unit staked [DAL@SEA: DAL ahead]
+    - Javonte Williams over 16.5 rush attempts (-120)  [anchor]
+    - Ryan Flournoy under 2.5 receptions (-125)
+  FD about +239: model 33% against 26% implied, expected +12% a unit staked [DAL@SEA: DAL ahead]
+    - Javonte Williams over 57.5 rush yards (-113)  [anchor]
+    - Ryan Flournoy under 2.5 receptions (-125)
+  FD about +132: model 48% against 39% implied, expected +12% a unit staked [DAL@SEA: SEA ahead]
+    - Cooper Kupp under 2.5 receptions (-130)
+    - SEA moneyline (-320)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +564: model 29% against 13% implied, expected +94% a unit staked [HOU@PIT: HOU ahead]
-    - Woody Marks over 7.5 rush attempts (-136)  [anchor]
-    - Rico Dowdle under 9.5 rush attempts (+102)
-    - Michael Pittman over 15.5 receiving yards (-112)  (flagged)
-  DK about +566: model 28% against 13% implied, expected +86% a unit staked [HOU@PIT: HOU ahead]
-    - Woody Marks over 7.5 rush attempts (-136)  [anchor]
-    - Rico Dowdle under 9.5 rush attempts (+102)
-    - Germie Bernard over 23.5 receiving yards (-111)
-  FD about +643: model 16% against 11% implied, expected +19% a unit staked [HOU@PIT: PIT ahead]
-    - Xavier Hutchinson over 22.5 receiving yards (-113)
-    - Jaylen Warren under 2.5 receptions (-114)
-    - PIT moneyline (+110)  [anchor: the book's own odds, no model edge]
-  DK about +646: model 16% against 11% implied, expected +17% a unit staked [HOU@PIT: PIT ahead]
-    - Xavier Hutchinson over 23.5 receiving yards (-111)
-    - Jaylen Warren under 2.5 receptions (-115)
-    - PIT moneyline (+110)  [anchor: the book's own odds, no model edge]
+  DK about +1055: model 10% against 7% implied, expected +14% a unit staked [DAL@SEA: DAL ahead]
+    - Javonte Williams over 16.5 rush attempts (-120)  [anchor]
+    - Ryan Flournoy under 2.5 receptions (-125)
+    - DAL moneyline (+250)  [the book's own odds, no model edge]
+  FD about +1121: model 9% against 7% implied, expected +8% a unit staked [DAL@SEA: DAL ahead]
+    - Javonte Williams over 57.5 rush yards (-113)  [anchor]
+    - Ryan Flournoy under 2.5 receptions (-125)
+    - DAL moneyline (+260)  [the book's own odds, no model edge]
 
-A TIER (edge 8% or more, no flags): 8
-  1. Woody Marks (HOU RB, HOU@PIT) over 7.5 rush attempts  DK -136
-     model 73.6% | book 54.3% | edge +19.3% | rules as written 88.5%
-     Projects 11.1 carries against 7.5: HOU run about 28 times and he has taken 41% of them over
-     his last 3 games. Their run rate was 42% over five games as 7.8-point favourites on
-     average; as 2.5-point favourites it is set at 41%.
-  2. Rico Dowdle (PIT RB, HOU@PIT) under 9.5 rush attempts  DK +102
-     model 65.1% | book 46.7% | edge +18.4% | rules as written 70.6%
-     Projects 8.4 carries against 9.5: PIT run about 26 times and he has taken 31% of them over
-     his last 3 games.
-  3. Cooper Kupp (SEA WR, DAL@SEA) under 2.5 receptions  DK -113
-     model 65.8% | book 50.1% | edge +15.7% | rules as written 54.4%
+A TIER (edge 8% or more, no flags): 2
+  1. Cooper Kupp (SEA WR, DAL@SEA) under 2.5 receptions  DK -113
+     model 65.7% | book 50.1% | edge +15.6% | rules as written 54.3%
      Projects 2.1 catches against 2.5: 14% of about 24 team targets (13% this season, 16% over
      his last 3), at a 65% catch rate.
-  4. Javonte Williams (DAL RB, DAL@SEA) over 16.5 rush attempts  DK -115
-     model 62.2% | book 50.4% | edge +11.8% | rules as written 85.2%
-     Projects 19.2 carries against 16.5: DAL run about 30 times and he has taken 72% of them
+  2. Javonte Williams (DAL RB, DAL@SEA) over 16.5 rush attempts  DK -120
+     model 62.4% | book 51.5% | edge +10.9% | rules as written 85.4%
+     Projects 19.3 carries against 16.5: DAL run about 30 times and he has taken 72% of them
      over his last 3 games. Their run rate was 47% over five games as 5.2-point favourites on
-     average; as 6.75-point underdogs it is set at 43%.
-  5. Xavier Hutchinson (HOU WR, HOU@PIT) over 22.5 receiving yards  FD -113
-     model 60.1% | book 50.0% | edge +10.1% | rules as written 60.5%
-     A typical game is about 30 yards against 22.5: 15% of about 35 team targets (16% this
-     season, 12% over his last 3) at 6.9 a target (his 6.7 blended with the 7.2 PIT allow).
-     Their run rate was 42% over five games as 7.8-point favourites on average; as 2.5-point
-     favourites it is set at 41%.
-  6. Woody Marks (HOU RB, HOU@PIT) over 25.5 rush yards  FD -113
-     model 59.2% | book 50.0% | edge +9.2% | rules as written 70.4%
-     A typical game is about 31 yards against 25.5: 9.9 carries at 3.6 a carry (his 3.7 blended
-     with the 3.5 PIT allow). Volume moved 50% of the way to the market: 11.1 carries to 9.9
-     (the book's line says 8.6). Their run rate was 42% over five games as 7.8-point favourites
-     on average; as 2.5-point favourites it is set at 41%.
-  7. Germie Bernard (PIT WR, HOU@PIT) over 23.5 receiving yards  DK -111
-     model 58.4% | book 49.8% | edge +8.6% | rules as written 68.6%
-     A typical game is about 30 yards against 23.5: 17% of about 27 team targets (16% this
-     season, 18% over his last 3) at 7.8 a target (his 7.1 blended with the 8.9 HOU allow).
-     Volume moved 50% of the way to the market: 2.8 catches to 2.8 (the book's line says 2.9).
-  8. Jaylen Warren (PIT RB, HOU@PIT) under 2.5 receptions  FD -114
-     model 58.2% | book 50.0% | edge +8.2% | rules as written 57.3%
-     Projects 2.4 catches against 2.5: 13% of about 27 team targets (13% this season, 12% over
-     his last 3), at a 73% catch rate.
+     average; as 6.5-point underdogs it is set at 43%.
 
-B TIER (edge 5% to 8%, or any flag): 17
-  1. Jaxon Smith-Njigba (SEA WR, DAL@SEA) under 113.5 receiving yards  FD -114
-     model 68.0% | book 50.0% | edge +18.0% | rules as written 61.2%
+B TIER (edge 5% to 8%, or any flag): 8
+  1. Jaxon Smith-Njigba (SEA WR, DAL@SEA) under 113.5 receiving yards  FD -113
+     model 68.1% | book 50.0% | edge +18.1% | rules as written 61.0%
      A typical game is about 87 yards against 113.5: 38% of about 24 team targets (37% this
      season, 40% over his last 3) at 10.2 a target (his 10.9 blended with the 9.2 DAL allow).
      Volume moved 50% of the way to the market: 5.7 catches to 6.9 (the book's line says 8.1).
      flag: snap share moved 76% to 99%
      flag: book disagrees on his volume
   2. AJ Barner (SEA TE, DAL@SEA) under 2.5 receptions  FD +134
-     model 55.9% | book 39.9% | edge +16.0% | rules as written 35.8%
+     model 55.8% | book 39.9% | edge +15.9% | rules as written 35.6%
      Projects 2.5 catches against 2.5: 17% of about 24 team targets (15% this season, 21% over
      his last 3), at a 66% catch rate.
      flag: calibration flips the literal lean
      flag: snap share moved 78% to 100%
-  3. Michael Pittman (PIT WR, HOU@PIT) over 15.5 receiving yards  DK -112
-     model 61.1% | book 50.0% | edge +11.1% | rules as written 69.0% | QUESTIONABLE
-     A typical game is about 23 yards against 15.5: 12% of about 27 team targets (12% this
-     season, 13% over his last 3) at 8.2 a target (his 7.7 blended with the 8.9 HOU allow).
-     flag: questionable (injury not given; practice: limited Thu, full Fri, limited Fri, full
-     Sat, full Sun)
-     flag: snap share moved 72% to 38%
-  4. CeeDee Lamb (DAL WR, DAL@SEA) under 84.5 receiving yards  DK -114
+  3. CeeDee Lamb (DAL WR, DAL@SEA) under 84.5 receiving yards  DK -114
      model 59.1% | book 50.3% | edge +8.8% | rules as written 44.1%
      A typical game is about 73 yards against 84.5: 33% of about 37 team targets (33% this
      season, 33% over his last 3) at 7.6 a target (his 8.6 blended with the 6.0 SEA allow).
      Volume moved 50% of the way to the market: 6.9 catches to 7.1 (the book's line says 7.4).
-     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.75-point
+     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.5-point
      underdogs it is set at 43%.
      flag: calibration flips the literal lean
-  5. Woody Marks (HOU RB, HOU@PIT) anytime TD  DK +360
-     model 26.5% | book 18.2% | edge +8.3% | rules as written 31.9%
-     The formula gives 29% to score: 18% of HOU's red-zone chances (his own 20% over 45 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 21% of their touches, with HOU priced
-     for 1.9 touchdowns. Moved 25% of the way to the books' 19%: 27%. Volume moved 50% of the
-     way to the market: 11.1 carries to 9.9 (the book's line says 8.6); 2.3 catches to 2.3 (the
-     book's line says 2.2).
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
-  6. CeeDee Lamb (DAL WR, DAL@SEA) under 7.5 receptions  DK -134
-     model 61.7% | book 54.0% | edge +7.7% | rules as written 45.2%
+  4. CeeDee Lamb (DAL WR, DAL@SEA) under 7.5 receptions  DK -134
+     model 61.8% | book 54.0% | edge +7.8% | rules as written 45.4%
      Projects 6.9 catches against 7.5: 33% of about 37 team targets (33% this season, 33% over
      his last 3), at a 66% catch rate. Their run rate was 47% over five games as 5.2-point
-     favourites on average; as 6.75-point underdogs it is set at 43%.
+     favourites on average; as 6.5-point underdogs it is set at 43%.
      flag: calibration flips the literal lean
-  7. Javonte Williams (DAL RB, DAL@SEA) over 57.5 rush yards  FD -114
-     model 57.1% | book 50.0% | edge +7.1% | rules as written 71.4%
-     A typical game is about 63 yards against 57.5: 18.2 carries at 3.7 a carry (his 4.0 blended
-     with the 3.2 SEA allow). Volume moved 50% of the way to the market: 19.2 carries to 18.2
-     (the book's line says 17.2). Their run rate was 47% over five games as 5.2-point favourites
-     on average; as 6.75-point underdogs it is set at 43%.
-  8. Pat Freiermuth (PIT TE, HOU@PIT) over 15.5 receiving yards  FD -113
-     model 56.5% | book 50.0% | edge +6.5% | rules as written 58.0% | QUESTIONABLE
-     A typical game is about 19 yards against 15.5: 12% of about 27 team targets (12% this
-     season, 10% over his last 3) at 7.3 a target (his 7.1 blended with the 7.6 HOU allow).
-     Volume moved 50% of the way to the market: 2.2 catches to 2.2 (the book's line says 2.1).
-     flag: questionable (Illness; practice: dnp Thu, full Fri, dnp Fri, full Sat, full Sun)
-  9. George Pickens (DAL WR, DAL@SEA) under 63.5 receiving yards  FD -114
-     model 56.2% | book 50.0% | edge +6.2% | rules as written 30.0%
+  5. Javonte Williams (DAL RB, DAL@SEA) over 57.5 rush yards  FD -113
+     model 57.6% | book 50.0% | edge +7.6% | rules as written 71.5%
+     A typical game is about 64 yards against 57.5: 18.3 carries at 3.7 a carry (his 4.0 blended
+     with the 3.2 SEA allow). Volume moved 50% of the way to the market: 19.3 carries to 18.3
+     (the book's line says 17.4). Their run rate was 47% over five games as 5.2-point favourites
+     on average; as 6.5-point underdogs it is set at 43%.
+  6. George Pickens (DAL WR, DAL@SEA) under 63.5 receiving yards  FD -113
+     model 56.2% | book 50.0% | edge +6.2% | rules as written 30.1%
      A typical game is about 57 yards against 63.5: 27% of about 37 team targets (25% this
      season, 33% over his last 3) at 7.5 a target (his 8.5 blended with the 6.0 SEA allow).
      Volume moved 50% of the way to the market: 5.4 catches to 5.4 (the book's line says 5.3).
-     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.75-point
+     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.5-point
      underdogs it is set at 43%.
      flag: calibration flips the literal lean
-  10. Dalton Schultz (HOU TE, HOU@PIT) over 23.5 receiving yards  FD -113
-     model 56.1% | book 50.0% | edge +6.1% | rules as written 52.4%
-     A typical game is about 28 yards against 23.5: 13% of about 35 team targets (15% this
-     season, 9% over his last 3) at 7.7 a target (his 7.4 blended with the 8.1 PIT allow).
-     Volume moved 50% of the way to the market: 3.1 catches to 2.9 (the book's line says 2.8).
-     Their run rate was 42% over five games as 7.8-point favourites on average; as 2.5-point
-     favourites it is set at 41%.
-  11. Dalton Schultz (HOU TE, HOU@PIT) over 2.5 receptions  FD -114
-     model 55.9% | book 50.0% | edge +5.9% | rules as written 41.5%
-     Projects 3.1 catches against 2.5: 13% of about 35 team targets (15% this season, 9% over
-     his last 3), at a 72% catch rate. Their run rate was 42% over five games as 7.8-point
-     favourites on average; as 2.5-point favourites it is set at 41%.
-     flag: calibration flips the literal lean
-  12. Tank Dell (HOU WR, HOU@PIT) over 28.5 receiving yards  DK -115
-     model 56.5% | book 50.6% | edge +5.9% | rules as written 67.9% | QUESTIONABLE
-     A typical game is about 33 yards against 28.5: 15% of about 35 team targets (15% this
-     season, 15% over his last 3) at 8.6 a target (his 9.5 blended with the 7.2 PIT allow).
-     Volume moved 50% of the way to the market: 2.9 catches to 2.8 (the book's line says 2.7).
-     Their run rate was 42% over five games as 7.8-point favourites on average; as 2.5-point
-     favourites it is set at 41%.
-     flag: questionable (Shoulder; practice: limited Fri, limited Sat, limited Sun)
-  13. Rico Dowdle (PIT RB, HOU@PIT) under 37.5 rush yards  DK -116
-     model 56.7% | book 50.8% | edge +5.9% | rules as written 55.6%
-     A typical game is about 33 yards against 37.5: 9.5 carries at 4.1 a carry (his 4.2 blended
-     with the 4.0 HOU allow). Volume moved 50% of the way to the market: 8.4 carries to 9.5 (the
-     book's line says 10.6).
-  14. Zach Charbonnet (SEA RB, DAL@SEA) under 79.5 rush yards  DK -110
-     model 55.4% | book 49.6% | edge +5.8% | rules as written 54.2%
+  7. Ryan Flournoy (DAL WR, DAL@SEA) under 2.5 receptions  FD -125
+     model 57.5% | book 51.9% | edge +5.5% | rules as written 86.7%
+     Projects 2.4 catches against 2.5: 10% of about 37 team targets (13% this season, 5% over
+     his last 3), at a 68% catch rate. Their run rate was 47% over five games as 5.2-point
+     favourites on average; as 6.5-point underdogs it is set at 43%.
+  8. Zach Charbonnet (SEA RB, DAL@SEA) under 79.5 rush yards  FD -113
+     model 55.4% | book 50.0% | edge +5.4% | rules as written 54.3%
      A typical game is about 74 yards against 79.5: 17.7 carries at 4.5 a carry (his 4.3 blended
      with the 4.7 DAL allow). Volume moved 50% of the way to the market: 15.6 carries to 17.7
      (the book's line says 19.7).
      flag: role change: Emanuel Wilson missed the last 4 and may return
      flag: role change: Jadarian Price is out but played in 3 of the last 3 games
      flag: book disagrees on his volume
-  15. Tank Dell (HOU WR, HOU@PIT) over 2.5 receptions  FD -102
-     model 52.8% | book 47.2% | edge +5.6% | rules as written 61.0% | QUESTIONABLE
-     Projects 2.9 catches against 2.5: 15% of about 35 team targets (15% this season, 15% over
-     his last 3), at a 62% catch rate. Their run rate was 42% over five games as 7.8-point
-     favourites on average; as 2.5-point favourites it is set at 41%.
-     flag: questionable (Shoulder; practice: limited Fri, limited Sat, limited Sun)
-  16. Ryan Flournoy (DAL WR, DAL@SEA) under 2.5 receptions  FD -125
-     model 57.4% | book 51.9% | edge +5.5% | rules as written 86.7%
-     Projects 2.4 catches against 2.5: 10% of about 37 team targets (13% this season, 5% over
-     his last 3), at a 68% catch rate. Their run rate was 47% over five games as 5.2-point
-     favourites on average; as 6.75-point underdogs it is set at 43%.
-  17. Nico Collins (HOU WR, HOU@PIT) under 58.5 receiving yards  DK -114
-     model 55.8% | book 50.4% | edge +5.4% | rules as written 36.8%
-     A typical game is about 53 yards against 58.5: 24% of about 35 team targets (23% this
-     season, 26% over his last 3) at 8.3 a target (his 9.1 blended with the 7.2 PIT allow).
-     Volume moved 50% of the way to the market: 4.8 catches to 4.7 (the book's line says 4.6).
-     Their run rate was 42% over five games as 7.8-point favourites on average; as 2.5-point
-     favourites it is set at 41%.
-     flag: calibration flips the literal lean
 
-SKIPS: 11
-  [popular] Jaxon Smith-Njigba anytime TD (DK -190): Model gives 48% to score, the price implies
+SKIPS: 5
+  [popular] Jaxon Smith-Njigba anytime TD (FD -180): Model gives 48% to score, the price implies
   59% after vig.
-  [popular] Nico Collins anytime TD (DK +195): Model gives 22% to score, the price implies 28%
-  after vig.
-  [popular] David Montgomery over 13.5 rush attempts (DK -113): Model gives the over 45%, the
-  price implies 50% after vig: a typical game is about 13.5 against a line of 13.5.
-  [popular] Germie Bernard over 2.5 receptions (DK -129): Model gives the over 50%, the price
-  implies 53% after vig: a typical game is about 2.8 against a line of 2.5.
   [not trusted] Emanuel Wilson over 19.5 rush yards (DK -110): Model edge of 46% is too large to
   trust; the book probably knows something the model does not. did not play in SEA's last 4
   games; role change: Jadarian Price is out but played in 3 of the last 3 games.
-  [not trusted] Jaxon Smith-Njigba under 7.5 receptions (DK +113): Model edge of 32% is too
+  [not trusted] Jaxon Smith-Njigba under 7.5 receptions (DK +110): Model edge of 31% is too
   large to trust; the book probably knows something the model does not. snap share moved 76% to
   99%.
-  [not trusted] Emanuel Wilson anytime TD (DK +300): Model edge of 30% is too large to trust;
+  [not trusted] Emanuel Wilson anytime TD (DK +310): Model edge of 30% is too large to trust;
   the book probably knows something the model does not. unproven TD price range (+200 to +500):
   the model has not beaten the book there; did not play in SEA's last 4 games; role change:
   Jadarian Price is out but played in 3 of the last 3 games.
-  [not trusted] Roman Wilson over 0.5 receptions (DK -143): Model edge of 26% is too large to
-  trust; the book probably knows something the model does not. snap share moved 51% to 10%;
-  part-time role (32% of snaps).
-  [not trusted] Roman Wilson over 2.5 receiving yards (DK -112): Model edge of 24% is too large
-  to trust; the book probably knows something the model does not. snap share moved 51% to 10%;
-  part-time role (32% of snaps).
   [not trusted] Zach Charbonnet under 19.5 rush attempts (DK -125): Model edge of 23% is too
   large to trust; the book probably knows something the model does not. role change: Emanuel
   Wilson missed the last 4 and may return; role change: Jadarian Price is out but played in 3 of
   the last 3 games.
-  [not trusted] Jaylen Warren under 16.5 rush attempts (DK -116): Model edge of 22% is too large
-  to trust; the book probably knows something the model does not.
 
 WHAT CHANGED
-  1 added, 2 line moved, 3 price moved since Sun Dec 6 3:37 PM MST.
-  Added: Tank Dell over 28.5 receiving yards (DK -115), B tier, because the edge is now 5.9%.
-  Line moved: Germie Bernard receiving yards 22.5 to 23.5 (DK); still over, edge 8.6%.
-  Line moved: Rico Dowdle rush yards 38.5 to 37.5 (DK); still under, edge 5.9%.
-  Price moved: Rico Dowdle under 9.5 rush attempts was DK -103, now DK +102; edge 18.4%.
-  Price moved: Woody Marks anytime TD was DK +380, now DK +360; edge 8.3%.
-  Price moved: Nico Collins under 58.5 receiving yards was FD -113, now DK -114; edge 5.4%.
+  1 price moved since Sun Dec 6 5:01 PM MST. 15 earlier legs dropped off because the game kicked off.
+  Price moved: Zach Charbonnet under 79.5 rush yards was DK -110, now FD -113; edge 5.4%.
 
 NOTES
-  - 30 posted props were not priced because the player's role is too small to trust (under 6
+  - 17 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
-  - 4 quarterback anytime TD props were not priced: the touch-share method does not describe how
+  - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
   - DAL@SEA: Irv Charles matches no player on either team
-  - HOU@PIT: Riley Nowakowski has no games with PIT this season, so he is not priced
-  - 6 legs on this board carry the flag "calibration flips the literal lean": the calibrated
+  - 4 legs on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.
-  - Inactives for HOU@PIT are not used: no source of the official list is trusted yet (ESPN's
-  game-day roster named players who then played), so nobody is marked out from a list and
-  questionable players keep their flag.

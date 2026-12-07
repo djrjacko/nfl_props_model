@@ -1,25 +1,77 @@
 {
- "generated_utc": "2026-12-06T22:37:56+00:00",
- "generated_arizona": "Sun Dec 6 3:37 PM MST",
- "previous_utc": "2026-12-06T20:05:07+00:00",
- "previous_arizona": "Sun Dec 6 1:05 PM MST",
- "headline": "1 price moved since Sun Dec 6 1:05 PM MST. 59 earlier legs dropped off because the game kicked off.",
- "added": [],
+ "generated_utc": "2026-12-07T00:01:19+00:00",
+ "generated_arizona": "Sun Dec 6 5:01 PM MST",
+ "previous_utc": "2026-12-06T22:37:56+00:00",
+ "previous_arizona": "Sun Dec 6 3:37 PM MST",
+ "headline": "1 added, 2 line moved, 3 price moved since Sun Dec 6 3:37 PM MST.",
+ "added": [
+  {
+   "id": "00-0038977|player_reception_yds|over",
+   "text": "Added: Tank Dell over 28.5 receiving yards (DK -115), B tier, because the edge is now 5.9%.",
+   "game": "HOU@PIT",
+   "player": "Tank Dell",
+   "bet": "over 28.5 receiving yards",
+   "old": null,
+   "new": "DK -115",
+   "why": "the edge is now 5.9%"
+  }
+ ],
  "removed": [],
- "line_moved": [],
+ "line_moved": [
+  {
+   "id": "00-0041489|player_reception_yds|over",
+   "text": "Line moved: Germie Bernard receiving yards 22.5 to 23.5 (DK); still over, edge 8.6%.",
+   "game": "HOU@PIT",
+   "player": "Germie Bernard",
+   "bet": "over 23.5 receiving yards",
+   "old": "22.5",
+   "new": "23.5",
+   "why": null
+  },
+  {
+   "id": "00-0036139|player_rush_yds|under",
+   "text": "Line moved: Rico Dowdle rush yards 38.5 to 37.5 (DK); still under, edge 5.9%.",
+   "game": "HOU@PIT",
+   "player": "Rico Dowdle",
+   "bet": "under 37.5 rush yards",
+   "old": "38.5",
+   "new": "37.5",
+   "why": null
+  }
+ ],
  "price_moved": [
   {
+   "id": "00-0036139|player_rush_attempts|under",
+   "text": "Price moved: Rico Dowdle under 9.5 rush attempts was DK -103, now DK +102; edge 18.4%.",
+   "game": "HOU@PIT",
+   "player": "Rico Dowdle",
+   "bet": "under 9.5 rush attempts",
+   "old": "DK -103",
+   "new": "DK +102",
+   "why": null
+  },
+  {
    "id": "00-0040583|player_anytime_td|yes",
-   "text": "Price moved: Woody Marks anytime TD was DK +350, now DK +380; edge 9.0%.",
+   "text": "Price moved: Woody Marks anytime TD was DK +380, now DK +360; edge 8.3%.",
    "game": "HOU@PIT",
    "player": "Woody Marks",
    "bet": "anytime TD",
-   "old": "DK +350",
-   "new": "DK +380",
+   "old": "DK +380",
+   "new": "DK +360",
+   "why": null
+  },
+  {
+   "id": "00-0036554|player_reception_yds|under",
+   "text": "Price moved: Nico Collins under 58.5 receiving yards was FD -113, now DK -114; edge 5.4%.",
+   "game": "HOU@PIT",
+   "player": "Nico Collins",
+   "bet": "under 58.5 receiving yards",
+   "old": "FD -113",
+   "new": "DK -114",
    "why": null
   }
  ],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 59
+ "kicked_off": 0
 }

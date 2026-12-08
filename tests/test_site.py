@@ -583,6 +583,35 @@ class BrowserTests(unittest.TestCase):
             self.assertEqual(int(row[1][0]), len(bins[k]))
             self.assertEqual(row[4][0], self.fixed(wins / len(bins[k]) * 100, 0) + "%")
 
+    def test_history_shows_every_market_and_side_in_each_tier(self):
+        record = self.record()
+        self.open_history()
+        legs = [leg for leg in record["legs"] if leg["game_id"] in self.period(record, None)]
+        names = {"player_rush_attempts": "Attempts", "player_rush_yds": "Rush yards", "player_receptions": "Receptions",
+                 "player_reception_yds": "Receiving yards", "player_anytime_td": "TD"}
+        words = {"over": " overs", "under": " unders", "yes": ""}
+        expected = {}
+        for key, name in names.items():
+            for side, word in words.items():
+                mine = [leg for leg in legs if leg["market_key"] == key and leg["side"] == side]
+                if mine:
+                    expected[name + word] = {tier: self.tally([leg for leg in mine if leg["tier"] == tier]) for tier in ("A", "B")}
+        self.assertEqual(self.page.inner_text("#h-tiers .who"), "By market and side, in each tier")
+        rows = self.table("#h-tiers .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], list(expected))  # markets in the board's order, overs before unders
+        for (label, _), (a_record, _), (a_hit, a_class), (b_record, _), (b_hit, b_class) in rows:
+            with self.subTest(row=label):
+                for tier, shown, hit, hit_class in (("A", a_record, a_hit, a_class), ("B", b_record, b_hit, b_class)):
+                    t = expected[label][tier]
+                    self.assertEqual(shown, t["record"] if t["n"] else "–")
+                    self.assertEqual(hit, "–" if t["hit"] is None else self.fixed(t["hit"] * 100, 0) + "%")
+                    if t["hit"] is not None:
+                        self.assertIn("good" if t["hit"] >= t["breakeven"] else "bad", hit_class.split())
+        total = sum(expected[label][tier]["n"] for label in expected for tier in ("A", "B"))
+        self.assertEqual(total, self.tally(legs)["n"])  # every counted leg is in exactly one cell
+        self.page.click("#history [data-win='7']")
+        self.assertEqual(self.page.locator("#h-tiers").count(), 1)  # the table follows the period toggle
+
     def test_history_watches_td_favourites_against_the_books_number(self):
         watched = self.record().get("td_favourites")
         if not watched:

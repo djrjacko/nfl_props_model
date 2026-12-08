@@ -244,6 +244,40 @@ class TouchdownRangeTests(unittest.TestCase):
                                         "the book at those prices.")
 
 
+class HoldTests(unittest.TestCase):
+    """A leg on hold (model.HELD: receptions unders) stays on the board and is graded, but joins no ticket or boost."""
+
+    FLAG = "on hold: receptions unders went 5-14 in A tier through week 13"
+
+    def legs(self) -> list[dict]:
+        held = leg("catcher", "under", price=-110, prob=0.66, market="receptions", line=4.5, tier="B", flags=[self.FLAG])
+        return [leg("back", price=-160, prob=0.72), leg("other", price=120, prob=0.55), held]
+
+    def test_a_held_leg_goes_into_no_ticket_and_no_boost(self):
+        legs = self.legs()
+        self.assertFalse(board.ticket_worthy(legs[2]))
+        self.assertTrue(board.ticket_worthy({**legs[2], "flags": []}))  # the same leg once the hold is lifted
+        for rule_on in (True, False):
+            for size in (2, 3):
+                tickets = board.ticket_candidates(legs, size, board.moneyline_legs(slate()), rule_on)
+                self.assertFalse([t for t in tickets if "catcher|receptions|under" in t["leg_ids"]], (rule_on, size))
+        tickets = {size: board.ticket_candidates(legs, size) for size in (2, 3)}
+        self.assertTrue(tickets[2])  # the other two legs still make a ticket
+        boosts = board.allocate_boosts(tickets, RULES)
+        self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t and "catcher|receptions|under" in t["leg_ids"]])
+
+    def test_a_held_leg_is_still_listed_and_logged_so_it_is_graded(self):
+        legs = self.legs()
+        made = {**make_board(legs), "generated_utc": NOW.isoformat(timespec="seconds"), "generated_arizona": "test time"}
+        self.assertEqual(board.summarise(legs)["unders"], 1)
+        with tempfile.TemporaryDirectory() as folder:
+            with mock.patch.object(board, "PICKS_LOG", Path(folder) / "picks_log.csv"):
+                self.assertEqual(board.append_log({**made, "legs": [{**l, "opponent": "AAA", "position": "WR"} for l in legs]}), 3)
+                logged = pd.read_csv(Path(folder) / "picks_log.csv")
+        row = logged[logged["player"] == "catcher"].iloc[0]
+        self.assertEqual((row["side"], row["tier"], row["flags"]), ("under", "B", self.FLAG))
+
+
 class AnchorTests(unittest.TestCase):
     def test_what_counts_as_an_anchor(self):
         self.assertTrue(board.is_anchor(leg("a", "over", market="rush attempts")))

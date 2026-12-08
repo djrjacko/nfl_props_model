@@ -736,6 +736,34 @@ class CachedGameTests(unittest.TestCase):
             opened = self.corum_td(250)
         self.assertEqual((opened["tier"], opened["flags"]), ("A", []))
 
+    # ---- legs on hold
+
+    def test_a_receptions_under_is_on_hold_whatever_its_edge(self):
+        unders = [l for l in self.result["legs"] if l["market"] == "receptions" and l["side"] == "under"]
+        self.assertTrue(unders)
+        flag = "on hold: receptions unders went 5-14 in A tier through week 13"
+        for leg in unders:
+            with self.subTest(leg=leg["id"]):
+                self.assertEqual(leg["tier"], "B")
+                self.assertIn(flag, leg["flags"])
+        self.assertTrue(any(leg["edge"] >= model.A_TIER_EDGE for leg in unders))  # at least one would have been A tier on its edge
+        others = [l for l in self.result["legs"] if not (l["market"] == "receptions" and l["side"] == "under")]
+        self.assertFalse([l for l in others if any(f.startswith(model.HOLD_FLAG) for f in l["flags"])])  # overs and other markets are untouched
+        self.assertEqual(model.hold_flag("player_receptions", "under"), flag)
+        self.assertIsNone(model.hold_flag("player_receptions", "over"))
+        self.assertIsNone(model.hold_flag("player_reception_yds", "under"))
+
+    def test_lifting_the_hold_gives_the_tier_back(self):
+        held = {l["id"]: l for l in self.result["legs"] if l["market"] == "receptions" and l["side"] == "under"}
+        with mock.patch.object(model, "HELD", {}):
+            free = {l["id"]: l for l in self.price()["legs"] if l["id"] in held}
+        self.assertEqual(set(free), set(held))  # the same legs are listed either way: a hold never takes a leg off the board
+        for leg_id, leg in free.items():
+            with self.subTest(leg=leg_id):
+                self.assertEqual(leg["flags"], [f for f in held[leg_id]["flags"] if not f.startswith(model.HOLD_FLAG)])
+                self.assertEqual((leg["edge"], leg["model_prob"]), (held[leg_id]["edge"], held[leg_id]["model_prob"]))  # pricing is not touched
+                self.assertEqual(leg["tier"], "A" if leg["edge"] >= model.A_TIER_EDGE and not leg["flags"] else "B")
+
     def test_every_touchdown_price_the_model_can_project_is_kept_for_the_log(self):
         lines = self.result["td_lines"]
         corum = sorted((line for line in lines if line["player"] == "Blake Corum"), key=lambda line: line["book"])

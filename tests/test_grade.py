@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import io
 import json
 import math
 import sys
@@ -253,6 +254,39 @@ class FileTests(unittest.TestCase):
     def test_the_summary_line(self):
         graded, waiting = GradeTests().run_grade()
         self.assertEqual(grade.summary(graded, waiting), "graded 1 games: record 0-1-0 (0 void), -1.00 units")
+
+
+class FlagTests(unittest.TestCase):
+    def test_a_flag_with_a_semicolon_inside_its_brackets_stays_one_flag(self):
+        text = "questionable (Illness; practice: limited Thu, limited Fri); books differ: DK 2.5, FD 3.5; role change: A is out"
+        self.assertEqual(grade.split_flags(text), ["questionable (Illness; practice: limited Thu, limited Fri)", "books differ: DK 2.5, FD 3.5",
+                                                   "role change: A is out"])
+        self.assertEqual(grade.split_flags("rooting conflict"), ["rooting conflict"])
+        self.assertEqual(grade.split_flags(""), [])
+        self.assertEqual(grade.split_flags(float("nan")), [])
+        self.assertEqual(grade.split_flags(None), [])
+
+
+class LastRowTests(unittest.TestCase):
+    """A leg is graded as it stood at the last run before kickoff, blank cells included."""
+
+    def test_a_flag_that_had_cleared_by_the_last_run_is_not_carried_into_the_record(self):
+        rows = [leg_row(RUNS[0], tier="B", flags="books differ: DK 8.5, FD 9.5", tags="rooting conflict"),
+                leg_row(RUNS[1], tier="B", flags="books differ: DK 8.5, FD 9.5"),
+                leg_row(RUNS[2], tier="A", flags="", tags="")]  # the books agree by the last run: no flag, A tier
+        log = grade.prepare(pd.read_csv(io.StringIO(pd.DataFrame(rows).to_csv(index=False)), dtype={"player_id": str, "game_id": str}))
+        final = grade.collapse(log, {"2026_12_CHI_DET": log["run"].max()}).iloc[0]
+        self.assertEqual(final["tier"], "A")
+        self.assertTrue(pd.isna(final["flags"]) and pd.isna(final["tags"]))  # until 2026-12-07 this came back as "books differ..."
+        self.assertEqual((final["runs"], bool(final["on_final_board"])), (3, True))
+        self.assertEqual(final["run_utc"], RUNS[2])
+
+    def test_the_first_line_and_price_are_the_first_runs_own(self):
+        rows = [leg_row(RUNS[0], line=7.5, price=105, book="FD"), leg_row(RUNS[1], line=8.5, price=-112), leg_row(RUNS[2], line=8.5, price=-120)]
+        log = grade.prepare(pd.read_csv(io.StringIO(pd.DataFrame(rows).to_csv(index=False)), dtype={"player_id": str, "game_id": str}))
+        final = grade.collapse(log, {}).iloc[0]
+        self.assertEqual((final["first_line"], final["first_price"], final["first_book"]), (7.5, 105, "FD"))
+        self.assertEqual((final["line"], final["price"]), (8.5, -120))
 
 
 class WorkflowTests(unittest.TestCase):

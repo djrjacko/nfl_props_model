@@ -143,6 +143,72 @@ class ProposalTests(unittest.TestCase):
         self.assertIn("the model's order is backwards", recalibrate.report(proposals))
 
 
+class ReportTests(unittest.TestCase):
+    """What the owner reads before approving a refit: only the markets asked for, how firm the gain is, and what the
+    refit would do to the bets that are benched today."""
+
+    def test_only_the_markets_asked_for_are_proposed(self):
+        legs = recalibrate.legs_to_fit(pd.DataFrame(overconfident() + graded_rows(120, market="player_reception_yds")), pd.DataFrame())
+        only = recalibrate.propose(legs, {}, ["player_reception_yds"])
+        self.assertEqual([item["market"] for item in only], ["player_reception_yds"])
+        self.assertEqual(len(recalibrate.propose(legs, {})), len(model.MARKETS))
+        self.assertEqual(recalibrate.which_markets(["receptions", "Receiving Yards", "player_anytime_td"]),
+                         ["player_receptions", "player_reception_yds", "player_anytime_td"])
+        self.assertIsNone(recalibrate.which_markets(None))
+        with self.assertRaises(SystemExit) as stopped:
+            recalibrate.which_markets(["catches"])
+        self.assertIn("unknown market: catches", str(stopped.exception))
+
+    def test_the_gain_comes_with_an_interval_from_resampling_whole_games(self):
+        proposals = recalibrate.propose(recalibrate.legs_to_fit(pd.DataFrame(overconfident()), pd.DataFrame()), {}, ["player_receptions"])
+        mean, low, high = proposals[0]["gain"]
+        self.assertAlmostEqual(mean, proposals[0]["loss_held_out"] - proposals[0]["loss_now"])
+        self.assertTrue(low <= mean <= high)
+        self.assertLess(high, 0)  # 500 legs that hit 50% when the model said 66%: clearly better
+        self.assertNotIn("inside the noise", recalibrate.report(proposals))
+        self.assertNotIn("less than the noise", recalibrate.report(proposals))
+        same = recalibrate.interval(np.array([0.01] * 6), ["a", "a", "b", "b", "c", "c"])
+        self.assertEqual(tuple(round(value, 6) for value in same), (0.01, 0.01, 0.01))
+
+    def test_a_gain_inside_the_noise_is_called_that(self):
+        rows = [{**row, "model_prob": 0.56 + 0.04 * (i % 3)} for i, row in enumerate(graded_rows(120, hits=lambda i: i % 9 < 5))]
+        item = recalibrate.propose(recalibrate.legs_to_fit(pd.DataFrame(rows), pd.DataFrame()), {}, ["player_receptions"])[0]
+        self.assertTrue(item["gain"][1] < 0 < item["gain"][2] or item["gain"][1] > 0)  # nine games: nothing here is firm
+        if item["gain"][1] < 0 < item["gain"][2]:
+            self.assertIn("inside the noise", recalibrate.report([item]))
+
+    def test_bets_benched_as_too_large_to_trust_are_counted_when_a_refit_would_bring_them_back(self):
+        benched_rows = [{**row, "kind": "skip", "skip_kind": "not trusted", "model_prob": 0.80, "implied_prob": 0.50}
+                        for row in graded_rows(10, hits=lambda i: i < 3)]  # 80% said, 3 of 10 hit
+        popular = [{**row, "kind": "skip", "skip_kind": "popular"} for row in graded_rows(5)]
+        graded = pd.DataFrame([{**row, "skip_kind": None} for row in overconfident()] + benched_rows + popular)
+        skipped = recalibrate.benched(graded)
+        self.assertEqual((len(skipped), set(skipped["skip_kind"])), (10, {"not trusted"}))
+        item = recalibrate.propose(recalibrate.legs_to_fit(graded, pd.DataFrame()), {}, ["player_receptions"], skipped)[0]
+        new = float(recalibrate.sigmoid(item["a"] + item["b"] * recalibrate.logit(0.80)))
+        expected = 10 if model.MIN_EDGE <= new - 0.50 < model.BIG_EDGE else 0
+        self.assertEqual((item["n_benched"], item["n_back"]), (10, expected))
+        text = recalibrate.report([item])
+        self.assertIn(f"of the 10 bets benched as too large to trust, {expected} would come back as legs", text)
+        if expected:
+            self.assertIn("(3-7, ", text)
+            self.assertIn("the fit never saw them", text)
+        self.assertEqual(len(recalibrate.benched(pd.DataFrame())), 0)
+
+    def test_the_markets_option_limits_what_apply_writes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            config, graded = folder / "config.json", folder / "graded.csv"
+            config.write_text((ROOT / "config.json").read_text(encoding="utf-8"), encoding="utf-8")
+            both = overconfident() + [{**row, "market_key": "player_reception_yds"} for row in overconfident()]
+            pd.DataFrame(both).to_csv(graded, index=False)
+            with mock.patch.object(recalibrate, "CONFIG_FILE", config), mock.patch.object(recalibrate, "GRADED_FILE", graded), \
+                    mock.patch.object(recalibrate, "SLATE_LOG", folder / "none.csv"), redirect_stdout(io.StringIO()) as shown:
+                recalibrate.main(["--markets", "receiving yards", "--apply"])
+            self.assertEqual(list(json.loads(config.read_text(encoding="utf-8"))["recalibration"]), ["player_reception_yds"])
+            self.assertNotIn("receptions:", shown.getvalue())
+
+
 class ConfigTests(unittest.TestCase):
     def test_config_json_keeps_its_layout(self):
         text = (ROOT / "config.json").read_text(encoding="utf-8")

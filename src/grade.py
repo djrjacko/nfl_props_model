@@ -128,6 +128,20 @@ def profit_of(result: str, price: float) -> float:
     return -1.0 if result == "loss" else 0.0
 
 
+def split_flags(text) -> list[str]:
+    """A log's flags or tags cell back into its flags. They are joined with "; ", and a flag can hold one of its own
+    inside brackets ("questionable (Illness; practice: limited Thu)"), so only a "; " outside brackets separates."""
+    if not isinstance(text, str) or not text:
+        return []
+    out, depth, start = [], 0, 0
+    for index, char in enumerate(text):
+        depth += (char == "(") - (char == ")")
+        if depth <= 0 and text.startswith("; ", index):
+            out.append(text[start:index])
+            start = index + 2
+    return [flag for flag in out + [text[start:]] if flag]
+
+
 def total_bucket(total: float | None) -> str | None:
     if total is None or pd.isna(total):
         return None
@@ -207,14 +221,17 @@ def final_runs(slate_log: pd.DataFrame, *logs: pd.DataFrame) -> dict[str, pd.Tim
 def collapse(log: pd.DataFrame, last: dict[str, pd.Timestamp]) -> pd.DataFrame:
     """One row per leg (game, player, market, side) with its values at the last run before kickoff and its line and
     price at the first run that listed it."""
-    rows = log[log["run"] < log["kick"]].sort_values("run")
+    rows = log[log["run"] < log["kick"]].sort_values("run", kind="stable")
     if rows.empty:
         return rows.assign(first_run=pd.Series(dtype=object))
     keys = ["game_id", "player_id", "market", "side"]
-    first = rows.groupby(keys, sort=False).first()[["run", "line", "book", "price"]].rename(
+    # head(1) and tail(1) are the first and last rows themselves. first() and last() would skip a blank cell and
+    # reach into another run for it: until 2026-12-07 a leg whose flag had cleared by the last run was graded with
+    # the flag of an earlier one (16 of the 75 A tier legs showed a flag they did not have at kickoff).
+    first = rows.groupby(keys, sort=False).head(1).set_index(keys)[["run", "line", "book", "price"]].rename(
         columns={"run": "first_run", "line": "first_line", "book": "first_book", "price": "first_price"})
     counts = rows.groupby(keys, sort=False)["run"].nunique().rename("runs")
-    latest = rows.groupby(keys, sort=False).last()
+    latest = rows.groupby(keys, sort=False).tail(1).set_index(keys)
     merged = latest.join(first).join(counts).reset_index()
     merged["on_final_board"] = [run == last.get(game) for run, game in zip(merged["run"], merged["game_id"])]
     return merged
@@ -301,8 +318,7 @@ def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict
         records = []
         for row in part[keep].to_dict("records"):
             row = {key: (None if isinstance(value, float) and math.isnan(value) else value) for key, value in row.items()}
-            row["flags"] = [flag for flag in (row["flags"] or "").split("; ") if flag]
-            row["tags"] = [tag for tag in (row["tags"] or "").split("; ") if tag]
+            row["flags"], row["tags"] = split_flags(row["flags"]), split_flags(row["tags"])
             row["id"] = f"{row['player_id']}|{row['market_key']}|{row['side']}"
             records.append(row)
         return records

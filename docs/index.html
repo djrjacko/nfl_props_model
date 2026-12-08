@@ -540,7 +540,7 @@ function otherPrice(leg) {
   return `${other} ${leg.line !== null && bk.line !== null && bk.line !== leg.line ? bk.line + " at " : ""}${signed(price)}`;
 }
 function flagBadge(flag) {
-  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["longshot TD", "longshot", "w"], ["unproven TD", "unproven", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
+  const short = [["calibration flips", "flip", "w"], ["book disagrees", "volume", "w"], ["longshot TD", "longshot", "w"], ["unproven TD", "unproven", "w"], ["on hold", "on hold", "w"], ["questionable", "Q", "w"], ["QB ", "QB", "w"], ["snap share", "snaps", ""], ["part-time", "part-time", ""],
     ["books differ", "books differ", ""], ["role change", "role", ""], ["only ", "thin history", ""], ["did not play", "missed games", ""],
     ["no status data", "no status", "w"], ["blowout", "alt line", ""]].find(([start]) => flag.startsWith(start));
   return short ? [short[1], short[2], flag] : [flag.split(/[:(]/)[0].trim().slice(0, 16), "", flag];
@@ -885,6 +885,20 @@ function table(head, lines) {
   lines.forEach((cells) => cells.forEach((cell) => add(grid, typeof cell === "string" ? el("span", "num", cell) : cell)));
   return grid;
 }
+function tiersCard(legs) {  // every market and side, A tier beside B tier: what is hitting, and in which tier
+  const sides = [["over", " overs"], ["under", " unders"], ["yes", ""]], lines = [];
+  Object.entries(MARKET_NAMES).forEach(([key, name]) => sides.forEach(([side, word]) => {
+    const rows = legs.filter((rl) => rl.market_key === key && rl.side === side);
+    if (!rows.length) return;
+    const [ta, tb] = ["A", "B"].map((tier) => tally(rows.filter((rl) => rl.tier === tier)));
+    lines.push([el("span", null, name + word), ta.n ? wl(ta) : "–", hitCell(ta), tb.n ? wl(tb) : "–", hitCell(tb)]);
+  }));
+  const card = add(el("div", "card"), el("div", "who", "By market and side, in each tier"),
+    el("div", "meta", "Wins and losses, and the hit rate in green when it beats the breakeven for those legs' average price."),
+    lines.length ? table(["", "A tier", "Hit", "B tier", "Hit"], lines) : el("div", "meta", "Nothing graded in this period."));
+  card.id = "h-tiers";
+  return card;
+}
 function splitCard(title, rows, keyOf, order) {
   const lines = groups(rows, keyOf, order).map(([label, part]) => { const t = tally(part); return [el("span", null, label), String(t.n), wl(t), hitCell(t), roiCell(t)]; });
   const card = add(el("div", "card split"), el("div", "who", title), lines.length ? table(["", "n", "W-L", "Hit", "ROI"], lines) : el("div", "meta", "Nothing graded in this period."));
@@ -1048,7 +1062,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(...[latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

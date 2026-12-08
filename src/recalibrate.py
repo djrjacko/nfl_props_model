@@ -2,6 +2,7 @@
 
     python src/recalibrate.py           # print what a refit would change; changes nothing
     python src/recalibrate.py --apply   # after reading that: write the refits marked "would apply" to config.json
+    python src/recalibrate.py --markets receptions "receiving yards"   # only these markets, for the look and for --apply
 
 The refit. For each market, two numbers map the model's P(over) (P(yes) for anytime TD) to how often the over
 really hit:
@@ -15,7 +16,12 @@ needs at least 100 of those; one with fewer keeps the model as it is.
 
 Each fit is also checked out of sample: the legs are cut into five blocks by kickoff, each block is predicted by a
 fit made without it, and a refit is marked "would apply" only if that beats what is priced now (lower log loss)
-and b is above 0 (at or below 0 the model's order itself is wrong, which needs a look rather than a refit).
+and b is above 0 (at or below 0 the model's order itself is wrong, which needs a look rather than a refit). The
+report gives the gain with a 95% interval from resampling whole games, and says when it is inside the noise.
+
+A refit is fitted on legs, which all had an edge of 5% up to 20%. It also reprices the bets that are benched today
+as too large to trust (20% or more), and a strong pull toward 50% brings some of those back as legs. The report
+counts them and gives their record, because the fit never saw them.
 
 --apply writes config.json's "recalibration", one line per market. The next board run prices with it (model.py,
 recalibrated()), the board's footer names the refitted markets, and every run records the refits it priced with in
@@ -41,6 +47,7 @@ GRADED_FILE = ROOT / "logs" / "graded.csv"
 SLATE_LOG = ROOT / "logs" / "slate_log.csv"
 MIN_LEGS = 100
 FOLDS = 5
+RESAMPLES = 2000
 RIDGE = 1.0  # a pull toward a = 0, b = 1 worth about one leg, so a lopsided sample cannot run away with the fit
 SHOW = {"player_anytime_td": (0.15, 0.20, 0.25, 0.30, 0.35, 0.40)}
 SHOW_OTHERS = (0.30, 0.40, 0.50, 0.60, 0.70)
@@ -118,15 +125,58 @@ def out_of_sample(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return p
 
 
+def losses(p, y) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), 1e-9, 1 - 1e-9)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def interval(difference: np.ndarray, games, seed: int = 7) -> tuple[float, float, float]:
+    """(mean, 2.5th and 97.5th percentiles) of a per-leg difference, resampling whole games: legs from one game win
+    and lose together, so they are not separate pieces of evidence."""
+    codes, names = pd.factorize(np.asarray(games))
+    sums, counts = np.bincount(codes, weights=difference), np.bincount(codes)
+    picks = np.random.default_rng(seed).integers(0, len(names), size=(RESAMPLES, len(names)))
+    draws = sums[picks].sum(axis=1) / counts[picks].sum(axis=1)
+    return float(np.mean(difference)), float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))
+
+
 def record_of(rows: pd.DataFrame) -> str:
-    wins, losses = int((rows["result"] == "win").sum()), int((rows["result"] == "loss").sum())
-    return f"{wins}-{losses}, {rows['profit'].astype(float).sum():+.2f}u"
+    wins, losses_ = int((rows["result"] == "win").sum()), int((rows["result"] == "loss").sum())
+    return f"{wins}-{losses_}, {rows['profit'].astype(float).sum():+.2f}u"
 
 
-def propose(legs: pd.DataFrame, in_force: dict[str, tuple[float, float]]) -> list[dict]:
-    """One proposal per market: enough legs or not, the fit, how well it predicts, and what it would change."""
+def benched(graded: pd.DataFrame) -> pd.DataFrame:
+    """The official record's bets that were benched as too large to trust and then won or lost, with p_over: the
+    chance of the over (or the touchdown) they were priced at."""
+    if graded.empty or "skip_kind" not in graded:
+        return pd.DataFrame(columns=["market_key", "side", "implied_prob", "result", "profit", "p_over"])
+    final = graded["on_final_board"].astype(str) == "True"
+    rows = graded[final & (graded["kind"] == "skip") & (graded["skip_kind"] == "not trusted") & graded["result"].isin(["win", "loss"])].copy()
+    side_p = rows["model_prob"].astype(float)
+    rows["p_over"] = np.where(rows["side"] == "under", 1.0 - side_p, side_p)
+    return rows
+
+
+def which_markets(asked: list[str] | None) -> list[str] | None:
+    """Market keys for the names given on the command line: a key ("player_receptions") or the board's label
+    ("receptions", "receiving yards"), in any case. None means every market."""
+    if not asked:
+        return None
+    by_name = {**{key.lower(): key for key in model.MARKETS}, **{spec["label"].lower(): key for key, spec in model.MARKETS.items()}}
+    unknown = [name for name in asked if name.lower() not in by_name]
+    if unknown:
+        raise SystemExit(f"unknown market: {', '.join(unknown)}. Use one of: {', '.join(spec['label'] for spec in model.MARKETS.values())}")
+    return [by_name[name.lower()] for name in asked]
+
+
+def propose(legs: pd.DataFrame, in_force: dict[str, tuple[float, float]], only: list[str] | None = None,
+            skipped: pd.DataFrame | None = None) -> list[dict]:
+    """One proposal per market (or per market in `only`): enough legs or not, the fit, how well it predicts, and
+    what it would change. `skipped` is benched(): the bets too large to trust, to count the ones a fit brings back."""
     out = []
     for market, spec in model.MARKETS.items():
+        if only is not None and market not in only:
+            continue
         mine = legs[legs["market_key"] == market]
         item = {"market": market, "label": spec["label"], "n": len(mine), "in_force": in_force.get(market), "apply": False}
         out.append(item)
@@ -138,9 +188,19 @@ def propose(legs: pd.DataFrame, in_force: dict[str, tuple[float, float]]) -> lis
         new = sigmoid(a + b * x)
         side_new = np.where(mine["side"] == "under", 1.0 - new, new)
         keeps = (side_new - mine["implied_prob"].astype(float).to_numpy()) >= model.MIN_EDGE
+        held_out = out_of_sample(x, y)
+        games = mine["game_id"] if "game_id" in mine else np.arange(len(mine))
         item.update(a=a, b=b, through=str(mine["kickoff_utc"].max())[:10], loss_model=log_loss(mine["p_model"], y),
-                    loss_now=log_loss(now, y), loss_fit=log_loss(new, y), loss_held_out=log_loss(out_of_sample(x, y), y),
+                    loss_now=log_loss(now, y), loss_fit=log_loss(new, y), loss_held_out=log_loss(held_out, y),
+                    gain=interval(losses(held_out, y) - losses(now, y), games),
                     kept=record_of(mine[keeps]), n_kept=int(keeps.sum()), dropped=record_of(mine[~keeps]), n_dropped=int((~keeps).sum()))
+        # the bets benched today as too large to trust: the fit never saw them, and a strong pull toward 50% makes legs of some
+        back = skipped[skipped["market_key"] == market] if skipped is not None and len(skipped) else None
+        if back is not None and len(back):
+            over = sigmoid(a + b * logit(back["p_over"]))
+            edge = np.where(back["side"] == "under", 1.0 - over, over) - back["implied_prob"].astype(float).to_numpy()
+            returns = (edge >= model.MIN_EDGE) & (edge < model.BIG_EDGE)
+            item.update(n_benched=len(back), n_back=int(returns.sum()), back=record_of(back[returns]))
         # b at or below 0 says a higher model probability hits less often: the model's order is wrong, which a
         # refit would only paper over
         item["backwards"] = b <= 0
@@ -163,9 +223,15 @@ def report(proposals: list[dict]) -> str:
                   f"  log loss (lower is better): model {item['loss_model']:.4f}"
                   + ("" if item["in_force"] is None else f", priced now {item['loss_now']:.4f}")
                   + f", refit {item['loss_fit']:.4f} on these legs, {item['loss_held_out']:.4f} out of sample",
+                  f"  out of sample against what is priced now: {item['gain'][0]:+.4f} (95% interval {item['gain'][1]:+.4f} to "
+                  f"{item['gain'][2]:+.4f}; below 0 is better)" + ("" if item["gain"][2] < 0 or item["gain"][1] > 0 else ", inside the noise"),
                   f"  on these legs: {item['n_kept']} keep a {model.MIN_EDGE:.0%} edge ({item['kept']}), "
-                  f"{item['n_dropped']} would not have been listed ({item['dropped']})",
-                  "  -> would apply: it predicts better out of sample than what is priced now" if item["apply"]
+                  f"{item['n_dropped']} would not have been listed ({item['dropped']})"]
+        if item.get("n_benched"):
+            lines.append(f"  of the {item['n_benched']} bets benched as too large to trust, {item['n_back']} would come back as legs"
+                         + (f" ({item['back']}); the fit never saw them" if item["n_back"] else ""))
+        lines += ["  -> would apply: it predicts better out of sample than what is priced now"
+                  + ("" if item["gain"][2] < 0 else ", though by less than the noise") if item["apply"]
                   else "  -> would not apply: b is at or below 0, so the model's order is backwards here; that needs a look at the model, not a refit"
                   if item["backwards"] else "  -> would not apply: it does not predict better out of sample than what is priced now"]
     return "\n".join(lines)
@@ -205,6 +271,7 @@ def apply(proposals: list[dict]) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Propose (or with --apply, write) a refit of the model on graded results.")
     parser.add_argument("--apply", action="store_true", help='write the refits marked "would apply" to config.json')
+    parser.add_argument("--markets", nargs="+", metavar="MARKET", help='only these markets, by label or key, e.g. receptions "receiving yards"')
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
@@ -215,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     slates = pd.read_csv(SLATE_LOG, dtype={"game_id": str, "recalibration": str}) if SLATE_LOG.exists() else pd.DataFrame()
     config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     in_force = {market: (float(f["a"]), float(f["b"])) for market, f in config.get("recalibration", {}).items()}
-    proposals = propose(legs_to_fit(graded, slates), in_force)
+    proposals = propose(legs_to_fit(graded, slates), in_force, which_markets(args.markets), benched(graded))
     print(report(proposals))
     print()
     if not args.apply:

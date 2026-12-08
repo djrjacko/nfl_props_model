@@ -75,6 +75,12 @@ under that means the two probabilities fall on opposite sides of 50%, and for a 
 as-written probability is not above the book's. A flagged leg cannot be A tier and board.py keeps it
 out of every same-game ticket and boost.
 
+Legs on hold (2026-12-07). A market and side named in HELD is losing for a reason that is not fixed yet. Its legs
+stay on the board as B tier and are still graded, but they carry HOLD_FLAG: never A tier, and board.py keeps them
+out of every same-game ticket and boost. Receptions unders are held: through week 13 the A tier ones went 5-14.
+The model prices receptions on its own team pass volume, which has had almost no bearing on what teams then did
+(src/autopsy.py prints the evidence), and where it disagreed most with the book's line the book was right.
+
 --literal switches the calibration off. --backtest prints the evidence again from current data. The
 fit and the check use the same weeks, with a split-sample check done by hand on 2026-11-24.
 """
@@ -184,6 +190,13 @@ TD_BUCKETS = ("under +200", "+200 to +500", "over +500")
 # each stands and says when one should open or close); the legs the board would have picked are what separate them.
 TD_OPEN: frozenset[str] = frozenset({"under +200"})
 TD_RANGE_FLAG = "unproven TD price range"
+# Legs on hold: (market, side) -> why. A held leg is still listed and graded, as B tier at most, and never goes into a
+# same-game ticket or a boost. Take the line out to lift the hold.
+#   receptions unders, held by the owner on 2026-12-07: A tier 5-14 through week 13 (all receptions unders 45-50).
+#   The bigger the model's edge, the worse they did, and the refit on graded results found the same thing (a slope
+#   below zero). See src/autopsy.py and the README's "Receptions unders".
+HELD = {("player_receptions", "under"): "receptions unders went 5-14 in A tier through week 13"}
+HOLD_FLAG = "on hold"
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -522,6 +535,12 @@ def td_range_flag(price: float) -> str:
 def td_closed_text() -> str:
     """The price ranges that are not open, in words: "+200 to +500 or over +500". Empty when every range is open."""
     return " or ".join(name for name in TD_BUCKETS if name not in TD_OPEN)
+
+
+def hold_flag(market: str, side: str) -> str | None:
+    """The flag for a leg whose market and side are on hold (HELD), or None."""
+    why = HELD.get((market, side))
+    return f"{HOLD_FLAG}: {why}" if why else None
 
 
 def td_blend(own: float, market: float | None) -> float:
@@ -1140,6 +1159,8 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                     flags.append(LONGSHOT_FLAG)
                 elif kind == "td" and not td_range_open(price):
                     flags.append(td_range_flag(price))
+                if hold_flag(market, side):
+                    flags.append(hold_flag(market, side))
                 if proj["status_flag"]:
                     flags.append(proj["status_flag"])
                 book_lines = {b: o["line"] for b, o in offers.items() if o["line"] is not None}

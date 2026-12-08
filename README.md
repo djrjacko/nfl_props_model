@@ -83,6 +83,9 @@ QB anytime touchdowns.
    anytime TD priced there is never A tier and never part of a boost. Today that is everything from +200
    up. From +200 to +500 the leg gets the flag "unproven TD price range"; over +500 it already has the
    longshot flag.
+   **Legs on hold.** A market and side that is losing for a reason not yet fixed is held: its legs stay on
+   the board and are still graded, but they are B tier at most (flag "on hold") and go into no same-game
+   ticket or boost. Receptions unders are held since 2026-12-07 (see "Receptions: unders on hold").
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
    flagged. The official inactives are read but not used yet, because no source of the official list is
@@ -319,6 +322,65 @@ clearly beats the model. It prints what `TD_SHARE`, `TD_ANCHOR` and `TD_OPEN` sh
 `src/model.py` already agrees, and changes nothing itself. It needs the bought prices, so it is run by
 hand on the machine that holds them, not in the automatic runs.
 
+### Receptions: unders on hold
+
+Through week 13 the A tier receptions unders went 5-14 (−8.71 units): the model gave them 60%, the book's
+price 47%, and 26% hit. On 2026-12-07 the owner put receptions unders on hold (`HELD` in `src/model.py`):
+never A tier, never in a same-game ticket or boost, still listed and graded. Pricing itself was not changed.
+`src/autopsy.py` takes any set of graded legs apart, and with nothing asked for it prints these 19:
+
+```
+python src/autopsy.py                                  # the legs on hold: A tier receptions unders
+python src/autopsy.py --market receptions --side over  # any market, side and tier; --list prints every leg
+```
+
+- **By flag:** none of the 19 had a flag at the last run before kickoff, which is what A tier means. Among
+  all 95 receptions unders (45-50) the unflagged ones did worst, 7-16; the flagged ones went 38-34.
+- **By how far the model was from the line:** no distance worked, and more distance was worse.
+
+| Model's catches against the line | Legs | W-L | | Against what the book's line stood for | Legs | W-L |
+|---|---|---|---|---|---|---|
+| Over it (an under taken at plus money) | 5 | 2-3 | | 0.3 to 0.6 catches under the book | 7 | 2-5 |
+| 0 to 0.5 under | 8 | 2-6 | | 0.6 to 0.9 under | 9 | 2-7 |
+| 0.5 to 1 under | 5 | 0-5 | | 0.9 or more under | 3 | 1-2 |
+| 1 or more under | 1 | 1-0 | | | | |
+
+  The same holds for all 95 unders by edge: 14-10 at 5 to 8%, 18-19 at 8 to 12%, 8-14 at 12 to 16% and 5-7
+  at 16 to 20%. On the 19, the book's number missed what happened by 1.57 catches on average and the
+  model's by 1.87; the book was closer on 14.
+- **By game script:** trailing is half the story. Script is the share of his team's plays run while behind.
+
+| His team | Legs | W-L | Team targets: model | Happened | His targets: model | Happened |
+|---|---|---|---|---|---|---|
+| Trailing most of the game | 9 | 3-6 | 28.3 | 37.9 | 4.8 | 6.6 |
+| In between | 1 | 0-1 | 26.7 | 28.0 | 3.5 | 3.0 |
+| Ahead or level nearly throughout | 9 | 2-7 | 30.8 | 27.4 | 5.8 | 6.0 |
+
+  Teams that fell behind threw a third more than the model expected, and those unders lost. But the unders
+  on teams that led lost too, with team volume lower than projected. Five of the 14 losses are Tampa Bay
+  receivers in two games, and the 19 legs come from only 10 games.
+
+**The cause underneath: team volume.** The model builds a player's catches on his team's plays and run rate
+over its last five games. On every team-game from week 5 on (256), each projected from earlier games only,
+those projections barely track what the team then did, and the league's average would have been closer:
+
+| | Tracks what happened (1 is perfect, 0 is none) | Model's average miss | League average so far |
+|---|---|---|---|
+| Team plays | +0.08 | 6.74 | 6.09 |
+| Run rate | +0.09 | 0.095 | 0.088 (0.085 with the spread) |
+| Team targets | +0.08 | 6.82 | 6.11 |
+
+When the model had a team 5.5 targets under the league's average it threw 30.2, not the 26.0 projected; at
+6.6 over, 33.2, not 38.2. A leg is chosen where the model disagrees most with the book, which is where its
+team number is most extreme, and that number falls back. The A tier unders sat on teams projected for 29.4
+targets that threw 32.4. The receptions overs (14-23) sat on teams projected for 34.0 that threw 26.1.
+
+Nothing in the pricing has been changed for this. What is on the table, for the owner to decide: take team
+plays and run rate from the league's average plus the spread instead of the team's last five games; and
+anchor receptions on the book's own line, as yards and touchdowns already are. With league-average team
+volume 97 of the 132 graded receptions legs would still have been legs, and they went 46-51, so the first
+change alone does not make receptions a winning market.
+
 ### Volume: the books' attempts and receptions lines
 
 A player's rush yards, receiving yards and anytime TD rest on the same carries and catches as his rush
@@ -403,6 +465,10 @@ fall below the 5% edge.
   first 31 favourites after it was noticed did not follow it (9 scored), and the History tab keeps count.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
+- Team volume: the model's team plays, run rate and targets barely track what teams then do (see
+  "Receptions: unders on hold"). Every volume and yards projection rests on them. Receptions unders are on
+  hold; the pricing itself is unchanged until the owner decides.
+- Receptions overs are 14-23 and are not on hold.
 
 ## The website
 
@@ -443,6 +509,9 @@ days or the season, and everything below it follows the toggle except "What's hi
 
 - **The record** at flat one-unit stakes: won-lost, hit rate and ROI. A push counts as a unit staked and
   returned; a void (the player did not play) does not count. Hit rate leaves pushes out.
+- **By market and side, in each tier** one row for each market and side (attempts overs, attempts unders,
+  and so on down to TD), with the A tier record and hit rate beside the B tier ones. A hit rate is green
+  when it beats the breakeven for those legs' average price and red when it does not.
 - **What's hitting lately** the three best and three worst buckets by ROI over the last 30 days, among
   buckets with at least 15 graded legs.
 - **Skips** how the skipped bets did, by kind: a skipped bet that lost saved a unit, one that won cost what
@@ -481,6 +550,10 @@ python src/grade.py           # grade what can be graded, and print each game's 
   "missed by 2 carries".
 - **Skips are graded on the bet that was skipped**, so the record shows whether skipping was right.
 - Profit is at flat one-unit stakes at the listed price.
+- **A leg is graded as it stood at that last run**, flags included. Until 2026-12-07 a flag that had
+  cleared by the last run was still shown on the graded leg (16 of the 75 A tier legs carried one they did
+  not have at kickoff), and a flag with a semicolon inside its brackets was shown as two. Wins and losses
+  were never affected.
 
 **Watching: TD favourites under +200.** One card on the History tab is not about the board's picks. The
 touchdown back-test noticed that players priced under +200 to score had scored more often than the book's
@@ -496,6 +569,7 @@ each night from the private TD log; on a night it cannot read that log the card 
 ```
 python src/recalibrate.py           # print what a refit would change; changes nothing
 python src/recalibrate.py --apply   # after reading it: write the refits it marks "would apply" to config.json
+python src/recalibrate.py --markets receptions "receiving yards"   # only these markets, for the look and for --apply
 ```
 
 Nothing runs this automatically. For each market it fits two numbers that map the model's probability of
@@ -504,7 +578,21 @@ that won or lost. A market needs at least 100 of those first; until then it is p
 shows the fit, how it moves 30%, 40%, 50%, 60% and 70%, whether it predicts better on legs it was not fitted
 on (five blocks by kickoff), and how the graded legs that would have kept a 5% edge did against the ones
 that would have dropped. A refit is marked "would apply" only if it predicts better out of sample than what
-is priced now and does not turn the model's order around.
+is priced now and does not turn the model's order around. The gain is printed with a 95% interval from
+resampling whole games, and called "inside the noise" when the interval crosses zero. A refit is fitted on
+legs only, so the print-out also counts the bets benched as too large to trust that it would bring back as
+legs: it never saw those.
+
+**Run on 2026-12-07** for the two markets past 100 legs, and nothing was applied:
+
+| Market | Legs | Fit | What it does to the chance of the over | Out of sample against now | Verdict |
+|---|---|---|---|---|---|
+| Receptions | 132 | a = −0.087, b = −0.145 | 30% becomes 51%, 70% becomes 45% | −0.0075 (−0.0560 to +0.0414) | Not applied: the slope is below zero, so the more sure the model was, the less often the leg hit. That is a fault in the model, not something a refit can fix |
+| Receiving yards | 100 | a = 0.075, b = 0.225 | 30% becomes 47%, 70% becomes 57% | −0.0007 (−0.0414 to +0.0414) | Passes the rule, by far less than the noise. Waiting for the owner |
+
+The receiving yards refit would pull every leg most of the way to a coin flip: 95 of the 100 graded legs
+would not have been listed (they went 48-47), 5 would (3-2), and 4 of the 12 bets benched as too large to
+trust would have come back as legs (2-2).
 
 `--apply` writes `recalibration` in `config.json`, one line per market. Commit and push it for the GitHub
 runs to use it; the board's footer then names the refitted markets. Every run records the refits it

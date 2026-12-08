@@ -24,8 +24,9 @@ Two rules decide which legs a ticket may use:
 
   - A leg the calibrated model and the rules as written disagree on (model.FLIP_FLAG) is never used. Nor is one
     whose volume the book disagrees with (model.VOLUME_FLAG), nor an anytime TD for a player with under 8% of his
-    team's touches and targets. And a ticket holding an anytime TD priced outside the open price ranges
-    (model.TD_OPEN; today everything from +200 up is closed) is listed as a parlay but never offered for a boost.
+    team's touches and targets. Nor is a leg on hold (model.HELD; today receptions unders). And a ticket holding
+    an anytime TD priced outside the open price ranges (model.TD_OPEN; today everything from +200 up is closed) is
+    listed as a parlay but never offered for a boost.
   - The anchor rule (config.json "require_anchor", on by default): every ticket starts from an anchor leg,
     which is a running back's rush attempts or rush yards over, an anytime TD, or a team moneyline, and
     the other legs come from the same game script. So no ticket is made of unders alone. The model has no
@@ -323,9 +324,11 @@ def is_anchor(leg: dict, price: int | None = None) -> bool:
 
 def ticket_worthy(leg: dict) -> bool:
     """Can this leg go into a same-game ticket (and so a boost) at all? Not when the calibrated and as-written
-    numbers disagree, not when the book disagrees with the model about the player's volume, and an anytime TD only
-    when the player has model.TICKET_SHARE of his team's touches or targets."""
-    if not leg.get("literal_agrees", True) or model.VOLUME_FLAG in leg.get("flags", []):
+    numbers disagree, not when the book disagrees with the model about the player's volume, not when its market and
+    side are on hold (model.HELD), and an anytime TD only when the player has model.TICKET_SHARE of his team's
+    touches or targets."""
+    flags = leg.get("flags", [])
+    if not leg.get("literal_agrees", True) or model.VOLUME_FLAG in flags or any(flag.startswith(model.HOLD_FLAG) for flag in flags):
         return False
     if leg.get("market_key") == "player_anytime_td" and "touch_share" in leg:
         return max(leg["touch_share"], leg.get("target_share") or 0.0) >= model.TICKET_SHARE

@@ -257,6 +257,9 @@ class HoldTests(unittest.TestCase):
         legs = self.legs()
         self.assertFalse(board.ticket_worthy(legs[2]))
         self.assertTrue(board.ticket_worthy({**legs[2], "flags": []}))  # the same leg once the hold is lifted
+        over = leg("catcher", "over", price=-110, prob=0.66, market="receptions", line=2.5, tier="B",
+                   flags=["on hold: receptions overs went 14-23 through week 13"])
+        self.assertFalse(board.ticket_worthy(over))  # receptions overs are held the same way
         for rule_on in (True, False):
             for size in (2, 3):
                 tickets = board.ticket_candidates(legs, size, board.moneyline_legs(slate()), rule_on)

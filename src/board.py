@@ -710,6 +710,7 @@ def build(hours: float) -> tuple[dict, dict]:
         "credits": credits, "sources": sources, "notes": notes, "next_runs": next_runs(now),
         "schedule": schedule_summary(),
         "calibration": "off (rules as written)" if model.CALIBRATION["rush_att"] == (0.0, 1.0) else "on" + (
+            ", team volume fix on" if model.VOLUME_FIX else "") + (
             f" (refit on graded results for {', '.join(model.MARKETS[m]['label'] for m in sorted(model.RECALIBRATION))})" if model.RECALIBRATION else ""),
         "recalibration": model.recalibration_text(),  # the refits in force for this run, kept in the slate log for the next refit
         "rooting_teams": config["rooting_teams"],

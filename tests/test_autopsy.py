@@ -126,12 +126,18 @@ class TeamVolumeTests(unittest.TestCase):
         earlier = self.tables.team_games[self.tables.team_games["kick"] < game["kick"]]
         self.assertAlmostEqual(row["l_targets"], float(earlier["targets"].mean()))  # the league's average over earlier games only
         self.assertAlmostEqual(row["l_rate"], float(earlier["rush_att"].sum() / earlier["plays"].sum()))
+        self.assertAlmostEqual(row["s_runs"], projected["league"]["runs"])  # what the team volume fix would use: league plus the spread
+        self.assertAlmostEqual(row["s_rate"], row["l_rate"] + model.SCRIPT_SLOPE * row["fav"])
+        self.assertAlmostEqual(row["a_runs"], float(game["rush_att"]))
 
     def test_the_report_sets_the_model_against_the_leagues_average(self):
         rng = np.random.default_rng(2)
         actual = rng.normal(31.0, 7.0, 200)
         teams = pd.DataFrame({"fav": rng.normal(0, 5, 200), "p_plays": 62.0, "a_plays": 62.0, "l_plays": 62.0, "p_rate": 0.43, "a_rate": 0.43, "l_rate": 0.43,
-                              "p_targets": rng.normal(31.0, 5.0, 200), "a_targets": actual, "l_targets": 31.0})
+                              "p_targets": rng.normal(31.0, 5.0, 200), "a_targets": actual, "l_targets": 31.0, "p_runs": 27.0, "a_runs": 27.0, "l_runs": 27.0,
+                              "s_plays": 62.0, "s_rate": 0.43, "s_runs": 27.0, "s_targets": 31.0})
+        teams["p_runs"] += rng.normal(0, 3, 200)
+        teams["a_runs"] += rng.normal(0, 6, 200)
         teams["p_plays"] += rng.normal(0, 4, 200)
         teams["a_plays"] += rng.normal(0, 7, 200)
         teams["p_rate"] += rng.normal(0, 0.05, 200)

@@ -27,6 +27,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import common  # noqa: E402
 import model  # noqa: E402
 from common import norm_name  # noqa: E402
 
@@ -204,10 +205,10 @@ class MathTests(unittest.TestCase):
             self.assertEqual(model.td_closed_text(), "")
 
     def test_the_rules_as_written_switch_the_touchdown_blend_off(self):
-        code = ("import model; model.use_literal_rules(); "
-                "print(model.TD_ANCHOR, model.VOLUME_ANCHOR, model.TD_SHARE, model.RED_ZONE_PRIOR)")
+        code = ("import model; model.VOLUME_FIX = True; model.use_literal_rules(); model.load_settings({'volume_fix': True}); "
+                "print(model.TD_ANCHOR, model.VOLUME_ANCHOR, model.TD_SHARE, model.RED_ZONE_PRIOR, model.VOLUME_FIX)")
         out = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT / "src"), capture_output=True, text=True, timeout=120)
-        self.assertEqual(out.stdout.strip(), "0.0 0.0 (0.0, 1.0, 0.0) False", out.stderr)
+        self.assertEqual(out.stdout.strip(), "0.0 0.0 (0.0, 1.0, 0.0) False False", out.stderr)  # nor the team volume fix, whatever config.json says
 
     def test_names_match_across_sources(self):
         self.assertEqual(norm_name("Kenneth Walker III"), "kenneth walker")
@@ -738,23 +739,26 @@ class CachedGameTests(unittest.TestCase):
 
     # ---- legs on hold
 
-    def test_a_receptions_under_is_on_hold_whatever_its_edge(self):
-        unders = [l for l in self.result["legs"] if l["market"] == "receptions" and l["side"] == "under"]
-        self.assertTrue(unders)
-        flag = "on hold: receptions unders went 5-14 in A tier through week 13"
-        for leg in unders:
+    def test_receptions_are_on_hold_on_both_sides_whatever_the_edge(self):
+        flags = {"under": "on hold: receptions unders went 5-14 in A tier through week 13",
+                 "over": "on hold: receptions overs went 14-23 through week 13"}
+        receptions = [l for l in self.result["legs"] if l["market"] == "receptions"]
+        self.assertTrue([l for l in receptions if l["side"] == "under"])
+        for leg in receptions:
             with self.subTest(leg=leg["id"]):
                 self.assertEqual(leg["tier"], "B")
-                self.assertIn(flag, leg["flags"])
-        self.assertTrue(any(leg["edge"] >= model.A_TIER_EDGE for leg in unders))  # at least one would have been A tier on its edge
-        others = [l for l in self.result["legs"] if not (l["market"] == "receptions" and l["side"] == "under")]
-        self.assertFalse([l for l in others if any(f.startswith(model.HOLD_FLAG) for f in l["flags"])])  # overs and other markets are untouched
-        self.assertEqual(model.hold_flag("player_receptions", "under"), flag)
-        self.assertIsNone(model.hold_flag("player_receptions", "over"))
+                self.assertIn(flags[leg["side"]], leg["flags"])
+        self.assertTrue(any(leg["edge"] >= model.A_TIER_EDGE for leg in receptions))  # at least one would have been A tier on its edge
+        others = [l for l in self.result["legs"] if l["market"] != "receptions"]
+        self.assertTrue(others)
+        self.assertFalse([l for l in others if any(f.startswith(model.HOLD_FLAG) for f in l["flags"])])  # no other market is touched
+        for side, flag in flags.items():
+            self.assertEqual(model.hold_flag("player_receptions", side), flag)
         self.assertIsNone(model.hold_flag("player_reception_yds", "under"))
+        self.assertIsNone(model.hold_flag("player_rush_attempts", "under"))
 
     def test_lifting_the_hold_gives_the_tier_back(self):
-        held = {l["id"]: l for l in self.result["legs"] if l["market"] == "receptions" and l["side"] == "under"}
+        held = {l["id"]: l for l in self.result["legs"] if l["market"] == "receptions"}
         with mock.patch.object(model, "HELD", {}):
             free = {l["id"]: l for l in self.price()["legs"] if l["id"] in held}
         self.assertEqual(set(free), set(held))  # the same legs are listed either way: a hold never takes a leg off the board
@@ -763,6 +767,88 @@ class CachedGameTests(unittest.TestCase):
                 self.assertEqual(leg["flags"], [f for f in held[leg_id]["flags"] if not f.startswith(model.HOLD_FLAG)])
                 self.assertEqual((leg["edge"], leg["model_prob"]), (held[leg_id]["edge"], held[leg_id]["model_prob"]))  # pricing is not touched
                 self.assertEqual(leg["tier"], "A" if leg["edge"] >= model.A_TIER_EDGE and not leg["flags"] else "B")
+
+    # ---- the team volume fix, behind its switch
+
+    def test_the_fix_is_off_until_config_json_turns_it_on(self):
+        self.assertFalse(model.VOLUME_FIX)
+        self.assertIs(common.DEFAULT_CONFIG["volume_fix"], False)
+        try:
+            for value, expected in ((True, True), (False, False), ("true", False), (1, False), (None, False)):
+                model.load_settings({"volume_fix": value})
+                self.assertIs(model.VOLUME_FIX, expected, value)  # only a plain true turns it on
+            model.load_settings({})
+            self.assertFalse(model.VOLUME_FIX)
+        finally:
+            model.VOLUME_FIX = False
+
+    def test_while_it_is_off_a_player_is_built_on_his_teams_own_last_five_games(self):
+        kyren = self.kyren(None)
+        self.assertIs(kyren["team_used"], kyren["team_proj"])
+        self.assertAlmostEqual(kyren["raw"]["rush_att"], kyren["team_proj"]["runs"] * kyren["carry_share"])
+        self.assertAlmostEqual(kyren["rush_att"], model.CALIBRATION["rush_att"][0] + model.CALIBRATION["rush_att"][1] * kyren["raw"]["rush_att"])
+        self.assertNotIn("Team volume is the league's average", model._reasoning("rush_att", "under", 12.5, kyren, {"fav": {"LA": 2.5}}))
+
+    def test_with_the_fix_team_volume_is_the_leagues_average_plus_the_spread(self):
+        own = self.kyren(None)
+        before = self.tables.team_games[self.tables.team_games["kick"] < self.kick]
+        league = model.league_volume(self.tables, self.kick)
+        self.assertAlmostEqual(league["plays"], before["plays"].mean())
+        self.assertAlmostEqual(league["run_rate"], before["rush_att"].sum() / before["plays"].sum())
+        self.assertAlmostEqual(league["targets_per_dropback"], before["targets"].sum() / before["dropbacks"].sum())
+        self.assertIsNone(model.league_volume(self.tables, pd.Timestamp("2026-09-01T00:00:00Z")))  # nothing before the season
+        with mock.patch.object(model, "VOLUME_FIX", True):
+            kyren = self.kyren(None)
+            why = model._reasoning("rush_att", "under", 12.5, kyren, {"fav": {"LA": 2.5}})
+        team = kyren["team_used"]
+        self.assertIs(team, kyren["team_proj"]["league"])
+        self.assertAlmostEqual(team["run_rate"], league["run_rate"] + model.SCRIPT_SLOPE * 2.5)  # the Rams are 2.5-point favourites
+        self.assertAlmostEqual(team["runs"], league["plays"] * team["run_rate"])
+        self.assertAlmostEqual(team["targets"], (league["plays"] - team["runs"]) * league["targets_per_dropback"])
+        self.assertAlmostEqual(kyren["raw"]["rush_att"], team["runs"] * own["carry_share"])  # his share of the carries is still his own
+        self.assertAlmostEqual(kyren["raw"]["targets"], team["targets"] * own["target_share"])
+        self.assertAlmostEqual(kyren["rush_att"], model.CALIBRATION_FIX["rush_att"][0] + model.CALIBRATION_FIX["rush_att"][1] * kyren["raw"]["rush_att"])
+        self.assertEqual(kyren["literal"], own["literal"])  # the rules as written keep the team's own last five games
+        self.assertEqual(kyren["team_proj"]["runs"], own["team_proj"]["runs"])
+        self.assertIn("Team volume is the league's average for 2.5-point favourites, not LA's own last five games", why)
+        self.assertIn(f"about {team['runs']:.0f} team runs, and he has taken {own['carry_share']:.0%} of LA's", why)
+
+    def test_the_spread_moves_the_leagues_run_rate_and_stops_at_two_touchdowns(self):
+        league = model.league_volume(self.tables, self.kick)
+        rate = lambda fav: model.project_team(self.tables, "LA", self.kick, fav)["league"]["run_rate"]  # noqa: E731
+        self.assertAlmostEqual(rate(0.0), league["run_rate"])
+        self.assertAlmostEqual(rate(-7.0), league["run_rate"] - 7 * model.SCRIPT_SLOPE)
+        self.assertAlmostEqual(rate(20.0), rate(14.0))
+
+    def test_with_the_fix_receptions_are_anchored_on_the_books_line_and_rush_attempts_are_not(self):
+        market = {"rush_att": 15.0, "rec": 2.0}
+        with mock.patch.object(model, "VOLUME_FIX", True):
+            alone, moved = self.kyren(None), self.kyren(market)
+            why = model._reasoning("rec", "under", 2.5, moved, {"fav": {"LA": 2.5}})
+        catches = moved["volume"]["rec"]
+        self.assertAlmostEqual(catches["model"], alone["rec"])
+        self.assertAlmostEqual(moved["rec"], alone["rec"] + model.VOLUME_ANCHOR * (2.0 - alone["rec"]))  # half way to the book, like yards
+        self.assertAlmostEqual(moved["rec"], catches["used"])
+        self.assertAlmostEqual(moved["rush_att"], alone["rush_att"])  # the attempts market keeps the model's own carries
+        self.assertEqual(moved["literal"], alone["literal"])
+        self.assertTrue(why.startswith(f"Priced on {moved['rec']:.1f} catches against 2.5"))
+        self.assertIn(f"Volume moved 50% of the way to the market: {catches['model']:.1f} catches to {catches['used']:.1f} (the book's line says 2.0).", why)
+        off = self.kyren(market)  # with the switch off the receptions market still keeps the model's own number
+        self.assertAlmostEqual(off["rec"], off["volume"]["rec"]["model"])
+
+    def test_with_the_fix_the_board_still_follows_its_rules(self):
+        with mock.patch.object(model, "VOLUME_FIX", True):
+            result = self.price()
+        self.assertTrue(result["legs"])
+        for leg in result["legs"]:
+            with self.subTest(leg=leg["id"]):
+                self.assertTrue(model.MIN_EDGE <= leg["edge"] < model.BIG_EDGE)
+                self.assertAlmostEqual(leg["edge"], leg["model_prob"] - leg["implied_prob"], places=3)
+                if leg["market"] == "receptions":
+                    self.assertEqual(leg["tier"], "B")  # the hold does not depend on the switch
+        self.assertNotEqual({l["id"]: l["model_prob"] for l in result["legs"]}, {l["id"]: l["model_prob"] for l in self.result["legs"]})
+        self.assertEqual({l["id"]: l["literal_prob"] for l in result["legs"] if l["market"] == "rush attempts"},
+                         {l["id"]: l["literal_prob"] for l in self.result["legs"] if l["id"] in {x["id"] for x in result["legs"]} and l["market"] == "rush attempts"})
 
     def test_every_touchdown_price_the_model_can_project_is_kept_for_the_log(self):
         lines = self.result["td_lines"]

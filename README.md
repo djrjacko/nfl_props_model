@@ -85,7 +85,7 @@ QB anytime touchdowns.
    longshot flag.
    **Legs on hold.** A market and side that is losing for a reason not yet fixed is held: its legs stay on
    the board and are still graded, but they are B tier at most (flag "on hold") and go into no same-game
-   ticket or boost. Receptions unders are held since 2026-12-07 (see "Receptions: unders on hold").
+   ticket or boost. Receptions are held on both sides since 2026-12-07 (see "Receptions on hold").
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
    flagged. The official inactives are read but not used yet, because no source of the official list is
@@ -322,11 +322,12 @@ clearly beats the model. It prints what `TD_SHARE`, `TD_ANCHOR` and `TD_OPEN` sh
 `src/model.py` already agrees, and changes nothing itself. It needs the bought prices, so it is run by
 hand on the machine that holds them, not in the automatic runs.
 
-### Receptions: unders on hold
+### Receptions on hold
 
 Through week 13 the A tier receptions unders went 5-14 (−8.71 units): the model gave them 60%, the book's
 price 47%, and 26% hit. On 2026-12-07 the owner put receptions unders on hold (`HELD` in `src/model.py`):
 never A tier, never in a same-game ticket or boost, still listed and graded. Pricing itself was not changed.
+The same day the overs went on the same hold "until this is settled": they were 14-23 for the same reason.
 `src/autopsy.py` takes any set of graded legs apart, and with nothing asked for it prints these 19:
 
 ```
@@ -364,22 +365,109 @@ python src/autopsy.py --market receptions --side over  # any market, side and ti
 over its last five games. On every team-game from week 5 on (256), each projected from earlier games only,
 those projections barely track what the team then did, and the league's average would have been closer:
 
-| | Tracks what happened (1 is perfect, 0 is none) | Model's average miss | League average so far |
-|---|---|---|---|
-| Team plays | +0.08 | 6.74 | 6.09 |
-| Run rate | +0.09 | 0.095 | 0.088 (0.085 with the spread) |
-| Team targets | +0.08 | 6.82 | 6.11 |
+| | Tracks what happened (1 is perfect, 0 is none) | Model's average miss | League average so far | League plus the spread |
+|---|---|---|---|---|
+| Team plays | +0.08 | 6.74 | 6.09 | 6.09 |
+| Run rate | +0.09 | 0.095 | 0.088 | 0.085 |
+| Team runs | +0.15 | 6.46 | 5.83 | 5.65 |
+| Team targets | +0.08 | 6.82 | 6.11 | 6.09 |
 
 When the model had a team 5.5 targets under the league's average it threw 30.2, not the 26.0 projected; at
 6.6 over, 33.2, not 38.2. A leg is chosen where the model disagrees most with the book, which is where its
 team number is most extreme, and that number falls back. The A tier unders sat on teams projected for 29.4
 targets that threw 32.4. The receptions overs (14-23) sat on teams projected for 34.0 that threw 26.1.
 
-Nothing in the pricing has been changed for this. What is on the table, for the owner to decide: take team
-plays and run rate from the league's average plus the spread instead of the team's last five games; and
-anchor receptions on the book's own line, as yards and touchdowns already are. With league-average team
-volume 97 of the 132 graded receptions legs would still have been legs, and they went 46-51, so the first
-change alone does not make receptions a winning market.
+Nothing in the pricing has been changed for this. The fix that follows from it was built and back-tested
+the same day; the next section has it.
+
+### The team volume fix: built, back-tested, switched off
+
+`"volume_fix": true` in `config.json` turns on two changes, and nothing else. It is `false`, and stays
+`false` until the owner decides.
+
+- **Team volume from the league.** A team's plays and run rate come from the league's average over every
+  game before kickoff, with the run rate moved 0.3 points per point of spread, instead of from the team's
+  own last five games. Targets per dropback are the league's too (the team's own tracks even less). A
+  player's share of his team's carries and targets is still his own, and the straight lines that centre
+  the projections are refitted for it on the same weeks 5 to 11 (`CALIBRATION_FIX`).
+- **Receptions anchored on the book.** The receptions market is priced on catches moved half way to what
+  the book's line stands for, the way yards and touchdowns already are. Rush attempts keep the model's own
+  carries.
+
+The rules as written never use it. `src/backtest_team_volume.py` re-prices every graded leg both ways:
+
+```
+python src/backtest_team_volume.py     # needs the private volume log and the bought lines; changes nothing
+```
+
+**Projections, out of sample (weeks 12 and 13).** A little closer everywhere, clearly so only for receiving
+yards. Intervals are 95%, from resampling whole games.
+
+| Average miss per player-game | Player-games | Switch off | Switch on | Difference |
+|---|---|---|---|---|
+| Carries | 79 | 4.95 | 4.80 | −0.16 (−0.51 to +0.17) |
+| Rush yards | 79 | 31.16 | 31.07 | −0.09 (−1.33 to +1.11) |
+| Catches | 220 | 1.70 | 1.67 | −0.03 (−0.08 to +0.02) |
+| Receiving yards | 184 | 26.98 | 26.29 | −0.69 (−1.18 to −0.20) |
+
+**The 306 graded legs in the four volume markets,** as graded, and re-priced with the switch on at their own
+line, price and spread. A leg is "still a leg" at an edge of 5% up to 20%. Tiers are the rules' with the
+holds left aside. (Re-priced by today's code with the switch off, 289 of the 306 are still legs, and every
+rush attempts and receptions leg comes out exactly as it was graded.)
+
+| Market and side | Graded legs | A tier | B tier | Switch on: still legs | A tier | B tier | No longer legs |
+|---|---|---|---|---|---|---|---|
+| Rush attempts overs | 10 | 3-3 | 1-3 | 7 | 3-1 | 0-3 | 1-2 |
+| Rush attempts unders | 24 | 10-2 | 7-5 | 11 | 5-0 | 2-4 | 10-3 |
+| Rush yards overs | 12 | 4-3 | 3-2 | 8 | 2-1 | 3-2 | 2-2 |
+| Rush yards unders | 28 | 4-2 | 11-11 | 18 | 2-0 | 8-8 | 5-5 |
+| Receptions overs | 37 | 1-0 | 13-23 | 14 | none | 3-11 | 11-12 |
+| Receptions unders | 95 | 5-14 | 40-36 | 45 | none | 19-26 | 26-24 |
+| Receiving yards overs | 53 | 6-4 | 22-21 | 46 | 7-4 | 19-16 | 2-5 |
+| Receiving yards unders | 47 | 4-1 | 19-23 | 35 | 4-1 | 15-15 | 4-8 |
+| All four markets | 306 | 37-29 | 116-124 | 184 | 23-7 | 69-85 | 61-61 |
+
+**How firm.** The legs the fix keeps against the ones it drops:
+
+| Market | Kept | Record | Dropped | Record | Hit rate, kept minus dropped | Return a leg, kept |
+|---|---|---|---|---|---|---|
+| Rush attempts | 18 | 10-8 | 16 | 11-5 | −13% (−45% to +18%) | +5% (−45% to +52%) |
+| Rush yards | 26 | 15-11 | 14 | 7-7 | +8% (−31% to +42%) | +9% (−24% to +43%) |
+| Receptions | 59 | 22-37 | 73 | 37-36 | −13% (−30% to +3%) | −29% (−56% to −2%) |
+| Receiving yards | 81 | 45-36 | 19 | 6-13 | +24% (−2% to +50%) | +5% (−17% to +25%) |
+| All four markets | 184 | 92-92 | 122 | 61-61 | 0% (−14% to +14%) | −5% (−23% to +12%) |
+
+- **Rush attempts unders are cut in half.** Of the 12 A tier ones (10-2), 6 are still legs (5-1), 5 of them
+  A tier (5-0); the 6 that drop went 5-1. Across both tiers the 13 dropped unders went 10-3.
+- **Receptions are not rescued.** The receptions legs that survive are the ones still far from the book
+  after moving half way to it, and they went 22-37.
+- **Receiving yards is the one market it helps:** it keeps 45-36 and drops 6-13.
+- **It brings back benched bets.** Of the 67 graded bets benched as too large to trust, 38 would become
+  legs with the switch on, and they went 17-21 (rush attempts 1-5, receptions 9-12, receiving yards 5-2,
+  rush yards 2-2).
+- **Touchdown legs are not disturbed:** 30 of the 37 are still legs either way (12-18 off, 13-17 on).
+
+**Every rush attempts and receptions line the books posted,** leg or not, for the games whose lines are
+kept. This has no tilt toward either version, and it shows the legs the fix would add as well as drop.
+
+| Legs each version would list | Weeks 12-13, off | On | Weeks 10-11, off | On |
+|---|---|---|---|---|
+| Rush attempts overs | 5-7 | 7-6 | 4-15 | 4-9 |
+| Rush attempts unders | 18-6 | 13-15 | 15-14 | 14-12 |
+| Receptions overs | 17-25 | 14-19 | 13-25 | 10-21 |
+| Receptions unders | 51-61 | 36-37 | 62-44 | 38-36 |
+
+On those lines the fix's chances were clearly closer for receptions in weeks 12 and 13 (log loss 0.689
+against 0.730, a difference of −0.041 with an interval of −0.063 to −0.018) and closer inside the noise in
+weeks 10 and 11 (−0.021, −0.050 to +0.007). For rush attempts there is no firm difference in either pair
+of weeks (−0.039, −0.103 to +0.021; then +0.008, −0.055 to +0.080).
+
+**Where that leaves it (2026-12-07).** The diagnosis holds: the league's team volume is closer than the
+team's own, for runs as well as targets, and the projections built on it are a little closer. But closer
+projections did not make better legs. The legs the fix keeps did no better than the ones it drops; it
+halves the rush attempts unders, which are the best thing on the board; it leaves receptions a losing
+market; and it brings back benched bets that lose. Only receiving yards improves, and that market depends
+on the passing side alone. The switch is off, and waiting for the owner.
 
 ### Volume: the books' attempts and receptions lines
 
@@ -466,9 +554,9 @@ fall below the 5% edge.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
 - Team volume: the model's team plays, run rate and targets barely track what teams then do (see
-  "Receptions: unders on hold"). Every volume and yards projection rests on them. Receptions unders are on
-  hold; the pricing itself is unchanged until the owner decides.
-- Receptions overs are 14-23 and are not on hold.
+  "Receptions on hold"). Every volume and yards projection rests on them. The fix for it is built and
+  switched off, because its back-test did not show better legs (see "The team volume fix"). Receptions are
+  on hold on both sides, and nothing in the back-test says they should come off it.
 
 ## The website
 
@@ -837,6 +925,9 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
   them. Use nflverse team codes such as `GB`.
 - `boosts` the boosts you usually have: size, maximum stake, number of legs and price range. Each takes the
   ticket with the most expected profit per unit staked at the boosted price.
+- `volume_fix` `false` (the default) prices on each team's own last five games. `true` turns on the team
+  volume fix: team plays and run rate from the league's average plus the spread, and receptions anchored on
+  the book's line (see "The team volume fix"). It was built and back-tested on 2026-12-07 and left off.
 - `require_anchor` `true` (the default) makes every same-game ticket and boost start from an anchor leg: an
   RB rush attempts or rush yards over, an anytime TD, or a team moneyline. `false` turns the rule off and
   moneylines are no longer used.

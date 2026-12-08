@@ -77,9 +77,21 @@ out of every same-game ticket and boost.
 
 Legs on hold (2026-12-07). A market and side named in HELD is losing for a reason that is not fixed yet. Its legs
 stay on the board as B tier and are still graded, but they carry HOLD_FLAG: never A tier, and board.py keeps them
-out of every same-game ticket and boost. Receptions unders are held: through week 13 the A tier ones went 5-14.
-The model prices receptions on its own team pass volume, which has had almost no bearing on what teams then did
-(src/autopsy.py prints the evidence), and where it disagreed most with the book's line the book was right.
+out of every same-game ticket and boost. Receptions are held on both sides: through week 13 the A tier unders went
+5-14 and the overs 14-23. The model prices receptions on its own team pass volume, which has had almost no bearing
+on what teams then did (src/autopsy.py prints the evidence), and where it disagreed most with the book's line the
+book was right.
+
+The team volume fix (built 2026-12-07, OFF until the owner turns it on with "volume_fix": true in config.json).
+With VOLUME_FIX on, two things change, and nothing else:
+  - a team's plays and run rate come from the league's average over every game before kickoff, with the run rate
+    moved SCRIPT_SLOPE a point of spread (league_volume()), instead of from the team's own last five games. Targets
+    per dropback are the league's as well. A player's share of his team's carries and targets is still his own.
+    The straight lines that centre the projections are the ones fitted with that team volume (CALIBRATION_FIX).
+  - the receptions market is priced on catches moved VOLUME_ANCHOR of the way to the book's line, the way yards and
+    touchdowns already are. Rush attempts stay on the model's own carries.
+The rules as written never use it: the literal projection keeps the team's own last five games.
+src/backtest_team_volume.py back-tests it on every graded leg.
 
 --literal switches the calibration off. --backtest prints the evidence again from current data. The
 fit and the check use the same weeks, with a split-sample check done by hand on 2026-11-24.
@@ -194,9 +206,18 @@ TD_RANGE_FLAG = "unproven TD price range"
 # same-game ticket or a boost. Take the line out to lift the hold.
 #   receptions unders, held by the owner on 2026-12-07: A tier 5-14 through week 13 (all receptions unders 45-50).
 #   The bigger the model's edge, the worse they did, and the refit on graded results found the same thing (a slope
-#   below zero). See src/autopsy.py and the README's "Receptions unders".
-HELD = {("player_receptions", "under"): "receptions unders went 5-14 in A tier through week 13"}
+#   below zero). See src/autopsy.py and the README's "Receptions on hold".
+#   receptions overs, held by the owner on 2026-12-07 "until this is settled": 14-23 through week 13, for the same
+#   reason (teams the model had throwing 34.0 times threw 26.1).
+HELD = {("player_receptions", "under"): "receptions unders went 5-14 in A tier through week 13",
+        ("player_receptions", "over"): "receptions overs went 14-23 through week 13"}
 HOLD_FLAG = "on hold"
+# The team volume fix, see the module docstring. Off unless config.json says "volume_fix": true (load_settings()).
+VOLUME_FIX = False
+# The straight lines that centre the projections when the fix is on: fitted the way CALIBRATION was (weeks 5-11,
+# players with a real role), on raw projections built with the league's team volume. src/backtest_team_volume.py
+# prints the fit and says when these should change.
+CALIBRATION_FIX = {"rush_att": (1.062, 0.874), "rush_yds": (-2.72, 1.001), "rec": (0.123, 0.901), "rec_yds": (1.54, 0.918)}
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -243,9 +264,16 @@ def use_literal_rules() -> None:
     globals()["TD_SHARE"] = (0.0, 1.0, 0.0)
     globals()["VOLUME_ANCHOR"] = 0.0
     globals()["TD_ANCHOR"] = 0.0
+    globals()["VOLUME_FIX"] = False
     globals()["RED_ZONE_PRIOR"] = False
     RECALIBRATION.clear()
     globals()["LITERAL_RULES"] = True
+
+
+def load_settings(config: dict) -> None:
+    """Take the model's switches from config.json. "volume_fix": true turns the team volume fix on; anything else,
+    and the rules as written, leave it off."""
+    globals()["VOLUME_FIX"] = config.get("volume_fix") is True and not LITERAL_RULES
 
 
 def load_recalibration(config: dict) -> None:
@@ -569,6 +597,7 @@ class Tables:
     _roles: dict = field(default_factory=dict)  # (team, kick) -> {player: role}, see team_roles()
     _role_rows: pd.DataFrame | None = None  # every player-game with the role he had going into it
     _priors: dict = field(default_factory=dict)  # kick -> {role: (typical red-zone share, strength)}, see role_priors()
+    _league: dict = field(default_factory=dict)  # kick -> the league's team volume before it, see league_volume()
 
     def __post_init__(self) -> None:
         self._team = {k: v.sort_values("kick") for k, v in self.team_games.groupby("team")}
@@ -706,8 +735,32 @@ def _project_team(t: Tables, team: str, kick, fav: float) -> dict | None:
     run_rate = float(np.clip(base_rate + shift, *RUN_RATE_LIMITS))
     runs = plays * run_rate
     targets = (plays - runs) * float((w * recent["targets"]).sum() / (w * recent["dropbacks"]).sum())
-    return {"games": len(recent), "plays": plays, "base_run_rate": base_rate, "run_rate": run_rate, "script_shift": shift,
-            "usual_fav": usual_fav, "runs": runs, "targets": targets, "last_kick": recent["kick"].iloc[-1]}
+    out = {"games": len(recent), "plays": plays, "base_run_rate": base_rate, "run_rate": run_rate, "script_shift": shift,
+           "usual_fav": usual_fav, "runs": runs, "targets": targets, "last_kick": recent["kick"].iloc[-1]}
+    league = league_volume(t, kick)
+    if league:  # the same game on the league's team volume, for the team volume fix (priced_team())
+        league_rate = float(np.clip(league["run_rate"] + SCRIPT_SLOPE * float(np.clip(fav, -SCRIPT_CAP, SCRIPT_CAP)), *RUN_RATE_LIMITS))
+        league_runs = league["plays"] * league_rate
+        out["league"] = {"games": league["games"], "plays": league["plays"], "base_run_rate": league["run_rate"], "run_rate": league_rate,
+                         "runs": league_runs, "targets": (league["plays"] - league_runs) * league["targets_per_dropback"]}
+    return out
+
+
+def league_volume(t: Tables, kick) -> dict | None:
+    """The league's team volume over every team-game before `kick`: the plays a team runs, its run rate, and its
+    targets per dropback. None before the season's first game."""
+    if kick not in t._league:
+        before = t.team_games[t.team_games["kick"] < kick]
+        t._league[kick] = None if before.empty or not before["plays"].sum() or not before["dropbacks"].sum() else {
+            "games": len(before), "plays": float(before["plays"].mean()), "run_rate": float(before["rush_att"].sum() / before["plays"].sum()),
+            "targets_per_dropback": float(before["targets"].sum() / before["dropbacks"].sum())}
+    return t._league[kick]
+
+
+def priced_team(team_proj: dict) -> dict:
+    """The team volume a player's projection is built on: the league's when the team volume fix is on, else the
+    team's own last five games."""
+    return team_proj["league"] if VOLUME_FIX and "league" in team_proj else team_proj
 
 
 def team_roles(t: Tables, team: str, kick) -> dict[str, str]:
@@ -789,13 +842,13 @@ def shrink_share(raw: float, plays: float, prior: tuple[float, float] | None) ->
 
 
 def _calibrate(stat: str, raw: float) -> float:
-    base, slope = CALIBRATION[stat]
+    base, slope = (CALIBRATION_FIX if VOLUME_FIX else CALIBRATION)[stat]
     return base + slope * raw
 
 
 def _uncalibrate(stat: str, mean: float) -> float:
     """The raw projection that _calibrate() turns into `mean`."""
-    base, slope = CALIBRATION[stat]
+    base, slope = (CALIBRATION_FIX if VOLUME_FIX else CALIBRATION)[stat]
     return max(0.0, (mean - base) / slope)
 
 
@@ -839,8 +892,9 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     ypc = EFFICIENCY_OWN * own_ypc + EFFICIENCY_OPPONENT * opp_ypc
     ypt = EFFICIENCY_OWN * own_ypt + EFFICIENCY_OPPONENT * opp_ypt
 
-    raw_att = team_proj["runs"] * carry_share
-    raw_targets = team_proj["targets"] * target_share
+    team_used = priced_team(team_proj)  # the team's own last five games, or the league's with the team volume fix
+    raw_att = team_used["runs"] * carry_share
+    raw_targets = team_used["targets"] * target_share
     # The volume yards and touchdowns are priced on: the model's calibrated carries and catches moved VOLUME_ANCHOR
     # of the way toward the books' lines, then taken back through the calibration to raw carries and targets.
     market = market or {}
@@ -864,7 +918,7 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     role = role_of(t, gsis_id, team, position, kick)
     rz_prior = role_priors(t, kick).get(role) if RED_ZONE_PRIOR and role else None
     rz_share = shrink_share(rz_raw, rz_plays, rz_prior)
-    touch_share = float((att_used + targets_used) / max(team_proj["runs"] + team_proj["targets"], 1e-9))
+    touch_share = float((att_used + targets_used) / max(team_used["runs"] + team_used["targets"], 1e-9))
     floor, on_red_zone, on_touches = TD_SHARE
     td_share = floor + on_red_zone * rz_share + on_touches * touch_share
     team_tds = implied_team_tds(total / 2 + fav / 2)
@@ -876,6 +930,8 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
                "rec_yds": lit_targets * ypt, "td": rz_raw * team_tds}
 
     means = {stat: _calibrate(stat, raw[stat]) for stat in ("rush_att", "rush_yds", "rec", "rec_yds")}
+    if VOLUME_FIX and market.get("rec") is not None:
+        means["rec"] = volume["rec"]["used"]  # with the fix the receptions market is anchored on the book's line too
     # the yards curve for this player: its spread comes partly from his own game log with this team
     cv2 = {"rush_yds": yards_cv2("rush_yds", means["rush_yds"], history["rushing_yards"]),
            "rec_yds": yards_cv2("rec_yds", means["rec_yds"], history["receiving_yards"])}
@@ -884,7 +940,7 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     missed = int((t.team_before(team, kick)["kick"] > recent["kick"].iloc[-1]).sum())  # team games since he last played
     return {
         "gsis_id": gsis_id, "name": recent["name"].iloc[-1], "team": team, "opponent": opponent, "position": position,
-        "games_used": len(recent), "games_missed": missed, "team_proj": team_proj, "season_games": len(history),
+        "games_used": len(recent), "games_missed": missed, "team_proj": team_proj, "team_used": team_used, "season_games": len(history),
         "carry_share": carry_share, "target_share": target_share, "snap_share": snap_share,
         "recent_target_share": recent_target, "season_target_share": season_target,
         "snap_last": float(snap.iloc[-1]) if pd.notna(snap.iloc[-1]) else None,
@@ -1363,15 +1419,26 @@ def _alt_line(leg: dict, player_rows: pd.DataFrame, market: str, offers: dict, m
 
 
 def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) -> str:
-    tp, team = p["team_proj"], p["team"]
+    tp, team = p.get("team_used", p["team_proj"]), p["team"]
     fav = game["fav"][team]
     role = "favourites" if fav > 0 else "underdogs"
-    usual = f"{abs(tp['usual_fav']):.1f}-point {'favourites' if tp['usual_fav'] > 0 else 'underdogs'}"
-    script = "" if abs(tp["script_shift"]) < 0.01 else (
-        f" Their run rate was {tp['base_run_rate']:.0%} over five games as {usual} on average; as {abs(fav):g}-point "
-        f"{role} it is set at {tp['run_rate']:.0%}.")
     n = p["games_used"]
     carries = p["volume"]["rush_att"]
+    if tp is not p["team_proj"]:  # the team volume fix: the league's team volume, and receptions anchored on the book
+        script = (f" Team volume is the league's average for {abs(fav):g}-point {role}, not {team}'s own last five games: "
+                  f"{tp['plays']:.0f} plays, {tp['run_rate']:.0%} of them runs.")
+        if stat == "rush_att":
+            return (f"Projects {p['rush_att']:.1f} carries against {line:g}: about {tp['runs']:.0f} team runs, and he has taken "
+                    f"{p['carry_share']:.0%} of {team}'s over his last {n} games.{script}")
+        if stat == "rec":
+            return (f"Priced on {p['rec']:.1f} catches against {line:g}: {p['target_share']:.0%} of about {tp['targets']:.0f} team "
+                    f"targets ({p['season_target_share']:.0%} of {team}'s this season, {p['recent_target_share']:.0%} over his last {n}), "
+                    f"at a {p['catch_rate']:.0%} catch rate.{_volume_note(p, ('rec',))}{script}")
+    else:
+        usual = f"{abs(tp['usual_fav']):.1f}-point {'favourites' if tp['usual_fav'] > 0 else 'underdogs'}"
+        script = "" if abs(tp["script_shift"]) < 0.01 else (
+            f" Their run rate was {tp['base_run_rate']:.0%} over five games as {usual} on average; as {abs(fav):g}-point "
+            f"{role} it is set at {tp['run_rate']:.0%}.")
     if stat == "rush_att":
         return (f"Projects {p['rush_att']:.1f} carries against {line:g}: {team} run about {tp['runs']:.0f} times and he has "
                 f"taken {p['carry_share']:.0%} of them over his last {n} games.{script}")
@@ -1615,6 +1682,7 @@ def run() -> dict:
     except FileNotFoundError:
         status = None
     config = load_config()
+    load_settings(config)
     load_recalibration(config)
     return price_slate(load_tables(), fetch_odds.props(), fetch_odds.game_lines(), status,
                        rooting=frozenset(config["rooting_teams"]))

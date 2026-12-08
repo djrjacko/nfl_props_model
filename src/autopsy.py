@@ -147,8 +147,9 @@ def split(legs: pd.DataFrame, labels, order: tuple[str, ...] = ()) -> list[dict]
 
 
 def team_volume(t: model.Tables, first_week: int = 5) -> pd.DataFrame:
-    """Every team-game from `first_week` on: the plays, run rate and targets the model projected from earlier games,
-    what the team did, and the league's averages over the games before it."""
+    """Every team-game from `first_week` on: the plays, run rate, runs and targets the model projected from the
+    team's own earlier games (p_), what the team did (a_), the league's averages over the games before it (l_), and
+    the league's with the spread applied, which is what the team volume fix would use (s_)."""
     team_games = t.team_games.sort_values("kick", kind="stable")
     rows = []
     for game in team_games[team_games["week"] >= first_week].itertuples():
@@ -156,11 +157,14 @@ def team_volume(t: model.Tables, first_week: int = 5) -> pd.DataFrame:
         before = team_games[team_games["kick"] < game.kick]
         if proj is None or pd.isna(game.fav) or before.empty:
             continue
+        league = proj.get("league") or {}
         rows.append({"game_id": game.game_id, "team": game.team, "fav": float(np.clip(game.fav, -model.SCRIPT_CAP, model.SCRIPT_CAP)),
-                     "p_plays": proj["plays"], "p_rate": proj["run_rate"], "p_targets": proj["targets"],
-                     "a_plays": float(game.plays), "a_rate": float(game.rush_att / game.plays), "a_targets": float(game.targets),
+                     "p_plays": proj["plays"], "p_rate": proj["run_rate"], "p_runs": proj["runs"], "p_targets": proj["targets"],
+                     "a_plays": float(game.plays), "a_rate": float(game.rush_att / game.plays), "a_runs": float(game.rush_att), "a_targets": float(game.targets),
                      "l_plays": float(before["plays"].mean()), "l_rate": float(before["rush_att"].sum() / before["plays"].sum()),
-                     "l_targets": float(before["targets"].mean())})
+                     "l_runs": float(before["rush_att"].mean()), "l_targets": float(before["targets"].mean()),
+                     "s_plays": league.get("plays", np.nan), "s_rate": league.get("run_rate", np.nan), "s_runs": league.get("runs", np.nan),
+                     "s_targets": league.get("targets", np.nan)})
     return pd.DataFrame(rows)
 
 
@@ -168,13 +172,13 @@ def volume_report(teams: pd.DataFrame) -> list[str]:
     """The lines of part 4: how the model's team volume tracks what happened, against the league's average so far."""
     lines = [f"every team-game from week 5 ({len(teams)}), each projected from earlier games only:",
              f"  {'':<10}{'tracks what happened':>22}{'model, mean error':>20}{'league so far':>16}{'league + spread':>18}"]
-    spread = teams["l_rate"] + model.SCRIPT_SLOPE * teams["fav"]
-    for label, name, with_spread in (("plays", "plays", None), ("run rate", "rate", spread), ("targets", "targets", None)):
+    for label, name in (("plays", "plays"), ("run rate", "rate"), ("runs", "runs"), ("targets", "targets")):
         error = lambda guess: float((guess - teams[f"a_{name}"]).abs().mean())  # noqa: E731
         digits = 4 if name == "rate" else 2
         lines.append(f"  {label:<10}{teams[f'p_{name}'].corr(teams[f'a_{name}']):>+22.2f}{error(teams[f'p_{name}']):>20.{digits}f}"
-                     f"{error(teams[f'l_{name}']):>16.{digits}f}" + (f"{error(with_spread):>18.{digits}f}" if with_spread is not None else f"{'':>18}"))
-    lines.append("  (tracks what happened: correlation between the projection and the result; 1 is perfect, 0 is none)")
+                     f"{error(teams[f'l_{name}']):>16.{digits}f}{error(teams[f's_{name}']):>18.{digits}f}")
+    lines.append("  (tracks what happened: correlation between the projection and the result; 1 is perfect, 0 is none.")
+    lines.append("   league + spread is what the team volume fix would use: the league's average with the run rate moved for the spread)")
     fifths = pd.qcut(teams["p_targets"] - teams["l_targets"], 5, duplicates="drop")
     lines.append("  by how far the model's team targets were from the league's average:")
     for _, part in teams.groupby(fifths, observed=True):

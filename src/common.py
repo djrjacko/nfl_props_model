@@ -34,6 +34,9 @@ DEFAULT_CONFIG = {
     # Every boost and same-game ticket must start from an anchor leg: an RB rush attempts or rush yards over,
     # an anytime TD, or a team moneyline. false goes back to "any legs that share a game script".
     "require_anchor": True,
+    # The team volume fix (see src/model.py): team plays and run rate from the league's average plus the spread, and
+    # receptions anchored on the book's line. Built and back-tested on 2026-12-07; off until the owner turns it on.
+    "volume_fix": False,
     # What the outside scheduler is set to do. Nothing here starts anything: the jobs live at the scheduler.
     # These lines describe them, so the board can list the next runs and the pregame check can say when it
     # will act. Change them when the jobs change.

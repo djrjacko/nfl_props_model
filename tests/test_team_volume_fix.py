@@ -49,6 +49,16 @@ class SwitchTests(unittest.TestCase):
                 raise ValueError("pricing failed")
         self.assertFalse(model.VOLUME_FIX)
 
+    def test_the_passing_fix_can_be_priced_alone_and_is_put_back_too(self):
+        self.assertFalse(model.PASSING_FIX)
+        with fixtest.fix(False, True):
+            self.assertEqual((model.VOLUME_FIX, model.PASSING_FIX), (False, True))
+            with fixtest.fix(True):  # the control and the full fix never carry the narrow switch along
+                self.assertEqual((model.VOLUME_FIX, model.PASSING_FIX), (True, False))
+            self.assertEqual((model.VOLUME_FIX, model.PASSING_FIX), (False, True))
+        self.assertEqual((model.VOLUME_FIX, model.PASSING_FIX), (False, False))
+        self.assertEqual(fixtest.NARROW, (("narrow", False, True),))
+
 
 class CalibrationTests(unittest.TestCase):
     def rows(self) -> pd.DataFrame:
@@ -146,6 +156,37 @@ class SurvivalTests(unittest.TestCase):
         text = "\n".join(fixtest.firmness(legs_frame()))
         self.assertIn("| All four markets | 3 | 2-1 | 3 | 2-1 |", text)
         self.assertIn("whose chance was closer on the 6 legs priced both ways", text)
+
+
+class PassingAloneTests(unittest.TestCase):
+    """Part 7: the passing fix alone must leave three markets as they are and price receiving yards as the full fix."""
+
+    def legs(self) -> pd.DataFrame:
+        nan = float("nan")
+        rows = [("player_rush_attempts", "win", 0.91, "g1", "leg", 0.60, "no edge", 0.52, "leg", 0.60),
+                ("player_receptions", "loss", -1.0, "g1", "leg", 0.61, "leg", 0.58, "leg", 0.61),
+                ("player_reception_yds", "win", 0.9, "g1", "leg", 0.62, "leg", 0.60, "leg", 0.60),
+                ("player_reception_yds", "win", 0.9, "g2", "leg", 0.62, "leg", 0.59, "leg", 0.59),
+                ("player_reception_yds", "loss", -1.0, "g2", "leg", 0.57, "no edge", 0.53, "no edge", 0.53),
+                ("player_reception_yds", "loss", -1.0, "g3", "leg", 0.57, "not priced", nan, "not priced", nan)]
+        return pd.DataFrame(rows, columns=["market_key", "result", "profit", "game_id", "status_off", "prob_off", "status_on", "prob_on",
+                                           "status_narrow", "prob_narrow"])
+
+    def test_it_says_what_the_narrow_switch_leaves_alone_and_how_its_receiving_yards_did(self):
+        lines = fixtest.passing_alone(self.legs())
+        self.assertIn("rush attempts, rush yards and receptions: 2 legs, every one priced exactly as with the switches off: True", lines[0])
+        self.assertIn("receiving yards: 4 legs, every one priced exactly as the full fix prices it: True", lines[1])
+        self.assertIn("still legs 2 (2-0), not legs any more 2 (0-2)", lines[2])
+
+    def test_a_leg_the_narrow_switch_should_not_have_touched_is_caught(self):
+        moved = self.legs()
+        moved.loc[0, "prob_narrow"] = 0.55  # a rush attempts leg priced differently with the passing fix on
+        self.assertTrue(fixtest.passing_alone(moved)[0].endswith("False"))
+        apart = self.legs()
+        apart.loc[2, ["status_narrow", "prob_narrow"]] = ["no edge", 0.54]  # receiving yards that are not the full fix's
+        self.assertTrue(fixtest.passing_alone(apart)[1].endswith("False"))
+        every = self.legs().assign(status_narrow="leg")
+        self.assertIn("4 of 4 are still legs (2-2)", fixtest.passing_alone(every)[2])  # nothing dropped: nothing to set against
 
 
 class LinesTests(unittest.TestCase):
@@ -249,6 +290,20 @@ class RepriceTests(unittest.TestCase):
         still = priced[priced["status_on"] == "leg"]
         self.assertTrue(still["tier_on"].isin(["A", "B"]).all())
         self.assertTrue(priced.loc[priced["status_on"] != "leg", "tier_on"].isna().all())
+
+    def test_the_passing_fix_alone_reprices_receiving_yards_as_the_full_fix_and_nothing_else(self):
+        legs = pd.DataFrame([vars(self.graded(leg)) for leg in self.result["legs"] if leg["market_key"] in fixtest.MARKET_KEYS])
+        legs = legs.assign(result="win", profit=0.9)
+        priced = fixtest.repriced(self.tables, fixtest.repriced(self.tables, legs, self.lines()), self.lines(), fixtest.NARROW)
+        self.assertEqual((model.VOLUME_FIX, model.PASSING_FIX), (False, False))  # both switches are back where they were
+        yards = priced["market_key"] == "player_reception_yds"
+        self.assertTrue(yards.any() and (~yards).any())
+        self.assertTrue((priced.loc[~yards, "prob_narrow"] == priced.loc[~yards, "prob_off"]).all())
+        self.assertTrue((priced.loc[~yards, "status_narrow"] == priced.loc[~yards, "status_off"]).all())
+        self.assertTrue(((priced.loc[yards, "prob_narrow"] - priced.loc[yards, "prob_on"]).abs() < 1e-9).all())
+        self.assertFalse((priced.loc[yards, "prob_narrow"].round(4) == priced.loc[yards, "prob_off"].round(4)).all())
+        said = fixtest.passing_alone(priced)
+        self.assertTrue(said[0].endswith("True") and said[1].endswith("True"), said)
 
     def test_a_player_whose_role_is_too_small_on_league_volume_is_not_priced(self):
         leg = next(leg for leg in self.result["legs"] if leg["market_key"] == "player_rush_attempts")

@@ -946,6 +946,18 @@ function watchCard(rc) {  // a pattern the TD back-test turned up, kept in view 
   card.id = "h-watch";
   return card;
 }
+function shadowCard(rc) {  // one market priced two ways on the same games: the board's legs against the shadow run's
+  const sw = rc.shadow;
+  if (!sw) return null;
+  const at = sw.since_utc ? arizona(sw.since_utc) : null;
+  const lines = sw.rows.map((sv) => [el("span", null, sv.label), String(sv.n), sv.n ? wl({ w: sv.w, l: sv.l, p: sv.p }) : "–",
+    el("span", "num " + (sv.n ? (sv.profit >= 0 ? "good" : "bad") : ""), sv.n ? units(sv.profit) : "–"), roiCell({ roi: sv.roi })]);
+  const card = add(el("div", "card"), el("div", "who", `Watching: ${sw.market}, live against shadow`),
+    el("div", "meta", `${sw.note} ${at ? `Counted on the ${sw.games} graded game${sw.games === 1 ? "" : "s"} priced both ways since ${at.day} ${at.date}.` : "No board has been priced both ways yet."}`),
+    table(["", "Legs", "W-L", "Units", "ROI"], lines));
+  card.id = "h-shadow";
+  return card;
+}
 function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability in 5-point buckets against the result
   const bins = new Map();
   legs.filter((rl) => rl.result === "win" || rl.result === "loss").forEach((rl) => {
@@ -1062,7 +1074,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

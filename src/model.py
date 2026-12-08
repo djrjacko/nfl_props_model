@@ -93,6 +93,16 @@ With VOLUME_FIX on, two things change, and nothing else:
 The rules as written never use it: the literal projection keeps the team's own last five games.
 src/backtest_team_volume.py back-tests it on every graded leg.
 
+The passing fix (built 2026-12-07, OFF until the owner turns it on with "passing_fix": true in config.json) is the
+narrow version of that: receiving yards alone are priced on the league's team pass volume (passing_fix()). Rush
+attempts, rush yards, receptions and touchdowns are priced exactly as they are with it off. Receiving yards was the
+one market where, in the back-test of the full fix, the legs it kept beat the legs it dropped (45-36 against 6-13).
+
+The shadow run (every board run from 2026-12-08). While the passing fix is off, run() prices the slate a second time
+with it on and hands back the receiving yards legs that version would list (shadow_legs()). board.py logs them to
+logs/shadow_log.csv and never shows them; grade.py grades them beside the board's own legs and the History tab sets
+the two side by side.
+
 --literal switches the calibration off. --backtest prints the evidence again from current data. The
 fit and the check use the same weeks, with a split-sample check done by hand on 2026-11-24.
 """
@@ -218,6 +228,14 @@ VOLUME_FIX = False
 # players with a real role), on raw projections built with the league's team volume. src/backtest_team_volume.py
 # prints the fit and says when these should change.
 CALIBRATION_FIX = {"rush_att": (1.062, 0.874), "rush_yds": (-2.72, 1.001), "rec": (0.123, 0.901), "rec_yds": (1.54, 0.918)}
+# The passing fix, see the module docstring: receiving yards alone on the league's team pass volume, every other
+# market as it is. Off unless config.json says "passing_fix": true (load_settings()). The full fix above already
+# prices receiving yards this way, so with both on this one changes nothing.
+PASSING_FIX = False
+# The shadow run prices with this switch on while the board has it off. Only legs in the markets it changes can
+# differ from the board's own, so only those are handed back and logged (shadow_legs()).
+SHADOW_SWITCH = "passing_fix"
+SHADOW_MARKETS = ("player_reception_yds",)
 
 MIN_EDGE = 0.05
 A_TIER_EDGE = 0.08
@@ -265,15 +283,17 @@ def use_literal_rules() -> None:
     globals()["VOLUME_ANCHOR"] = 0.0
     globals()["TD_ANCHOR"] = 0.0
     globals()["VOLUME_FIX"] = False
+    globals()["PASSING_FIX"] = False
     globals()["RED_ZONE_PRIOR"] = False
     RECALIBRATION.clear()
     globals()["LITERAL_RULES"] = True
 
 
 def load_settings(config: dict) -> None:
-    """Take the model's switches from config.json. "volume_fix": true turns the team volume fix on; anything else,
-    and the rules as written, leave it off."""
+    """Take the model's switches from config.json. "volume_fix": true turns the team volume fix on and
+    "passing_fix": true the passing fix; anything else, and the rules as written, leave them off."""
     globals()["VOLUME_FIX"] = config.get("volume_fix") is True and not LITERAL_RULES
+    globals()["PASSING_FIX"] = config.get("passing_fix") is True and not LITERAL_RULES
 
 
 def load_recalibration(config: dict) -> None:
@@ -852,6 +872,28 @@ def _uncalibrate(stat: str, mean: float) -> float:
     return max(0.0, (mean - base) / slope)
 
 
+def passing_fix(league: dict, target_share: float, catch_rate: float, ypt: float, book: float | None, game_log) -> dict:
+    """One player's receiving yards on the league's team pass volume, worked out the way the team volume fix does:
+    his share of the league's team targets (`league` is project_team()'s "league"), catches centred by
+    CALIBRATION_FIX and moved VOLUME_ANCHOR of the way to the book's receptions line (`book`, None when no book
+    posts one), back to targets, then yards at his own efficiency, centred by CALIBRATION_FIX."""
+    targets = league["targets"] * target_share
+    base, slope = CALIBRATION_FIX["rec"]
+    own = base + slope * (targets * catch_rate)
+    used = own if book is None else own + VOLUME_ANCHOR * (book - own)
+    targets_used = targets if book is None or catch_rate <= 0 else max(0.0, (used - base) / slope) / catch_rate
+    mean = CALIBRATION_FIX["rec_yds"][0] + CALIBRATION_FIX["rec_yds"][1] * (targets_used * ypt)
+    cv2 = yards_cv2("rec_yds", mean, game_log)
+    return {"team": league, "targets": targets, "catches": {"model": own, "market": book, "used": used},
+            "rec_yds": mean, "cv2": cv2, "typical": typical_yards("rec_yds", mean, cv2)}
+
+
+def role_targets(stat: str, proj: dict) -> float:
+    """The raw targets a receiving market's role gate (MIN_ROLE) goes by: his share of his own team's, or, for
+    receiving yards while the passing fix is on, the targets they are priced on, his share of the league's."""
+    return proj["passing"]["targets"] if stat == "rec_yds" and proj["passing_on"] else proj["raw"]["targets"]
+
+
 def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav: float, total: float,
                    market: dict | None = None) -> dict | None:
     """Everything the board needs for one player in one game, using only games before `kick`. `market` is what
@@ -936,6 +978,14 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     cv2 = {"rush_yds": yards_cv2("rush_yds", means["rush_yds"], history["rushing_yards"]),
            "rec_yds": yards_cv2("rec_yds", means["rec_yds"], history["receiving_yards"])}
     typical = {stat: typical_yards(stat, means[stat], cv2[stat]) for stat in cv2}
+    # The passing fix: receiving yards alone on the league's team pass volume. It is worked out for every player,
+    # and takes the place of the numbers above only while the switch is on (the full fix has priced them that way
+    # already). Nothing else in this projection reads it, so every other market stays as it is.
+    passing = None if LITERAL_RULES or "league" not in team_proj else passing_fix(
+        team_proj["league"], target_share, catch_rate, ypt, market.get("rec"), history["receiving_yards"])
+    passing_on = bool(PASSING_FIX and not VOLUME_FIX and passing)
+    if passing_on:
+        means["rec_yds"], cv2["rec_yds"], typical["rec_yds"] = passing["rec_yds"], passing["cv2"], passing["typical"]
 
     missed = int((t.team_before(team, kick)["kick"] > recent["kick"].iloc[-1]).sum())  # team games since he last played
     return {
@@ -951,6 +1001,7 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
         "rz_effective": lg.get("rz_effective", 1.0),
         "rz_share_plain": rz_share_plain, "touch_share": touch_share, "td_share": td_share,
         "team_tds": team_tds, "raw": raw, "literal": literal, "cv2": cv2, "typical": typical, "volume": volume,
+        "passing": passing, "passing_on": passing_on,
         "rush_att": means["rush_att"], "rush_yds": means["rush_yds"], "rec": means["rec"], "rec_yds": means["rec_yds"],
         "td": td_share * team_tds,
     }
@@ -1178,7 +1229,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                                          "own_prob": round(own, 4), "model_prob": round(td_priced, 4),
                                          "snap_share": None if proj["snap_share"] is None else round(proj["snap_share"], 3)})
                 if ((stat in ("rush_att", "rush_yds") and proj["raw"]["rush_att"] < MIN_ROLE["carries"])
-                        or (stat in ("rec", "rec_yds") and proj["raw"]["targets"] < MIN_ROLE["targets"])
+                        or (stat in ("rec", "rec_yds") and role_targets(stat, proj) < MIN_ROLE["targets"])
                         or (stat == "td" and (proj["snap_share"] or 0.0) < PART_TIME_SNAPS)):
                     too_small += 1
                     continue
@@ -1423,8 +1474,13 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
     fav = game["fav"][team]
     role = "favourites" if fav > 0 else "underdogs"
     n = p["games_used"]
-    carries = p["volume"]["rush_att"]
-    if tp is not p["team_proj"]:  # the team volume fix: the league's team volume, and receptions anchored on the book
+    carries, catches = p["volume"]["rush_att"], p["volume"]
+    if stat == "rec_yds" and p.get("passing_on"):  # the passing fix: this market alone is on the league's pass volume
+        tp, catches = p["passing"]["team"], {"rec": p["passing"]["catches"]}
+        spot = "a pick'em" if fav == 0 else f"{abs(fav):g}-point {role}"
+        script = (f" Team targets are the league's average for {spot}, not {team}'s own last five games: "
+                  f"{tp['plays']:.0f} plays, {tp['run_rate']:.0%} of them runs.")
+    elif tp is not p["team_proj"]:  # the team volume fix: the league's team volume, and receptions anchored on the book
         script = (f" Team volume is the league's average for {abs(fav):g}-point {role}, not {team}'s own last five games: "
                   f"{tp['plays']:.0f} plays, {tp['run_rate']:.0%} of them runs.")
         if stat == "rush_att":
@@ -1454,7 +1510,7 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
         return (f"A typical game is about {p['typical']['rec_yds']:.0f} yards against {line:g}: {p['target_share']:.0%} of about "
                 f"{tp['targets']:.0f} team targets ({p['season_target_share']:.0%} this season, {p['recent_target_share']:.0%} over "
                 f"his last {n}) at {p['ypt']:.1f} a target (his {p['own_ypt']:.1f} blended with the {p['opp_ypt']:.1f} "
-                f"{p['opponent']} allow).{_volume_note(p, ('rec',))}{script}")
+                f"{p['opponent']} allow).{_volume_note(p, ('rec',), catches)}{script}")
     pulled = "" if p["rz_prior"] is None or abs(p["rz_share"] - p["rz_raw"]) < 0.01 else (
         f" (his own {p['rz_raw']:.0%} over {p['rz_plays'] / p['rz_effective']:.0f} red-zone plays, pulled toward the "
         f"{p['rz_prior'][0]:.0%} {'an' if p['role'].startswith('RB') else 'a'} {p['role']} usually gets)")
@@ -1466,11 +1522,13 @@ def _reasoning(stat: str, side: str, line: float | None, p: dict, game: dict) ->
             f"{_volume_note(p, ('rush_att', 'rec'))}")
 
 
-def _volume_note(p: dict, stats: tuple[str, ...]) -> str:
-    """A sentence on how far the books' attempts and receptions lines moved the volume a leg is priced on."""
+def _volume_note(p: dict, stats: tuple[str, ...], volume: dict | None = None) -> str:
+    """A sentence on how far the books' attempts and receptions lines moved the volume a leg is priced on (`volume`
+    when the leg is priced on other numbers than the projection's own, as receiving yards are with the passing fix)."""
     unit = {"rush_att": "carries", "rec": "catches"}
-    moved = [(stat, p["volume"][stat]) for stat in stats
-             if p["volume"][stat]["market"] is not None and abs(p["volume"][stat]["used"] - p["volume"][stat]["model"]) >= 0.05]
+    volume = volume or p["volume"]
+    moved = [(stat, volume[stat]) for stat in stats
+             if volume[stat]["market"] is not None and abs(volume[stat]["used"] - volume[stat]["model"]) >= 0.05]
     if not moved:
         return ""
     parts = [f"{v['model']:.1f} {unit[stat]} to {v['used']:.1f} (the book's line says {v['market']:.1f})" for stat, v in moved]
@@ -1675,8 +1733,27 @@ def print_slate(result: dict) -> None:
             print(f"  - {note}")
 
 
+def shadow_legs(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dict | None,
+                rooting: frozenset[str] | set[str] = frozenset()) -> dict | None:
+    """The shadow run: the same slate priced with the passing fix on, and the legs that version would list in the
+    markets the fix changes (SHADOW_MARKETS; every other leg is the board's own). Returns {"switch", "legs",
+    "error"}, or None when there is nothing to shadow: the fix is already on, or the rules as written are in use.
+    The board is already priced when this runs and must not be lost to it, so a failure is caught and handed back
+    as "error" with "legs" None."""
+    if PASSING_FIX or VOLUME_FIX or LITERAL_RULES:
+        return None
+    globals()["PASSING_FIX"] = True
+    try:
+        shadow = price_slate(t, props, lines, status, rooting=rooting)
+        return {"switch": SHADOW_SWITCH, "legs": [leg for leg in shadow["legs"] if leg["market_key"] in SHADOW_MARKETS], "error": None}
+    except Exception as error:  # noqa: BLE001 - whatever went wrong, the board itself stands
+        return {"switch": SHADOW_SWITCH, "legs": None, "error": f"{type(error).__name__}: {error}"}
+    finally:
+        globals()["PASSING_FIX"] = False
+
+
 def run() -> dict:
-    """Price the cached odds with the cached status. Used by board.py."""
+    """Price the cached odds with the cached status, and price them again for the shadow run. Used by board.py."""
     try:
         status = fetch_status.load()
     except FileNotFoundError:
@@ -1684,8 +1761,10 @@ def run() -> dict:
     config = load_config()
     load_settings(config)
     load_recalibration(config)
-    return price_slate(load_tables(), fetch_odds.props(), fetch_odds.game_lines(), status,
-                       rooting=frozenset(config["rooting_teams"]))
+    tables, props, lines, rooting = load_tables(), fetch_odds.props(), fetch_odds.game_lines(), frozenset(config["rooting_teams"])
+    result = price_slate(tables, props, lines, status, rooting=rooting)
+    result["shadow"] = shadow_legs(tables, props, lines, status, rooting)
+    return result
 
 
 def main() -> int:

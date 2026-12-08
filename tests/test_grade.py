@@ -289,6 +289,115 @@ class LastRowTests(unittest.TestCase):
         self.assertEqual((final["line"], final["price"]), (8.5, -120))
 
 
+class ShadowTests(unittest.TestCase):
+    """Live against shadow: the board's receiving yards legs and the shadow run's, graded on the same games."""
+
+    AMON, MONANGAI, THIRD, SAT = "00-0036963", "00-0040001", "00-0050003", "00-0077777"
+
+    @staticmethod
+    def yards(run: str, player_id: str, side: str = "over", line: float = 80.5, price: int = -110, book: str = "DK", **more) -> dict:
+        return leg_row(run, player=f"player {player_id[-1]}", player_id=player_id, market="receiving yards", side=side, line=line, price=price,
+                       book=book, tier="B", **more)
+
+    def box(self, ready: bool = True) -> dict:
+        """Amon-Ra had 146 receiving yards, Monangai 14 and a third catcher 60; a fourth man never played."""
+        stats = {**boxes()["2026_12_CHI_DET"]["stats"], self.THIRD: {"carries": 0, "rushing_yards": 0, "receptions": 5, "receiving_yards": 60, "tds": 0}}
+        return boxes(ready=ready, why="" if ready else "no snap counts yet", stats=stats, played={self.AMON, self.MONANGAI, self.THIRD})
+
+    def live(self) -> pd.DataFrame:
+        return frame([self.yards(RUNS[0], self.AMON, line=78.5), self.yards(RUNS[2], self.AMON),  # over 80.5: wins
+                      self.yards(RUNS[2], self.MONANGAI, line=20.5),  # over 20.5: loses
+                      leg_row(RUNS[2])])  # a rush attempts leg: another market, not part of this
+
+    def shadow(self) -> pd.DataFrame:
+        rows = [self.yards(RUNS[1], self.MONANGAI, line=20.5),  # the shadow listed him once, and had dropped him by the last run
+                self.yards(RUNS[1], self.AMON, line=78.5, price=-112, book="FD"),
+                self.yards(RUNS[2], self.AMON, line=79.5, price=-115, book="FD"),  # both list him, each at its own line and price
+                self.yards(RUNS[2], self.THIRD, side="under", line=70.5, price=100),  # only the shadow: under 70.5 wins
+                self.yards(RUNS[2], self.SAT, side="under", line=30.5)]  # only the shadow, and he did not play: a void
+        return frame([{**row, "switch": "passing_fix"} for row in rows])
+
+    def slates(self, marked=(RUNS[1], RUNS[2])) -> pd.DataFrame:
+        return frame([{**slate_row(run), "shadow": "passing_fix" if run in marked else ""} for run in RUNS] + [{**slate_row(AFTER), "shadow": "passing_fix"}])
+
+    def block(self, live=None, shadow=None, slates=None, box=None) -> dict:
+        live = self.live() if live is None else live
+        slates = self.slates() if slates is None else slates
+        box = self.box() if box is None else box
+        skips = frame([skip_row(RUNS[2])])
+        graded, _ = grade.grade(live, skips, slates, box)
+        shadow_graded, coverage = grade.grade_shadow(self.shadow() if shadow is None else shadow, live, skips, slates, box)
+        return grade.shadow_record(graded, shadow_graded, coverage, box)
+
+    def rows(self, block: dict) -> dict[str, tuple]:
+        return {row["key"]: (row["n"], row["w"], row["l"], row["p"], row["voids"], row["profit"]) for row in block["rows"]}
+
+    def test_the_shadow_legs_are_graded_like_the_boards_against_the_same_last_run(self):
+        skips = frame([skip_row(RUNS[2])])
+        graded, coverage = grade.grade_shadow(self.shadow(), self.live(), skips, self.slates(), self.box())
+        self.assertEqual(list(graded.columns), grade.GRADED_FIELDS)
+        self.assertEqual(set(graded["kind"]), {"leg"})
+        by_player = graded.set_index("player_id")
+        self.assertEqual(by_player["on_final_board"].to_dict(), {self.AMON: True, self.THIRD: True, self.SAT: True, self.MONANGAI: False})
+        self.assertEqual(by_player["result"].to_dict(), {self.AMON: "win", self.THIRD: "win", self.SAT: "void", self.MONANGAI: "loss"})
+        amon = by_player.loc[self.AMON]
+        self.assertEqual((amon["line"], amon["book"], amon["price"], amon["first_line"], amon["first_price"], amon["runs"]), (79.5, "FD", -115, 78.5, -112, 2))
+        self.assertEqual(coverage, {"games": {"2026_12_CHI_DET"}, "since_utc": RUNS[1]})
+
+    def test_the_two_versions_are_set_side_by_side_with_the_legs_only_one_of_them_lists(self):
+        block = self.block()
+        self.assertEqual((block["switch"], block["market"], block["games"], block["since_utc"]), ("passing_fix", "receiving yards", 1, RUNS[1]))
+        self.assertEqual([(row["key"], row["label"]) for row in block["rows"]], [("live", "Live"), ("shadow", "Shadow"), ("live_only", "Only live lists"),
+                                                                                ("shadow_only", "Only shadow lists")])
+        rows = self.rows(block)
+        self.assertEqual(rows["live"], (2, 1, 1, 0, 0, round(100 / 110 - 1, 4)))  # receiving yards only: the rush attempts leg is not here
+        self.assertEqual(rows["shadow"], (2, 2, 0, 0, 1, round(100 / 115 + 1.0, 4)))  # at its own line and price; the void is left out
+        self.assertEqual(rows["live_only"], (1, 0, 1, 0, 0, -1.0))  # Monangai's over, which the shadow had dropped by the last run
+        self.assertEqual(rows["shadow_only"], (1, 1, 0, 0, 1, 1.0))
+        self.assertEqual([row["roi"] for row in block["rows"]], [round((0.9091 - 1.0) / 2, 4), round((0.8696 + 1.0) / 2, 4), -1.0, 1.0])  # from each leg's own profit, as graded
+        self.assertIn("never shown on the board", block["note"])
+        json.dumps(block)  # plain numbers and text, ready for record.json
+        self.assertEqual(grade.shadow_text(block), " | receiving yards on the 1 graded games priced both ways: live 1-1 (-0.09u), shadow 2-0 (+1.87u)")
+
+    def test_a_game_counts_only_when_its_last_run_before_kickoff_priced_both(self):
+        empty = {key: (0, 0, 0, 0, 0, 0.0) for key in ("live", "shadow", "live_only", "shadow_only")}
+        failed = self.block(slates=self.slates(marked=(RUNS[1],)))  # the last run could not price the shadow
+        self.assertEqual((self.rows(failed), failed["games"], failed["since_utc"]), (empty, 0, RUNS[1]))
+        self.assertEqual([row["roi"] for row in failed["rows"]], [None] * 4)
+        waiting = self.block(box=self.box(ready=False))  # priced both ways, but its stats are not out yet
+        self.assertEqual((self.rows(waiting), waiting["games"]), (empty, 0))
+        old = lambda rows: frame([{**row, "game_id": "2026_11_AAA_BBB", "game": "AAA@BBB"} for row in rows.to_dict("records")])  # noqa: E731
+        earlier = pd.concat([self.live(), old(self.live())], ignore_index=True)  # the same legs in a game from before the shadow began
+        unmarked = frame([{**slate_row(run), "game_id": "2026_11_AAA_BBB", "game": "AAA@BBB", "shadow": ""} for run in RUNS])
+        both = {**self.box(), "2026_11_AAA_BBB": self.box()["2026_12_CHI_DET"]}
+        block = self.block(live=earlier, slates=pd.concat([self.slates(), unmarked], ignore_index=True), box=both)
+        self.assertEqual((self.rows(block)["live"], block["games"]), ((2, 1, 1, 0, 0, round(100 / 110 - 1, 4)), 1))  # its legs are on neither side
+
+    def test_before_any_run_has_priced_the_shadow_the_block_is_there_and_empty(self):
+        none = pd.DataFrame(columns=["run_utc", "kickoff_utc", "game_id"])
+        for slates in (self.slates(marked=()).drop(columns="shadow"), self.slates(marked=()).iloc[:3]):  # an older slate log, and one with no mark yet
+            with self.subTest(columns=list(slates.columns)):
+                block = self.block(shadow=none, slates=slates)
+                self.assertEqual((block["since_utc"], block["games"]), (None, 0))
+                self.assertEqual([(row["label"], row["n"], row["roi"]) for row in block["rows"]],
+                                 [("Live", 0, None), ("Shadow", 0, None), ("Only live lists", 0, None), ("Only shadow lists", 0, None)])
+                self.assertEqual(grade.shadow_text(block), " | shadow: no run has priced it yet")
+
+    def test_a_push_counts_as_a_leg_that_returned_its_stake(self):
+        live = frame([self.yards(RUNS[2], self.AMON, line=146.0)])
+        rows = self.rows(self.block(live=live))
+        self.assertEqual(rows["live"], (1, 0, 0, 1, 0, 0.0))
+        self.assertEqual(grade.tally(pd.DataFrame(columns=["result", "profit"])), {"n": 0, "w": 0, "l": 0, "p": 0, "voids": 0, "profit": 0.0, "roi": None})
+
+    def test_the_shadow_logs_live_beside_the_picks_log_and_the_page_gets_its_block(self):
+        self.assertEqual(grade.SHADOW_LOG, board.SHADOW_LOG)
+        self.assertEqual(grade.SHADOW_GRADED_FILE.parent, grade.GRADED_FILE.parent)
+        self.assertEqual((grade.SHADOW_SWITCH, grade.SHADOW_MARKET), (model.SHADOW_SWITCH, model.SHADOW_MARKETS[0]))
+        self.assertEqual(len(model.SHADOW_MARKETS), 1)  # the block compares one market: a second one needs its own rows
+        text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
+        self.assertIn("git add docs logs", text)  # the shadow log and its graded file ride along with the other logs
+
+
 class WorkflowTests(unittest.TestCase):
     def test_the_grader_runs_in_the_nightly_board_run_and_cannot_stop_it(self):
         text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")

@@ -21,6 +21,9 @@ This prints, in order:
      private volume log and the closing lines bought with backfill_volume.py): the legs each version would have
      listed, and whose chances were closer to what happened.
   6. The touchdown legs, as a check that the fix does not disturb them.
+  7. The passing fix alone (model.PASSING_FIX, the narrow switch built on 2026-12-07: receiving yards on the league's
+     team pass volume and every other market as it is): a check that the other three markets' legs are priced
+     exactly as with the switches off, and the receiving yards legs it keeps against the ones it drops.
 
 "How firm" is a 95% interval from resampling whole games 2,000 times: legs in one game win and lose together.
 Nothing here changes pricing or any file. It needs the private volume log and the bought lines, so it is run by
@@ -50,15 +53,19 @@ RESAMPLES = 2000
 BOOKS = {"DK": "draftkings", "FD": "fanduel"}
 
 
+STATES = (("off", False, False), ("on", True, False))  # column name, the team volume fix, the passing fix
+NARROW = (("narrow", False, True),)  # the passing fix alone
+
+
 @contextmanager
-def fix(on: bool):
-    """Price with the team volume fix on or off, and put the switch back afterwards."""
-    before = model.VOLUME_FIX
-    model.VOLUME_FIX = on
+def fix(on: bool, passing: bool = False):
+    """Price with the team volume fix on or off (and, for part 7, the passing fix), and put both switches back."""
+    before = model.VOLUME_FIX, model.PASSING_FIX
+    model.VOLUME_FIX, model.PASSING_FIX = on, passing
     try:
         yield
     finally:
-        model.VOLUME_FIX = before
+        model.VOLUME_FIX, model.PASSING_FIX = before
 
 
 # ------------------------------------------------------------- the calibration
@@ -203,7 +210,8 @@ def reprice(t: model.Tables, row, lines: Lines) -> dict:
         own = model.model_probability(stat, None, proj[stat])[0]
         prob = model.td_blend(own, float(row.implied_prob))  # the leg's own book stands in for the books' average
     else:
-        too_small = proj["raw"]["rush_att"] < model.MIN_ROLE["carries"] if stat in ("rush_att", "rush_yds") else proj["raw"]["targets"] < model.MIN_ROLE["targets"]
+        too_small = (proj["raw"]["rush_att"] < model.MIN_ROLE["carries"] if stat in ("rush_att", "rush_yds")
+                     else model.role_targets(stat, proj) < model.MIN_ROLE["targets"])
         if too_small:
             return {"prob": np.nan, "edge": np.nan, "status": "not priced"}
         over, under = model.model_probability(stat, float(row.line), proj[stat], proj["cv2"].get(stat))
@@ -221,11 +229,12 @@ def tier_of(row, prob: float, edge: float) -> str:
     return "A" if edge >= model.A_TIER_EDGE and not kept and agrees else "B"
 
 
-def repriced(t: model.Tables, rows: pd.DataFrame, lines: Lines) -> pd.DataFrame:
-    """`rows` with, for the switch off and on: prob_*, edge_*, status_* and tier_* (the tier only where it is a leg)."""
+def repriced(t: model.Tables, rows: pd.DataFrame, lines: Lines, states: tuple = STATES) -> pd.DataFrame:
+    """`rows` with, for each of `states` (the switch off and on unless told otherwise): prob_*, edge_*, status_* and
+    tier_* (the tier only where it is a leg)."""
     out = rows.copy()
-    for name, on in (("off", False), ("on", True)):
-        with fix(on):
+    for name, on, passing in states:
+        with fix(on, passing):
             priced = [reprice(t, row, lines) for row in rows.itertuples()]
         out[f"prob_{name}"], out[f"edge_{name}"] = [p["prob"] for p in priced], [p["edge"] for p in priced]
         out[f"status_{name}"] = [p["status"] for p in priced]
@@ -256,10 +265,11 @@ def survival_table(legs: pd.DataFrame) -> list[str]:
     return lines
 
 
-def kept_against_dropped(legs: pd.DataFrame) -> dict | None:
-    """The legs the fix keeps against the ones it drops: counts, records, and the difference in hit rate and in
-    return a leg with 95% intervals from resampling games. None when one of the two groups is empty."""
-    kept = (legs["status_on"] == "leg").to_numpy()
+def kept_against_dropped(legs: pd.DataFrame, name: str = "on") -> dict | None:
+    """The legs the fix keeps against the ones it drops (`name` picks the version: "on", or "narrow" for the passing
+    fix alone): counts, records, and the difference in hit rate and in return a leg with 95% intervals from
+    resampling games. None when one of the two groups is empty."""
+    kept = (legs[f"status_{name}"] == "leg").to_numpy()
     if not kept.any() or kept.all():
         return None
     won, profit = (legs["result"] == "win").astype(float).to_numpy(), legs["profit"].astype(float).to_numpy()
@@ -297,6 +307,27 @@ def firmness(legs: pd.DataFrame) -> list[str]:
         mean, low, high = interval(losses(both["prob_on"], hit) - losses(both["prob_off"], hit), both["game_id"])
         out.append(f"  whose chance was closer on the {len(both)} legs priced both ways (log loss, on minus off; below 0 is better): {mean:+.4f} (95% interval "
                    f"{low:+.4f} to {high:+.4f}). These legs were picked by the switch-off model, which tilts this toward the fix; part 5 has no such tilt.")
+    return out
+
+
+def passing_alone(legs: pd.DataFrame) -> list[str]:
+    """Part 7: `legs` are the graded volume legs re-priced with the switches off, the full fix on and the passing
+    fix alone (prob_, edge_ and status_ for "off", "on" and "narrow"). Says whether the three markets the passing fix
+    leaves alone are priced as with the switches off, whether its receiving yards are the full fix's, and how the
+    receiving yards legs it keeps did against the ones it drops."""
+    yards = legs["market_key"] == "player_reception_yds"
+    rest, mine = legs[~yards], legs[yards]
+    same = lambda part, other: bool(((part["status_narrow"] == part[f"status_{other}"])  # noqa: E731
+                                     & ((part["prob_narrow"] - part[f"prob_{other}"]).abs().fillna(0.0) < 1e-9)).all())
+    out = [f"  rush attempts, rush yards and receptions: {len(rest)} legs, every one priced exactly as with the switches off: {same(rest, 'off')}",
+           f"  receiving yards: {len(mine)} legs, every one priced exactly as the full fix prices it: {same(mine, 'on')}"]
+    found = kept_against_dropped(mine, "narrow")
+    if found:
+        out.append(f"  receiving yards with the passing fix: still legs {found['kept']} ({found['kept_record']}), not legs any more {found['dropped']} "
+                   f"({found['dropped_record']}); hit rate, kept minus dropped {found['hit'][0]:+.0%} (95% interval {found['hit'][1]:+.0%} to "
+                   f"{found['hit'][2]:+.0%}); return a leg, kept {found['kept_back'][0]:+.0%} ({found['kept_back'][1]:+.0%} to {found['kept_back'][2]:+.0%})")
+    else:
+        out.append(f"  receiving yards with the passing fix: {int((mine['status_narrow'] == 'leg').sum())} of {len(mine)} are still legs ({record(mine)})")
     return out
 
 
@@ -476,6 +507,9 @@ def main(argv: list[str] | None = None) -> int:
     if len(td):
         print(f"\n6. the {len(td)} graded touchdown legs ({record(td)}): still legs with the switch off {int((td['status_off'] == 'leg').sum())} "
               f"({record(td[td['status_off'] == 'leg'])}), with it on {int((td['status_on'] == 'leg').sum())} ({record(td[td['status_on'] == 'leg'])})")
+
+    print(f"\n7. the passing fix alone (the narrow switch; model.PASSING_FIX is {'ON' if model.PASSING_FIX else 'off'}) on the same {len(volume_legs)} graded legs")
+    print("\n".join(passing_alone(repriced(t, volume_legs, lines, NARROW))))
     return 0
 
 

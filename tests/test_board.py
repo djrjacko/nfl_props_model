@@ -916,6 +916,111 @@ class TdLogTests(unittest.TestCase):
             self.assertEqual(pd.read_csv(path, dtype=str, keep_default_na=False).iloc[0]["snap_share"], "")
 
 
+class ShadowLogTests(unittest.TestCase):
+    """The shadow run's receiving yards legs (model.shadow_legs()): logged for the grader, never shown on the board."""
+
+    GAME = {"game": "AAA@BBB", "game_id": "2026_13_AAA_BBB", "away": "AAA", "home": "BBB", "kickoff_utc": KICK, "home_spread": -3.0,
+            "total": 44.0, "favorite": "BBB", "blowout": False, "moneylines": {}, "implied_points": {"AAA": 20.5, "BBB": 23.5}}
+
+    @staticmethod
+    def shadow(legs: list[dict] | None, error: str | None = None) -> dict:
+        return {"switch": "passing_fix", "legs": legs, "error": error}
+
+    @staticmethod
+    def legs() -> list[dict]:
+        here = leg("Shadow Only", "under", price=-114, prob=0.61, market="receiving yards", line=47.5, tier="B",
+                   flags=["no status data for BBB", "books differ: DK 45.5, FD 47.5"])
+        elsewhere = {**leg("Far Away", "over", market="receiving yards", line=63.5), "game": "CCC@DDD", "game_id": "2026_13_CCC_DDD"}
+        return [{**here, "opponent": "AAA", "position": "WR"}, elsewhere]
+
+    def test_the_shadow_legs_for_the_boards_games_are_logged_under_the_boards_own_run(self):
+        made = make_board([leg("back")])
+        rows = board.shadow_rows(made, self.shadow(self.legs()))
+        self.assertEqual([row["player"] for row in rows], ["Shadow Only"])  # a game outside this board's window waits for its own run
+        row = rows[0]
+        self.assertEqual(board.SHADOW_LOG_FIELDS, board.LOG_FIELDS + ["switch"])
+        self.assertEqual(set(row), set(board.SHADOW_LOG_FIELDS))
+        self.assertEqual((row["run_utc"], row["run_arizona"], row["switch"]), (made["generated_utc"], "test time", "passing_fix"))
+        self.assertEqual((row["game_id"], row["market"], row["side"], row["line"], row["book"], row["price"], row["tier"], row["position"]),
+                         ("2026_13_AAA_BBB", "receiving yards", "under", 47.5, "DK", -114, "B", "WR"))
+        self.assertEqual(row["flags"], "no status data for BBB; books differ: DK 45.5, FD 47.5")
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "shadow_log.csv"
+            self.assertEqual(board.append_rows(log, board.SHADOW_LOG_FIELDS, rows), 1)
+            self.assertEqual(board.append_rows(log, board.SHADOW_LOG_FIELDS, rows), 1)  # a row every run, like the picks log
+            logged = pd.read_csv(log, dtype={"player_id": str})
+        self.assertEqual(list(logged.columns), board.SHADOW_LOG_FIELDS)
+        self.assertEqual((len(logged), logged["switch"].tolist()), (2, ["passing_fix", "passing_fix"]))
+
+    def test_no_shadow_run_or_one_that_failed_logs_nothing(self):
+        made = make_board([leg("back")])
+        self.assertEqual(board.shadow_rows(made, None), [])
+        self.assertEqual(board.shadow_rows(made, self.shadow(None, "KeyError: 'x'")), [])
+        self.assertEqual(board.shadow_rows(made, self.shadow([])), [])
+
+    def test_the_slate_log_says_which_runs_priced_the_shadow(self):
+        made = {**make_board([]), "slate": [dict(self.GAME)], "recalibration": ""}
+        mark = lambda shadow: [row["shadow"] for row in board.slate_rows(made, shadow)]  # noqa: E731
+        self.assertEqual(board.SLATE_LOG_FIELDS[-1], "shadow")
+        self.assertEqual(set(board.slate_rows(made)[0]), set(board.SLATE_LOG_FIELDS))
+        self.assertEqual(mark(self.shadow(self.legs())), ["passing_fix"])
+        self.assertEqual(mark(self.shadow([])), ["passing_fix"])  # priced both ways, even though the shadow listed no leg
+        self.assertEqual(mark(self.shadow(None, "KeyError: 'x'")), [""])  # it failed, so this run cannot be compared
+        self.assertEqual(mark(None), [""])
+        self.assertEqual([row["shadow"] for row in board.slate_rows(made)], [""])
+
+    def test_an_older_log_gets_the_new_column_and_keeps_every_row(self):
+        old_row = "2026-12-06T13:37:04+00:00,Sun Dec 6 6:37 AM MST,2026_13_AAA_BBB,AAA@BBB,AAA,BBB,2026-12-06T18:00+00:00,-3.0,44.0,BBB,"
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "slate_log.csv"
+            log.write_text(",".join(board.SLATE_LOG_FIELDS[:-1]) + "\n" + old_row + "\n", encoding="utf-8", newline="\n")
+            new = {**{field: "x" for field in board.SLATE_LOG_FIELDS}, "shadow": "passing_fix"}
+            self.assertEqual(board.append_rows(log, board.SLATE_LOG_FIELDS, [new]), 1)
+            lines = log.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(lines[0], ",".join(board.SLATE_LOG_FIELDS))
+            self.assertEqual(lines[1], old_row + ",")  # the old row as it was, with the new column empty
+            self.assertEqual(pd.read_csv(log, dtype=str, keep_default_na=False)["shadow"].tolist(), ["", "passing_fix"])
+            text = log.read_text(encoding="utf-8")
+            self.assertFalse(board.widen_log(log, board.SLATE_LOG_FIELDS))  # already at full width
+            self.assertFalse(board.widen_log(log, ["some", "other", "columns"]))  # not the start of these columns: left alone
+            self.assertEqual(log.read_text(encoding="utf-8"), text)
+            self.assertFalse(board.widen_log(Path(folder) / "missing.csv", board.SLATE_LOG_FIELDS))
+
+    def test_a_shadow_leg_reaches_its_log_and_never_the_board_or_its_text(self):
+        result = {"season": 2026, "games": [dict(self.GAME)], "legs": [leg("back"), leg("other", price=120, prob=0.55)], "skips": [], "gated": [],
+                  "notes": [], "priced": [], "shadow": self.shadow(self.legs())}
+        with mock.patch.object(board, "utc_now", return_value=NOW), mock.patch.object(board.model, "run", return_value=result), \
+                mock.patch.object(board.nfl, "run_info", return_value={"fetched_utc": None, "last_completed_week": 13}), \
+                mock.patch.object(board.fetch_odds, "LAST_PULL_FILE", Path("no such file")), \
+                mock.patch.object(board.fetch_status, "load", side_effect=FileNotFoundError), mock.patch.object(board, "add_card_details"):
+            made, _ = board.build(36.0)
+        text = board.render_text(made, board.diff(None, made, [], NOW))
+        written = json.dumps(made)
+        self.assertEqual([item["player"] for item in made["legs"]], ["back", "other"])
+        for shown in (written, text):
+            self.assertNotIn("Shadow Only", shown)
+            self.assertNotIn("shadow", shown.lower())
+        self.assertEqual([row["player"] for row in board.shadow_rows(made, result["shadow"])], ["Shadow Only"])
+        self.assertEqual([row["shadow"] for row in board.slate_rows(made, result["shadow"])], ["passing_fix"])
+
+    def test_the_boards_calibration_line_says_when_the_passing_fix_is_on(self):
+        result = {"season": 2026, "games": [dict(self.GAME)], "legs": [], "skips": [], "gated": [], "notes": [], "priced": [], "shadow": None}
+
+        def calibration() -> str:
+            with mock.patch.object(board, "utc_now", return_value=NOW), mock.patch.object(board.model, "run", return_value=result), \
+                    mock.patch.object(board.nfl, "run_info", return_value={"fetched_utc": None, "last_completed_week": 13}), \
+                    mock.patch.object(board.fetch_odds, "LAST_PULL_FILE", Path("no such file")), \
+                    mock.patch.object(board.fetch_status, "load", side_effect=FileNotFoundError), mock.patch.object(board, "add_card_details"):
+                return board.build(36.0)[0]["calibration"]
+
+        self.assertNotIn("fix", calibration())
+        with mock.patch.object(model, "PASSING_FIX", True):
+            self.assertIn("passing fix on", calibration())
+        with mock.patch.object(model, "VOLUME_FIX", True), mock.patch.object(model, "PASSING_FIX", True):
+            self.assertIn("team volume fix on", calibration())  # the full fix already holds the narrow one
+            self.assertNotIn("passing fix", calibration())
+
+
 class MissedRunNoteTests(unittest.TestCase):
     """The pregame check writes a notice when a run after inactives was given up on. Boards built after that
     game has kicked off repeat it in their notes for twelve hours."""

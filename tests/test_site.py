@@ -46,8 +46,8 @@ def published() -> tuple[dict, dict, dict | None]:
 def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str, list[dict]]:
     """For each variable name the page uses, the objects in the published files that it stands for. record.json
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
-    for its stats, tf for the "TD favourites" block and tp for one of its periods; until the grader has written the
-    file there is nothing to check them against."""
+    for its stats, tf for the "TD favourites" block and tp for one of its periods, sw for the "live against shadow"
+    block and sv for one of its rows; until the grader has written the file there is nothing to check them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
@@ -66,6 +66,8 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
         held.update(rc=[record], rg=record["games"], rl=record["legs"] + record["skips"], rw=record["waiting"])
         watched = record.get("td_favourites") or {}
         held.update(tf=[watched] if watched else [], tp=watched.get("periods", []))
+        shadow = record.get("shadow") or {}
+        held.update(sw=[shadow] if shadow else [], sv=shadow.get("rows", []))
     return held
 
 
@@ -635,6 +637,47 @@ class BrowserTests(unittest.TestCase):
                 self.assertIn("good" if gap > 0 else "bad", row[4][1].split())
                 if period["margin"]:
                     self.assertTrue(row[4][0].endswith(" ±" + self.fixed(period["margin"] * 100, 0)), row[4][0])
+
+    def test_history_sets_the_board_beside_the_shadow_for_receiving_yards(self):
+        shadow = self.record().get("shadow")
+        if not shadow:
+            self.skipTest("docs/record.json has no live-against-shadow block yet")
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-shadow .who"), "Watching: receiving yards, live against shadow")
+        rows = self.table("#h-shadow .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], ["Live", "Shadow", "Only live lists", "Only shadow lists"])
+        for row, version in zip(rows, shadow["rows"]):
+            with self.subTest(row=version["key"]):
+                self.assertEqual(int(row[1][0]), version["n"])
+                if not version["n"]:
+                    self.assertEqual([cell[0] for cell in row[2:]], ["–", "–", "–"])
+                    continue
+                self.assertEqual(row[2][0], f"{version['w']}-{version['l']}" + (f"-{version['p']}" if version["p"] else ""))
+                self.assertEqual(row[3][0], ("+" if version["profit"] >= 0 else "−") + self.fixed(abs(version["profit"]), 2) + "u")
+                self.assertEqual(row[4][0], ("+" if version["roi"] >= 0 else "") + self.fixed(version["roi"] * 100, 1) + "%")
+        meta = self.page.inner_text("#h-shadow .meta")
+        self.assertIn("never shown on the board", meta)
+        self.assertIn(f"Counted on the {shadow['games']} graded game" if shadow["since_utc"] else "No board has been priced both ways yet.", meta)
+
+    def test_the_shadow_table_gives_legs_record_and_return_whatever_the_period(self):
+        made_up = {"switch": "passing_fix", "market": "receiving yards", "note": "A made-up note.", "since_utc": "2026-12-08T13:37:04+00:00", "games": 14,
+                   "rows": [{"key": "live", "label": "Live", "n": 23, "w": 11, "l": 11, "p": 1, "voids": 0, "profit": -1.3364, "roi": -0.0581},
+                            {"key": "shadow", "label": "Shadow", "n": 19, "w": 12, "l": 7, "p": 0, "voids": 1, "profit": 3.9, "roi": 0.2053},
+                            {"key": "live_only", "label": "Only live lists", "n": 6, "w": 1, "l": 5, "p": 0, "voids": 0, "profit": -4.1, "roi": -0.6833},
+                            {"key": "shadow_only", "label": "Only shadow lists", "n": 0, "w": 0, "l": 0, "p": 0, "voids": 0, "profit": 0.0, "roi": None}]}
+        doctored = {**self.record(), "shadow": made_up}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        self.open_history()
+        expected = [["Live", "23", "11-11-1", "−1.34u", "-5.8%"], ["Shadow", "19", "12-7", "+3.90u", "+20.5%"],
+                    ["Only live lists", "6", "1-5", "−4.10u", "-68.3%"], ["Only shadow lists", "0", "–", "–", "–"]]
+        rows = self.table("#h-shadow .tbl", 5)
+        self.assertEqual([[cell[0] for cell in row] for row in rows], expected)
+        for row, units, roi in zip(rows, ("bad", "good", "bad", None), ("bad", "good", "bad", None)):
+            for cell, colour in ((row[3], units), (row[4], roi)):
+                self.assertEqual({"good", "bad"} & set(cell[1].split()), {colour} if colour else set())
+        self.assertEqual(self.page.inner_text("#h-shadow .meta"), "A made-up note. Counted on the 14 graded games priced both ways since Tue Dec 8.")
+        self.page.click("#history [data-win='7']")  # it is counted since the shadow began, so the period toggle leaves it alone
+        self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-shadow .tbl", 5)], expected)
 
     def test_whats_hitting_lately_lists_the_best_and_worst_buckets_of_15_or_more(self):
         record = self.record()

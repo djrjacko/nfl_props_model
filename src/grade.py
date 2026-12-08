@@ -1,12 +1,14 @@
 """Grade the board's legs and skips once their games are final.
 
-    python src/grade.py           # grade what can be graded; writes logs/graded.csv and docs/record.json
+    python src/grade.py           # grade what can be graded; writes logs/graded.csv, logs/shadow_graded.csv
+                                  # and docs/record.json
     python src/grade.py --quiet   # the same, printing one summary line (what the nightly board run does)
 
 Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here touches the network):
     logs/picks_log.csv   one row per leg per board run
     logs/skips_log.csv   one row per skip per board run
-    logs/slate_log.csv   the games each run covered, with the spread and total it saw
+    logs/slate_log.csv   the games each run covered, with the spread and total it saw, and whether it priced the shadow
+    logs/shadow_log.csv  one row per run for each receiving yards leg the shadow run would have listed (board.py)
     private_logs/td_log.csv   every anytime TD price each run saw (the private repository, see private_logs.py);
                          only the "TD favourites" line reads it, and without it that line keeps its last numbers
     nflverse             schedule (final scores), player stats, snap counts, the player id table
@@ -25,6 +27,13 @@ The rules:
   * Skips are graded on the bet that was skipped: for a popular skip, the over or the touchdown the model
     faded. Skipping saved a unit when that bet lost and cost what it would have paid when it won.
   * Profit is at flat 1-unit stakes: a win pays the price, a loss costs 1, a push or a void is 0.
+
+Live against shadow. Since 2026-12-08 every board run also prices the slate with the passing fix on (model.py:
+receiving yards on the league's team pass volume) and logs the receiving yards legs that version would list. Those
+legs are graded here by the same rules, against the same official run for each game, into logs/shadow_graded.csv.
+shadow_record() then sets the two side by side for the History tab: the board's receiving yards legs and the
+shadow's, on the games whose last run before kickoff priced both. Games from before the shadow began, and any game
+whose last run could not price it, are left out of both sides, so the two are always counted on the same games.
 
 The "TD favourites" line is not about the board's picks. It watches a pattern the touchdown back-test turned up on
 2026-11-30: players priced under +200 to score had scored more often than the book's price says once the vig is
@@ -59,6 +68,16 @@ TD_SNAP_GATE = 0.35
 TD_NOTICED_UTC = "2026-11-27T12:00:00+00:00"
 TD_PERIODS = (("since", "Since it was noticed"), ("before", "When it was noticed"))
 TD_NOTE = "It was noticed on weeks 5 to 12, through Thanksgiving. The first line counts every game from Friday Nov 27 on."
+
+# The shadow run (model.shadow_legs(), board.py's shadow log): the switch it prices with, the one market that switch
+# changes, and the rows of the History tab's comparison.
+SHADOW_LOG = ROOT / "logs" / "shadow_log.csv"
+SHADOW_GRADED_FILE = ROOT / "logs" / "shadow_graded.csv"
+SHADOW_SWITCH = "passing_fix"
+SHADOW_MARKET = "player_reception_yds"
+SHADOW_ROWS = (("live", "Live"), ("shadow", "Shadow"), ("live_only", "Only live lists"), ("shadow_only", "Only shadow lists"))
+SHADOW_NOTE = ("The shadow prices receiving yards on the league's average team pass volume instead of each team's own last "
+               "five games. Every board run prices both; the shadow's legs are logged and graded but never shown on the board.")
 
 MARKET_KEYS = {"rush attempts": "player_rush_attempts", "rush yards": "player_rush_yds", "receptions": "player_receptions",
                "receiving yards": "player_reception_yds", "anytime TD": "player_anytime_td"}
@@ -255,48 +274,120 @@ def grade(legs_log: pd.DataFrame, skips_log: pd.DataFrame, slate_log: pd.DataFra
     games_seen = set(legs_log["game_id"]) | set(skips_log["game_id"])
     waiting = [{"game_id": game, "why": boxes[game]["why"]} for game in sorted(games_seen)
                if game in boxes and not boxes[game]["ready"] and boxes[game]["why"] != "not final"]
-    out = []
-    for kind, log in (("leg", legs_log), ("skip", skips_log)):
-        for row in collapse(log, last).to_dict("records"):
-            box = boxes.get(row["game_id"])
-            if not box or not box["ready"]:
-                continue
-            line = None if pd.isna(row["line"]) else float(row["line"])
-            actual = actual_stat(box, row["player_id"], row["market"])
-            result = result_of(row["side"], line, actual)
-            seen = slate_at.get((row["game_id"], last.get(row["game_id"])))
-            spread = seen.home_spread if seen is not None else -box["spread_line"]
-            total = seen.total if seen is not None else box["total_line"]
-            favorite = (seen.favorite if seen is not None and isinstance(seen.favorite, str) and seen.favorite
-                        else (box["home"] if spread < 0 else box["away"] if spread > 0 else None))
-            literal = row.get("literal_prob")
-            flags = row.get("flags") if isinstance(row.get("flags"), str) else ""
-            tags = row.get("tags") if isinstance(row.get("tags"), str) else ""
-            out.append({
-                "game_id": row["game_id"], "game": row["game"], "week": box["week"], "kickoff_utc": row["kickoff_utc"],
-                "kind": kind, "skip_kind": row.get("kind") if kind == "skip" else None, "on_final_board": bool(row["on_final_board"]),
-                "run_utc": row["run_utc"], "first_run_utc": row["first_run"].isoformat(), "runs": int(row["runs"]),
-                "player": row["player"], "player_id": row["player_id"], "team": row["team"], "position": row["position"],
-                "market": str(row["market"]).replace(" (alt line)", ""), "market_key": market_key(row["market"]), "side": row["side"],
-                "line": line, "book": row["book"], "price": int(row["price"]),
-                "first_line": None if pd.isna(row["first_line"]) else float(row["first_line"]),
-                "first_book": row["first_book"], "first_price": int(row["first_price"]),
-                "model_prob": float(row["model_prob"]), "literal_prob": None if literal is None or pd.isna(literal) else float(literal),
-                "implied_prob": float(row["implied_prob"]), "edge": float(row["edge"]),
-                "literal_agrees": literal_agrees(row["side"], float(row["model_prob"]), literal, float(row["implied_prob"])) if kind == "leg" else None,
-                "tier": row.get("tier") if kind == "leg" else None, "flags": flags, "tags": tags,
-                "status": row.get("status") if kind == "leg" else None, "rooting_conflict": "rooting conflict" in tags,
-                "home_spread": None if pd.isna(spread) else float(spread), "total": None if pd.isna(total) else float(total),
-                "fav": fav_of(row["team"], favorite), "total_bucket": total_bucket(total),
-                "actual": actual, "result": result, "margin": margin_of(row["side"], line, actual),
-                "margin_text": margin_text(result, row["market"], row["side"], line, actual),
-                "profit": profit_of(result, float(row["price"])), "breakeven": round(1.0 / decimal_odds(float(row["price"])), 4),
-                "reason": row.get("reason") if kind == "skip" else None,
-            })
-    graded = pd.DataFrame(out, columns=GRADED_FIELDS)
+    return in_order(graded_rows("leg", legs_log, last, slate_at, boxes) + graded_rows("skip", skips_log, last, slate_at, boxes)), waiting
+
+
+def in_order(rows: list[dict]) -> pd.DataFrame:
+    graded = pd.DataFrame(rows, columns=GRADED_FIELDS)
     if len(graded):
         graded = graded.sort_values(["kickoff_utc", "game", "kind", "player", "market", "side"]).reset_index(drop=True)
-    return graded, waiting
+    return graded
+
+
+def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], slate_at: dict, boxes: dict[str, dict]) -> list[dict]:
+    """One prepared log (legs or skips) as graded rows, one per leg, for the games that can be graded. `last` is the
+    official run for each game and `slate_at` the slate log's rows by (game, run)."""
+    out = []
+    for row in collapse(log, last).to_dict("records"):
+        box = boxes.get(row["game_id"])
+        if not box or not box["ready"]:
+            continue
+        line = None if pd.isna(row["line"]) else float(row["line"])
+        actual = actual_stat(box, row["player_id"], row["market"])
+        result = result_of(row["side"], line, actual)
+        seen = slate_at.get((row["game_id"], last.get(row["game_id"])))
+        spread = seen.home_spread if seen is not None else -box["spread_line"]
+        total = seen.total if seen is not None else box["total_line"]
+        favorite = (seen.favorite if seen is not None and isinstance(seen.favorite, str) and seen.favorite
+                    else (box["home"] if spread < 0 else box["away"] if spread > 0 else None))
+        literal = row.get("literal_prob")
+        flags = row.get("flags") if isinstance(row.get("flags"), str) else ""
+        tags = row.get("tags") if isinstance(row.get("tags"), str) else ""
+        out.append({
+            "game_id": row["game_id"], "game": row["game"], "week": box["week"], "kickoff_utc": row["kickoff_utc"],
+            "kind": kind, "skip_kind": row.get("kind") if kind == "skip" else None, "on_final_board": bool(row["on_final_board"]),
+            "run_utc": row["run_utc"], "first_run_utc": row["first_run"].isoformat(), "runs": int(row["runs"]),
+            "player": row["player"], "player_id": row["player_id"], "team": row["team"], "position": row["position"],
+            "market": str(row["market"]).replace(" (alt line)", ""), "market_key": market_key(row["market"]), "side": row["side"],
+            "line": line, "book": row["book"], "price": int(row["price"]),
+            "first_line": None if pd.isna(row["first_line"]) else float(row["first_line"]),
+            "first_book": row["first_book"], "first_price": int(row["first_price"]),
+            "model_prob": float(row["model_prob"]), "literal_prob": None if literal is None or pd.isna(literal) else float(literal),
+            "implied_prob": float(row["implied_prob"]), "edge": float(row["edge"]),
+            "literal_agrees": literal_agrees(row["side"], float(row["model_prob"]), literal, float(row["implied_prob"])) if kind == "leg" else None,
+            "tier": row.get("tier") if kind == "leg" else None, "flags": flags, "tags": tags,
+            "status": row.get("status") if kind == "leg" else None, "rooting_conflict": "rooting conflict" in tags,
+            "home_spread": None if pd.isna(spread) else float(spread), "total": None if pd.isna(total) else float(total),
+            "fav": fav_of(row["team"], favorite), "total_bucket": total_bucket(total),
+            "actual": actual, "result": result, "margin": margin_of(row["side"], line, actual),
+            "margin_text": margin_text(result, row["market"], row["side"], line, actual),
+            "profit": profit_of(result, float(row["price"])), "breakeven": round(1.0 / decimal_odds(float(row["price"])), 4),
+            "reason": row.get("reason") if kind == "skip" else None,
+        })
+    return out
+
+
+# ------------------------------------------------------- live against shadow
+
+
+def grade_shadow(shadow_log: pd.DataFrame, legs_log: pd.DataFrame, skips_log: pd.DataFrame, slate_log: pd.DataFrame,
+                 boxes: dict[str, dict]) -> tuple[pd.DataFrame, dict]:
+    """The shadow log's legs graded by the board's own rules, against the same official run for each game (the last
+    board run before kickoff, which the shadow log has no say in). Also what the comparison covers: {"games": the
+    games whose official run priced the shadow too, "since_utc": the first run that priced it, None before one has}."""
+    shadow_log, legs_log, skips_log, slate_log = prepare(shadow_log), prepare(legs_log), prepare(skips_log), prepare(slate_log)
+    last = final_runs(slate_log, legs_log, skips_log)
+    slate_at = {(row.game_id, row.run): row for row in slate_log.itertuples()} if len(slate_log) else {}
+    graded = in_order(graded_rows("leg", shadow_log, last, slate_at, boxes))
+    priced = slate_log[slate_log["shadow"] == SHADOW_SWITCH] if "shadow" in slate_log else slate_log.iloc[0:0]
+    covered = {row.game_id for row in priced.itertuples() if last.get(row.game_id) == row.run}
+    since = priced.sort_values("run", kind="stable")["run_utc"].iloc[0] if len(priced) else None
+    return graded, {"games": covered, "since_utc": since}
+
+
+def tally(rows: pd.DataFrame) -> dict:
+    """Legs, record and return of graded rows, counted the way the History tab counts: a void is left out, and a push
+    returns the stake and counts in the return."""
+    counted = rows[rows["result"] != "void"] if len(rows) else rows
+    wins, losses = int((counted["result"] == "win").sum()), int((counted["result"] == "loss").sum())
+    profit = float(counted["profit"].sum()) if len(counted) else 0.0
+    return {"n": len(counted), "w": wins, "l": losses, "p": len(counted) - wins - losses, "voids": len(rows) - len(counted),
+            "profit": round(profit, 4), "roi": round(profit / len(counted), 4) if len(counted) else None}
+
+
+def shadow_record(graded: pd.DataFrame, shadow_graded: pd.DataFrame, coverage: dict, boxes: dict[str, dict]) -> dict:
+    """The History tab's "live against shadow" block: the board's receiving yards legs and the shadow's, each at the
+    last run before kickoff, on the graded games that run priced both ways. The two "only" rows are the legs one
+    version lists for a player and side and the other does not, which is where the two differ; a leg both list is
+    in both of the first two rows, at each version's own line and price."""
+    games = {game for game in coverage["games"] if (boxes.get(game) or {}).get("ready")}
+
+    def final(frame: pd.DataFrame) -> pd.DataFrame:
+        if not len(frame):
+            return frame
+        return frame[(frame["kind"] == "leg") & frame["on_final_board"].astype(bool) & (frame["market_key"] == SHADOW_MARKET)
+                     & frame["game_id"].isin(games)]
+
+    def names(frame: pd.DataFrame) -> list[tuple]:
+        return list(zip(frame["game_id"], frame["player_id"], frame["side"]))
+
+    def only(frame: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame:
+        listed = set(names(other))
+        return frame[pd.Series([name not in listed for name in names(frame)], index=frame.index, dtype=bool)]
+
+    live, shadow = final(graded), final(shadow_graded)
+    parts = {"live": live, "shadow": shadow, "live_only": only(live, shadow), "shadow_only": only(shadow, live)}
+    return {"switch": SHADOW_SWITCH, "market": "receiving yards", "note": SHADOW_NOTE, "since_utc": coverage["since_utc"],
+            "games": len(games), "rows": [{"key": key, "label": label, **tally(parts[key])} for key, label in SHADOW_ROWS]}
+
+
+def shadow_text(block: dict) -> str:
+    if not block["since_utc"]:
+        return " | shadow: no run has priced it yet"
+    rows = {row["key"]: row for row in block["rows"]}
+    said = lambda row: f"{row['w']}-{row['l']}" + (f"-{row['p']}" if row["p"] else "") + f" ({row['profit']:+.2f}u)"  # noqa: E731
+    return (f" | receiving yards on the {block['games']} graded games priced both ways: live {said(rows['live'])}, "
+            f"shadow {said(rows['shadow'])}")
 
 
 def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict], season: int) -> dict:
@@ -456,17 +547,23 @@ def main() -> int:
     legs, skips = read_log(PICKS_LOG, []), read_log(SKIPS_LOG, [])
     slates = read_log(SLATE_LOG, ["run_utc", "game_id", "kickoff_utc", "home_spread", "total", "favorite"])
     td_log = read_log(TD_LOG, [])
+    shadow_log = read_log(SHADOW_LOG, ["run_utc", "kickoff_utc", "game_id"])
     season = nfl.run_info()["current_season"]
     games = nfl.load("schedules", GAME_COLUMNS)
-    games = games[games["game_id"].isin(set(legs.get("game_id", [])) | set(skips.get("game_id", [])) | set(td_log.get("game_id", [])))]
+    games = games[games["game_id"].isin(set(legs.get("game_id", [])) | set(skips.get("game_id", [])) | set(td_log.get("game_id", []))
+                                        | set(slates.get("game_id", [])))]
     boxes = box_scores(games, nfl.load("player_week", STAT_COLUMNS), nfl.load("snap_counts", SNAP_COLUMNS),
                        nfl.load("players", PLAYER_COLUMNS))
     graded, waiting = grade(legs, skips, slates, boxes)
+    shadow_graded, coverage = grade_shadow(shadow_log, legs, skips, slates, boxes)
     record = record_json(graded, boxes, waiting, season)
     # without the private TD log (its checkout failed, or this is a PC that has not cloned it) the line keeps its last numbers
     record["td_favourites"] = td_favourites(td_log, boxes) if len(td_log) else kept_favourites()
+    record["shadow"] = shadow_record(graded, shadow_graded, coverage, boxes)
     changed = save(graded, record)
-    print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + ("" if changed else " | record unchanged"))
+    shadow_graded.to_csv(SHADOW_GRADED_FILE, index=False, lineterminator="\n")
+    print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + shadow_text(record["shadow"])
+          + ("" if changed else " | record unchanged"))
     if not args.quiet and len(graded):
         final = graded[graded["on_final_board"] & (graded["kind"] == "leg")]
         for game, rows in final.groupby("game", sort=False):

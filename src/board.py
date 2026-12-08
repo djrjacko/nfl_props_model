@@ -11,6 +11,9 @@ nflverse data on disk, then writes:
     docs/board.txt      the same board as plain text, for pasting into Notepad
     docs/changes.json   what changed since the previous run, in plain words
     logs/picks_log.csv  one row per recommended leg per run, so results can be graded later
+    logs/shadow_log.csv one row per run for each receiving yards leg the shadow run would list (model.shadow_legs():
+                        the same slate priced with the passing fix on). They are logged so they can be graded
+                        against the board's own, and are never shown: not in picks.json, board.txt or any ticket
     private_logs/volume_log.csv and private_logs/td_log.csv  the attempts and receptions lines and the anytime TD
                         prices this run saw, a row when one is new or has moved, for the back-tests. They are book
                         prices, so they go to the private repository (src/private_logs.py), not to this one
@@ -72,8 +75,15 @@ SKIPS_LOG = ROOT / "logs" / "skips_log.csv"
 SLATE_LOG = ROOT / "logs" / "slate_log.csv"
 SKIP_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position", "market",
                    "market_key", "side", "line", "book", "price", "model_prob", "implied_prob", "edge", "kind", "reason", "projection"]
+# "shadow" is the switch the run's shadow pricing had on ("passing_fix"), or empty when the run priced no shadow.
+# The grader compares the board with the shadow only on games whose last run before kickoff priced both.
 SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home", "kickoff_utc", "home_spread", "total", "favorite",
-                    "recalibration"]
+                    "recalibration", "shadow"]
+# The legs the shadow run would have listed (model.shadow_legs()), in the picks log's columns plus the switch it
+# priced with. They are the model's own picks, like the picks log, so they sit beside it; nothing reads them but
+# the grader.
+SHADOW_LOG = ROOT / "logs" / "shadow_log.csv"
+SHADOW_LOG_FIELDS = LOG_FIELDS + ["switch"]
 # Every priced player's rush attempts and receptions lines, for back-testing model.VOLUME_ANCHOR. A row is written
 # when a line is new or has moved, so the line in force at any run is the latest row for it at or before that run.
 # This log and the next hold book prices, so they are written to the private repository's folder, never to logs/.
@@ -710,7 +720,7 @@ def build(hours: float) -> tuple[dict, dict]:
         "credits": credits, "sources": sources, "notes": notes, "next_runs": next_runs(now),
         "schedule": schedule_summary(),
         "calibration": "off (rules as written)" if model.CALIBRATION["rush_att"] == (0.0, 1.0) else "on" + (
-            ", team volume fix on" if model.VOLUME_FIX else "") + (
+            ", team volume fix on" if model.VOLUME_FIX else ", passing fix on" if model.PASSING_FIX else "") + (
             f" (refit on graded results for {', '.join(model.MARKETS[m]['label'] for m in sorted(model.RECALIBRATION))})" if model.RECALIBRATION else ""),
         "recalibration": model.recalibration_text(),  # the refits in force for this run, kept in the slate log for the next refit
         "rooting_teams": config["rooting_teams"],
@@ -833,14 +843,32 @@ def skip_rows(board: dict) -> list[dict]:
     return rows
 
 
-def slate_rows(board: dict) -> list[dict]:
+def slate_rows(board: dict, shadow: dict | None = None) -> list[dict]:
     """One slate-log row per game the run covered, with the lines it saw and the refits (recalibrate.py) it priced
-    with, so a later refit can start from the model's own probabilities."""
+    with, so a later refit can start from the model's own probabilities. `shadow` is model.run()'s "shadow": when
+    that pricing worked, each row carries its switch, which tells the grader this run priced both versions."""
+    priced = shadow["switch"] if shadow and shadow.get("legs") is not None else ""
     return [{"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], "game_id": game.get("game_id"),
              "game": game["game"], "away": game["away"], "home": game["home"], "kickoff_utc": game["kickoff_utc"],
              "home_spread": game.get("home_spread"), "total": game.get("total"), "favorite": game.get("favorite") or "",
-             "recalibration": board.get("recalibration", "")}
+             "recalibration": board.get("recalibration", ""), "shadow": priced}
             for game in board["slate"]]
+
+
+def shadow_rows(board: dict, shadow: dict | None) -> list[dict]:
+    """The shadow run's legs for the games on this board, as shadow-log rows: the picks log's columns, stamped with
+    the board's own run so the grader can line the two up, plus the switch the shadow priced with."""
+    if not shadow or shadow.get("legs") is None:
+        return []
+    games = {game["game"] for game in board["slate"]}
+    rows = []
+    for leg in shadow["legs"]:
+        if leg["game"] in games:
+            row = {field: leg.get(field) for field in LOG_FIELDS}
+            row.update(run_utc=board["generated_utc"], run_arizona=board["generated_arizona"],
+                       flags="; ".join(leg["flags"]), tags="; ".join(leg["tags"]), switch=shadow["switch"])
+            rows.append(row)
+    return rows
 
 
 def volume_rows(board: dict, lines: list[dict]) -> list[dict]:
@@ -889,9 +917,28 @@ def append_changed(path, fields: list[str], rows: list[dict], key_fields: tuple[
     return append_rows(path, fields, fresh)
 
 
+def widen_log(path, fields: list[str]) -> bool:
+    """Bring a log written with fewer columns up to `fields`: when its header is the start of `fields`, the header
+    is rewritten and every row already there gets the new columns, empty. True when the file was rewritten. A header
+    that is anything else is left alone."""
+    if not path.exists():
+        return False
+    with open(path, newline="", encoding="utf-8") as fh:
+        header = next(csv.reader(fh), None)
+        if not header or header == fields or header != fields[:len(header)]:
+            return False
+        rows = list(csv.reader(fh))
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh, lineterminator="\n")
+        writer.writerow(fields)
+        writer.writerows(row + [""] * (len(fields) - len(row)) for row in rows)
+    return True
+
+
 def append_rows(path, fields: list[str], rows: list[dict]) -> int:
-    """Add rows to a CSV log, writing the header when the file is new."""
+    """Add rows to a CSV log, writing the header when the file is new and widening an older file first."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    widen_log(path, fields)
     is_new = not path.exists()
     with open(path, "a", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
@@ -925,7 +972,9 @@ def main() -> int:
     TEXT_FILE.write_text(text, encoding="utf-8", newline="\n")
     logged = append_log(board)
     append_rows(SKIPS_LOG, SKIP_LOG_FIELDS, skip_rows(board))
-    append_rows(SLATE_LOG, SLATE_LOG_FIELDS, slate_rows(board))
+    shadow = result.get("shadow")
+    append_rows(SLATE_LOG, SLATE_LOG_FIELDS, slate_rows(board, shadow))
+    shadowed = append_rows(SHADOW_LOG, SHADOW_LOG_FIELDS, shadow_rows(board, shadow))
     lines = volume_rows(board, result.get("volume_lines", []))
     moved = append_volume_log(VOLUME_LOG, lines)
     td_prices = td_rows(board, result.get("td_lines", []))
@@ -935,6 +984,12 @@ def main() -> int:
           f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}; {len(lines)} attempts and receptions lines seen, "
           f"{moved} new or moved, added to {VOLUME_LOG.relative_to(ROOT)}; {len(td_prices)} anytime TD prices seen, "
           f"{td_moved} new or moved, added to {TD_LOG.relative_to(ROOT)}")
+    if shadow and shadow.get("legs") is None:
+        print(f"::warning::The shadow run ({shadow['switch']} on) could not be priced, so this run is not part of the "
+              f"comparison: {shadow.get('error')}")
+    elif shadow:
+        print(f"shadow run ({shadow['switch']} on, not shown on the board): {plural(shadowed, 'receiving yards leg')} "
+              f"added to {SHADOW_LOG.relative_to(ROOT)}")
     return 0
 
 

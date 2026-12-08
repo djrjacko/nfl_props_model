@@ -17,8 +17,8 @@ run is started with: 60 for every automatic run):
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
-| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. |
-| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final (see Grading). No Odds API calls, and a problem here never stops the board. |
+| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). |
+| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, and the shadow run's legs beside them (see Grading). No Odds API calls, and a problem here never stops the board. |
 
 Outputs:
 
@@ -32,9 +32,13 @@ Outputs:
   given up on (usually empty)
 - `logs/picks_log.csv` one row per recommended leg per run
 - `logs/skips_log.csv` one row per skip per run
-- `logs/slate_log.csv` one row per game per run, with the spread and total that run saw and any refit it
-  priced with; it tells the grader which run was the last before each kickoff, even one that listed no leg
+- `logs/slate_log.csv` one row per game per run, with the spread and total that run saw, any refit it
+  priced with, and whether it priced the shadow as well; it tells the grader which run was the last before
+  each kickoff, even one that listed no leg
 - `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
+- `logs/shadow_log.csv` one row per run for each receiving yards leg the shadow run would have listed;
+  none of them is shown on the board (see "The passing fix")
+- `logs/shadow_graded.csv` the shadow run's legs, graded once their game is final
 - `private_logs/volume_log.csv` every priced player's rush attempts and receptions lines, a row each time
   a line is new or moves, for back-testing the volume anchor (see Volume)
 - `private_logs/td_log.csv` every anytime TD price for a back, receiver or tight end the model can project,
@@ -382,8 +386,8 @@ the same day; the next section has it.
 
 ### The team volume fix: built, back-tested, switched off
 
-`"volume_fix": true` in `config.json` turns on two changes, and nothing else. It is `false`, and stays
-`false` until the owner decides.
+`"volume_fix": true` in `config.json` turns on two changes, and nothing else. It is `false`: the owner
+read the back-test below and left it off (2026-12-07).
 
 - **Team volume from the league.** A team's plays and run rate come from the league's average over every
   game before kickoff, with the run rate moved 0.3 points per point of spread, instead of from the team's
@@ -467,7 +471,81 @@ team's own, for runs as well as targets, and the projections built on it are a l
 projections did not make better legs. The legs the fix keeps did no better than the ones it drops; it
 halves the rush attempts unders, which are the best thing on the board; it leaves receptions a losing
 market; and it brings back benched bets that lose. Only receiving yards improves, and that market depends
-on the passing side alone. The switch is off, and waiting for the owner.
+on the passing side alone. The owner left the switch off the same day and asked for the narrow version;
+the section after this one has it.
+
+**The same back-test a few hours later.** Run again once nflverse had added Monday night's game, the
+table above has 183 legs still standing with the switch on, not 184, and receptions keep 21-37, not 22-37:
+one receptions over slipped under the 5% edge. The code was not the cause. The code as committed gives the
+same 183 on the new files. A player's catch rate and yards per target are pulled toward league averages
+taken over every game in the files, so one more game moves every projection by a hair. The receiving
+yards rows did not move.
+
+### The passing fix: built, switched off, and shadowed
+
+`"passing_fix": true` in `config.json` turns on the one part of the team volume fix that its back-test
+spoke for, and nothing else. It is `false`, and stays `false` until the owner decides (built 2026-12-07).
+
+- **Receiving yards on the league's team pass volume.** A receiving yards leg is priced exactly as the
+  full fix prices it: the player's own share of the league's average team targets for that spread, his
+  catches centred by `CALIBRATION_FIX` and moved half way to the book's receptions line, then yards at
+  his own efficiency. The leg's reasoning says the team targets are the league's.
+- **Everything else as it is.** Rush attempts, rush yards, receptions and touchdowns are priced on each
+  team's own last five games, to the last decimal. Receptions stay on hold on both sides. The rules as
+  written never use it.
+
+The last part of `src/backtest_team_volume.py` checks both halves on the 306 graded legs. All 206 rush
+attempts, rush yards and receptions legs come out exactly as with the switches off, and all 100 receiving
+yards legs exactly as the full fix prices them: 81 are still legs (45-36) and 19 are not (6-13), a
+difference of +24% in hit rate with an interval of −2% to +50%.
+
+That is not enough to turn it on. It is 100 legs, the interval reaches past zero, and every one of them
+was a leg the board had already picked: the back-test cannot see the legs the fix would add. So the
+question goes to games that have not been played yet.
+
+**The shadow run.** While the switch is off, every board run prices the slate twice: once for the board,
+and once more with the passing fix on. The second pass is the shadow. The receiving yards legs it would
+list are written to `logs/shadow_log.csv`, in the columns of `logs/picks_log.csv` plus the switch's name.
+They are never shown: not on the board, not in `picks.json` or `board.txt`, not on a ticket. Every other
+market is priced the same in both passes, so receiving yards is all there is to log. The run's log says
+how many legs were added, and `logs/slate_log.csv` marks each run that priced both ways in its `shadow`
+column.
+
+It spends no Odds API credits, because the same cached prices are priced twice, and it takes about a
+second a game. If the shadow pass fails, the board is published as usual and the run's log carries a
+warning. That run is not marked, so a game whose last run before kickoff it was stays out of the
+comparison.
+
+**Graded side by side.** The nightly grader grades the shadow's legs by the same rules as the board's,
+into `logs/shadow_graded.csv`. The History tab's card "Watching: receiving yards, live against shadow"
+has four rows, each with its legs, won-lost, units and ROI at flat one-unit stakes:
+
+| Row | What it counts |
+|---|---|
+| Live | The board's receiving yards legs, as on the official record |
+| Shadow | The receiving yards legs the shadow would have listed |
+| Only live lists | Legs on the board that the shadow would not list: what turning the switch on drops |
+| Only shadow lists | Legs the shadow would list that the board did not: what turning it on adds |
+
+- **Both on the same games.** A game counts only when its official run, the last board run before
+  kickoff, priced both ways, and the game is graded. So the count starts with the first board run after
+  the push, on 2026-12-08, and the card says how many games it rests on. It does not follow the 7 days,
+  30 days, season toggle.
+- **The same leg** is the same game, player and side. The two versions can hold it at a different edge
+  and tier. It then counts in "Live" and in "Shadow", and in neither "Only" row.
+- **Tiers are not quite the full fix's.** The flag "book disagrees on his volume" comes from a player's
+  benched receptions bet, and the shadow prices receptions as the board does. So a shadow leg can carry
+  that flag and sit in B tier where the full fix had it in A tier.
+- **Once the switch is on** there is nothing to shadow. The log stops growing and the card keeps its last
+  numbers.
+- **The shadow log is in this repository,** like `logs/picks_log.csv`. It holds the model's own picks at
+  the price each was listed at, not the books' price lists. Those stay private (see "The private price
+  logs").
+
+**Tried end to end before the push,** on the four cached games of Thanksgiving week with the clock set
+back: the board listed its 47 legs, 16 of them receiving yards, and the shadow log took 21. All 16 of the
+board's were among the 21, and the grader filled the card's four rows from them. That shows the pieces
+work together. Four games priced by today's code are not a result.
 
 ### Volume: the books' attempts and receptions lines
 
@@ -557,6 +635,12 @@ fall below the 5% edge.
   "Receptions on hold"). Every volume and yards projection rests on them. The fix for it is built and
   switched off, because its back-test did not show better legs (see "The team volume fix"). Receptions are
   on hold on both sides, and nothing in the back-test says they should come off it.
+- The passing fix: its back-test judged 100 receiving yards legs the board had already picked, and the
+  interval on kept against dropped reaches past zero. The legs it would add have never been graded. The
+  shadow run collects them from 2026-12-08 on, and the switch stays off meanwhile (see "The passing fix").
+- Every back-test here pulls a player's catch rate and yards per target toward league averages taken over
+  all the games in the files, later ones included. A live run cannot see later games. The effect is a
+  hair: adding one game moved one leg in 306.
 
 ## The website
 
@@ -593,7 +677,8 @@ book). The model builds no multi-game parlays, so that part says so.
 next runs.
 
 **History** reads `docs/record.json` (see Grading). A toggle at the top picks the last 7 days, the last 30
-days or the season, and everything below it follows the toggle except "What's hitting lately":
+days or the season, and everything below it follows the toggle except "What's hitting lately" and the two
+"Watching" cards:
 
 - **The record** at flat one-unit stakes: won-lost, hit rate and ROI. A push counts as a unit staked and
   returned; a void (the player did not play) does not count. Hit rate leaves pushes out.
@@ -604,6 +689,8 @@ days or the season, and everything below it follows the toggle except "What's hi
   buckets with at least 15 graded legs.
 - **Skips** how the skipped bets did, by kind: a skipped bet that lost saved a unit, one that won cost what
   it paid.
+- **Watching** two cards about open questions rather than the record (see Grading): TD favourites under
+  +200 against the book's number, and receiving yards on the board against the shadow run.
 - **Splits** by tier, market, over/under/TD, whether the calibrated and literal numbers agreed, book,
   favorite or underdog, and game total (under 42, 42 to 48, over 48). Each bucket shows its sample size,
   and its hit rate is green or red against the breakeven for that bucket's average price.
@@ -651,6 +738,14 @@ such player the board would price a touchdown for (35% of snaps, his longest pri
 Friday 2026-11-27 on, and its second the games it was noticed on, each with how many scored, what the
 book's number said, and the gap with a ± for how far luck alone could move it. The grader works it out
 each night from the private TD log; on a night it cannot read that log the card keeps its last numbers.
+
+**Watching: receiving yards, live against shadow.** The second such card sets the board's receiving
+yards legs beside the ones the shadow run would have listed with the passing fix on (see "The passing
+fix"). The grader reads `logs/shadow_log.csv`, grades each leg as it stood at the last run before kickoff
+by the rules above, and keeps the graded rows in `logs/shadow_graded.csv`. It writes four rows to
+`docs/record.json`: live, shadow, and the legs only one of them listed, each with its legs, won-lost,
+units and ROI. A game counts only when that last run priced both ways, so both are judged on the same
+games.
 
 ### The monthly refit
 
@@ -928,6 +1023,11 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
 - `volume_fix` `false` (the default) prices on each team's own last five games. `true` turns on the team
   volume fix: team plays and run rate from the league's average plus the spread, and receptions anchored on
   the book's line (see "The team volume fix"). It was built and back-tested on 2026-12-07 and left off.
+- `passing_fix` `false` (the default) leaves receiving yards on each team's own last five games. `true`
+  prices receiving yards, and nothing else, on the league's average team pass volume (see "The passing
+  fix"). While it is `false`, every board run also prices the slate with it on and logs the receiving
+  yards legs that version would list, unseen, for the History tab's comparison. Built on 2026-12-07 and
+  left off.
 - `require_anchor` `true` (the default) makes every same-game ticket and boost start from an anchor leg: an
   RB rush attempts or rush yards over, an anytime TD, or a team moneyline. `false` turns the rule off and
   moneylines are no longer used.

@@ -205,10 +205,13 @@ class MathTests(unittest.TestCase):
             self.assertEqual(model.td_closed_text(), "")
 
     def test_the_rules_as_written_switch_the_touchdown_blend_off(self):
-        code = ("import model; model.VOLUME_FIX = True; model.use_literal_rules(); model.load_settings({'volume_fix': True}); "
-                "print(model.TD_ANCHOR, model.VOLUME_ANCHOR, model.TD_SHARE, model.RED_ZONE_PRIOR, model.VOLUME_FIX)")
+        code = ("import model; model.VOLUME_FIX = model.PASSING_FIX = True; model.use_literal_rules(); "
+                "model.load_settings({'volume_fix': True, 'passing_fix': True}); "
+                "print(model.TD_ANCHOR, model.VOLUME_ANCHOR, model.TD_SHARE, model.RED_ZONE_PRIOR, model.VOLUME_FIX, model.PASSING_FIX, "
+                "model.shadow_legs(None, None, None, None))")
         out = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT / "src"), capture_output=True, text=True, timeout=120)
-        self.assertEqual(out.stdout.strip(), "0.0 0.0 (0.0, 1.0, 0.0) False False", out.stderr)  # nor the team volume fix, whatever config.json says
+        # nor the team volume fix or the passing fix, whatever config.json says, and there is no shadow run
+        self.assertEqual(out.stdout.strip(), "0.0 0.0 (0.0, 1.0, 0.0) False False False None", out.stderr)
 
     def test_names_match_across_sources(self):
         self.assertEqual(norm_name("Kenneth Walker III"), "kenneth walker")
@@ -849,6 +852,161 @@ class CachedGameTests(unittest.TestCase):
         self.assertNotEqual({l["id"]: l["model_prob"] for l in result["legs"]}, {l["id"]: l["model_prob"] for l in self.result["legs"]})
         self.assertEqual({l["id"]: l["literal_prob"] for l in result["legs"] if l["market"] == "rush attempts"},
                          {l["id"]: l["literal_prob"] for l in self.result["legs"] if l["id"] in {x["id"] for x in result["legs"]} and l["market"] == "rush attempts"})
+
+    # ---- the passing fix (receiving yards alone on the league's pass volume) and the shadow run that prices with it
+
+    YARDS = "player_reception_yds"
+
+    def watson(self, market: dict | None) -> dict:
+        return model.project_player(self.tables, self.ids["Christian Watson"], "GB", "LA", self.kick, -2.5, 44.0, market=market)
+
+    def test_the_passing_fix_is_off_until_config_json_turns_it_on(self):
+        self.assertFalse(model.PASSING_FIX)
+        self.assertIs(common.DEFAULT_CONFIG["passing_fix"], False)
+        try:
+            for value, expected in ((True, True), (False, False), ("true", False), (1, False), (None, False)):
+                model.load_settings({"passing_fix": value})
+                self.assertIs(model.PASSING_FIX, expected, value)  # only a plain true turns it on
+                self.assertFalse(model.VOLUME_FIX)  # and it is its own switch: the full fix stays off
+            model.load_settings({"volume_fix": True})
+            self.assertFalse(model.PASSING_FIX)
+        finally:
+            model.PASSING_FIX = model.VOLUME_FIX = False
+
+    def test_the_passing_fix_changes_a_players_receiving_yards_and_nothing_else(self):
+        market = {"rec": 5.1}
+        off = self.watson(market)
+        with mock.patch.object(model, "PASSING_FIX", True):
+            narrow = self.watson(market)
+        with mock.patch.object(model, "VOLUME_FIX", True):
+            full = self.watson(market)
+        self.assertEqual((off["passing_on"], narrow["passing_on"], full["passing_on"]), (False, True, False))
+        # his receiving yards are the full fix's
+        self.assertAlmostEqual(narrow["rec_yds"], full["rec_yds"], places=9)
+        self.assertAlmostEqual(narrow["cv2"]["rec_yds"], full["cv2"]["rec_yds"], places=9)
+        self.assertAlmostEqual(narrow["typical"]["rec_yds"], full["typical"]["rec_yds"], places=9)
+        self.assertGreater(abs(narrow["rec_yds"] - off["rec_yds"]), 0.1)
+        # by hand: his share of the league's team targets, catches centred and moved half way to the book, back to targets, then yards
+        league = off["team_proj"]["league"]
+        targets = league["targets"] * off["target_share"]
+        base, slope = model.CALIBRATION_FIX["rec"]
+        own = base + slope * targets * off["catch_rate"]
+        used = own + model.VOLUME_ANCHOR * (5.1 - own)
+        yards = (used - base) / slope / off["catch_rate"] * off["ypt"]
+        self.assertAlmostEqual(narrow["passing"]["targets"], targets)
+        self.assertAlmostEqual(narrow["passing"]["catches"]["model"], own)
+        self.assertAlmostEqual(narrow["passing"]["catches"]["used"], used)
+        self.assertAlmostEqual(narrow["rec_yds"], model.CALIBRATION_FIX["rec_yds"][0] + model.CALIBRATION_FIX["rec_yds"][1] * yards)
+        self.assertEqual(off["passing"], narrow["passing"])  # worked out either way, used only while the switch is on
+        # and everything else is priced exactly as with it off: rushing, receptions, the touchdown, the rules as written
+        for key in ("rush_att", "rush_yds", "rec", "td", "touch_share", "td_share", "raw", "literal", "volume", "carry_share", "target_share"):
+            self.assertEqual(narrow[key], off[key], key)
+        self.assertEqual((narrow["cv2"]["rush_yds"], narrow["typical"]["rush_yds"]), (off["cv2"]["rush_yds"], off["typical"]["rush_yds"]))
+        self.assertIs(narrow["team_used"], narrow["team_proj"])  # the team's own last five games, as with it off
+        without = self.watson(None)  # no receptions line posted: the league's targets alone
+        self.assertAlmostEqual(without["passing"]["rec_yds"], model.CALIBRATION_FIX["rec_yds"][0] + model.CALIBRATION_FIX["rec_yds"][1] * targets * off["ypt"])
+
+    def test_with_the_passing_fix_the_board_changes_only_its_receiving_yards(self):
+        with mock.patch.object(model, "PASSING_FIX", True):
+            narrow = self.price()
+        with mock.patch.object(model, "VOLUME_FIX", True):
+            full = self.price()
+        others = lambda result, key: [item for item in result[key] if item["market_key"] != self.YARDS]  # noqa: E731
+        self.assertTrue(others(self.result, "legs"))
+        self.assertEqual(others(narrow, "legs"), others(self.result, "legs"))  # every other leg, to its wording, flags and tier
+        self.assertEqual(others(narrow, "priced"), others(self.result, "priced"))
+        self.assertEqual((narrow["td_lines"], narrow["volume_lines"]), (self.result["td_lines"], self.result["volume_lines"]))
+        self.assertEqual([skip for skip in narrow["skips"] if not skip["market"].startswith("receiving yards")],
+                         [skip for skip in self.result["skips"] if not skip["market"].startswith("receiving yards")])
+        chances = lambda result: {leg["id"]: (leg["line"], leg["book"], leg["model_prob"]) for leg in result["legs"] if leg["market_key"] == self.YARDS}  # noqa: E731
+        self.assertTrue(chances(narrow))
+        self.assertEqual(chances(narrow), chances(full))  # receiving yards are priced as the full fix prices them
+        self.assertNotEqual(chances(narrow), chances(self.result))
+        for leg in narrow["legs"]:
+            self.assertTrue(model.MIN_EDGE <= leg["edge"] < model.BIG_EDGE)
+            if leg["market"] == "receptions":
+                self.assertEqual(leg["tier"], "B")  # receptions stay on hold
+
+    def test_with_the_passing_fix_receiving_yards_are_gated_on_his_share_of_the_leagues_targets(self):
+        watson = self.watson(None)
+        own, league = watson["raw"]["targets"], watson["passing"]["targets"]
+        self.assertGreater(abs(own - league), 0.05)
+        priced = lambda result, market: any(p["player_id"] == watson["gsis_id"] and p["market_key"] == market for p in result["priced"])  # noqa: E731
+        self.assertTrue(priced(self.result, self.YARDS) and priced(self.result, "player_receptions"))
+        with mock.patch.dict(model.MIN_ROLE, {"targets": (own + league) / 2}):  # a role big enough on one count and not the other
+            off = self.price()
+            with mock.patch.object(model, "PASSING_FIX", True):
+                on = self.price()
+        self.assertEqual(priced(off, self.YARDS), own > league)  # off: his share of GB's own targets decides
+        self.assertEqual(priced(on, self.YARDS), league > own)  # on: his share of the league's does
+        self.assertEqual(priced(on, "player_receptions"), own > league)  # receptions go by GB's own either way
+        self.assertEqual(priced(off, "player_receptions"), own > league)
+
+    def test_a_receiving_yards_leg_on_the_passing_fix_says_whose_targets_it_is_priced_on(self):
+        market, game = {"rec": 5.1}, {"fav": {"GB": -2.5}}
+        with mock.patch.object(model, "PASSING_FIX", True):
+            watson = self.watson(market)
+        why = model._reasoning("rec_yds", "under", 76.5, watson, game)
+        catches, team = watson["passing"]["catches"], watson["passing"]["team"]
+        self.assertIn("Team targets are the league's average for 2.5-point underdogs, not GB's own last five games", why)
+        self.assertIn(f"{watson['target_share']:.0%} of about {team['targets']:.0f} team targets", why)
+        self.assertIn(f"Volume moved 50% of the way to the market: {catches['model']:.1f} catches to {catches['used']:.1f} (the book's line says 5.1).", why)
+        self.assertTrue(why.startswith(f"A typical game is about {watson['passing']['typical']:.0f} yards against 76.5"))
+        self.assertIn("for a pick'em, not GB's", model._reasoning("rec_yds", "under", 76.5, watson, {"fav": {"GB": 0.0}}))
+        # his receptions are explained as before, on GB's own targets, and so are his receiving yards with the switch off
+        self.assertNotIn("league", model._reasoning("rec", "under", 5.5, watson, game))
+        self.assertNotIn("league", model._reasoning("rec_yds", "under", 76.5, self.watson(market), game))
+
+    def test_the_shadow_run_hands_back_the_receiving_yards_legs_the_passing_fix_would_list(self):
+        shadow = model.shadow_legs(self.tables, self.props, self.lines, self.status)
+        self.assertFalse(model.PASSING_FIX)  # the switch is back off
+        with mock.patch.object(model, "PASSING_FIX", True):
+            narrow = self.price()
+        self.assertEqual((shadow["switch"], shadow["error"]), ("passing_fix", None))
+        self.assertTrue(shadow["legs"])
+        self.assertEqual({leg["market_key"] for leg in shadow["legs"]}, {self.YARDS})  # only the market the switch changes
+        self.assertEqual([(leg["id"], leg["line"], leg["book"], leg["price"], leg["model_prob"], leg["tier"], leg["flags"]) for leg in shadow["legs"]],
+                         [(leg["id"], leg["line"], leg["book"], leg["price"], leg["model_prob"], leg["tier"], leg["flags"]) for leg in narrow["legs"]
+                          if leg["market_key"] == self.YARDS])
+        self.assertEqual(self.price()["legs"], self.result["legs"])  # and the board prices as it did before the shadow ran
+
+    def test_there_is_nothing_to_shadow_when_the_fix_is_on_or_the_rules_as_written_are_in_use(self):
+        for switch in ("PASSING_FIX", "VOLUME_FIX", "LITERAL_RULES"):
+            with self.subTest(switch=switch), mock.patch.object(model, switch, True):
+                self.assertIsNone(model.shadow_legs(self.tables, self.props, self.lines, self.status))
+        self.assertFalse(model.PASSING_FIX)
+
+    def test_a_shadow_run_that_fails_is_reported_and_leaves_the_switch_off(self):
+        with mock.patch.object(model, "price_slate", side_effect=KeyError("a column went missing")):
+            shadow = model.shadow_legs(self.tables, self.props, self.lines, self.status)
+        self.assertEqual((shadow["switch"], shadow["legs"]), ("passing_fix", None))
+        self.assertIn("KeyError", shadow["error"])
+        self.assertIn("a column went missing", shadow["error"])
+        self.assertFalse(model.PASSING_FIX)
+
+    def test_run_prices_the_board_and_then_the_shadow(self):
+        config = {**common.DEFAULT_CONFIG, "rooting_teams": []}
+
+        def run(settings: dict) -> dict:
+            with mock.patch.object(model, "load_tables", return_value=self.tables), mock.patch.object(model.fetch_odds, "props", return_value=self.props), \
+                    mock.patch.object(model.fetch_odds, "game_lines", return_value=self.lines), \
+                    mock.patch.object(model.fetch_status, "load", return_value=self.status), \
+                    mock.patch.object(model, "load_config", return_value={**config, **settings}):
+                return model.run()
+
+        try:
+            result = run({})
+            self.assertEqual(result["legs"], self.result["legs"])  # the board is the switch-off board: the shadow leaks nothing into it
+            self.assertEqual(result["shadow"]["switch"], "passing_fix")
+            self.assertEqual({leg["market_key"] for leg in result["shadow"]["legs"]}, {self.YARDS})
+            self.assertFalse(model.PASSING_FIX)
+            live = run({"passing_fix": True})  # once the owner turns it on it is the board, and there is nothing left to shadow
+            self.assertIsNone(live["shadow"])
+            self.assertEqual([(leg["id"], leg["model_prob"]) for leg in live["legs"] if leg["market_key"] == self.YARDS],
+                             [(leg["id"], leg["model_prob"]) for leg in result["shadow"]["legs"]])
+        finally:
+            model.PASSING_FIX = model.VOLUME_FIX = False
+            model.RECALIBRATION.clear()
 
     def test_every_touchdown_price_the_model_can_project_is_kept_for_the_log(self):
         lines = self.result["td_lines"]

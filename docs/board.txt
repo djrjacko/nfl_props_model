@@ -1,153 +1,38 @@
 NFL PROP BOARD
-Updated Mon Dec 7 5:01 PM MST | Odds API credits: 8 this run, 1,802 used, 18,198 left
-Window: games kicking off in the next 60 hours | calibration on
+Updated Mon Dec 7 9:07 PM MST | Odds API credits: 0 this run, 1,802 used, 18,198 left
+Window: games kicking off in the next 36 hours | calibration on
 
-  DAL@SEA  Mon Dec 7 6:15 PM MST    SEA -6.25, total 51.5
 
-9 legs: 2 overs, 7 unders, 0 TDs
-WARNING: 78% of this board is unders. The calibration may be shrinking too hard for this slate.
+0 legs: 0 overs, 0 unders, 0 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD
   or a team moneyline, then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    DK about +243: model 36% against 26% implied, expected +23% a unit staked [DAL@SEA: DAL ahead]
-      - Javonte Williams over 16.5 rush attempts (-117)  [anchor]
-      - Ryan Flournoy under 2.5 receptions (-118)
-      with the boost about +364
+    No 2-leg anchored same-script ticket can be built from this board's legs. A ticket has to
+    start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
-    No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +969 at FD: Javonte Williams over 57.5 rush yards + Ryan Flournoy under 2.5 receptions + DAL
-    moneyline.
+    No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to
+    start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +243: model 36% against 26% implied, expected +23% a unit staked [DAL@SEA: DAL ahead]
-    - Javonte Williams over 16.5 rush attempts (-117)  [anchor]
-    - Ryan Flournoy under 2.5 receptions (-118)
-  DK about +152: model 46% against 36% implied, expected +16% a unit staked [DAL@SEA: SEA ahead]
-    - Cooper Kupp under 2.5 receptions (-120)
-    - SEA moneyline (-267)  [anchor: the book's own odds, no model edge]
-  DK about +247: model 33% against 26% implied, expected +14% a unit staked [DAL@SEA: DAL ahead]
-    - Javonte Williams over 57.5 rush yards (-114)  [anchor]
-    - Ryan Flournoy under 2.5 receptions (-118)
-  FD about +137: model 46% against 38% implied, expected +8% a unit staked [DAL@SEA: SEA ahead]
-    - Cooper Kupp under 2.5 receptions (-140)
-    - SEA moneyline (-260)  [anchor: the book's own odds, no model edge]
+  none: no anchor leg shares a game script with enough other legs at the same book
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +993: model 11% against 8% implied, expected +18% a unit staked [DAL@SEA: DAL ahead]
-    - Javonte Williams over 16.5 rush attempts (-117)  [anchor]
-    - Ryan Flournoy under 2.5 receptions (-118)
-    - DAL moneyline (+219)  [the book's own odds, no model edge]
-  DK about +1006: model 10% against 8% implied, expected +10% a unit staked [DAL@SEA: DAL ahead]
-    - Javonte Williams over 57.5 rush yards (-114)  [anchor]
-    - Ryan Flournoy under 2.5 receptions (-118)
-    - DAL moneyline (+219)  [the book's own odds, no model edge]
+  none: no anchor leg shares a game script with enough other legs at the same book
 
-A TIER (edge 8% or more, no flags): 2
-  1. Cooper Kupp (SEA WR, DAL@SEA) under 2.5 receptions  DK -120
-     model 65.6% | book 51.5% | edge +14.2% | rules as written 54.2%
-     Projects 2.1 catches against 2.5: 14% of about 24 team targets (13% this season, 16% over
-     his last 3), at a 65% catch rate.
-  2. Javonte Williams (DAL RB, DAL@SEA) over 16.5 rush attempts  DK -117
-     model 62.6% | book 50.8% | edge +11.7% | rules as written 85.6%
-     Projects 19.3 carries against 16.5: DAL run about 30 times and he has taken 72% of them
-     over his last 3 games. Their run rate was 47% over five games as 5.2-point favourites on
-     average; as 6.25-point underdogs it is set at 43%.
+A TIER (edge 8% or more, no flags): 0
 
-B TIER (edge 5% to 8%, or any flag): 7
-  1. Jaxon Smith-Njigba (SEA WR, DAL@SEA) under 113.5 receiving yards  FD -113
-     model 68.7% | book 50.0% | edge +18.7% | rules as written 60.9%
-     A typical game is about 86 yards against 113.5: 38% of about 24 team targets (37% this
-     season, 40% over his last 3) at 10.2 a target (his 10.9 blended with the 9.2 DAL allow).
-     Volume moved 50% of the way to the market: 5.7 catches to 6.8 (the book's line says 8.0).
-     flag: snap share moved 76% to 99%
-     flag: book disagrees on his volume
-  2. AJ Barner (SEA TE, DAL@SEA) under 2.5 receptions  FD +134
-     model 55.8% | book 39.9% | edge +15.8% | rules as written 35.5%
-     Projects 2.5 catches against 2.5: 17% of about 24 team targets (15% this season, 21% over
-     his last 3), at a 66% catch rate.
-     flag: calibration flips the literal lean
-     flag: snap share moved 78% to 100%
-  3. CeeDee Lamb (DAL WR, DAL@SEA) under 82.5 receiving yards  DK -111
-     model 58.0% | book 49.8% | edge +8.2% | rules as written 42.7%
-     A typical game is about 73 yards against 82.5: 33% of about 37 team targets (33% this
-     season, 33% over his last 3) at 7.6 a target (his 8.6 blended with the 6.0 SEA allow).
-     Volume moved 50% of the way to the market: 6.9 catches to 7.1 (the book's line says 7.3).
-     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.25-point
-     underdogs it is set at 43%.
-     flag: calibration flips the literal lean
-  4. Javonte Williams (DAL RB, DAL@SEA) over 57.5 rush yards  FD -113
-     model 57.4% | book 50.0% | edge +7.4% | rules as written 71.6%
-     A typical game is about 63 yards against 57.5: 18.3 carries at 3.7 a carry (his 4.0 blended
-     with the 3.2 SEA allow). Volume moved 50% of the way to the market: 19.3 carries to 18.3
-     (the book's line says 17.3). Their run rate was 47% over five games as 5.2-point favourites
-     on average; as 6.25-point underdogs it is set at 43%.
-  5. George Pickens (DAL WR, DAL@SEA) under 64.5 receiving yards  FD -113
-     model 57.1% | book 50.0% | edge +7.1% | rules as written 30.8%
-     A typical game is about 57 yards against 64.5: 27% of about 37 team targets (25% this
-     season, 33% over his last 3) at 7.5 a target (his 8.5 blended with the 6.0 SEA allow).
-     Volume moved 50% of the way to the market: 5.4 catches to 5.4 (the book's line says 5.3).
-     Their run rate was 47% over five games as 5.2-point favourites on average; as 6.25-point
-     underdogs it is set at 43%.
-     flag: calibration flips the literal lean
-  6. Ryan Flournoy (DAL WR, DAL@SEA) under 2.5 receptions  DK -118
-     model 57.5% | book 51.0% | edge +6.5% | rules as written 86.7%
-     Projects 2.4 catches against 2.5: 10% of about 37 team targets (13% this season, 5% over
-     his last 3), at a 68% catch rate. Their run rate was 47% over five games as 5.2-point
-     favourites on average; as 6.25-point underdogs it is set at 43%.
-  7. CeeDee Lamb (DAL WR, DAL@SEA) under 7.5 receptions  FD -146
-     model 61.9% | book 55.5% | edge +6.4% | rules as written 45.5%
-     Projects 6.9 catches against 7.5: 33% of about 37 team targets (33% this season, 33% over
-     his last 3), at a 66% catch rate. Their run rate was 47% over five games as 5.2-point
-     favourites on average; as 6.25-point underdogs it is set at 43%.
-     flag: calibration flips the literal lean
+B TIER (edge 5% to 8%, or any flag): 0
 
-SKIPS: 7
-  [popular] Jaxon Smith-Njigba anytime TD (FD -190): Model gives 48% to score, the price implies
-  62% after vig.
-  [popular] Javonte Williams anytime TD (FD -150): Model gives 53% to score, the price implies
-  57% after vig.
-  [not trusted] Emanuel Wilson over 5.5 rush attempts (DK -122): Model edge of 46% is too large
-  to trust; the book probably knows something the model does not. did not play in SEA's last 4
-  games; role change: Jadarian Price is inactive but played in 3 of the last 3 games.
-  [not trusted] Emanuel Wilson over 20.5 rush yards (FD -113): Model edge of 31% is too large to
-  trust; the book probably knows something the model does not. did not play in SEA's last 4
-  games; role change: Jadarian Price is inactive but played in 3 of the last 3 games.
-  [not trusted] Jaxon Smith-Njigba under 7.5 receptions (FD -102): Model edge of 29% is too
-  large to trust; the book probably knows something the model does not. snap share moved 76% to
-  99%.
-  [not trusted] Emanuel Wilson anytime TD (DK +390): Model edge of 24% is too large to trust;
-  the book probably knows something the model does not. unproven TD price range (+200 to +500):
-  the model has not beaten the book there; did not play in SEA's last 4 games; role change:
-  Jadarian Price is inactive but played in 3 of the last 3 games.
-  [not trusted] Zach Charbonnet under 18.5 rush attempts (DK -106): Model edge of 23% is too
-  large to trust; the book probably knows something the model does not. role change: Emanuel
-  Wilson missed the last 4 and may return; role change: Jadarian Price is inactive but played in
-  3 of the last 3 games.
+SKIPS: 0
 
 WHAT CHANGED
-  3 price moved, 1 tier changed since Mon Dec 7 3:37 PM MST.
-  Price moved: CeeDee Lamb under 7.5 receptions was DK -142, now FD -146; edge 6.4%.
-  Price moved: Jaxon Smith-Njigba under 113.5 receiving yards was DK -111, now FD -113; edge
-  18.7%.
-  Price moved: George Pickens under 64.5 receiving yards was DK -111, now FD -113; edge 7.1%.
-  Tier changed: Javonte Williams over 57.5 rush yards went from A to B (edge 8.1% to 7.4%).
+  Nothing changed since Mon Dec 7 5:01 PM MST. 9 earlier legs dropped off because the game kicked off.
 
 NOTES
-  - 16 posted props were not priced because the player's role is too small to trust (under 6
-  carries or 3 targets a game, or under 35% of snaps for a touchdown)
-  - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
-  a quarterback scores
-  - DAL@SEA: Irv Charles matches no player on either team
-  - DAL@SEA: Kendre Miller has no games with DAL this season, so he is not priced
-  - 4 legs on this board carry the flag "calibration flips the literal lean": the calibrated
-  model and the rules as written point opposite ways, so they sit in B tier and are left out of
-  every ticket.
-  - Inactives for DAL@SEA are not used: no source of the official list is trusted yet (ESPN's
-  game-day roster named players who then played), so nobody is marked out from a list and
-  questionable players keep their flag.
+  - No games with posted odds kick off in the next 36 hours.

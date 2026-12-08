@@ -1,27 +1,1498 @@
 {
- "generated_utc": "2026-12-08T04:07:50+00:00",
- "generated_arizona": "Mon Dec 7 9:07 PM MST",
+ "generated_utc": "2026-12-08T13:38:00+00:00",
+ "generated_arizona": "Tue Dec 8 6:38 AM MST",
  "repo": "djrjacko/nfl_props_model",
- "window_hours": 36.0,
+ "window_hours": 60.0,
  "season": 2026,
- "slate": [],
+ "slate": [
+  {
+   "moneylines": {
+    "NE": {
+     "DK": {
+      "price": 197,
+      "fair": 0.3238
+     },
+     "FD": {
+      "price": 190,
+      "fair": 0.331
+     }
+    },
+    "MIN": {
+     "DK": {
+      "price": -237,
+      "fair": 0.6762
+     },
+     "FD": {
+      "price": -230,
+      "fair": 0.669
+     }
+    }
+   },
+   "event_id": "01548e41e7ba5318bb25c9bc2a32f73d",
+   "game_id": "2026_14_MIN_NE",
+   "week": 14,
+   "game": "MIN@NE",
+   "away": "MIN",
+   "home": "NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "home_spread": 5.5,
+   "total": 39.5,
+   "fav": {
+    "NE": -5.5,
+    "MIN": 5.5
+   },
+   "implied_points": {
+    "NE": 17.0,
+    "MIN": 22.5
+   },
+   "blowout": false,
+   "favorite": "MIN",
+   "kickoff_arizona": "Thu Dec 10 6:15 PM MST",
+   "away_record": "9-3",
+   "home_record": "7-5",
+   "stadium": "Gillette Stadium",
+   "roof": "outdoors",
+   "temp": null,
+   "wind": null,
+   "injuries": [
+    {
+     "player": "Demond Claiborne",
+     "team": "MIN",
+     "position": "RB",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Josh Oliver",
+     "team": "MIN",
+     "position": "TE",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Michael Briscoe",
+     "team": "MIN",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
+     "player": "A.J. Brown",
+     "team": "NE",
+     "position": "WR",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": "Hamstring"
+    },
+    {
+     "player": "Drake Maye",
+     "team": "NE",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Lower Leg"
+    },
+    {
+     "player": "Julian Hill",
+     "team": "NE",
+     "position": "TE",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Myles Montgomery",
+     "team": "NE",
+     "position": "RB",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "TreVeyon Henderson",
+     "team": "NE",
+     "position": "RB",
+     "status": "out",
+     "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Jordan Addison",
+     "team": "MIN",
+     "position": "WR",
+     "status": "questionable",
+     "designation": "Questionable",
+     "injury": "Thumb"
+    },
+    {
+     "player": "Myles Price",
+     "team": "MIN",
+     "position": "WR",
+     "status": "questionable",
+     "designation": "Questionable",
+     "injury": "Groin"
+    },
+    {
+     "player": "DeMario Douglas",
+     "team": "NE",
+     "position": "WR",
+     "status": "questionable",
+     "designation": "Questionable",
+     "injury": "Ankle"
+    },
+    {
+     "player": "Reggie Gilliam",
+     "team": "NE",
+     "position": "RB",
+     "status": "questionable",
+     "designation": "Questionable",
+     "injury": "Knee"
+    }
+   ]
+  }
+ ],
  "summary": {
-  "legs": 0,
-  "overs": 0,
-  "unders": 0,
-  "tds": 0,
-  "under_share": 0.0,
-  "line": "0 legs: 0 overs, 0 unders, 0 TDs",
+  "legs": 14,
+  "overs": 4,
+  "unders": 9,
+  "tds": 1,
+  "under_share": 0.643,
+  "line": "14 legs: 4 overs, 9 unders, 1 TD",
   "warning": null
  },
- "legs": [],
- "skips": [],
+ "legs": [
+  {
+   "id": "00-0035229|player_reception_yds|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "T.J. Hockenson",
+   "player_id": "00-0035229",
+   "position": "TE",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 47.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 45.5,
+     "over": -109.0,
+     "under": -115.0
+    },
+    "FD": {
+     "line": 47.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 37.77,
+   "model_prob": 0.6177,
+   "implied_prob": 0.5,
+   "edge": 0.1177,
+   "literal_prob": 0.6576,
+   "literal_agrees": true,
+   "tier": "A",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 38 yards against 47.5: 18% of about 35 team targets (19% this season, 14% over his last 3) at 7.3 a target (his 8.2 blended with the 5.8 NE allow). Volume moved 50% of the way to the market: 4.3 catches to 4.5 (the book's line says 4.8)."
+  },
+  {
+   "id": "00-0033090|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Hunter Henry",
+   "player_id": "00-0033090",
+   "position": "TE",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "FD",
+   "price": -130,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": 102.0,
+     "under": -131.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": -102.0,
+     "under": -130.0
+    }
+   },
+   "projection": 2.68,
+   "model_prob": 0.7114,
+   "implied_prob": 0.5282,
+   "edge": 0.1833,
+   "literal_prob": 0.7108,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.7 catches against 3.5: 14% of about 25 team targets (14% this season, 13% over his last 3), at a 81% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0036875|player_rush_attempts|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Rhamondre Stevenson",
+   "player_id": "00-0036875",
+   "position": "RB",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 14.5,
+   "book": "DK",
+   "price": -117,
+   "books": {
+    "DK": {
+     "line": 14.5,
+     "over": -109.0,
+     "under": -117.0
+    }
+   },
+   "projection": 13.23,
+   "model_prob": 0.6297,
+   "implied_prob": 0.5083,
+   "edge": 0.1214,
+   "literal_prob": 0.5689,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "snap share moved 59% to 84%"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 13.2 carries against 14.5: NE run about 27 times and he has taken 52% of them over his last 3 games. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0038621|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "DeMario Douglas",
+   "player_id": "00-0038621",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": -152,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": 119.0,
+     "under": -152.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": 124.0,
+     "under": -166.0
+    }
+   },
+   "projection": 2.87,
+   "model_prob": 0.6746,
+   "implied_prob": 0.5691,
+   "edge": 0.1055,
+   "literal_prob": 0.5404,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "questionable (Ankle; practice: limited Mon)",
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.9 catches against 3.5: 19% of about 25 team targets (18% this season, 21% over his last 3), at a 65% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0035229|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "T.J. Hockenson",
+   "player_id": "00-0035229",
+   "position": "TE",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 4.5,
+   "book": "DK",
+   "price": -105,
+   "books": {
+    "DK": {
+     "line": 4.5,
+     "over": -122.0,
+     "under": -105.0
+    },
+    "FD": {
+     "line": 4.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 4.27,
+   "model_prob": 0.5834,
+   "implied_prob": 0.4824,
+   "edge": 0.101,
+   "literal_prob": 0.6543,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 4.3 catches against 4.5: 18% of about 35 team targets (19% this season, 14% over his last 3), at a 79% catch rate."
+  },
+  {
+   "id": "00-0033555|player_reception_yds|over",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Mack Hollins",
+   "player_id": "00-0033555",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 26.5,
+   "book": "DK",
+   "price": -109,
+   "books": {
+    "DK": {
+     "line": 26.5,
+     "over": -109.0,
+     "under": -115.0
+    },
+    "FD": {
+     "line": 26.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 32.66,
+   "model_prob": 0.5812,
+   "implied_prob": 0.4937,
+   "edge": 0.0875,
+   "literal_prob": 0.6837,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 33 yards against 26.5: 18% of about 25 team targets (18% this season, 19% over his last 3) at 8.4 a target (his 8.8 blended with the 7.8 MIN allow). Volume moved 50% of the way to the market: 3.1 catches to 3.1 (the book's line says 3.2). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0038994|player_reception_yds|over",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Jordan Addison",
+   "player_id": "00-0038994",
+   "position": "WR",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 32.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 34.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 32.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 39.16,
+   "model_prob": 0.5796,
+   "implied_prob": 0.5,
+   "edge": 0.0796,
+   "literal_prob": 0.6194,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "questionable (Thumb; practice: limited Mon)",
+    "snap share moved 97% to 41%"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 39 yards against 32.5: 17% of about 35 team targets (19% this season, 15% over his last 3) at 8.3 a target (his 7.6 blended with the 9.4 NE allow). Volume moved 50% of the way to the market: 3.1 catches to 3.1 (the book's line says 3.0)."
+  },
+  {
+   "id": "00-0036875|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Rhamondre Stevenson",
+   "player_id": "00-0036875",
+   "position": "RB",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": 118,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -150.0,
+     "under": 118.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -148.0,
+     "under": 112.0
+    }
+   },
+   "projection": 2.73,
+   "model_prob": 0.5091,
+   "implied_prob": 0.4333,
+   "edge": 0.0758,
+   "literal_prob": 0.2909,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "snap share moved 59% to 84%",
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.7 catches against 2.5: 14% of about 25 team targets (13% this season, 18% over his last 3), at a 81% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0038621|player_reception_yds|over",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "DeMario Douglas",
+   "player_id": "00-0038621",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 29.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 30.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 29.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 35.35,
+   "model_prob": 0.574,
+   "implied_prob": 0.5,
+   "edge": 0.074,
+   "literal_prob": 0.6819,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "questionable (Ankle; practice: limited Mon)",
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 35 yards against 29.5: 19% of about 25 team targets (18% this season, 21% over his last 3) at 8.4 a target (his 8.8 blended with the 7.8 MIN allow). Volume moved 50% of the way to the market: 2.9 catches to 3.1 (the book's line says 3.4). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0040556|player_rush_yds|over",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Corey Kiner",
+   "player_id": "00-0040556",
+   "position": "RB",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
+   "side": "over",
+   "line": 19.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 21.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 19.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 22.85,
+   "model_prob": 0.5647,
+   "implied_prob": 0.5,
+   "edge": 0.0647,
+   "literal_prob": 0.6248,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "part-time role (24% of snaps)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "A typical game is about 23 yards against 19.5: 7.1 carries at 4.3 a carry (his 4.3 blended with the 4.3 MIN allow). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0037525|player_rush_attempts|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Jordan Mason",
+   "player_id": "00-0037525",
+   "position": "RB",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 12.5,
+   "book": "DK",
+   "price": -126,
+   "books": {
+    "DK": {
+     "line": 12.5,
+     "over": -102.0,
+     "under": -126.0
+    }
+   },
+   "projection": 11.97,
+   "model_prob": 0.5864,
+   "implied_prob": 0.5247,
+   "edge": 0.0616,
+   "literal_prob": 0.5212,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 12.0 carries against 12.5: MIN run about 28 times and he has taken 45% of them over his last 3 games."
+  },
+  {
+   "id": "00-0033293|player_rush_attempts|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Aaron Jones",
+   "player_id": "00-0033293",
+   "position": "RB",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 9.5,
+   "book": "DK",
+   "price": -108,
+   "books": {
+    "DK": {
+     "line": 9.5,
+     "over": -118.0,
+     "under": -108.0
+    }
+   },
+   "projection": 9.56,
+   "model_prob": 0.5495,
+   "implied_prob": 0.4896,
+   "edge": 0.0599,
+   "literal_prob": 0.5146,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 9.6 carries against 9.5: MIN run about 28 times and he has taken 35% of them over his last 3 games."
+  },
+  {
+   "id": "00-0036322|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Justin Jefferson",
+   "player_id": "00-0036322",
+   "position": "WR",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 7.5,
+   "book": "DK",
+   "price": -145,
+   "books": {
+    "DK": {
+     "line": 7.5,
+     "over": 114.0,
+     "under": -145.0
+    },
+    "FD": {
+     "line": 6.5,
+     "over": -148.0,
+     "under": 112.0
+    }
+   },
+   "projection": 6.85,
+   "model_prob": 0.6186,
+   "implied_prob": 0.5588,
+   "edge": 0.0598,
+   "literal_prob": 0.298,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "books differ: DK 7.5, FD 6.5"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 6.9 catches against 7.5: 36% of about 35 team targets (33% this season, 42% over his last 3), at a 64% catch rate."
+  },
+  {
+   "id": "00-0037525|player_anytime_td|yes",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "Jordan Mason",
+   "player_id": "00-0037525",
+   "position": "RB",
+   "team": "MIN",
+   "opponent": "NE",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": 165,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 165.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 165.0
+    }
+   },
+   "projection": 0.49,
+   "model_prob": 0.3668,
+   "implied_prob": 0.3128,
+   "edge": 0.054,
+   "literal_prob": 0.3198,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "MIN@NE: MIN ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 38% to score: 22% of MIN's red-zone chances (his own 16% over 40 red-zone plays, pulled toward the 29% an RB1 usually gets) and 23% of their touches, with MIN priced for 2.5 touchdowns. Moved 25% of the way to the books' 31%: 37%. Volume moved 50% of the way to the market: 12.0 carries to 12.4 (the book's line says 12.8)."
+  }
+ ],
+ "skips": [
+  {
+   "id": "00-0033555|player_receptions|under",
+   "game": "MIN@NE",
+   "player": "Mack Hollins",
+   "team": "NE",
+   "position": "WR",
+   "market": "receptions",
+   "side": "over",
+   "line": 2.5,
+   "book": "FD",
+   "price": -178,
+   "projection": 3.07,
+   "model_prob": 0.5618,
+   "implied_prob": 0.5977,
+   "edge": -0.0359,
+   "kind": "popular",
+   "reason": "Model gives the over 56%, the price implies 60% after vig: a typical game is about 3.1 against a line of 2.5."
+  },
+  {
+   "id": "00-0036875|player_anytime_td|yes",
+   "game": "MIN@NE",
+   "player": "Rhamondre Stevenson",
+   "team": "NE",
+   "position": "RB",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": 100,
+   "projection": 0.46,
+   "model_prob": 0.3798,
+   "implied_prob": 0.4145,
+   "edge": -0.0347,
+   "kind": "popular",
+   "reason": "Model gives 38% to score, the price implies 41% after vig."
+  }
+ ],
  "gated": [],
  "sgps": {
-  "two_leg": [],
-  "three_leg": []
+  "two_leg": [
+   {
+    "size": 2,
+    "group": "MIN@NE: NE ahead",
+    "game": "MIN@NE",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0038994|player_reception_yds|over",
+      "player": "Jordan Addison",
+      "team": "MIN",
+      "bet": "over 32.5 receiving yards",
+      "price": -114,
+      "model_prob": 0.5796,
+      "edge": 0.0796,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0040556|player_rush_yds|over",
+      "player": "Corey Kiner",
+      "team": "NE",
+      "bet": "over 19.5 rush yards",
+      "price": -114,
+      "model_prob": 0.5647,
+      "edge": 0.0647,
+      "tier": "B",
+      "flagged": true,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0038994|player_reception_yds|over",
+     "00-0040556|player_rush_yds|over"
+    ],
+    "anchor": "00-0040556|player_rush_yds|over",
+    "anchor_player": "Corey Kiner",
+    "decimal": 3.524,
+    "price": 252,
+    "model_prob": 0.3273,
+    "implied_prob": 0.25,
+    "value": 0.1534,
+    "rooting_conflict": false,
+    "flagged_legs": 2,
+    "boostable": true
+   },
+   {
+    "size": 2,
+    "group": "MIN@NE: MIN ahead",
+    "game": "MIN@NE",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0036875|player_rush_attempts|under",
+      "player": "Rhamondre Stevenson",
+      "team": "NE",
+      "bet": "under 14.5 rush attempts",
+      "price": -117,
+      "model_prob": 0.6297,
+      "edge": 0.1214,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0037525|player_anytime_td|yes",
+      "player": "Jordan Mason",
+      "team": "MIN",
+      "bet": "anytime TD",
+      "price": 165,
+      "model_prob": 0.3668,
+      "edge": 0.0528,
+      "tier": "B",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0036875|player_rush_attempts|under",
+     "00-0037525|player_anytime_td|yes"
+    ],
+    "anchor": "00-0037525|player_anytime_td|yes",
+    "anchor_player": "Jordan Mason",
+    "decimal": 4.915,
+    "price": 391,
+    "model_prob": 0.231,
+    "implied_prob": 0.1596,
+    "value": 0.1352,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": true
+   },
+   {
+    "size": 2,
+    "group": "MIN@NE: MIN ahead",
+    "game": "MIN@NE",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0035229|player_reception_yds|under",
+      "player": "T.J. Hockenson",
+      "team": "MIN",
+      "bet": "under 47.5 receiving yards",
+      "price": -114,
+      "model_prob": 0.6177,
+      "edge": 0.1177,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0037525|player_anytime_td|yes",
+      "player": "Jordan Mason",
+      "team": "MIN",
+      "bet": "anytime TD",
+      "price": 165,
+      "model_prob": 0.3668,
+      "edge": 0.054,
+      "tier": "B",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0035229|player_reception_yds|under",
+     "00-0037525|player_anytime_td|yes"
+    ],
+    "anchor": "00-0037525|player_anytime_td|yes",
+    "anchor_player": "Jordan Mason",
+    "decimal": 4.975,
+    "price": 397,
+    "model_prob": 0.2266,
+    "implied_prob": 0.1564,
+    "value": 0.1271,
+    "rooting_conflict": false,
+    "flagged_legs": 0,
+    "boostable": true
+   },
+   {
+    "size": 2,
+    "group": "MIN@NE: NE ahead",
+    "game": "MIN@NE",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0038994|player_reception_yds|over",
+      "player": "Jordan Addison",
+      "team": "MIN",
+      "bet": "over 32.5 receiving yards",
+      "price": -114,
+      "model_prob": 0.5796,
+      "edge": 0.0796,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "MIN@NE|moneyline|NE",
+      "player": "NE",
+      "team": "NE",
+      "bet": "moneyline",
+      "price": 190,
+      "model_prob": 0.331,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0038994|player_reception_yds|over",
+     "MIN@NE|moneyline|NE"
+    ],
+    "anchor": "MIN@NE|moneyline|NE",
+    "anchor_player": "NE",
+    "decimal": 5.444,
+    "price": 444,
+    "model_prob": 0.1918,
+    "implied_prob": 0.1655,
+    "value": 0.0444,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": true
+   }
+  ],
+  "three_leg": [
+   {
+    "size": 3,
+    "group": "MIN@NE: MIN ahead",
+    "game": "MIN@NE",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0036875|player_rush_attempts|under",
+      "player": "Rhamondre Stevenson",
+      "team": "NE",
+      "bet": "under 14.5 rush attempts",
+      "price": -117,
+      "model_prob": 0.6297,
+      "edge": 0.1214,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0033555|player_reception_yds|over",
+      "player": "Mack Hollins",
+      "team": "NE",
+      "bet": "over 26.5 receiving yards",
+      "price": -109,
+      "model_prob": 0.5812,
+      "edge": 0.0875,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0037525|player_anytime_td|yes",
+      "player": "Jordan Mason",
+      "team": "MIN",
+      "bet": "anytime TD",
+      "price": 165,
+      "model_prob": 0.3668,
+      "edge": 0.0528,
+      "tier": "B",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0033555|player_reception_yds|over",
+     "00-0036875|player_rush_attempts|under",
+     "00-0037525|player_anytime_td|yes"
+    ],
+    "anchor": "00-0037525|player_anytime_td|yes",
+    "anchor_player": "Jordan Mason",
+    "decimal": 9.424,
+    "price": 842,
+    "model_prob": 0.1342,
+    "implied_prob": 0.0788,
+    "value": 0.2651,
+    "rooting_conflict": false,
+    "flagged_legs": 2,
+    "boostable": true
+   },
+   {
+    "size": 3,
+    "group": "MIN@NE: MIN ahead",
+    "game": "MIN@NE",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0035229|player_reception_yds|under",
+      "player": "T.J. Hockenson",
+      "team": "MIN",
+      "bet": "under 45.5 receiving yards",
+      "price": -115,
+      "model_prob": 0.594,
+      "edge": 0.0877,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0036875|player_rush_attempts|under",
+      "player": "Rhamondre Stevenson",
+      "team": "NE",
+      "bet": "under 14.5 rush attempts",
+      "price": -117,
+      "model_prob": 0.6297,
+      "edge": 0.1214,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0037525|player_anytime_td|yes",
+      "player": "Jordan Mason",
+      "team": "MIN",
+      "bet": "anytime TD",
+      "price": 165,
+      "model_prob": 0.3668,
+      "edge": 0.0528,
+      "tier": "B",
+      "flagged": false,
+      "anchor": true,
+      "moneyline": false
+     }
+    ],
+    "leg_ids": [
+     "00-0035229|player_reception_yds|under",
+     "00-0036875|player_rush_attempts|under",
+     "00-0037525|player_anytime_td|yes"
+    ],
+    "anchor": "00-0037525|player_anytime_td|yes",
+    "anchor_player": "Jordan Mason",
+    "decimal": 9.189,
+    "price": 819,
+    "model_prob": 0.1372,
+    "implied_prob": 0.0808,
+    "value": 0.2607,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": true
+   },
+   {
+    "size": 3,
+    "group": "MIN@NE: NE ahead",
+    "game": "MIN@NE",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0038994|player_reception_yds|over",
+      "player": "Jordan Addison",
+      "team": "MIN",
+      "bet": "over 32.5 receiving yards",
+      "price": -114,
+      "model_prob": 0.5796,
+      "edge": 0.0796,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0040556|player_rush_yds|over",
+      "player": "Corey Kiner",
+      "team": "NE",
+      "bet": "over 19.5 rush yards",
+      "price": -114,
+      "model_prob": 0.5647,
+      "edge": 0.0647,
+      "tier": "B",
+      "flagged": true,
+      "anchor": true,
+      "moneyline": false
+     },
+     {
+      "id": "MIN@NE|moneyline|NE",
+      "player": "NE",
+      "team": "NE",
+      "bet": "moneyline",
+      "price": 190,
+      "model_prob": 0.331,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": false,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0038994|player_reception_yds|over",
+     "00-0040556|player_rush_yds|over",
+     "MIN@NE|moneyline|NE"
+    ],
+    "anchor": "00-0040556|player_rush_yds|over",
+    "anchor_player": "Corey Kiner",
+    "decimal": 10.219,
+    "price": 922,
+    "model_prob": 0.1083,
+    "implied_prob": 0.0828,
+    "value": 0.1071,
+    "rooting_conflict": false,
+    "flagged_legs": 2,
+    "boostable": true
+   },
+   {
+    "size": 3,
+    "group": "MIN@NE: NE ahead",
+    "game": "MIN@NE",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0037525|player_rush_attempts|under",
+      "player": "Jordan Mason",
+      "team": "MIN",
+      "bet": "under 12.5 rush attempts",
+      "price": -126,
+      "model_prob": 0.5864,
+      "edge": 0.0616,
+      "tier": "B",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0033293|player_rush_attempts|under",
+      "player": "Aaron Jones",
+      "team": "MIN",
+      "bet": "under 9.5 rush attempts",
+      "price": -108,
+      "model_prob": 0.5495,
+      "edge": 0.0599,
+      "tier": "B",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "MIN@NE|moneyline|NE",
+      "player": "NE",
+      "team": "NE",
+      "bet": "moneyline",
+      "price": 197,
+      "model_prob": 0.3238,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0033293|player_rush_attempts|under",
+     "00-0037525|player_rush_attempts|under",
+     "MIN@NE|moneyline|NE"
+    ],
+    "anchor": "MIN@NE|moneyline|NE",
+    "anchor_player": "NE",
+    "decimal": 10.26,
+    "price": 926,
+    "model_prob": 0.1043,
+    "implied_prob": 0.0832,
+    "value": 0.0705,
+    "rooting_conflict": false,
+    "flagged_legs": 0,
+    "boostable": true
+   }
+  ]
  },
- "game_sgps": {},
+ "game_sgps": {
+  "MIN@NE": {
+   "two_leg": [
+    {
+     "size": 2,
+     "group": "MIN@NE: NE ahead",
+     "game": "MIN@NE",
+     "book": "FD",
+     "legs": [
+      {
+       "id": "00-0038994|player_reception_yds|over",
+       "player": "Jordan Addison",
+       "team": "MIN",
+       "bet": "over 32.5 receiving yards",
+       "price": -114,
+       "model_prob": 0.5796,
+       "edge": 0.0796,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0040556|player_rush_yds|over",
+       "player": "Corey Kiner",
+       "team": "NE",
+       "bet": "over 19.5 rush yards",
+       "price": -114,
+       "model_prob": 0.5647,
+       "edge": 0.0647,
+       "tier": "B",
+       "flagged": true,
+       "anchor": true,
+       "moneyline": false
+      }
+     ],
+     "leg_ids": [
+      "00-0038994|player_reception_yds|over",
+      "00-0040556|player_rush_yds|over"
+     ],
+     "anchor": "00-0040556|player_rush_yds|over",
+     "anchor_player": "Corey Kiner",
+     "decimal": 3.524,
+     "price": 252,
+     "model_prob": 0.3273,
+     "implied_prob": 0.25,
+     "value": 0.1534,
+     "rooting_conflict": false,
+     "flagged_legs": 2,
+     "boostable": true
+    },
+    {
+     "size": 2,
+     "group": "MIN@NE: MIN ahead",
+     "game": "MIN@NE",
+     "book": "DK",
+     "legs": [
+      {
+       "id": "00-0036875|player_rush_attempts|under",
+       "player": "Rhamondre Stevenson",
+       "team": "NE",
+       "bet": "under 14.5 rush attempts",
+       "price": -117,
+       "model_prob": 0.6297,
+       "edge": 0.1214,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0037525|player_anytime_td|yes",
+       "player": "Jordan Mason",
+       "team": "MIN",
+       "bet": "anytime TD",
+       "price": 165,
+       "model_prob": 0.3668,
+       "edge": 0.0528,
+       "tier": "B",
+       "flagged": false,
+       "anchor": true,
+       "moneyline": false
+      }
+     ],
+     "leg_ids": [
+      "00-0036875|player_rush_attempts|under",
+      "00-0037525|player_anytime_td|yes"
+     ],
+     "anchor": "00-0037525|player_anytime_td|yes",
+     "anchor_player": "Jordan Mason",
+     "decimal": 4.915,
+     "price": 391,
+     "model_prob": 0.231,
+     "implied_prob": 0.1596,
+     "value": 0.1352,
+     "rooting_conflict": false,
+     "flagged_legs": 1,
+     "boostable": true
+    }
+   ],
+   "three_leg": [
+    {
+     "size": 3,
+     "group": "MIN@NE: MIN ahead",
+     "game": "MIN@NE",
+     "book": "DK",
+     "legs": [
+      {
+       "id": "00-0036875|player_rush_attempts|under",
+       "player": "Rhamondre Stevenson",
+       "team": "NE",
+       "bet": "under 14.5 rush attempts",
+       "price": -117,
+       "model_prob": 0.6297,
+       "edge": 0.1214,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0033555|player_reception_yds|over",
+       "player": "Mack Hollins",
+       "team": "NE",
+       "bet": "over 26.5 receiving yards",
+       "price": -109,
+       "model_prob": 0.5812,
+       "edge": 0.0875,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0037525|player_anytime_td|yes",
+       "player": "Jordan Mason",
+       "team": "MIN",
+       "bet": "anytime TD",
+       "price": 165,
+       "model_prob": 0.3668,
+       "edge": 0.0528,
+       "tier": "B",
+       "flagged": false,
+       "anchor": true,
+       "moneyline": false
+      }
+     ],
+     "leg_ids": [
+      "00-0033555|player_reception_yds|over",
+      "00-0036875|player_rush_attempts|under",
+      "00-0037525|player_anytime_td|yes"
+     ],
+     "anchor": "00-0037525|player_anytime_td|yes",
+     "anchor_player": "Jordan Mason",
+     "decimal": 9.424,
+     "price": 842,
+     "model_prob": 0.1342,
+     "implied_prob": 0.0788,
+     "value": 0.2651,
+     "rooting_conflict": false,
+     "flagged_legs": 2,
+     "boostable": true
+    },
+    {
+     "size": 3,
+     "group": "MIN@NE: MIN ahead",
+     "game": "MIN@NE",
+     "book": "DK",
+     "legs": [
+      {
+       "id": "00-0035229|player_reception_yds|under",
+       "player": "T.J. Hockenson",
+       "team": "MIN",
+       "bet": "under 45.5 receiving yards",
+       "price": -115,
+       "model_prob": 0.594,
+       "edge": 0.0877,
+       "tier": "A",
+       "flagged": false,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0036875|player_rush_attempts|under",
+       "player": "Rhamondre Stevenson",
+       "team": "NE",
+       "bet": "under 14.5 rush attempts",
+       "price": -117,
+       "model_prob": 0.6297,
+       "edge": 0.1214,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0037525|player_anytime_td|yes",
+       "player": "Jordan Mason",
+       "team": "MIN",
+       "bet": "anytime TD",
+       "price": 165,
+       "model_prob": 0.3668,
+       "edge": 0.0528,
+       "tier": "B",
+       "flagged": false,
+       "anchor": true,
+       "moneyline": false
+      }
+     ],
+     "leg_ids": [
+      "00-0035229|player_reception_yds|under",
+      "00-0036875|player_rush_attempts|under",
+      "00-0037525|player_anytime_td|yes"
+     ],
+     "anchor": "00-0037525|player_anytime_td|yes",
+     "anchor_player": "Jordan Mason",
+     "decimal": 9.189,
+     "price": 819,
+     "model_prob": 0.1372,
+     "implied_prob": 0.0808,
+     "value": 0.2607,
+     "rooting_conflict": false,
+     "flagged_legs": 1,
+     "boostable": true
+    }
+   ]
+  }
+ },
  "inactives": [],
  "boosts": [
   {
@@ -33,7 +1504,7 @@
    "pick": "best expected value",
    "ticket": null,
    "alternative": null,
-   "note": "No 2-leg anchored same-script ticket can be built from this board's legs. A ticket has to start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline."
+   "note": "Every 2-leg ticket in the +150 to +250 range shares its anchor leg with the other boost's ticket, so none is offered."
   },
   {
    "name": "100% boost",
@@ -42,33 +1513,93 @@
    "legs": 3,
    "range": "+300 to +400",
    "pick": "best expected value",
-   "ticket": null,
+   "ticket": {
+    "size": 3,
+    "group": "MIN@NE: MIN ahead",
+    "game": "MIN@NE",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0035229|player_reception_yds|under",
+      "player": "T.J. Hockenson",
+      "team": "MIN",
+      "bet": "under 45.5 receiving yards",
+      "price": -115,
+      "model_prob": 0.594,
+      "edge": 0.0877,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0036875|player_rush_attempts|under",
+      "player": "Rhamondre Stevenson",
+      "team": "NE",
+      "bet": "under 14.5 rush attempts",
+      "price": -117,
+      "model_prob": 0.6297,
+      "edge": 0.1214,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "MIN@NE|moneyline|MIN",
+      "player": "MIN",
+      "team": "MIN",
+      "bet": "moneyline",
+      "price": -237,
+      "model_prob": 0.6762,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0035229|player_reception_yds|under",
+     "00-0036875|player_rush_attempts|under",
+     "MIN@NE|moneyline|MIN"
+    ],
+    "anchor": "MIN@NE|moneyline|MIN",
+    "anchor_player": "MIN",
+    "decimal": 4.931,
+    "price": 393,
+    "model_prob": 0.2529,
+    "implied_prob": 0.174,
+    "value": 0.2471,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": true,
+    "boosted_price": 786,
+    "boosted_value": 1.2412
+   },
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline."
+   "note": null
   }
  ],
  "anchor_rule": true,
  "credits": {
-  "this_run": 0,
-  "used": 1802,
-  "remaining": 18198
+  "this_run": 8,
+  "used": 1810,
+  "remaining": 18190
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-08T04:07:49+00:00",
-  "status_generated_utc": "2026-12-08T04:07:50+00:00",
+  "odds_pulled_utc": "2026-12-08T13:37:57+00:00",
+  "status_generated_utc": "2026-12-08T13:37:58+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-08T04:07:49+00:00",
+  "nflverse_fetched_utc": "2026-12-08T13:37:56+00:00",
   "last_completed_week": 13
  },
  "notes": [
-  "No games with posted odds kick off in the next 36 hours."
+  "16 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
+  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-08T13:37+00:00",
-   "arizona": "Tue Dec 8 6:37 AM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-08T22:37+00:00",
    "arizona": "Tue Dec 8 3:37 PM MST",
@@ -87,6 +1618,11 @@
   {
    "utc": "2026-12-09T22:37+00:00",
    "arizona": "Wed Dec 9 3:37 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-10T04:07+00:00",
+   "arizona": "Wed Dec 9 9:07 PM MST",
    "why": "daily run"
   }
  ],

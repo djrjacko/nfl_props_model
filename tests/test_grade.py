@@ -398,6 +398,233 @@ class ShadowTests(unittest.TestCase):
         self.assertIn("git add docs logs", text)  # the shadow log and its graded file ride along with the other logs
 
 
+def close_row(run: str, player_id: str = "00-0040001", market: str = "rush attempts", side: str = "over", book: str = "DK",
+              line: float | None = 8.5, price: int | None = -118, implied: float | None = 0.51) -> dict:
+    """A closing-log row: where one leg stood at one run, at the book that first listed it."""
+    return {"run_utc": run, "run_arizona": "x", "game_id": "2026_12_CHI_DET", "game": "CHI@DET", "kickoff_utc": KICK, "player": "x",
+            "player_id": player_id, "market": market, "side": side, "book": book, "line": line, "price": price, "implied_prob": implied}
+
+
+class ClosingLineTests(unittest.TestCase):
+    """Each graded leg's closing price: the last one pulled before kickoff, at the book that first listed the leg."""
+
+    def graded(self, legs: pd.DataFrame, closing: list[dict] | None) -> pd.DataFrame:
+        slates = frame([slate_row(run) for run in RUNS] + [slate_row(AFTER)])
+        return grade.grade(legs, frame([skip_row(RUNS[2])]), slates, boxes(), None if closing is None else frame(closing))[0]
+
+    def test_a_moved_line_decides_which_way_the_market_went(self):
+        move = grade.move_of
+        self.assertEqual(move("over", 7.5, -114, 8.5, -110), "toward")  # an over whose line went up: the market came his way
+        self.assertEqual(move("over", 8.5, -114, 7.5, -150), "against")  # down is against an over, whatever the price did
+        self.assertEqual(move("under", 57.5, -113, 60.5, -113), "against")
+        self.assertEqual(move("under", 75.5, -111, 73.5, -114), "toward")
+        self.assertEqual(move("under", 75.5, -111, 73.5, 140), "toward")  # the line says toward even at a longer price
+
+    def test_the_price_decides_only_when_the_line_stayed_and_for_a_touchdown(self):
+        move = grade.move_of
+        self.assertEqual(move("under", 3.5, -130, 3.5, -121), "against")  # the same line, now paying more: the market went the other way
+        self.assertEqual(move("under", 12.5, 104, 12.5, -123), "toward")  # from plus money to minus: shorter
+        self.assertEqual(move("over", 2.5, 120, 2.5, 120), "same")
+        self.assertEqual(move("yes", None, 145, None, 135), "toward")
+        self.assertEqual(move("yes", None, 145, None, 160), "against")
+        self.assertEqual(move("yes", None, -120, None, -120), "same")
+        self.assertEqual(move("over", 8.5, -110, None, -125), "toward")  # no line on record at the close: the price is all there is
+        self.assertEqual(grade.MOVES, ("toward", "against", "same"))
+
+    def test_a_leg_gets_the_first_books_line_and_price_at_the_last_run_before_kickoff(self):
+        legs = frame([leg_row(RUNS[0], line=7.5, price=-114, tier="B", implied=0.47), leg_row(RUNS[1], price=-110),
+                      leg_row(RUNS[2], book="FD", price=-112)])  # by the last board the leg's best price is at FanDuel
+        closing = [close_row(RUNS[1], price=-105, implied=0.49), close_row(RUNS[2], price=-118, implied=0.5104),
+                   close_row(AFTER, price=-300, implied=0.7)]  # a pull from after kickoff is not a closing price
+        graded = self.graded(legs, closing)
+        leg = graded[graded["kind"] == "leg"].iloc[0]
+        self.assertEqual((leg["book"], leg["price"], leg["tier"]), ("FD", -112, "A"))  # the record is still the leg as it stood on the last board
+        self.assertEqual((leg["first_book"], leg["first_line"], leg["first_price"], leg["first_implied"], leg["first_tier"]), ("DK", 7.5, -114, 0.47, "B"))
+        self.assertEqual((leg["close_book"], leg["close_line"], leg["close_price"], leg["close_implied"], leg["move"]), ("DK", 8.5, -118, 0.5104, "toward"))
+
+    def test_a_leg_that_left_the_board_is_followed_to_the_close_too(self):
+        closing = [close_row(RUNS[2]), close_row(RUNS[2], player_id="00-0099999", market="rush yards", side="under", line=38.5, price=-110)]
+        graded = self.graded(GradeTests().legs(), closing)  # "Dropped Back" under 40.5 was listed once, on the first board
+        dropped = graded[graded["player"] == "Dropped Back"].iloc[0]
+        self.assertFalse(dropped["on_final_board"])
+        self.assertEqual((dropped["close_line"], dropped["close_price"], dropped["move"]), (38.5, -110, "toward"))  # his line fell to 38.5
+        block = grade.closing_record(graded)
+        self.assertEqual(block["legs"], [
+            {"game_id": "2026_12_CHI_DET", "tier": "A", "market_key": "player_rush_yds", "final": False, "move": "toward"},
+            {"game_id": "2026_12_CHI_DET", "tier": "A", "market_key": "player_rush_attempts", "final": True, "move": "toward"}])
+        self.assertEqual(set(block), {"note", "gap", "every_leg_from_utc", "legs"})
+        self.assertIn("in the tier it had when first listed", block["note"])
+        self.assertIn("lean against the model", block["gap"])
+        self.assertLess(pd.Timestamp("2026-12-08T00:00:00+00:00"), pd.Timestamp(block["every_leg_from_utc"]))
+        json.dumps(block)  # plain values, ready for record.json
+        self.assertEqual(grade.closing_text(block), " | closing line: toward the model on 2 of the 2 legs that moved (100%), 0 did not move")
+        self.assertEqual(grade.closing_text(grade.closing_record(graded.iloc[0:0])), " | closing line: no leg has moved yet")
+
+    def test_a_leg_first_listed_on_the_last_board_one_taken_down_and_one_with_nothing_kept(self):
+        twice = lambda name, player_id: [leg_row(RUNS[0], player=name, player_id=player_id), leg_row(RUNS[2], player=name, player_id=player_id)]  # noqa: E731
+        legs = frame([leg_row(RUNS[2])] + twice("Gone Dark", "00-0000002") + twice("Not Kept", "00-0000003") + twice("Other Book", "00-0000004"))
+        closing = [close_row(RUNS[2]), close_row(RUNS[2], player_id="00-0000002", line=None, price=None, implied=None),
+                   close_row(RUNS[2], player_id="00-0000004", book="FD")]  # a row for another book than the one that first listed him
+        graded = self.graded(legs, closing)
+        rows = graded[graded["kind"] == "leg"].set_index("player")
+        self.assertEqual((rows.loc["Kyle Monangai", "move"], rows.loc["Kyle Monangai", "close_price"]), ("new", -118))  # nothing earlier to move from
+        self.assertEqual(rows.loc["Gone Dark", "move"], "off")  # the book had taken his price down
+        self.assertTrue(pd.isna(rows.loc["Gone Dark", "close_price"]) and rows.loc["Gone Dark", "close_book"] == "DK")
+        for name in ("Not Kept", "Other Book"):
+            self.assertTrue(pd.isna(rows.loc[name, "move"]) and pd.isna(rows.loc[name, "close_price"]) and pd.isna(rows.loc[name, "close_book"]), name)
+        counted = [row["move"] for row in grade.closing_record(graded)["legs"]]
+        self.assertEqual((counted.count("new"), counted.count("off"), counted.count(None)), (1, 1, 2))
+        self.assertEqual(grade.closing_text(grade.closing_record(graded)), " | closing line: no leg has moved yet")
+
+    def test_without_a_closing_log_nothing_is_made_up_and_skips_never_have_one(self):
+        empty = pd.DataFrame(columns=["run_utc", "game_id", "player_id", "market", "side"])
+        for closing in (None, empty):
+            graded = grade.grade(GradeTests().legs(), frame([skip_row(RUNS[2])]), frame([slate_row(run) for run in RUNS]), boxes(), closing)[0]
+            self.assertEqual(list(graded.columns), grade.GRADED_FIELDS)
+            self.assertTrue(graded[["close_book", "close_line", "close_price", "close_implied", "move"]].isna().all().all())
+        graded = self.graded(GradeTests().legs(), [close_row(RUNS[2]), close_row(RUNS[2], player_id="00-0036963", market="anytime TD", side="yes",
+                                                                                 book="FD", line=None, price=-150)])
+        skip = graded[graded["kind"] == "skip"].iloc[0]
+        self.assertTrue(all(pd.isna(skip[field]) for field in ("close_book", "close_line", "close_price", "close_implied", "move", "first_tier")))
+
+    def test_the_page_gets_each_legs_closing_line_and_the_csv_keeps_the_rest(self):
+        graded = self.graded(GradeTests().legs(), [close_row(RUNS[2])])
+        record = grade.record_json(graded, boxes(), [], 2026)
+        leg = record["legs"][0]
+        self.assertEqual((leg["close_line"], leg["close_price"], leg["move"]), (8.5, -118, "toward"))
+        self.assertIsInstance(leg["close_price"], int)
+        for row in record["legs"] + record["skips"]:
+            self.assertFalse({"first_implied", "first_tier", "close_book", "close_implied"} & set(row))  # graded.csv has them
+        self.assertFalse(set(grade.CLOSING_SHOWN) & set(record["skips"][0]))
+        json.dumps(record)
+        folder = Path(tempfile.mkdtemp())
+        with mock.patch.object(grade, "GRADED_FILE", folder / "graded.csv"), mock.patch.object(grade, "RECORD_FILE", folder / "record.json"):
+            grade.save(graded, record)
+            text = (folder / "graded.csv").read_text(encoding="utf-8")
+            self.assertEqual(list(pd.read_csv(folder / "graded.csv").columns), grade.GRADED_FIELDS)
+            self.assertIn(",7.5,DK,-114,0.49,A,DK,8.5,-118,0.51,toward,", text)  # first listing, then the close; -118, not -118.0
+            self.assertTrue(grade.save(self.graded(GradeTests().legs(), None), grade.record_json(self.graded(GradeTests().legs(), None), boxes(), [], 2026)))
+            self.assertNotIn("toward", (folder / "graded.csv").read_text(encoding="utf-8"))  # no closing log: the columns are there, empty
+
+
+MONANGAI_OVER = ("00-0040001|player_rush_attempts|over", "Kyle Monangai", "over 7.5 rush attempts", "over", 7.5, -114)  # 8 carries: wins
+MONANGAI_TD = ("00-0040001|player_anytime_td|yes", "Kyle Monangai", "anytime TD", "yes", None, 150)  # two touchdowns: wins
+AMON_UNDER = ("00-0036963|player_receptions|under", "Amon-Ra St. Brown", "under 8.5 receptions", "under", 8.5, -120)  # 9 catches: loses
+AMON_PUSH = ("00-0036963|player_receptions|over", "Amon-Ra St. Brown", "over 9 receptions", "over", 9.0, 100)  # exactly 9: a push
+SAT_OUT = ("00-0077777|player_receptions|over", "Sat Out", "over 2.5 receptions", "over", 2.5, -110)  # no snap: a void
+BEARS = ("CHI@DET|moneyline|CHI", "CHI", "moneyline", "win", None, -125)  # Chicago won 39-35
+LIONS = ("CHI@DET|moneyline|DET", "DET", "moneyline", "win", None, 105)
+
+
+def ticket(run: str, name: str, place: int, legs: list[tuple], price: int = 238, boost: float | None = None, boosted: int | None = None) -> list[dict]:
+    """One ticket as tickets-log rows, one per leg."""
+    return [{"run_utc": run, "run_arizona": "x", "game_id": "2026_12_CHI_DET", "game": "CHI@DET", "kickoff_utc": KICK, "list": name, "place": place,
+             "name": f"{boost:.0%} boost" if boost else None, "boost": boost, "book": "DK", "price": price, "boosted_price": boosted,
+             "model_prob": 0.31, "value": 0.05, "group": "CHI@DET: CHI ahead", "leg": number, "leg_id": leg_id, "player": player, "team": "CHI",
+             "bet": bet, "side": side, "line": line, "leg_price": leg_price}
+            for number, (leg_id, player, bet, side, line, leg_price) in enumerate(legs, 1)]
+
+
+class TicketGradingTests(unittest.TestCase):
+    """The suggested tickets, each graded as one whole bet at one unit."""
+
+    BOTH = (1 + 100 / 114) * (1 + 100 / 125) - 1  # Monangai's over at -114 with the Bears at -125: what a unit wins
+
+    def settle(self, rows: list[dict], box: dict | None = None) -> pd.DataFrame:
+        slates = frame([slate_row(run) for run in RUNS] + [slate_row(AFTER)])
+        tickets = pd.read_csv(io.StringIO(pd.DataFrame(rows, columns=board.TICKETS_LOG_FIELDS).to_csv(index=False)), dtype={"game_id": str})
+        return grade.grade_tickets(tickets, GradeTests().legs(), frame([skip_row(RUNS[2])]), slates, boxes() if box is None else box)
+
+    def test_a_ticket_wins_only_when_every_leg_wins(self):
+        self.assertEqual(grade.settle(["win", "win"], [-114, -125]), ("win", round(self.BOTH, 4)))
+        self.assertEqual(grade.settle(["win", "loss"], [-114, -125]), ("loss", -1.0))
+        self.assertEqual(grade.settle(["loss", "void", "push"], [-114, -125, 100]), ("loss", -1.0))  # one lost leg loses it, whatever the others did
+        self.assertEqual(grade.settle(["win", "win", "win"], [100, 100, 100]), ("win", 7.0))
+
+    def test_a_leg_that_pushed_or_did_not_play_is_taken_out_and_the_rest_still_pay(self):
+        self.assertEqual(grade.settle(["win", "push"], [150, 100]), ("win", 1.5))  # down to the one leg that won
+        self.assertEqual(grade.settle(["win", "void", "win"], [-114, -110, -125]), ("win", round(self.BOTH, 4)))
+        self.assertEqual(grade.settle(["push", "void"], [100, -110]), ("push", 0.0))  # nothing left to win: the stake comes back
+        self.assertEqual(grade.settle(["push", "push"], [100, -110]), ("push", 0.0))
+        self.assertEqual(grade.settle(["void", "void"], [100, -110]), ("void", 0.0))  # nobody played: no bet
+
+    def test_a_boost_is_paid_on_the_winnings(self):
+        self.assertEqual(grade.settle(["win", "win"], [-114, -125], 0.5), ("win", round(1.5 * self.BOTH, 4)))
+        self.assertEqual(grade.settle(["win", "win"], [100, 100], 1.0), ("win", 6.0))  # +300 doubled to +600
+        self.assertEqual(grade.settle(["win", "loss"], [-114, -125], 0.5), ("loss", -1.0))
+
+    def test_a_ticket_leg_is_graded_at_the_tickets_own_line(self):
+        box = boxes()["2026_12_CHI_DET"]
+        result = lambda leg: grade.ticket_leg(box, dict(zip(("leg_id", "player", "bet", "side", "line", "leg_price"), leg)))  # noqa: E731
+        self.assertEqual([result(leg) for leg in (MONANGAI_OVER, MONANGAI_TD, AMON_UNDER, AMON_PUSH, SAT_OUT)], ["win", "win", "loss", "push", "void"])
+        self.assertEqual(result(("00-0040001|player_rush_attempts|over", "Kyle Monangai", "over 8.5 rush attempts", "over", 8.5, -112)), "loss")  # 8 against 8.5
+        self.assertEqual(result(("00-0036963|player_reception_yds|over|alt", "Amon-Ra St. Brown", "over 99.5 receiving yards (alt line)", "over", 99.5, -200)), "win")
+        self.assertEqual(result(("00-0036963|player_anytime_td|yes", "Amon-Ra St. Brown", "anytime TD", "yes", float("nan"), 120)), "loss")  # as read from the log
+
+    def test_a_moneyline_leg_follows_the_final_score(self):
+        box = boxes()["2026_12_CHI_DET"]  # CHI 39 at DET 35
+        result = lambda leg, scores=box: grade.ticket_leg(scores, dict(zip(("leg_id", "player", "bet", "side", "line", "leg_price"), leg)))  # noqa: E731
+        self.assertEqual((result(BEARS), result(LIONS)), ("win", "loss"))
+        tied = {**box, "home_score": 39}
+        self.assertEqual((result(BEARS, tied), result(LIONS, tied)), ("push", "push"))
+        with self.assertRaises(ValueError):
+            result(("CHI@DET|moneyline|GB", "GB", "moneyline", "win", None, -125))
+
+    def test_only_the_tickets_on_the_last_board_before_kickoff_are_graded_each_as_one_bet(self):
+        rows = (ticket(RUNS[1], "two_leg", 1, [MONANGAI_OVER, AMON_UNDER])  # an earlier board's ticket: not the record
+                + ticket(RUNS[2], "boost", 1, [MONANGAI_OVER, BEARS], boost=0.5, boosted=357)
+                + ticket(RUNS[2], "three_leg", 1, [MONANGAI_OVER, BEARS, AMON_UNDER], price=519)
+                + ticket(RUNS[2], "two_leg", 2, [MONANGAI_TD, AMON_PUSH], price=400)
+                + ticket(RUNS[2], "two_leg", 1, [MONANGAI_OVER, BEARS])
+                + ticket(AFTER, "two_leg", 1, [MONANGAI_OVER, BEARS]))  # written after kickoff: never the record
+        settled = self.settle(rows)
+        self.assertEqual(list(settled.columns), grade.TICKET_FIELDS)
+        self.assertEqual(list(zip(settled["list"], settled["place"])), [("two_leg", 1), ("two_leg", 2), ("three_leg", 1), ("boost", 1)])
+        self.assertEqual(set(settled["run_utc"]), {RUNS[2]})
+        self.assertEqual(settled["result"].tolist(), ["win", "win", "loss", "win"])
+        self.assertEqual(settled["results"].tolist(), ["W W", "W P", "W W L", "W W"])
+        self.assertEqual(settled["profit"].tolist(), [round(self.BOTH, 4), 1.5, -1.0, round(1.5 * self.BOTH, 4)])
+        first, boosted = settled.iloc[0], settled.iloc[3]
+        self.assertEqual((first["game"], first["week"], first["book"], first["size"], first["price"]), ("CHI@DET", 12, "DK", 2, 238))
+        self.assertEqual(first["legs"], "Kyle Monangai over 7.5 rush attempts (-114) + CHI moneyline (-125)")
+        self.assertTrue(pd.isna(first["boost"]) and pd.isna(first["boosted_price"]) and first["name"] == "")
+        self.assertEqual((boosted["name"], boosted["boost"], boosted["boosted_price"]), ("50% boost", 0.5, 357))
+
+    def test_a_void_leg_leaves_the_rest_of_the_ticket_standing(self):
+        settled = self.settle(ticket(RUNS[2], "two_leg", 1, [MONANGAI_OVER, SAT_OUT]) + ticket(RUNS[2], "two_leg", 2, [AMON_PUSH, SAT_OUT])
+                              + ticket(RUNS[2], "two_leg", 3, [SAT_OUT]))
+        self.assertEqual(list(zip(settled["results"], settled["result"], settled["profit"])),
+                         [("W V", "win", round(100 / 114, 4)), ("P V", "push", 0.0), ("V", "void", 0.0)])
+        self.assertEqual(grade.tally(settled), {"n": 2, "w": 1, "l": 0, "p": 1, "voids": 1, "profit": round(100 / 114, 4), "roi": round(100 / 114 / 2, 4)})
+
+    def test_a_game_waiting_for_its_stats_and_an_empty_log_grade_nothing(self):
+        rows = ticket(RUNS[2], "two_leg", 1, [MONANGAI_OVER, BEARS])
+        self.assertTrue(self.settle(rows, boxes(ready=False, why="no snap counts yet")).empty)
+        self.assertTrue(self.settle(rows, {}).empty)
+        empty = pd.DataFrame(columns=["run_utc", "kickoff_utc", "game_id", "list", "place"])  # what read_log() gives before the log exists
+        settled = grade.grade_tickets(empty, GradeTests().legs(), frame([skip_row(RUNS[2])]), frame([slate_row(run) for run in RUNS]), boxes())
+        self.assertEqual((len(settled), list(settled.columns)), (0, grade.TICKET_FIELDS))
+        block = grade.tickets_record(settled)
+        self.assertEqual((block["rows"], grade.tickets_text(block)), ([], " | tickets: none graded yet"))
+
+    def test_the_page_gets_each_ticket_with_the_price_it_was_paid_at(self):
+        rows = (ticket(RUNS[2], "two_leg", 1, [MONANGAI_OVER, BEARS]) + ticket(RUNS[2], "two_leg", 2, [MONANGAI_TD, AMON_PUSH], price=400)
+                + ticket(RUNS[2], "three_leg", 1, [MONANGAI_OVER, BEARS, AMON_UNDER], price=519)
+                + ticket(RUNS[2], "boost", 1, [MONANGAI_OVER, BEARS], boost=0.5, boosted=357))
+        block = grade.tickets_record(self.settle(rows))
+        self.assertEqual(block["lists"], [{"key": "two_leg", "label": "Two leg"}, {"key": "three_leg", "label": "Three leg"}, {"key": "boost", "label": "Boost"}])
+        game = "2026_12_CHI_DET"
+        self.assertEqual(block["rows"], [
+            {"game_id": game, "list": "two_leg", "price": 238, "result": "win", "profit": round(self.BOTH, 4)},
+            {"game_id": game, "list": "two_leg", "price": 400, "result": "win", "profit": 1.5},
+            {"game_id": game, "list": "three_leg", "price": 519, "result": "loss", "profit": -1.0},
+            {"game_id": game, "list": "boost", "price": 357, "result": "win", "profit": round(1.5 * self.BOTH, 4)}])  # the boosted price
+        self.assertIn("legs multiplied together", block["note"])
+        self.assertIn("boosted price", block["note"])
+        json.dumps(block)  # plain values, ready for record.json
+        self.assertEqual(grade.tickets_text(block), " | tickets: two leg 2-0 (+3.88u), three leg 0-1 (-1.00u), boost 1-0 (+3.57u)")
+
+
 class WorkflowTests(unittest.TestCase):
     def test_the_grader_runs_in_the_nightly_board_run_and_cannot_stop_it(self):
         text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")

@@ -166,6 +166,7 @@
     font-size: 0.88rem; font-variant-numeric: tabular-nums; align-items: baseline; }
   .tbl .th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
   .tbl .num { text-align: right; white-space: nowrap; }
+  .tbl + .meta { margin-top: 8px; }
   .res { width: 30px; height: 30px; margin: 9px 7px 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     font-size: 0.8rem; font-weight: 800; background: var(--soft); color: var(--muted); }
   .res.win { background: var(--a-tint); color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
@@ -829,7 +830,9 @@ function renderGames() {
 
 // ---------------------------------------------------------------- history
 // docs/record.json comes from src/grade.py. Names: rc = the file, rg = a graded game, rl = a graded leg or skip,
-// tf = the "TD favourites" block and tp = one of its periods.
+// tf = the "TD favourites" block and tp = one of its periods, sw = the "live against shadow" block and sv = one of
+// its rows, cl = the closing line block and cv = one of its legs, gt = the suggested tickets block, gl = one of its
+// lists and gr = one graded ticket.
 // The official record is each game's last board before kickoff, at flat 1-unit stakes: a push counts as staked and a
 // void (the player did not play) does not count at all.
 const WINDOWS = [["7", "Last 7 days"], ["30", "Last 30 days"], ["season", "Season"]];
@@ -958,6 +961,38 @@ function shadowCard(rc) {  // one market priced two ways on the same games: the 
   card.id = "h-shadow";
   return card;
 }
+function closeCard(rc) {  // did the market go the model's way after a leg was first listed? every leg the board listed
+  const cl = rc.closing;
+  if (!cl) return null;
+  const rows = inWindow(cl.legs), count = (part, move) => part.filter((cv) => cv.move === move).length;
+  const line = (label, part) => {
+    const to = count(part, "toward"), from = count(part, "against");
+    return [el("span", null, label), String(to), String(from), String(count(part, "same")),
+      el("span", "num " + (to > from ? "good" : to < from ? "bad" : ""), to + from ? pct(to / (to + from)) : "–")];
+  };
+  const lines = [line("Every leg listed", rows), ...["A", "B"].map((tier) => line(`Listed as ${tier} tier`, rows.filter((cv) => cv.tier === tier))),
+    ...Object.entries(MARKET_NAMES).map(([key, name]) => line(name, rows.filter((cv) => cv.market_key === key))),
+    line("Still on the last board", rows.filter((cv) => cv.final)), line("Off the board by then", rows.filter((cv) => !cv.final))];
+  const early = rc.games.some((rg) => inPeriod(rg) && kick(rg.kickoff_utc) < kick(cl.every_leg_from_utc));
+  const card = add(el("div", "card"), el("div", "who", "Closing line"), el("div", "meta", cl.note + (early ? " " + cl.gap : "")));
+  card.id = "h-close";
+  if (!rows.length) return add(card, el("div", "meta", "Nothing graded in this period."));
+  return add(card, table(["", "Toward", "Against", "No move", "Share"], lines), el("div", "meta", `Not counted: ${count(rows, "new")} first listed on the last board, ` +
+    `${count(rows, "off")} whose book had taken the price down, ${count(rows, null)} with no closing price kept.`));
+}
+function ticketsCard(rc) {  // the Tickets tab's suggestions, each graded as one whole bet at one unit
+  const gt = rc.tickets;
+  if (!gt) return null;
+  const rows = inWindow(gt.rows);
+  const line = (label, part) => {
+    const t = tally(part);
+    return [el("span", null, label), String(t.n), t.n ? wl(t) : "–", el("span", "num " + (t.n ? (t.profit >= 0 ? "good" : "bad") : ""), t.n ? units(t.profit) : "–"), roiCell(t)];
+  };
+  const card = add(el("div", "card"), el("div", "who", "Suggested tickets"), el("div", "meta", gt.note),
+    table(["", "Tickets", "W-L", "Units", "ROI"], [...gt.lists.map((gl) => line(gl.label, rows.filter((gr) => gr.list === gl.key))), line("All tickets", rows)]));
+  card.id = "h-tickets";
+  return card;
+}
 function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability in 5-point buckets against the result
   const bins = new Map();
   legs.filter((rl) => rl.result === "win" || rl.result === "loss").forEach((rl) => {
@@ -975,6 +1010,12 @@ function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability
   return card;
 }
 
+function closeNote(rl) {  // where the book that first listed a leg stood at the last pull before kickoff
+  if (!rl.move) return "";
+  if (rl.move === "new") return " First listed on the last board.";
+  if (rl.move === "off") return ` ${rl.first_book} had taken its price down by the last board.`;
+  return ` ${rl.first_book} closed ${rl.close_line === null ? "" : rl.close_line + " at "}${signed(rl.close_price)}: ${{ toward: "toward this side", against: "against this side", same: "no move" }[rl.move]}.`;
+}
 function gradedRow(rl) {
   const skip = Boolean(rl.skip_kind), key = `h|${rl.game_id}|${rl.id}|${rl.skip_kind || ""}`, open = state.expanded.has(key);
   const row = el("div", `leg graded${rl.tier === "A" ? " A" : ""}`);
@@ -998,7 +1039,7 @@ function gradedRow(rl) {
     el("span", "edge" + (good ? "" : bad ? " bad" : " even"), money)));
   if (open) {
     const more = add(el("div", "leg-more"), el("p", null, skip ? rl.reason : `Model ${pct(rl.model_prob)} · rules as written ${rl.literal_prob === null ? "–" : pct(rl.literal_prob)} · book ${pct(rl.implied_prob)} · edge ${pct(rl.edge, 1)}`),
-      el("p", "meta", `On ${rl.runs} board${rl.runs === 1 ? "" : "s"} before kickoff. ${rl.fav === "pick'em" ? "Pick'em" : cap(rl.fav || "")} · total ${rl.total}.`));
+      el("p", "meta", `On ${rl.runs} board${rl.runs === 1 ? "" : "s"} before kickoff. ${rl.fav === "pick'em" ? "Pick'em" : cap(rl.fav || "")} · total ${rl.total}.${closeNote(rl)}`));
     (rl.flags || []).forEach((flag) => add(more, el("div", "flag", flag)));
     add(row, more);
   }
@@ -1074,7 +1115,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), closeCard(rc), ticketsCard(rc), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import board  # noqa: E402
+import grade  # noqa: E402
 import model  # noqa: E402
 import common  # noqa: E402
 
@@ -1019,6 +1020,260 @@ class ShadowLogTests(unittest.TestCase):
         with mock.patch.object(model, "VOLUME_FIX", True), mock.patch.object(model, "PASSING_FIX", True):
             self.assertIn("team volume fix on", calibration())  # the full fix already holds the narrow one
             self.assertNotIn("passing fix", calibration())
+
+
+class TrackingLogTests(unittest.TestCase):
+    """The tickets log and the closing log (board.track()): what the grader needs to settle each suggested ticket as
+    one bet, and to say where every leg the board ever listed stood at the last pull before kickoff."""
+
+    GAME = ShadowLogTests.GAME
+    GAME_ID = "2026_13_AAA_BBB"
+
+    @staticmethod
+    def backs() -> list[dict]:
+        """Five rush yards overs at 20.5, with ids spelled as model.py spells them (player|market key|side), which is
+        what the grader reads a ticket leg's market from."""
+        made_up = [leg("a", price=-160, prob=0.72), leg("b", price=-150, prob=0.70), leg("c", price=-140, prob=0.66),
+                   leg("d", price=-130, prob=0.64), leg("e", price=110, prob=0.55)]
+        return [{**one, "id": f"{one['player_id']}|{one['market_key']}|{one['side']}"} for one in made_up]
+
+    def made(self, legs: list[dict] | None = None, when: datetime = NOW) -> dict:
+        """A board with its suggested tickets and boosts, built the way board.build() builds them."""
+        legs = self.backs() if legs is None else legs
+        tickets = {size: board.ticket_candidates(legs, size, board.moneyline_legs(slate())) for size in (2, 3)}
+        return {**make_board(legs, when=when), "slate": [dict(self.GAME)], "recalibration": "",
+                "sgps": {"two_leg": board.suggest(tickets[2]), "three_leg": board.suggest(tickets[3])},
+                "boosts": board.allocate_boosts(tickets, RULES)}
+
+    @staticmethod
+    def listed(made: dict) -> list[tuple[str, int, dict]]:
+        return ([(name, place, ticket) for name in ("two_leg", "three_leg") for place, ticket in enumerate(made["sgps"][name], 1)]
+                + [("boost", place, boost["ticket"]) for place, boost in enumerate(made["boosts"], 1) if boost["ticket"]])
+
+    @staticmethod
+    def quote(line: float | None, over: int, under: int, alts: dict | None = None) -> dict:
+        fair = dict(zip(("over", "under"), model.devig_two_way(over, under)))
+        return {"line": line, "prices": {"over": over, "under": under}, "implied": fair, "alts": alts or {}}
+
+    # ---- the tickets log
+
+    def test_every_suggested_ticket_is_logged_one_row_a_leg(self):
+        made = self.made()
+        rows, listed = board.ticket_rows(made), self.listed(made)
+        self.assertEqual({name for name, _, _ in listed}, {"two_leg", "three_leg", "boost"})
+        self.assertEqual(len(rows), sum(len(ticket["legs"]) for _, _, ticket in listed))
+        self.assertTrue(all(set(row) == set(board.TICKETS_LOG_FIELDS) for row in rows))
+        for name, place, ticket in listed:
+            mine = [row for row in rows if (row["list"], row["place"]) == (name, place)]
+            with self.subTest(ticket=(name, place)):
+                self.assertEqual([row["leg"] for row in mine], list(range(1, ticket["size"] + 1)))
+                self.assertEqual([(row["leg_id"], row["player"], row["team"], row["bet"], row["leg_price"]) for row in mine],
+                                 [(one["id"], one["player"], one["team"], one["bet"], one["price"]) for one in ticket["legs"]])
+                self.assertEqual({(row["run_utc"], row["run_arizona"], row["game_id"], row["game"], row["kickoff_utc"]) for row in mine},
+                                 {(made["generated_utc"], "test time", self.GAME_ID, "AAA@BBB", KICK)})
+                self.assertEqual({(row["book"], row["price"], row["model_prob"], row["value"], row["group"]) for row in mine},
+                                 {(ticket["book"], ticket["price"], ticket["model_prob"], ticket["value"], ticket["group"])})
+
+    def test_only_a_boost_ticket_carries_a_boost_and_a_boosted_price(self):
+        made = self.made()
+        rows = board.ticket_rows(made)
+        plain = [row for row in rows if row["list"] != "boost"]
+        self.assertTrue(plain and all((row["name"], row["boost"], row["boosted_price"]) == ("", None, None) for row in plain))
+        for place, boost in enumerate(made["boosts"], 1):
+            mine = [row for row in rows if (row["list"], row["place"]) == ("boost", place)]
+            self.assertEqual({(row["name"], row["boost"], row["boosted_price"]) for row in mine},
+                             {(boost["name"], boost["boost"], boost["ticket"]["boosted_price"])})
+        self.assertEqual([boost["name"] for boost in made["boosts"]], ["50% boost", "100% boost"])  # place 1 and place 2
+
+    def test_a_ticket_legs_side_and_line_are_read_back_from_what_the_ticket_says(self):
+        terms = lambda leg_id, bet: board.ticket_terms({"id": leg_id, "bet": bet})  # noqa: E731
+        self.assertEqual(terms("00-1|player_rush_attempts|under", "under 12.5 rush attempts"), ("under", 12.5))
+        self.assertEqual(terms("00-1|player_receptions|over", "over 4 receptions"), ("over", 4.0))  # a whole-number line
+        self.assertEqual(terms("00-1|player_rush_yds|over|alt", "over 39.5 rush yards (alt line)"), ("over", 39.5))
+        self.assertEqual(terms("00-1|player_anytime_td|yes", "anytime TD"), ("yes", None))
+        self.assertEqual(terms("AAA@BBB|moneyline|BBB", "moneyline"), ("win", None))
+        with self.assertRaises(ValueError):  # the id and the words disagree: better no row than a ticket graded on the wrong side
+            terms("00-1|player_receptions|under", "over 3.5 receptions")
+        # a ticket is priced at its own book, whose line can differ from the leg's best book: the ticket's line is logged
+        two_books = {**leg("f", price=-150, prob=0.70), "offers": [
+            {"book": "DK", "line": 20.5, "price": -150, "model_prob": 0.70, "implied_prob": 0.60, "edge": 0.10},
+            {"book": "FD", "line": 22.5, "price": -120, "model_prob": 0.64, "implied_prob": 0.54, "edge": 0.10}]}
+        tickets = board.ticket_candidates([two_books, leg("g", price=-140, prob=0.66, book="FD")], 2)
+        self.assertEqual([ticket["book"] for ticket in tickets], ["FD"])
+        made = {**make_board([]), "slate": [dict(self.GAME)], "sgps": {"two_leg": tickets, "three_leg": []}, "boosts": []}
+        self.assertEqual([(row["player"], row["side"], row["line"], row["leg_price"]) for row in board.ticket_rows(made)],
+                         [("f", "over", 22.5, -120), ("g", "over", 20.5, -140)])
+
+    def test_the_stand_in_beside_a_rooting_conflict_pick_is_not_logged(self):
+        legs = [leg("a", price=-160, prob=0.74, conflict=True), leg("b", price=-150, prob=0.72),
+                leg("c", price=-140, prob=0.66), leg("d", price=-130, prob=0.64)]
+        boosts = board.allocate_boosts({2: board.ticket_candidates(legs, 2), 3: []}, RULES)
+        fifty, hundred = boosts
+        self.assertIsNotNone(fifty["alternative"])
+        self.assertIsNone(hundred["ticket"])
+        made = {**make_board(legs), "slate": [dict(self.GAME)], "sgps": {"two_leg": [], "three_leg": []}, "boosts": boosts}
+        rows = board.ticket_rows(made)
+        self.assertEqual([(row["list"], row["place"], row["leg_id"]) for row in rows],
+                         [("boost", 1, one["id"]) for one in fifty["ticket"]["legs"]])  # the pick; a boost with no ticket logs nothing
+
+    # ---- the closing log
+
+    def picks(self, rows: list[tuple]) -> pd.DataFrame:
+        """A picks log: (run, player id, market, side, book, line, price[, game id]) for each row."""
+        out = []
+        for run, player, market, side, book, line, price, *game in rows:
+            out.append({"run_utc": run, "game_id": game[0] if game else self.GAME_ID, "game": "AAA@BBB", "kickoff_utc": KICK,
+                        "player": player.title(), "player_id": player, "market": market, "side": side, "book": book, "line": line, "price": price})
+        return pd.DataFrame(out)
+
+    def test_every_leg_ever_listed_is_followed_at_the_book_that_first_listed_it(self):
+        first, second = "2026-11-29T04:07:00+00:00", "2026-11-29T13:37:00+00:00"
+        log = self.picks([
+            (first, "back", "rush yards", "over", "DK", 20.5, -150),
+            (second, "back", "rush yards", "over", "FD", 20.5, -140),  # he is at FanDuel by now: the first book still decides
+            (first, "back", "rush yards", "under", "FD", 22.5, 110),  # the other side is a leg of its own
+            (first, "back", "rush yards (alt line)", "over", "DK", 14.5, -200),
+            (second, "back", "rush yards (alt line)", "over", "DK", 9.5, -400),  # another alt line later: the first one is followed
+            (first, "scorer", "anytime TD", "yes", "DK", None, 180),
+            (second, "catcher", "receptions", "under", "DK", 3.5, -110),
+            (first, "elsewhere", "receptions", "under", "DK", 3.5, -110, "2026_13_CCC_DDD")])
+        quotes = {
+            (self.GAME_ID, "back", "player_rush_yds"): {"DK": self.quote(21.5, -135, 105, {14.5: {"price": -240, "implied": 0.6601}}),
+                                                        "FD": self.quote(20.5, -150, 120)},
+            (self.GAME_ID, "scorer", "player_anytime_td"): {"FD": {"line": None, "prices": {"yes": 170}, "implied": {"yes": 0.3312}, "alts": {}}},
+            ("2026_13_CCC_DDD", "elsewhere", "player_receptions"): {"DK": self.quote(3.5, -120, 100)}}
+        made = {**make_board([]), "slate": [dict(self.GAME)]}
+        rows = board.closing_rows(made, quotes, log)
+        self.assertTrue(all(set(row) == set(board.CLOSING_LOG_FIELDS) for row in rows))
+        self.assertEqual({(row["run_utc"], row["run_arizona"], row["game_id"], row["game"], row["kickoff_utc"]) for row in rows},
+                         {(made["generated_utc"], "test time", self.GAME_ID, "AAA@BBB", KICK)})  # the game outside this board waits for its own run
+        found = {(row["player_id"], row["market"], row["side"]): (row["book"], row["line"], row["price"], row["implied_prob"]) for row in rows}
+        fair = model.devig_two_way
+        self.assertEqual(found, {
+            ("back", "rush yards", "over"): ("DK", 21.5, -135, round(fair(-135, 105)[0], 4)),
+            ("back", "rush yards", "under"): ("FD", 20.5, 120, round(fair(-150, 120)[1], 4)),
+            ("back", "rush yards (alt line)", "over"): ("DK", 14.5, -240, 0.6601),
+            ("scorer", "anytime TD", "yes"): ("DK", None, None, None),  # DraftKings has taken his price down
+            ("catcher", "receptions", "under"): ("DK", None, None, None)})  # nobody posts him any more
+        self.assertEqual(len(rows), 5)
+
+    def test_an_alt_line_that_is_gone_and_an_empty_board_give_no_price_and_no_rows(self):
+        log = self.picks([("2026-11-29T04:07:00+00:00", "back", "rush yards (alt line)", "over", "DK", 14.5, -200)])
+        quotes = {(self.GAME_ID, "back", "player_rush_yds"): {"DK": self.quote(21.5, -135, 105, {12.5: {"price": -300, "implied": 0.71}})}}
+        made = {**make_board([]), "slate": [dict(self.GAME)]}
+        self.assertEqual([(row["line"], row["price"]) for row in board.closing_rows(made, quotes, log)], [(None, None)])
+        self.assertEqual(board.closing_rows(made, quotes, log.iloc[0:0]), [])
+        self.assertEqual(board.closing_rows({**made, "slate": []}, quotes, log), [])
+        old = self.picks([("2026-11-29T04:07:00+00:00", "passer", "passing yards", "over", "DK", 220.5, -110)])  # a market no longer priced
+        self.assertEqual([(row["market"], row["price"]) for row in board.closing_rows(made, quotes, old)], [("passing yards", None)])
+
+    # ---- both logs, written by a run
+
+    def files(self, folder: str):
+        root = Path(folder)
+        (root / "logs").mkdir()
+        logs = {name: root / "logs" / f"{name}.csv" for name in ("picks_log", "slate_log", "tickets_log", "closing_log")}
+        patches = [mock.patch.object(board, "ROOT", root), mock.patch.object(board, "PICKS_LOG", logs["picks_log"]),
+                   mock.patch.object(board, "SLATE_LOG", logs["slate_log"]), mock.patch.object(board, "TICKETS_LOG", logs["tickets_log"]),
+                   mock.patch.object(board, "CLOSING_LOG", logs["closing_log"])]
+        return logs, patches
+
+    def test_a_run_adds_its_rows_to_both_logs_and_says_so(self):
+        made = self.made()
+        with tempfile.TemporaryDirectory() as folder:
+            logs, patches = self.files(folder)
+            for patch in patches:
+                patch.start()
+            self.addCleanup(mock.patch.stopall)
+            board.append_log(made)
+            quotes = {(self.GAME_ID, one["player_id"], one["market_key"]): {"DK": self.quote(one["line"], one["price"], 100)} for one in made["legs"]}
+            said = board.track(made, {"quotes": quotes})
+            tickets, closing = pd.read_csv(logs["tickets_log"]), pd.read_csv(logs["closing_log"])
+            self.assertEqual(said, [f"{len(tickets)} rows added to {Path('logs') / 'tickets_log.csv'}",
+                                    f"{len(closing)} rows added to {Path('logs') / 'closing_log.csv'}"])
+            self.assertEqual((list(tickets.columns), list(closing.columns)), (board.TICKETS_LOG_FIELDS, board.CLOSING_LOG_FIELDS))
+            self.assertEqual(len(tickets), len(board.ticket_rows(made)))
+            self.assertEqual(sorted(zip(closing["player_id"], closing["line"], closing["price"])),
+                             sorted((one["player_id"], one["line"], one["price"]) for one in made["legs"]))
+            board.track(made, {"quotes": quotes})  # a row every run, like the picks log
+            self.assertEqual(len(pd.read_csv(logs["closing_log"])), 2 * len(closing))
+            self.assertNotIn(b"\r", logs["tickets_log"].read_bytes() + logs["closing_log"].read_bytes())
+
+    def test_a_problem_with_either_log_is_a_warning_and_never_stops_the_run(self):
+        made = self.made()
+        with tempfile.TemporaryDirectory() as folder:
+            logs, patches = self.files(folder)
+            for patch in patches:
+                patch.start()
+            self.addCleanup(mock.patch.stopall)
+            said = board.track(made, {})  # no picks log on disk at all, and a model result from before the quotes
+            self.assertIn("rows added to", said[0])
+            self.assertTrue(said[1].startswith("::warning::The closing price log could not be written for this run: FileNotFoundError"), said[1])
+            board.append_log(made)
+            with mock.patch.object(board, "ticket_rows", side_effect=KeyError("sgps")):
+                said = board.track(made, {})
+            self.assertTrue(said[0].startswith("::warning::The tickets log could not be written for this run: KeyError"), said[0])
+            self.assertEqual(said[1], f"{len(made['legs'])} rows added to {Path('logs') / 'closing_log.csv'}")
+            self.assertTrue(pd.read_csv(logs["closing_log"])["price"].isna().all())  # no quotes: every leg is logged with no price
+
+    def test_the_grader_reads_back_what_two_runs_logged(self):
+        """The whole way round: two board runs write the picks, slate, tickets and closing logs, and the grader gives
+        each leg its closing price and settles the last board's tickets."""
+        early, late = NOW - timedelta(hours=12), NOW
+        quotes = {(self.GAME_ID, "a", "player_rush_yds"): {"DK": self.quote(22.5, -115, -105)},  # the line went up: toward his over
+                  (self.GAME_ID, "b", "player_rush_yds"): {"DK": self.quote(20.5, -135, 110)},  # the same line at a longer price: against
+                  (self.GAME_ID, "c", "player_rush_yds"): {"DK": self.quote(20.5, -140, 115)},  # as it was
+                  (self.GAME_ID, "d", "player_rush_yds"): {"DK": self.quote(19.5, -130, 105)}}  # the line went down: against. "e" has no price left
+        with tempfile.TemporaryDirectory() as folder:
+            logs, patches = self.files(folder)
+            for patch in patches:
+                patch.start()
+            self.addCleanup(mock.patch.stopall)
+            for when, legs, offered in ((early, self.backs(), {}), (late, self.backs()[1:], quotes)):  # "a" has left the board by the last run
+                made = self.made(legs, when)
+                board.append_log(made)
+                board.append_rows(board.SLATE_LOG, board.SLATE_LOG_FIELDS, board.slate_rows(made))
+                board.track(made, {"quotes": offered})
+            read = lambda name: grade.read_log(logs[name], [])  # noqa: E731
+            yards = {"a": 30, "b": 30, "c": 30, "d": 30, "e": 10}  # everyone clears 20.5 but "e"
+            boxes = {self.GAME_ID: {"ready": True, "why": "", "away_score": 17, "home_score": 24, "season": 2026, "week": 13, "away": "AAA",
+                                    "home": "BBB", "spread_line": 3.0, "total_line": 44.0, "played": set(yards),
+                                    "stats": {player: {"carries": 9, "rushing_yards": gained, "receptions": 0, "receiving_yards": 0, "tds": 0}
+                                              for player, gained in yards.items()}}}
+            no_skips = pd.DataFrame(columns=["run_utc", "kickoff_utc", "game_id"])
+            graded, _ = grade.grade(read("picks_log"), no_skips, read("slate_log"), boxes, read("closing_log"))
+            settled = grade.grade_tickets(read("tickets_log"), read("picks_log"), no_skips, read("slate_log"), boxes)
+        by_player = graded.set_index("player")
+        self.assertEqual(by_player["move"].to_dict(), {"a": "toward", "b": "against", "c": "same", "d": "against", "e": "off"})
+        self.assertEqual(by_player["on_final_board"].to_dict(), {"a": False, "b": True, "c": True, "d": True, "e": True})
+        self.assertEqual((by_player.loc["a", "close_book"], by_player.loc["a", "close_line"], by_player.loc["a", "close_price"]), ("DK", 22.5, -115))
+        self.assertAlmostEqual(by_player.loc["a", "close_implied"], round(model.devig_two_way(-115, -105)[0], 4))
+        self.assertEqual(by_player["first_tier"].to_dict(), dict.fromkeys("abcde", "A"))
+
+        listed = self.listed(made)  # the last board's tickets, and only those
+        self.assertEqual(sorted(zip(settled["list"], settled["place"])), sorted((name, place) for name, place, _ in listed))
+        self.assertEqual(set(settled["run_utc"]), {late.isoformat(timespec="seconds")})
+        for name, place, ticket in listed:
+            row = settled[(settled["list"] == name) & (settled["place"] == place)].iloc[0]
+            lost = any(one["player"] == "e" for one in ticket["legs"])
+            boost = made["boosts"][place - 1]["boost"] if name == "boost" else 0.0
+            with self.subTest(ticket=(name, place)):
+                self.assertEqual(row["result"], "loss" if lost else "win")
+                self.assertAlmostEqual(row["profit"], -1.0 if lost else (1 + boost) * (ticket["decimal"] - 1), places=2)
+                self.assertEqual(row["results"], " ".join("L" if one["player"] == "e" else "W" for one in ticket["legs"]))
+                self.assertEqual((row["size"], row["book"], row["price"]), (ticket["size"], ticket["book"], ticket["price"]))
+        self.assertTrue((settled["result"] == "win").any() and (settled["result"] == "loss").any())
+        self.assertTrue(any("BBB moneyline" in text for text in settled["legs"]))  # the home side won 24-17, so its moneyline leg wins
+
+    def test_both_logs_sit_beside_the_picks_log_where_the_run_commits_them(self):
+        self.assertEqual({board.TICKETS_LOG.parent, board.CLOSING_LOG.parent}, {board.PICKS_LOG.parent})
+        self.assertEqual((grade.TICKETS_LOG, grade.CLOSING_LOG), (board.TICKETS_LOG, board.CLOSING_LOG))
+        self.assertEqual(grade.TICKETS_GRADED_FILE.parent, grade.GRADED_FILE.parent)
+        self.assertEqual(grade.MONEYLINE, board.MONEYLINE)
+        text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
+        self.assertIn("git add docs logs", text)
+        source = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
+        self.assertLess(source.index("logged = append_log(board)"), source.index("tracked = track(board, result)"))  # the closing log reads this run's picks
 
 
 class MissedRunNoteTests(unittest.TestCase):

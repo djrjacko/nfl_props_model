@@ -17,8 +17,8 @@ run is started with: 60 for every automatic run):
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
-| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). |
-| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, and the shadow run's legs beside them (see Grading). No Odds API calls, and a problem here never stops the board. |
+| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, for every leg it has listed for these games, where that leg's book has it priced now (see Grading). |
+| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, the shadow run's legs beside them, each leg's closing line and the suggested tickets as whole tickets (see Grading). No Odds API calls, and a problem here never stops the board. |
 
 Outputs:
 
@@ -35,7 +35,14 @@ Outputs:
 - `logs/slate_log.csv` one row per game per run, with the spread and total that run saw, any refit it
   priced with, and whether it priced the shadow as well; it tells the grader which run was the last before
   each kickoff, even one that listed no leg
-- `logs/graded.csv` every leg and skip the board has listed, graded once its game is final
+- `logs/graded.csv` every leg and skip the board has listed, graded once its game is final, each leg with its
+  closing line and price
+- `logs/closing_log.csv` one row per run for every leg the board has ever listed for a game on the slate,
+  still listed or not: the line and price at the book that first listed it, as that run saw them. The row
+  from the last run before kickoff is the leg's closing price (see Grading)
+- `logs/tickets_log.csv` one row per run for each leg of every ticket the board suggests: the two-leg and
+  three-leg lists and each boost's pick, with the ticket's book and price
+- `logs/tickets_graded.csv` the tickets from the last run before each kickoff, graded as whole tickets
 - `logs/shadow_log.csv` one row per run for each receiving yards leg the shadow run would have listed;
   none of them is shown on the board (see "The passing fix")
 - `logs/shadow_graded.csv` the shadow run's legs, graded once their game is final
@@ -131,6 +138,28 @@ python src/model.py --literal    # price the cached slate with the rules as writ
 Two ideas were tested and left out because they made the back-test worse: handing an absent teammate's
 share to the others, and taking shares only from the games since a long-term absence began. Those
 situations are flagged instead. The second comparison is reprinted by `--backtest`.
+
+### League averages: earlier games only
+
+A player's own yards a carry, catch rate and yards a target are pulled toward the league's averages for his
+position, and how much a red-zone look counts as evidence is a league figure too. Since 2026-12-08 those
+come from the games before the kickoff being priced. Until then they came from every game in the files.
+
+- **The board is priced exactly as before.** For a game still to be played, every game in the files is
+  before it. The cached slate came out the same to the last decimal with the old code and the new.
+- **A back-test now sees only what the board would have seen.** A back-test prices games already played,
+  and until this change each was priced with averages that included the games after it. The averages
+  before each week sit close to the full-season ones (running backs 4.09 to 4.18 yards a carry against
+  4.17, receivers 8.05 to 8.32 yards a target against 8.19), except running backs' yards a target early
+  on (5.38 before week 5 against 5.80).
+- **Every back-test was rerun the same day and no conclusion changed.** Raw projections moved by about a
+  tenth of a yard (rushing yards 56.12 to 56.07 a game, receiving yards 46.14 to 46.03). The curve
+  comparison, the touchdown back-test's verdicts, the volume anchor's ranking and the autopsy read as they
+  did. The team volume back-test has its own account, in its section.
+- **The fitted lines were left alone.** `CALIBRATION` and `CALIBRATION_FIX` were fitted with the old
+  averages. Fitted again with the new ones they differ by about a tenth of a yard and a hundredth of a
+  catch at the average projection. Changing them would change the board's prices for that, so the team
+  volume back-test now prints "CHANGE IT" beside three of the four `CALIBRATION_FIX` lines and they stay.
 
 ### The yards curves
 
@@ -404,19 +433,21 @@ The rules as written never use it. `src/backtest_team_volume.py` re-prices every
 python src/backtest_team_volume.py     # needs the private volume log and the bought lines; changes nothing
 ```
 
-**Projections, out of sample (weeks 12 and 13).** A little closer everywhere, clearly so only for receiving
-yards. Intervals are 95%, from resampling whole games.
+**Projections, out of sample (weeks 12 and 13).** A little closer everywhere, and clearly so nowhere: every
+interval reaches past zero. Intervals are 95%, from resampling whole games. (Before Monday night's week 13
+game was in the files the receiving yards row read −0.69, −1.18 to −0.20, on 184 player-games, and this
+line said "clearly so only for receiving yards". That one game moved it; see the rerun below.)
 
 | Average miss per player-game | Player-games | Switch off | Switch on | Difference |
 |---|---|---|---|---|
-| Carries | 79 | 4.95 | 4.80 | −0.16 (−0.51 to +0.17) |
-| Rush yards | 79 | 31.16 | 31.07 | −0.09 (−1.33 to +1.11) |
-| Catches | 220 | 1.70 | 1.67 | −0.03 (−0.08 to +0.02) |
-| Receiving yards | 184 | 26.98 | 26.29 | −0.69 (−1.18 to −0.20) |
+| Carries | 81 | 4.987 | 4.818 | −0.170 (−0.508 to +0.146) |
+| Rush yards | 81 | 31.412 | 31.249 | −0.163 (−1.377 to +0.986) |
+| Catches | 226 | 1.710 | 1.687 | −0.023 (−0.074 to +0.032) |
+| Receiving yards | 190 | 26.876 | 26.365 | −0.510 (−1.085 to +0.081) |
 
 **The 306 graded legs in the four volume markets,** as graded, and re-priced with the switch on at their own
 line, price and spread. A leg is "still a leg" at an edge of 5% up to 20%. Tiers are the rules' with the
-holds left aside. (Re-priced by today's code with the switch off, 289 of the 306 are still legs, and every
+holds left aside. (Re-priced by today's code with the switch off, 290 of the 306 are still legs, and every
 rush attempts and receptions leg comes out exactly as it was graded.)
 
 | Market and side | Graded legs | A tier | B tier | Switch on: still legs | A tier | B tier | No longer legs |
@@ -458,12 +489,12 @@ kept. This has no tilt toward either version, and it shows the legs the fix woul
 |---|---|---|---|---|
 | Rush attempts overs | 5-7 | 7-6 | 4-15 | 4-9 |
 | Rush attempts unders | 18-6 | 13-15 | 15-14 | 14-12 |
-| Receptions overs | 17-25 | 14-19 | 13-25 | 10-21 |
-| Receptions unders | 51-61 | 36-37 | 62-44 | 38-36 |
+| Receptions overs | 17-25 | 16-20 | 13-25 | 10-22 |
+| Receptions unders | 51-61 | 36-38 | 62-44 | 37-35 |
 
 On those lines the fix's chances were clearly closer for receptions in weeks 12 and 13 (log loss 0.689
 against 0.730, a difference of −0.041 with an interval of −0.063 to −0.018) and closer inside the noise in
-weeks 10 and 11 (−0.021, −0.050 to +0.007). For rush attempts there is no firm difference in either pair
+weeks 10 and 11 (−0.021, −0.049 to +0.007). For rush attempts there is no firm difference in either pair
 of weeks (−0.039, −0.103 to +0.021; then +0.008, −0.055 to +0.080).
 
 **Where that leaves it (2026-12-07).** The diagnosis holds: the league's team volume is closer than the
@@ -474,12 +505,26 @@ market; and it brings back benched bets that lose. Only receiving yards improves
 on the passing side alone. The owner left the switch off the same day and asked for the narrow version;
 the section after this one has it.
 
-**The same back-test a few hours later.** Run again once nflverse had added Monday night's game, the
-table above has 183 legs still standing with the switch on, not 184, and receptions keep 21-37, not 22-37:
-one receptions over slipped under the 5% edge. The code was not the cause. The code as committed gives the
-same 183 on the new files. A player's catch rate and yards per target are pulled toward league averages
-taken over every game in the files, so one more game moves every projection by a hair. The receiving
-yards rows did not move.
+**Rerun on 2026-12-08, with league averages from earlier games only.** The numbers in this section are
+that rerun's. Two things had changed since 2026-12-07, and they are kept apart here.
+
+- **Monday night's game came into the files.** That alone, on the code as it was, moved the out-of-sample
+  table: receiving yards went from −0.69 (−1.18 to −0.20) on 184 player-games to −0.51 (−1.09 to +0.08) on
+  190. It also tipped one receptions over under the 5% edge (183 legs still standing with the switch on,
+  receptions keeping 21-37), because a player's rates were pulled toward league averages over every game
+  in the files, so one more game moved every old projection by a hair.
+- **The league averages now stop at the game being priced** (see "League averages: earlier games only").
+  That moved nothing in the out-of-sample table past the third decimal (receiving yards −0.511 to −0.510).
+  On the graded legs it put back the 184 and the 22-37, and one more receiving yards under is still a leg
+  with the switch off (290 of 306, from 289). Among every posted line, a few receptions legs crossed the
+  5% edge with the switch on: 36 overs in weeks 12 and 13 where there were 33, 74 unders where there were
+  73; 32 overs and 72 unders in weeks 10 and 11 where there were 31 and 74. The log losses did not move
+  (receptions −0.0408 to −0.0409, and −0.0212 to −0.0211).
+
+No conclusion above changes with the fix. The one that weakened did so because of the added game: the
+closer receiving yards projections are no longer clear of chance out of sample. The legs' own record,
+which is what "Where that leaves it" rests on, is what it was: receiving yards keep 45-36 and drop 6-13,
+receptions keep 22-37, the rush attempts unders are cut in half.
 
 ### The passing fix: built, switched off, and shadowed
 
@@ -622,7 +667,8 @@ fall below the 5% edge.
 
 - The blowout rule has only run in a unit test with a made-up alt line.
 - Same-game ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
-  that when the legs move together, so check the real price before using a boost.
+  that when the legs move together, so check the real price before using a boost. The History tab's
+  tickets record is graded at the multiplied price too, so it is better than what a book would have paid.
 - A moneyline on a ticket is priced from the book's own odds. The model does not predict winners, so a
   ticket's edge comes only from its other legs.
 - Touchdown favourites: under +200, players scored 47% of the time against the 42% the book's price says
@@ -638,9 +684,13 @@ fall below the 5% edge.
 - The passing fix: its back-test judged 100 receiving yards legs the board had already picked, and the
   interval on kept against dropped reaches past zero. The legs it would add have never been graded. The
   shadow run collects them from 2026-12-08 on, and the switch stays off meanwhile (see "The passing fix").
-- Every back-test here pulls a player's catch rate and yards per target toward league averages taken over
-  all the games in the files, later ones included. A live run cannot see later games. The effect is a
-  hair: adding one game moved one leg in 306.
+- The straight lines in `CALIBRATION` and `CALIBRATION_FIX` were fitted while league averages still took
+  in later games (see "League averages: earlier games only"). They were not refitted: the difference is
+  about a tenth of a yard at the average projection.
+- The closing line record is whole only from 2026-12-09. For earlier games a closing price exists only for
+  legs still on the last board, which may lean against the model, and the legs that had left the board
+  are counted as "no closing price kept". Whether a leg leaving the board mostly means the line moved its
+  way has not been measured; the full log will show it.
 
 ## The website
 
@@ -689,6 +739,11 @@ days or the season, and everything below it follows the toggle except "What's hi
   buckets with at least 15 graded legs.
 - **Skips** how the skipped bets did, by kind: a skipped bet that lost saved a unit, one that won cost what
   it paid.
+- **Closing line** how often the market moved the model's way after a leg was first listed: toward, against
+  and no move, for every leg, by the tier it was first listed in, by market, and for the legs still on the
+  last board beside the ones that had left it (see Grading).
+- **Suggested tickets** the Tickets tab's two-leg and three-leg lists and its boost picks, each graded as a
+  whole ticket: how many, won-lost, units and ROI (see Grading).
 - **Watching** two cards about open questions rather than the record (see Grading): TD favourites under
   +200 against the book's number, and receiving yards on the board against the shadow run.
 - **Splits** by tier, market, over/under/TD, whether the calibrated and literal numbers agreed, book,
@@ -698,7 +753,8 @@ days or the season, and everything below it follows the toggle except "What's hi
   literal model's average for the same legs.
 - **Every graded leg**, newest game first, in the same cards as Games with a Picks and a Skips section and
   the same filter bar (one set of filters for both tabs). Each row has the result, the actual stat and the
-  margin, the price and its tier, and the first price the board listed it at, so line moves show.
+  margin, the price and its tier, and the first price the board listed it at, so line moves show. Open a
+  leg to see where the book that first listed it closed.
 
 A leg that is new, or whose line or price moved, since the board that phone last showed is marked "new" or
 "moved". All of this memory (filters, open cards, starred legs, the last board seen, the theme) is kept in
@@ -729,6 +785,47 @@ python src/grade.py           # grade what can be graded, and print each game's 
   cleared by the last run was still shown on the graded leg (16 of the 75 A tier legs carried one they did
   not have at kickoff), and a flag with a semicolon inside its brackets was shown as two. Wins and losses
   were never affected.
+
+**The closing line.** Every board run writes a row to `logs/closing_log.csv` for each leg the board has
+ever listed for a game on its slate, still listed or not: the line and price for that side at the book that
+first listed it, as that run saw them. A leg's closing price is its row from the game's official run, the
+last prices pulled before kickoff. The grader sets it beside the first listing:
+
+- **A moved line decides it.** Up is toward an over and down is toward an under. When the line stayed, a
+  shorter price is toward the leg and a longer one against it. An anytime TD has only its price.
+- **Same book, first to last.** A leg first listed at DraftKings is followed at DraftKings, whichever book
+  had the better price later. An alt-line leg is followed at its own alt line.
+- **Every leg the board listed counts, in the tier it was first listed in,** including one that left the
+  board before kickoff. A leg can leave because the line moved its way and took the edge with it, so
+  counting only the ones that stayed could count against the model. The card shows both groups.
+- **Not counted as a move:** a leg first listed at the official run (nothing later to move to), a leg whose
+  book had taken the price down, and a leg with no closing price kept. The card says how many of each.
+- **Before 2026-12-09 the record is partial.** The log starts with the first run after it was built. For
+  earlier games the closing price was rebuilt from the boards saved in this repository, and a board only
+  has prices for the legs on it. So those games have a closing price only for legs still on the last
+  board, and the card says so whenever the period it shows includes them.
+
+`logs/graded.csv` keeps each leg's implied chance and tier at first listing, and its closing book, line,
+price, implied chance and move. `docs/record.json` carries the closing line, price and move for the legs on
+the official record, and one short row per graded leg for the card.
+
+**The suggested tickets.** Every board run also writes the tickets it suggests to `logs/tickets_log.csv`, one
+row per leg: the Tickets tab's two-leg and three-leg lists and the pick for each boost. The stand-in shown
+beside a boost pick with a rooting conflict is not logged, and neither is each game's own Parlays section.
+The grader settles the tickets from each game's official run as whole bets, into `logs/tickets_graded.csv`:
+
+- One unit a ticket, and every leg has to win. A boost ticket is paid at its boosted price.
+- A leg that pushed or did not play is taken out and the ticket pays on the legs left, the way a book
+  settles a parlay. With no leg left it is a push, or a void when no leg played.
+- A prop leg is graded at the ticket's own line, which is its book's and can differ from the line the
+  board lists the leg at. A moneyline leg is graded on the final score, and a tie is a push.
+- The price is the legs multiplied together, the number the Tickets tab shows. A book's real same-game
+  price is usually shorter, so this record is better than what a book would have paid.
+- When the lists show the same legs at both books, each is a ticket of its own. Of the 68 tickets graded
+  by 2026-12-08, 16 were 8 such pairs.
+
+Tickets from before 2026-12-09 were rebuilt from the boards saved in this repository, which hold every
+ticket in full, so that record is whole from the first board.
 
 **Watching: TD favourites under +200.** One card on the History tab is not about the board's picks. The
 touchdown back-test noticed that players priced under +200 to score had scored more often than the book's
@@ -1062,6 +1159,8 @@ one's name and `_logs` on the end.
   and put the private file's contents in the `PRIVATE_LOGS_KEY` secret here.
 
 The board's own picks, skips and graded results stay in `logs/` here: the grader and the site need them.
+So do the tickets log and the closing log. The closing log holds a book's line and price only for legs the
+board itself listed, at that leg's first book, not the books' price lists.
 
 ## Data sources
 

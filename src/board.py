@@ -14,6 +14,11 @@ nflverse data on disk, then writes:
     logs/shadow_log.csv one row per run for each receiving yards leg the shadow run would list (model.shadow_legs():
                         the same slate priced with the passing fix on). They are logged so they can be graded
                         against the board's own, and are never shown: not in picks.json, board.txt or any ticket
+    logs/tickets_log.csv  one row per leg of every ticket the run suggests (the two-leg and three-leg lists and each
+                        boost's pick), so the grader can settle each ticket as one bet
+    logs/closing_log.csv  where every leg the board has ever listed for these games stands at this run: the book that
+                        first listed it, and that book's line and price for the same side now. The row from the last
+                        run before kickoff is the leg's closing price
     private_logs/volume_log.csv and private_logs/td_log.csv  the attempts and receptions lines and the anytime TD
                         prices this run saw, a row when one is new or has moved, for the back-tests. They are book
                         prices, so they go to the private repository (src/private_logs.py), not to this one
@@ -44,6 +49,7 @@ import csv
 import itertools
 import json
 import os
+import re
 import subprocess
 import sys
 import textwrap
@@ -84,6 +90,20 @@ SLATE_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "away", "home",
 # the grader.
 SHADOW_LOG = ROOT / "logs" / "shadow_log.csv"
 SHADOW_LOG_FIELDS = LOG_FIELDS + ["switch"]
+# The tickets a run suggests, one row per ticket leg: the Tickets tab's two-leg and three-leg lists and the pick for
+# each boost. "list" and "place" name a ticket within its run. The grader settles the ones on the last board before
+# each game's kickoff as whole tickets.
+TICKETS_LOG = ROOT / "logs" / "tickets_log.csv"
+TICKETS_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "list", "place", "name", "boost", "book", "price",
+                      "boosted_price", "model_prob", "value", "group", "leg", "leg_id", "player", "team", "bet", "side", "line",
+                      "leg_price"]
+TICKET_BET = re.compile(r"^(over|under) (\d+(?:\.\d+)?) ")  # bet_text(): "under 12.5 rush attempts"
+# Where every leg the board has ever listed stands at each run, at the book that first listed it. They are the
+# model's own legs at one book, like the picks log, so the log sits beside it. Nothing reads it but the grader.
+CLOSING_LOG = ROOT / "logs" / "closing_log.csv"
+CLOSING_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "market", "side",
+                      "book", "line", "price", "implied_prob"]
+ALT_MARK = " (alt line)"
 # Every priced player's rush attempts and receptions lines, for back-testing model.VOLUME_ANCHOR. A row is written
 # when a line is new or has moved, so the line in force at any run is the latest row for it at or before that run.
 # This log and the next hold book prices, so they are written to the private repository's folder, never to logs/.
@@ -871,6 +891,87 @@ def shadow_rows(board: dict, shadow: dict | None) -> list[dict]:
     return rows
 
 
+def ticket_terms(leg: dict) -> tuple[str, float | None]:
+    """A ticket leg's side and line, read back from what ticket_candidates() wrote. The side is the third part of
+    its id (player|market|side; a moneyline's id ends in the team, and its side is "win"). The line is the number in
+    its bet text, which is the line at the ticket's own book; a touchdown and a moneyline have none."""
+    parts = str(leg["id"]).split("|")
+    side = "win" if parts[1] == MONEYLINE else parts[2]
+    said = TICKET_BET.match(str(leg["bet"]))
+    if said and said.group(1) != side:
+        raise ValueError(f"ticket leg {leg['id']} says '{leg['bet']}'")
+    return side, float(said.group(2)) if said else None
+
+
+def ticket_rows(board: dict) -> list[dict]:
+    """The tickets this board suggests, as tickets-log rows, one per ticket leg: the two-leg and three-leg lists and
+    the pick for each boost (not the stand-in listed beside a pick with a rooting conflict). Each row carries its
+    ticket's book, its price with the legs multiplied together and, for a boost, the boost and the boosted price."""
+    slate = {game["game"]: game for game in board["slate"]}
+    listed = [(name, place, ticket, None) for name in ("two_leg", "three_leg") for place, ticket in enumerate(board["sgps"][name], 1)]
+    listed += [("boost", place, boost["ticket"], boost) for place, boost in enumerate(board["boosts"], 1) if boost.get("ticket")]
+    rows = []
+    for name, place, ticket, boost in listed:
+        game = slate.get(ticket["game"], {})
+        head = {"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], "game_id": game.get("game_id"),
+                "game": ticket["game"], "kickoff_utc": game.get("kickoff_utc"), "list": name, "place": place,
+                "name": boost["name"] if boost else "", "boost": boost["boost"] if boost else None, "book": ticket["book"],
+                "price": ticket["price"], "boosted_price": ticket.get("boosted_price") if boost else None,
+                "model_prob": ticket.get("model_prob"), "value": ticket.get("value"), "group": ticket.get("group")}
+        for number, leg in enumerate(ticket["legs"], 1):
+            side, line = ticket_terms(leg)
+            rows.append({**head, "leg": number, "leg_id": leg["id"], "player": leg["player"], "team": leg.get("team"),
+                         "bet": leg["bet"], "side": side, "line": line, "leg_price": leg["price"]})
+    return rows
+
+
+def closing_rows(board: dict, quotes: dict, log: pd.DataFrame) -> list[dict]:
+    """Where every leg the board has ever listed for this slate's games stands at this run, as closing-log rows: one
+    per leg (game, player, market and side) with the book that first listed it and that book's line and price for
+    the same side now. `log` is the picks log with this run's rows already in it and `quotes` is model.price_slate()'s
+    "quotes". An alt-line leg is followed at its own alt line. A leg whose book posts no price for it now still gets
+    a row, with the line and price empty. The row from the last run before kickoff is a leg's closing price
+    (grade.py), and an empty one says the book had taken it down."""
+    games = {game["game_id"]: game for game in board["slate"] if game.get("game_id")}
+    if not games or not len(log):
+        return []
+    labels = {spec["label"]: key for key, spec in model.MARKETS.items()}
+    listed = log[log["game_id"].isin(set(games))]
+    listed = listed.assign(_run=pd.to_datetime(listed["run_utc"], utc=True)).sort_values("_run", kind="stable")
+    rows = []
+    for leg in listed.drop_duplicates(["game_id", "player_id", "market", "side"], keep="first").to_dict("records"):
+        game, alt = games[leg["game_id"]], str(leg["market"]).endswith(ALT_MARK)
+        quote = quotes.get((leg["game_id"], leg["player_id"], labels.get(str(leg["market"]).replace(ALT_MARK, ""))), {}).get(leg["book"])
+        line = price = implied = None
+        if quote and alt:
+            rung = quote["alts"].get(float(leg["line"]))
+            if rung:
+                line, price, implied = float(leg["line"]), rung["price"], rung["implied"]
+        elif quote and leg["side"] in quote["prices"]:
+            line, price, implied = quote["line"], quote["prices"][leg["side"]], quote["implied"].get(leg["side"])
+        rows.append({"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], "game_id": leg["game_id"],
+                     "game": game["game"], "kickoff_utc": game["kickoff_utc"], "player": leg["player"], "player_id": leg["player_id"],
+                     "market": leg["market"], "side": leg["side"], "book": leg["book"], "line": line, "price": price,
+                     "implied_prob": None if implied is None else round(implied, 4)})
+    return rows
+
+
+def track(board: dict, result: dict) -> list[str]:
+    """Write this run's rows to the tickets log and the closing log, and say what was written. The board is already
+    on disk when this runs, and these two logs only feed the History tab's records, so a problem with either is
+    reported as a warning and never stops the run."""
+    said = []
+    for name, path, fields, rows in (
+            ("tickets", TICKETS_LOG, TICKETS_LOG_FIELDS, lambda: ticket_rows(board)),
+            ("closing price", CLOSING_LOG, CLOSING_LOG_FIELDS, lambda: closing_rows(
+                board, result.get("quotes", {}), pd.read_csv(PICKS_LOG, dtype={"player_id": str, "game_id": str})))):
+        try:
+            said.append(f"{plural(append_rows(path, fields, rows()), 'row')} added to {path.relative_to(ROOT)}")
+        except Exception as error:  # noqa: BLE001 - whatever went wrong, the board itself stands
+            said.append(f"::warning::The {name} log could not be written for this run: {type(error).__name__}: {error}")
+    return said
+
+
 def volume_rows(board: dict, lines: list[dict]) -> list[dict]:
     """This run's attempts and receptions lines (model.price_slate's "volume_lines"), stamped with the run."""
     def price(value):
@@ -979,6 +1080,7 @@ def main() -> int:
     moved = append_volume_log(VOLUME_LOG, lines)
     td_prices = td_rows(board, result.get("td_lines", []))
     td_moved = append_td_log(TD_LOG, td_prices)
+    tracked = track(board, result)
     print(text)
     print(f"wrote {PICKS_FILE.relative_to(ROOT)}, {TEXT_FILE.relative_to(ROOT)}, {CHANGES_FILE.relative_to(ROOT)}; "
           f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}; {len(lines)} attempts and receptions lines seen, "
@@ -990,6 +1092,8 @@ def main() -> int:
     elif shadow:
         print(f"shadow run ({shadow['switch']} on, not shown on the board): {plural(shadowed, 'receiving yards leg')} "
               f"added to {SHADOW_LOG.relative_to(ROOT)}")
+    for line in tracked:
+        print(line)
     return 0
 
 

@@ -103,6 +103,12 @@ with it on and hands back the receiving yards legs that version would list (shad
 logs/shadow_log.csv and never shows them; grade.py grades them beside the board's own legs and the History tab sets
 the two side by side.
 
+Nothing a projection uses comes from later games (2026-12-08). A player's yards a carry, yards a target and catch
+rate are pulled toward his position's league average, and that average is taken over the games before the one being
+priced (Tables.league_before()), like everything else in project_player(). For a game still to be played that is
+every game on file, so the board's numbers are what they were. Until that day a back-test priced an old game with
+averages that included the games after it; adding one game could move one old leg in three hundred.
+
 --literal switches the calibration off. --backtest prints the evidence again from current data. The
 fit and the check use the same weeks, with a split-sample check done by hand on 2026-11-24.
 """
@@ -610,6 +616,7 @@ class Tables:
     players: pd.DataFrame
     league: dict
     season: int
+    rz_plays: pd.DataFrame | None = None  # every red-zone carry and target: its game's kickoff ("kick") and its value ("rz_x")
     _team: dict = field(default_factory=dict)
     _player: dict = field(default_factory=dict)
     _defense: dict = field(default_factory=dict)
@@ -618,11 +625,28 @@ class Tables:
     _role_rows: pd.DataFrame | None = None  # every player-game with the role he had going into it
     _priors: dict = field(default_factory=dict)  # kick -> {role: (typical red-zone share, strength)}, see role_priors()
     _league: dict = field(default_factory=dict)  # kick -> the league's team volume before it, see league_volume()
+    _averages: dict = field(default_factory=dict)  # kick -> the league averages before it, see league_before()
+    _latest: object = None  # the last kickoff on file
 
     def __post_init__(self) -> None:
         self._team = {k: v.sort_values("kick") for k, v in self.team_games.groupby("team")}
         self._player = {k: v.sort_values("kick") for k, v in self.player_games.groupby("gsis_id")}
         self._defense = {k: v for k, v in self.player_games.groupby("opponent")}
+        self._latest = self.team_games["kick"].max() if len(self.team_games) else None
+
+    def league_before(self, kick) -> dict:
+        """The league averages a player's own rates are pulled toward (league_averages()), from the games before
+        `kick` only. For a game still to be played every game on file is before it, and the answer is `league`
+        itself, so the board is priced on the numbers it always was. For a game already played, which is what a
+        back-test prices, the games from its own kickoff on are left out: nothing it could not have known then."""
+        if self._latest is None or kick > self._latest:
+            return self.league
+        if kick not in self._averages:
+            plays = self.rz_plays
+            self._averages[kick] = league_averages(
+                self.player_games[self.player_games["kick"] < kick],
+                None if plays is None else plays.loc[plays["kick"] < kick, "rz_x"], self.league.get("rz_effective", 1.0))
+        return self._averages[kick]
 
     def team_before(self, team: str, kick) -> pd.DataFrame:
         rows = self._team.get(team)
@@ -635,6 +659,25 @@ class Tables:
     def defense_before(self, team: str, kick) -> pd.DataFrame:
         rows = self._defense.get(team)
         return rows[rows["kick"] < kick] if rows is not None else self.player_games.iloc[0:0]
+
+
+def league_averages(player_games: pd.DataFrame, rz_values: pd.Series | None, rz_effective: float = 1.0) -> dict:
+    """What the league does over `player_games`: yards a carry for backs, and the catch rate and yards a target of
+    backs, receivers and tight ends. A player's own rates are pulled toward these. "rz_effective" is how much one
+    red-zone play is worth as evidence next to a plain one, from the values of the red-zone plays in the same games
+    (`rz_values`): a goal-line look counts far more than one from the 20, so a share of red-zone value is noisier
+    than a share of plays by (mean value)^2 / mean(value^2). Without the plays it is the number passed in."""
+    def rate(frame: pd.DataFrame, top: str, bottom: str) -> float:
+        return float(frame[top].sum() / frame[bottom].sum()) if frame[bottom].sum() else 0.0
+
+    if rz_values is not None:
+        rz_effective = float(rz_values.mean() ** 2 / (rz_values ** 2).mean()) if len(rz_values) else 1.0
+    league = {"ypc": {"RB": rate(player_games[player_games["position"] == "RB"], "rushing_yards", "carries")}, "catch": {}, "ypt": {},
+              "rz_effective": rz_effective}
+    for pos in ("RB", "WR", "TE"):
+        league["catch"][pos] = rate(player_games[player_games["position"] == pos], "receptions", "targets")
+        league["ypt"][pos] = rate(player_games[player_games["position"] == pos], "receiving_yards", "targets")
+    return league
 
 
 def build_tables(pbp: pd.DataFrame, player_week: pd.DataFrame, snaps: pd.DataFrame, games: pd.DataFrame,
@@ -652,10 +695,10 @@ def build_tables(pbp: pd.DataFrame, player_week: pd.DataFrame, snaps: pd.DataFra
         carry_value[inside], target_value[inside] = RED_ZONE_VALUE[limit]
     p["rz_n"] = (p["carry"] + p["target"]) * (p["yardline_100"] <= 20)
     p["rz_x"] = p["carry"] * carry_value + p["target"] * target_value
-    # A share of red-zone value is noisier than a share of plays, because a goal-line look counts far more than one
-    # from the 20: a red-zone play is worth (mean value)^2 / mean(value^2) of a plain play as evidence.
+    # the red-zone plays themselves, with their kickoffs: league_averages() weighs a red-zone play from them, and
+    # Tables.league_before() does the same from the ones before a given game
     values = p.loc[p["rz_n"] > 0, "rz_x"]
-    rz_effective = float(values.mean() ** 2 / (values ** 2).mean()) if len(values) else 1.0
+    rz_plays = p.loc[p["rz_n"] > 0, ["game_id", "rz_x"]].merge(games[["game_id", "kick"]], on="game_id")[["kick", "rz_x"]]
     p["off_td"] = ((p["rush_touchdown"] == 1) | (p["pass_touchdown"] == 1)).astype(float)
     team_games = p.groupby(["game_id", "posteam"], as_index=False).agg(
         rush_att=("rush_attempt", "sum"), dropbacks=("pass_attempt", "sum"), targets=("target", "sum"),
@@ -700,15 +743,10 @@ def build_tables(pbp: pd.DataFrame, player_week: pd.DataFrame, snaps: pd.DataFra
         columns={"rush_att": "team_rush_att", "targets": "team_targets", "rz_n": "team_rz_n", "rz_x": "team_rz_x"}),
         on=["game_id", "team"])
 
-    def rate(frame: pd.DataFrame, top: str, bottom: str) -> float:
-        return float(frame[top].sum() / frame[bottom].sum()) if frame[bottom].sum() else 0.0
-
-    league = {"ypc": {"RB": rate(pg[pg["position"] == "RB"], "rushing_yards", "carries")}, "catch": {}, "ypt": {},
-              "rz_effective": rz_effective}
-    for pos in ("RB", "WR", "TE"):
-        league["catch"][pos] = rate(pg[pg["position"] == pos], "receptions", "targets")
-        league["ypt"][pos] = rate(pg[pg["position"] == pos], "receiving_yards", "targets")
-    return Tables(games=games, team_games=team_games, player_games=pg, players=current, league=league, season=season)
+    # over every game on file: what a game still to be played is priced on (Tables.league_before() for the rest)
+    league = league_averages(pg, values)
+    return Tables(games=games, team_games=team_games, player_games=pg, players=current, league=league, season=season,
+                  rz_plays=rz_plays)
 
 
 PBP_COLUMNS = ["game_id", "season", "posteam", "rush_attempt", "pass_attempt", "sack", "two_point_attempt",
@@ -832,8 +870,8 @@ def role_priors(t: Tables, kick) -> dict[str, tuple[float, float]]:
     red-zone plays that prior is worth), from every player-game before `kick`, by empirical Bayes. The typical share
     is the role's pooled share. The strength comes from how much players in the role really differ: the spread of
     their shares beyond what their numbers of red-zone plays alone would give (a beta-binomial fitted by moments,
-    with each play counted as league["rz_effective"] of a plain one), kept inside KAPPA_LIMITS. A role with fewer
-    than five players to learn from gets no prior."""
+    with each play counted as the league's "rz_effective" of a plain one, also from the games before `kick`), kept
+    inside KAPPA_LIMITS. A role with fewer than five players to learn from gets no prior."""
     if kick not in t._priors:
         rows = _role_rows(t)
         rows = rows[rows["kick"] < kick]
@@ -844,7 +882,7 @@ def role_priors(t: Tables, kick) -> dict[str, tuple[float, float]]:
             if len(per) < 5:
                 continue
             typical = float(per["rz_x"].sum() / per["team_rz_x"].sum())
-            plays, share = per["team_rz_n"] * t.league.get("rz_effective", 1.0), per["rz_x"] / per["team_rz_x"]
+            plays, share = per["team_rz_n"] * t.league_before(kick).get("rz_effective", 1.0), per["rz_x"] / per["team_rz_x"]
             spread = float((plays * (share - typical) ** 2).sum() / plays.sum()) - len(per) * typical * (1 - typical) / float(plays.sum())
             strength = KAPPA_LIMITS[1] if spread <= 0 else typical * (1 - typical) / spread - 1
             priors[role] = (typical, float(min(max(strength, KAPPA_LIMITS[0]), KAPPA_LIMITS[1])))
@@ -917,8 +955,9 @@ def project_player(t: Tables, gsis_id: str, team: str, opponent: str, kick, fav:
     seen = snap.notna().to_numpy()
     snap_share = float((w[seen] * snap.to_numpy()[seen]).sum() / w[seen].sum()) if seen.any() else None
 
-    # efficiency: his season so far, pulled toward the position average, then blended with the opponent
-    lg = t.league
+    # efficiency: his season so far, pulled toward the position average, then blended with the opponent. The
+    # averages are the league's before this game (the same numbers as t.league for a game still to be played).
+    lg = t.league_before(kick)
     carries, rush_yards = history["carries"].sum(), history["rushing_yards"].sum()
     tgts, recs, rec_yards = history["targets"].sum(), history["receptions"].sum(), history["receiving_yards"].sum()
     pos_key = position if position in lg["catch"] else "WR"
@@ -1021,6 +1060,34 @@ def _offers(rows: pd.DataFrame) -> dict[str, dict]:
     return out
 
 
+def alt_fair(price: float, main: dict) -> float:
+    """The chance a one-sided alt price stands for, with the main market's margin at the same book taken off it
+    (`main` is that book's main-line offer; DEFAULT_HOLD when it has no two-sided price)."""
+    hold = (american_to_prob(main["over"]) + american_to_prob(main["under"]) - 1.0) if "over" in main and "under" in main else DEFAULT_HOLD
+    return american_to_prob(price) / (1.0 + hold)
+
+
+def _quotes(offers: dict[str, dict], td_fairs: dict[str, float], alts: pd.DataFrame) -> dict[str, dict]:
+    """What each book is offering one player in one market at this run, in a leg's own terms:
+    {book: {"line", "prices": {side: American price}, "implied": {side: the chance with the vig removed, worked out as
+    a leg's "implied_prob" is}, "alts": {alt line: {"price", "implied"}} for the alt overs}}. Nothing is priced from
+    it: board.py reads it to log where every leg it has ever listed stands now (the closing log), including the ones
+    that are no longer legs."""
+    out: dict[str, dict] = {}
+    for book, offer in offers.items():
+        implied = {}
+        if "over" in offer and "under" in offer:
+            implied["over"], implied["under"] = devig_two_way(offer["over"], offer["under"])
+        if "yes" in offer:
+            implied["yes"] = td_fairs.get(book, american_to_prob(offer["yes"]))
+        out[BOOK_NAME.get(book, book)] = {"line": offer["line"], "implied": implied, "alts": {},
+                                          "prices": {side: int(offer[side]) for side in ("over", "under", "yes") if side in offer}}
+    for row in alts[alts["side"] == "Over"].itertuples():
+        entry = out.setdefault(BOOK_NAME.get(row.book, row.book), {"line": None, "implied": {}, "alts": {}, "prices": {}})
+        entry["alts"][float(row.line)] = {"price": int(row.price), "implied": alt_fair(row.price, offers.get(row.book, {}))}
+    return out
+
+
 def _slate_games(t: Tables, lines: pd.DataFrame) -> list[dict]:
     games = []
     for event_id, rows in lines.groupby("event_id", sort=False):
@@ -1106,6 +1173,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     legs, skips, gated, notes, projections, priced = [], [], [], [], [], []
     volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for the private volume log
     td_lines: list[dict] = []  # every anytime TD price for a player the model can project, for the private TD log
+    quotes: dict[tuple, dict] = {}  # (game id, player id, market) -> what each book offers him now, see _quotes()
     benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 
@@ -1228,6 +1296,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                                          "book": BOOK_NAME.get(book, book), "price": int(offers[book]["yes"]), "fair_prob": round(fair, 4),
                                          "own_prob": round(own, 4), "model_prob": round(td_priced, 4),
                                          "snap_share": None if proj["snap_share"] is None else round(proj["snap_share"], 3)})
+                quotes[(game["game_id"], gsis_id, market)] = _quotes(offers, td_fairs, player_rows[player_rows["market"] == ALT_OF.get(market, "")])
                 if ((stat in ("rush_att", "rush_yds") and proj["raw"]["rush_att"] < MIN_ROLE["carries"])
                         or (stat in ("rec", "rec_yds") and role_targets(stat, proj) < MIN_ROLE["targets"])
                         or (stat == "td" and (proj["snap_share"] or 0.0) < PART_TIME_SNAPS)):
@@ -1394,6 +1463,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         "priced": priced,  # every prop the model put a number on, leg or not: board.py uses it to explain changes
         "volume_lines": volume_lines,
         "td_lines": td_lines,
+        "quotes": quotes,  # every price posted for a player the model can project: board.py's closing log reads it
     }
 
 
@@ -1447,9 +1517,7 @@ def _alt_line(leg: dict, player_rows: pd.DataFrame, market: str, offers: dict, m
     alts = alts[alts["line"] < main_line]
     best = None
     for row in alts.itertuples():
-        main = offers.get(row.book, {})
-        hold = (american_to_prob(main["over"]) + american_to_prob(main["under"]) - 1.0) if "over" in main and "under" in main else DEFAULT_HOLD
-        fair = american_to_prob(row.price) / (1.0 + hold)
+        fair = alt_fair(row.price, offers.get(row.book, {}))
         model_p = recalibrated(market, *model_probability(stat, float(row.line), mean, spread))[0]
         if best is None or model_p - fair > best["edge"]:
             book = BOOK_NAME.get(row.book, row.book)

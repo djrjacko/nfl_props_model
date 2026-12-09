@@ -47,7 +47,9 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
     """For each variable name the page uses, the objects in the published files that it stands for. record.json
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
     for its stats, tf for the "TD favourites" block and tp for one of its periods, sw for the "live against shadow"
-    block and sv for one of its rows; until the grader has written the file there is nothing to check them against."""
+    block and sv for one of its rows, cl for the closing line block and cv for one of its legs, gt for the suggested
+    tickets block, gl for one of its lists and gr for one graded ticket; until the grader has written the file there
+    is nothing to check them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
@@ -68,6 +70,10 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
         held.update(tf=[watched] if watched else [], tp=watched.get("periods", []))
         shadow = record.get("shadow") or {}
         held.update(sw=[shadow] if shadow else [], sv=shadow.get("rows", []))
+        closing = record.get("closing") or {}
+        held.update(cl=[closing] if closing else [], cv=closing.get("legs", []))
+        graded_tickets = record.get("tickets") or {}
+        held.update(gt=[graded_tickets] if graded_tickets else [], gl=graded_tickets.get("lists", []), gr=graded_tickets.get("rows", []))
     return held
 
 
@@ -678,6 +684,132 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#h-shadow .meta"), "A made-up note. Counted on the 14 graded games priced both ways since Tue Dec 8.")
         self.page.click("#history [data-win='7']")  # it is counted since the shadow began, so the period toggle leaves it alone
         self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-shadow .tbl", 5)], expected)
+
+    # ---- the closing line and the suggested tickets
+
+    CLOSE_ROWS = ["Every leg listed", "Listed as A tier", "Listed as B tier", "Attempts", "Rush yards", "Receptions", "Receiving yards", "TD",
+                  "Still on the last board", "Off the board by then"]
+
+    @staticmethod
+    def close_groups(legs: list[dict]) -> list[list[dict]]:
+        """The closing line card's rows, in its order: everything, each tier as first listed, each market, on or off the last board."""
+        markets = ["player_rush_attempts", "player_rush_yds", "player_receptions", "player_reception_yds", "player_anytime_td"]
+        return ([legs] + [[leg for leg in legs if leg["tier"] == tier] for tier in ("A", "B")]
+                + [[leg for leg in legs if leg["market_key"] == market] for market in markets]
+                + [[leg for leg in legs if leg["final"]], [leg for leg in legs if not leg["final"]]])
+
+    def close_cells(self, legs: list[dict]) -> list[str]:
+        toward, against, same = (sum(leg["move"] == move for leg in legs) for move in ("toward", "against", "same"))
+        return [str(toward), str(against), str(same), self.fixed(toward / (toward + against) * 100, 0) + "%" if toward + against else "–"]
+
+    def test_history_says_how_often_the_line_moved_toward_the_model_by_tier_and_by_market(self):
+        closing = self.record().get("closing")
+        if not closing:
+            self.skipTest("docs/record.json has no closing line block yet")
+        record = self.record()
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-close .who"), "Closing line")
+        for value, days in (("season", None), ("30", 30), ("7", 7)):
+            with self.subTest(period=value):
+                self.page.click(f"#history [data-win='{value}']")
+                games = self.period(record, days)
+                legs = [leg for leg in closing["legs"] if leg["game_id"] in games]
+                rows = self.table("#h-close .tbl", 5)
+                if not legs:
+                    self.assertEqual(rows, [])
+                    self.assertIn("Nothing graded in this period.", self.page.inner_text("#h-close"))
+                    continue
+                self.assertEqual([row[0][0] for row in rows], self.CLOSE_ROWS)
+                for row, group in zip(rows, self.close_groups(legs)):
+                    self.assertEqual([cell[0] for cell in row[1:]], self.close_cells(group), row[0][0])
+                left = [sum(leg["move"] == move for leg in legs) for move in ("new", "off", None)]
+                self.assertIn(f"Not counted: {left[0]} first listed on the last board, {left[1]} whose book had taken the price down, "
+                              f"{left[2]} with no closing price kept.", self.page.inner_text("#h-close"))
+                early = any(game["game_id"] in games and game["kickoff_utc"] < closing["every_leg_from_utc"] for game in record["games"])
+                meta = self.page.locator("#h-close .meta").first.inner_text()
+                self.assertTrue(meta.startswith(closing["note"]))
+                self.assertEqual(closing["gap"] in meta, early)  # the gap is only said while the period reaches back into it
+
+    def test_the_closing_line_table_counts_a_made_up_record_exactly(self):
+        record = self.record()
+        game = record["games"][0]["game_id"]
+        leg = lambda tier, market, final, move: {"game_id": game, "tier": tier, "market_key": market, "final": final, "move": move}  # noqa: E731
+        made_up = {"note": "A made-up note.", "gap": "A made-up gap.", "every_leg_from_utc": "2020-01-01T00:00:00+00:00", "legs": (
+            [leg("A", "player_rush_attempts", True, "toward")] * 3 + [leg("A", "player_rush_attempts", False, "against")]
+            + [leg("B", "player_receptions", True, "against")] * 2 + [leg("B", "player_receptions", False, "same")]
+            + [leg("B", "player_anytime_td", True, "new"), leg("B", "player_anytime_td", True, "off"), leg("A", "player_rush_yds", False, None)])}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                       body=json.dumps({**record, "closing": made_up})))
+        self.open_history()
+        rows = self.table("#h-close .tbl", 5)
+        self.assertEqual([[cell[0] for cell in row] for row in rows], [
+            ["Every leg listed", "3", "3", "1", "50%"], ["Listed as A tier", "3", "1", "0", "75%"], ["Listed as B tier", "0", "2", "1", "0%"],
+            ["Attempts", "3", "1", "0", "75%"], ["Rush yards", "0", "0", "0", "–"], ["Receptions", "0", "2", "1", "0%"],
+            ["Receiving yards", "0", "0", "0", "–"], ["TD", "0", "0", "0", "–"],
+            ["Still on the last board", "3", "2", "0", "60%"], ["Off the board by then", "0", "1", "1", "0%"]])
+        colours = [({"good", "bad"} & set(row[4][1].split())) for row in rows]
+        self.assertEqual(colours, [set(), {"good"}, {"bad"}, {"good"}, set(), {"bad"}, set(), set(), {"good"}, {"bad"}])  # even is neither
+        text = self.page.inner_text("#h-close")
+        self.assertIn("Not counted: 1 first listed on the last board, 1 whose book had taken the price down, 1 with no closing price kept.", text)
+        self.assertEqual(self.page.locator("#h-close .meta").first.inner_text(), "A made-up note.")  # every leg was followed: no gap to mention
+
+    def test_history_grades_the_suggested_tickets_as_whole_tickets(self):
+        tickets = self.record().get("tickets")
+        if not tickets:
+            self.skipTest("docs/record.json has no suggested tickets block yet")
+        record = self.record()
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-tickets .who"), "Suggested tickets")
+        self.assertEqual(self.page.inner_text("#h-tickets .meta"), tickets["note"])
+        for value, days in (("season", None), ("7", 7)):
+            with self.subTest(period=value):
+                self.page.click(f"#history [data-win='{value}']")
+                games = self.period(record, days)
+                mine = [row for row in tickets["rows"] if row["game_id"] in games]
+                rows = self.table("#h-tickets .tbl", 5)
+                self.assertEqual([row[0][0] for row in rows], [one["label"] for one in tickets["lists"]] + ["All tickets"])
+                parts = [[row for row in mine if row["list"] == one["key"]] for one in tickets["lists"]] + [mine]
+                for row, part in zip(rows, parts):
+                    t = self.tally(part)
+                    self.assertEqual(int(row[1][0]), t["n"], row[0][0])
+                    if not t["n"]:
+                        self.assertEqual([cell[0] for cell in row[2:]], ["–", "–", "–"])
+                        continue
+                    self.assertEqual(row[2][0], t["record"])
+                    self.assertEqual(row[3][0], ("+" if t["profit"] >= 0 else "−") + self.fixed(abs(t["profit"]), 2) + "u")
+                    self.assertEqual(row[4][0], ("+" if t["roi"] >= 0 else "") + self.fixed(t["roi"] * 100, 1) + "%")
+                    self.assertIn("good" if t["profit"] >= 0 else "bad", row[3][1].split())
+
+    def test_the_tickets_table_counts_a_made_up_record_exactly(self):
+        record = self.record()
+        game = record["games"][0]["game_id"]
+        row = lambda name, price, result, profit: {"game_id": game, "list": name, "price": price, "result": result, "profit": profit}  # noqa: E731
+        made_up = {"note": "A made-up note.", "lists": [{"key": "two_leg", "label": "Two leg"}, {"key": "three_leg", "label": "Three leg"},
+                                                        {"key": "boost", "label": "Boost"}],
+                   "rows": [row("two_leg", 250, "win", 2.5), row("two_leg", 300, "loss", -1.0), row("two_leg", 280, "push", 0.0), row("two_leg", 260, "void", 0.0),
+                            row("three_leg", 600, "loss", -1.0), row("three_leg", 650, "loss", -1.0)]}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                       body=json.dumps({**record, "tickets": made_up})))
+        self.open_history()
+        rows = self.table("#h-tickets .tbl", 5)
+        self.assertEqual([[cell[0] for cell in row] for row in rows], [
+            ["Two leg", "3", "1-1-1", "+1.50u", "+50.0%"], ["Three leg", "2", "0-2", "−2.00u", "-100.0%"], ["Boost", "0", "–", "–", "–"],
+            ["All tickets", "5", "1-3-1", "−0.50u", "-10.0%"]])  # the void ticket is no bet; the push is a bet that returned its stake
+
+    def test_a_graded_leg_says_where_its_first_book_closed(self):
+        record = self.record()
+        legs = [leg for leg in record["legs"] if leg["game_id"] == record["games"][0]["game_id"]]
+        words = {"toward": "toward this side", "against": "against this side", "same": "no move"}
+        moved = next((leg for leg in legs if leg.get("move") in words), None)
+        if moved is None:
+            self.skipTest("the newest graded game has no leg with a closing price")
+        self.open_history()
+        row = self.page.locator(f"#h-{moved['game_id']} .leg.graded[data-id='{moved['id']}']").first
+        row.locator(".leg-main").click()
+        line = "" if moved["close_line"] is None else f"{moved['close_line']:g} at "
+        price = ("+" if moved["close_price"] > 0 else "") + str(moved["close_price"])
+        said = self.page.locator(f"#h-{moved['game_id']} .leg.graded[data-id='{moved['id']}'] .leg-more").first.inner_text()
+        self.assertIn(f"{moved['first_book']} closed {line}{price}: {words[moved['move']]}.", said)
 
     def test_whats_hitting_lately_lists_the_best_and_worst_buckets_of_15_or_more(self):
         record = self.record()

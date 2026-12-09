@@ -220,6 +220,18 @@ class MathTests(unittest.TestCase):
         self.assertEqual(norm_name("Marvin Harrison Jr."), "marvin harrison")
 
 
+class AltPriceTests(unittest.TestCase):
+    def test_an_alt_price_loses_the_main_markets_margin_at_the_same_book(self):
+        main = {"line": 55.5, "over": -110.0, "under": -110.0}
+        hold = 2 * (110 / 210) - 1
+        self.assertAlmostEqual(model.alt_fair(-150, main), 0.6 / (1 + hold))
+        self.assertAlmostEqual(model.alt_fair(120, main), (100 / 220) / (1 + hold))
+
+    def test_without_a_two_sided_main_price_the_usual_margin_is_assumed(self):
+        self.assertAlmostEqual(model.alt_fair(-150, {}), 0.6 / (1 + model.DEFAULT_HOLD))
+        self.assertAlmostEqual(model.alt_fair(-150, {"line": 55.5, "over": -110.0}), 0.6 / (1 + model.DEFAULT_HOLD))
+
+
 class CachedGameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -606,6 +618,57 @@ class CachedGameTests(unittest.TestCase):
         # touchdown legs and the underdog's legs are untouched by the rule
         self.assertTrue([l for l in result["legs"] if l["team"] == "GB" and l["market"] == "receiving yards"])
         self.assertTrue([l for l in result["legs"] + result["skips"] if l["team"] == "LA" and l["market"] == "anytime TD"])
+
+    # ---- quotes: what every book offers each player now, which board.py's closing log reads
+
+    def test_quotes_say_what_each_leg_says_at_its_own_book(self):
+        quotes = self.result["quotes"]
+        self.assertTrue(self.result["legs"])
+        for leg in self.result["legs"]:
+            with self.subTest(leg=leg["id"]):
+                quote = quotes[(leg["game_id"], leg["player_id"], leg["market_key"])][leg["book"]]
+                self.assertEqual((quote["line"], quote["prices"][leg["side"]]), (leg["line"], leg["price"]))
+                self.assertAlmostEqual(quote["implied"][leg["side"]], leg["implied_prob"], places=4)
+
+    def test_quotes_cover_every_priced_player_at_both_books_whether_or_not_he_is_a_leg(self):
+        quotes = self.result["quotes"]
+        legs = {(leg["game_id"], leg["player_id"], leg["market_key"]) for leg in self.result["legs"]}
+        self.assertTrue(set(quotes) - legs)  # priced with no edge today: still quoted, so a leg that stops being one can be followed
+        self.assertEqual({book for books in quotes.values() for book in books}, {"DK", "FD"})
+        self.assertEqual({market for _, _, market in quotes}, set(model.MARKETS))
+        for (_, _, market), books in quotes.items():
+            for quote in books.values():
+                self.assertEqual(set(quote), {"line", "prices", "implied", "alts"})
+                self.assertTrue(all(isinstance(price, int) for price in quote["prices"].values()))
+                if market == "player_anytime_td":
+                    self.assertEqual((set(quote["prices"]), quote["line"]), ({"yes"}, None))
+                    self.assertLess(quote["implied"]["yes"], model.american_to_prob(quote["prices"]["yes"]))  # the vig is off
+                elif {"over", "under"} <= set(quote["prices"]):
+                    self.assertAlmostEqual(quote["implied"]["over"] + quote["implied"]["under"], 1.0)
+
+    def test_the_quotes_change_nothing_that_is_priced(self):
+        again = self.price()
+        for key in ("legs", "skips", "priced", "td_lines", "volume_lines"):
+            self.assertEqual(json.dumps(again[key], sort_keys=True, default=str), json.dumps(self.result[key], sort_keys=True, default=str))
+        self.assertEqual(again["quotes"], self.result["quotes"])
+
+    def test_quotes_follow_an_alt_leg_at_its_own_alt_line(self):
+        lines = self.lines.copy()
+        lines["home_spread"] = -10.5
+        template = self.props[(self.props["player"] == "Kyren Williams") & (self.props["market"] == "player_rush_yds")
+                              & (self.props["side"] == "Over")].iloc[0]
+        alts = [{**template.to_dict(), "market": "player_rush_yds_alternate", "book": "draftkings", "line": line, "price": price}
+                for line, price in ((44.5, -110), (34.5, -150), (24.5, -260))]
+        with mock.patch.object(model, "VOLUME_ANCHOR", 0.0):
+            result = self.price(lines=lines, props=pd.concat([self.props, pd.DataFrame(alts)], ignore_index=True))
+        alt = next(l for l in result["legs"] if l["player"] == "Kyren Williams" and l["market"] == "rush yards (alt line)")
+        quote = result["quotes"][(alt["game_id"], alt["player_id"], "player_rush_yds")]
+        self.assertEqual(sorted(quote["DK"]["alts"]), [24.5, 34.5, 44.5])
+        self.assertEqual(quote.get("FD", {}).get("alts", {}), {})  # only DraftKings posted alt lines here
+        rung = quote["DK"]["alts"][alt["line"]]
+        self.assertEqual(rung["price"], alt["price"])
+        self.assertAlmostEqual(rung["implied"], alt["implied_prob"], places=4)  # the main market's margin taken off, as the leg has it
+        self.assertEqual(quote["DK"]["line"], 55.5)  # the main line is still there beside the alt lines
 
     def test_blowout_with_no_alt_line_skips_the_main_line_and_says_why(self):
         lines = self.lines.copy()
@@ -1109,6 +1172,73 @@ class VolumeTests(unittest.TestCase):
         self.assertTrue(16.0 < market < 17.5)  # a right-skewed count: its average sits above the line
         used = 12.42 + model.VOLUME_ANCHOR * (market - 12.42)
         self.assertTrue(12.42 < used < market)
+
+
+class EarlierGamesOnlyTests(unittest.TestCase):
+    """A player's own rates are pulled toward his position's league average. Since 2026-12-08 that average comes from
+    the games before the one being priced, so a back-test of an old game cannot see the games after it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.frames = {name: pd.read_parquet(FIXTURE / f"{name}.parquet") for name in ("pbp", "player_week", "snaps", "games", "players")}
+        cls.season = int((FIXTURE / "season.txt").read_text().strip())
+        cls.tables = cls.build()
+        cls.kick = pd.Timestamp(pd.read_csv(FIXTURE / "game_lines.csv")["commence_time"].iloc[0])
+        cls.kyren = next(row.gsis_id for row in cls.tables.players.itertuples() if row.display_name == "Kyren Williams")
+        rams = cls.tables.team_before("LA", cls.kick)
+        cls.old = rams.iloc[len(rams) // 2]  # a Rams game from the middle of their season: games before it and after it
+
+    @classmethod
+    def build(cls, before=None) -> model.Tables:
+        """The fixture's tables, or the same with only the games that kicked off before `before` on file."""
+        frames = dict(cls.frames)
+        if before is not None:
+            games = frames["games"][frames["games"]["season"] == cls.season]
+            early = set(games.loc[model.nfl.kickoff_arizona(games).dt.tz_convert("UTC") < before, "game_id"])
+            for name in ("pbp", "player_week", "snaps"):
+                frames[name] = frames[name][frames[name]["game_id"].isin(early)]
+        return model.build_tables(pbp=frames["pbp"], player_week=frames["player_week"], snaps=frames["snaps"], games=frames["games"],
+                                  players=frames["players"], season=cls.season)
+
+    def test_a_game_still_to_be_played_is_priced_on_every_game_on_file(self):
+        self.assertGreater(self.kick, self.tables.team_games["kick"].max())
+        self.assertIs(self.tables.league_before(self.kick), self.tables.league)  # the numbers the board has always used
+
+    def test_a_game_already_played_leaves_out_itself_and_everything_after(self):
+        t, kick = self.tables, self.old["kick"]
+        before = t.player_games[t.player_games["kick"] < kick]
+        self.assertTrue(0 < len(before) < len(t.player_games))
+        got = t.league_before(kick)
+        backs, wide = before[before["position"] == "RB"], before[before["position"] == "WR"]
+        self.assertAlmostEqual(got["ypc"]["RB"], backs["rushing_yards"].sum() / backs["carries"].sum())
+        self.assertAlmostEqual(got["catch"]["WR"], wide["receptions"].sum() / wide["targets"].sum())
+        self.assertAlmostEqual(got["ypt"]["WR"], wide["receiving_yards"].sum() / wide["targets"].sum())
+        plays = t.rz_plays.loc[t.rz_plays["kick"] < kick, "rz_x"]
+        self.assertAlmostEqual(got["rz_effective"], plays.mean() ** 2 / (plays ** 2).mean())
+        self.assertEqual(set(got), set(t.league))
+        self.assertNotAlmostEqual(got["ypt"]["WR"], t.league["ypt"]["WR"], places=4)  # the later games really are left out
+        self.assertIs(t.league_before(kick), got)  # worked out once for each kickoff
+
+    def test_games_played_later_cannot_move_an_old_projection(self):
+        kick, opponent = self.old["kick"], self.old["opponent"]
+        then = self.build(before=kick)  # what was on file when that game kicked off
+        self.assertLess(then.team_games["kick"].max(), kick)
+        today = model.project_player(self.tables, self.kyren, "LA", opponent, kick, 2.5, 44.0)
+        at_the_time = model.project_player(then, self.kyren, "LA", opponent, kick, 2.5, 44.0)
+        for key in ("own_ypc", "own_ypt", "catch_rate", "ypc", "ypt", "rz_effective", "rz_share", "rush_att", "rush_yds", "rec", "rec_yds", "td"):
+            with self.subTest(key=key):
+                self.assertAlmostEqual(today[key], at_the_time[key], places=9)
+        # before the change it could: the average over every game on file, which he was pulled toward, is another number
+        self.assertNotAlmostEqual(self.tables.league["ypc"]["RB"], self.tables.league_before(kick)["ypc"]["RB"], places=4)
+
+    def test_the_red_zone_prior_weighs_plays_by_the_games_before_too(self):
+        kick = self.old["kick"]
+        then = self.build(before=kick)
+        self.assertEqual(set(model.role_priors(self.tables, kick)), set(model.role_priors(then, kick)))
+        for role, (typical, strength) in model.role_priors(then, kick).items():
+            with self.subTest(role=role):
+                self.assertAlmostEqual(model.role_priors(self.tables, kick)[role][0], typical, places=9)
+                self.assertAlmostEqual(model.role_priors(self.tables, kick)[role][1], strength, places=6)
 
 
 if __name__ == "__main__":

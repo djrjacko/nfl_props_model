@@ -1,7 +1,7 @@
 """Grade the board's legs and skips once their games are final.
 
-    python src/grade.py           # grade what can be graded; writes logs/graded.csv, logs/shadow_graded.csv
-                                  # and docs/record.json
+    python src/grade.py           # grade what can be graded; writes logs/graded.csv, logs/shadow_graded.csv,
+                                  # logs/tickets_graded.csv and docs/record.json
     python src/grade.py --quiet   # the same, printing one summary line (what the nightly board run does)
 
 Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here touches the network):
@@ -9,6 +9,9 @@ Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here t
     logs/skips_log.csv   one row per skip per board run
     logs/slate_log.csv   the games each run covered, with the spread and total it saw, and whether it priced the shadow
     logs/shadow_log.csv  one row per run for each receiving yards leg the shadow run would have listed (board.py)
+    logs/closing_log.csv one row per run for every leg the board has ever listed for a game: the price now at the
+                         book that first listed it
+    logs/tickets_log.csv one row per run for each leg of each ticket the board suggested
     private_logs/td_log.csv   every anytime TD price each run saw (the private repository, see private_logs.py);
                          only the "TD favourites" line reads it, and without it that line keeps its last numbers
     nflverse             schedule (final scores), player stats, snap counts, the player id table
@@ -34,6 +37,22 @@ legs are graded here by the same rules, against the same official run for each g
 shadow_record() then sets the two side by side for the History tab: the board's receiving yards legs and the
 shadow's, on the games whose last run before kickoff priced both. Games from before the shadow began, and any game
 whose last run could not price it, are left out of both sides, so the two are always counted on the same games.
+
+The closing line. A leg's closing price is the last one pulled before kickoff: the line and price, at the game's
+official run, of the book that first listed the leg (board.py logs them at every run, for legs that have left the
+board too). Each graded leg gets it, with which way the market went since the leg was first listed: "toward" its
+side, "against" it or "same" (move_of()). A moved line decides it; the price decides only when the line stayed.
+The History tab counts this over every leg the board listed, not just the ones still on the last board, with the
+tier each leg had when first listed: a leg whose line moves its way can lose its edge and leave the board, so
+counting only the ones that stayed could count against the model. Games from before 2026-12-09 have a closing price
+only for legs still on the last board, because those boards are all that was kept (see the README).
+
+The suggested tickets. Every ticket on the last board before a game's kickoff (the two-leg and three-leg lists and
+each boost's pick) is graded as one bet at one unit: it wins when every leg wins and loses when any leg loses. A leg
+that pushed or did not play is taken out and the ticket pays on the legs left, as a book settles a parlay; with no
+leg left to win it is a push, or a void when no leg played. The price is the legs multiplied together, which is
+what the board shows; a book usually prices a same-game parlay shorter, so the real return would be lower. A boost
+ticket is paid at the boosted price. A moneyline leg wins when the team wins and pushes on a tie.
 
 The "TD favourites" line is not about the board's picks. It watches a pattern the touchdown back-test turned up on
 2026-11-30: players priced under +200 to score had scored more often than the book's price says once the vig is
@@ -79,6 +98,33 @@ SHADOW_ROWS = (("live", "Live"), ("shadow", "Shadow"), ("live_only", "Only live 
 SHADOW_NOTE = ("The shadow prices receiving yards on the league's average team pass volume instead of each team's own last "
                "five games. Every board run prices both; the shadow's legs are logged and graded but never shown on the board.")
 
+# The closing line (board.py's closing log): the three ways a line can have gone, and the moment from which every
+# run has logged every leg ever listed. Before it the log was rebuilt from the boards saved in git, which hold
+# prices only for the legs still on them.
+CLOSING_LOG = ROOT / "logs" / "closing_log.csv"
+MOVES = ("toward", "against", "same")
+CLOSING_SHOWN = ("close_line", "close_price", "move")  # what record.json carries for each leg on the last board
+CLOSING_EVERY_LEG_UTC = "2026-12-09T00:00:00+00:00"  # after the last board run of Dec 8 that listed a leg, before the next
+CLOSING_NOTE = ("Did the market move the model's way between the first board that listed a leg and the last prices pulled before "
+                "kickoff, at the book that first listed it? A moved line decides it: up is toward an over, down toward an under. "
+                "When the line stayed, a shorter price is toward. Every leg the board listed counts, in the tier it had when "
+                "first listed. The share is of the legs that moved.")
+CLOSING_GAP = ("For games before Dec 9 a closing price was kept only for legs still on the last board. A leg can leave the "
+               "board because the line moved its way, so those games may lean against the model.")
+
+# The suggested tickets (board.py's tickets log), graded as whole tickets.
+TICKETS_LOG = ROOT / "logs" / "tickets_log.csv"
+TICKETS_GRADED_FILE = ROOT / "logs" / "tickets_graded.csv"
+TICKET_LISTS = (("two_leg", "Two leg"), ("three_leg", "Three leg"), ("boost", "Boost"))
+TICKET_FIELDS = ["game_id", "game", "week", "kickoff_utc", "run_utc", "list", "place", "name", "boost", "book", "size", "price",
+                 "boosted_price", "model_prob", "value", "group", "legs", "results", "result", "profit"]
+TICKETS_NOTE = ("Each ticket on the Tickets tab at the last board before its game, graded as one bet at one unit: every leg has "
+                "to win. A leg that pushed or did not play is taken out. Prices are the legs multiplied together, which a book "
+                "usually shortens for a same-game parlay, so the real return would be lower. Boost tickets are paid at the "
+                "boosted price.")
+MONEYLINE = "moneyline"
+RESULT_MARK = {"win": "W", "loss": "L", "push": "P", "void": "V"}
+
 MARKET_KEYS = {"rush attempts": "player_rush_attempts", "rush yards": "player_rush_yds", "receptions": "player_receptions",
                "receiving yards": "player_reception_yds", "anytime TD": "player_anytime_td"}
 STAT_OF = {"player_rush_attempts": "carries", "player_rush_yds": "rushing_yards", "player_receptions": "receptions",
@@ -93,7 +139,8 @@ GAME_COLUMNS = ["game_id", "season", "week", "away_team", "home_team", "away_sco
 PLAYER_COLUMNS = ["gsis_id", "display_name", "latest_team", "pfr_id"]
 GRADED_FIELDS = ["game_id", "game", "week", "kickoff_utc", "kind", "skip_kind", "on_final_board", "run_utc", "first_run_utc",
                  "runs", "player", "player_id", "team", "position", "market", "market_key", "side", "line", "book", "price",
-                 "first_line", "first_book", "first_price", "model_prob", "literal_prob", "implied_prob", "edge", "literal_agrees",
+                 "first_line", "first_book", "first_price", "first_implied", "first_tier", "close_book", "close_line", "close_price",
+                 "close_implied", "move", "model_prob", "literal_prob", "implied_prob", "edge", "literal_agrees",
                  "tier", "flags", "tags", "status", "rooting_conflict", "home_spread", "total", "fav", "total_bucket", "actual",
                  "result", "margin", "margin_text", "profit", "breakeven", "reason"]
 
@@ -145,6 +192,16 @@ def profit_of(result: str, price: float) -> float:
     if result == "win":
         return round(decimal_odds(price) - 1.0, 4)
     return -1.0 if result == "loss" else 0.0
+
+
+def move_of(side: str, first_line: float | None, first_price: float, close_line: float | None, close_price: float) -> str:
+    """Which way the market went between a leg's first listing and its closing price at the same book: "toward" the
+    leg's side, "against" it, or "same". A moved line decides it: up is toward an over and against an under. When
+    the line stayed, and for a touchdown, which has none, the price decides: shorter is toward."""
+    if side != "yes" and first_line is not None and close_line is not None and close_line != first_line:
+        return "toward" if (close_line > first_line) == (side == "over") else "against"
+    was, now = decimal_odds(first_price), decimal_odds(close_price)
+    return "same" if now == was else "toward" if now < was else "against"
 
 
 def split_flags(text) -> list[str]:
@@ -216,9 +273,14 @@ def box_scores(games: pd.DataFrame, stats: pd.DataFrame, snaps: pd.DataFrame, pl
 
 def actual_stat(box: dict, player_id: str, market: str) -> float | None:
     """The player's number for this market, 0 if he played without recording it, None if he did not play."""
+    return actual_of(box, player_id, market_key(market))
+
+
+def actual_of(box: dict, player_id: str, key: str) -> float | None:
+    """The same, for a market given by its key ("player_rush_yds") instead of the board's name for it."""
     row = box["stats"].get(player_id)
     if row is not None:
-        value = row.get(STAT_OF[market_key(market)])
+        value = row.get(STAT_OF[key])
         return float(0 if value is None or pd.isna(value) else value)
     return 0.0 if player_id in box["played"] else None
 
@@ -247,8 +309,10 @@ def collapse(log: pd.DataFrame, last: dict[str, pd.Timestamp]) -> pd.DataFrame:
     # head(1) and tail(1) are the first and last rows themselves. first() and last() would skip a blank cell and
     # reach into another run for it: until 2026-12-07 a leg whose flag had cleared by the last run was graded with
     # the flag of an earlier one (16 of the 75 A tier legs showed a flag they did not have at kickoff).
-    first = rows.groupby(keys, sort=False).head(1).set_index(keys)[["run", "line", "book", "price"]].rename(
-        columns={"run": "first_run", "line": "first_line", "book": "first_book", "price": "first_price"})
+    carried = {"run": "first_run", "line": "first_line", "book": "first_book", "price": "first_price",
+               "implied_prob": "first_implied", "tier": "first_tier"}  # the skips log has no tier
+    carried = {column: name for column, name in carried.items() if column in rows.columns}
+    first = rows.groupby(keys, sort=False).head(1).set_index(keys)[list(carried)].rename(columns=carried)
     counts = rows.groupby(keys, sort=False)["run"].nunique().rename("runs")
     latest = rows.groupby(keys, sort=False).tail(1).set_index(keys)
     merged = latest.join(first).join(counts).reset_index()
@@ -266,15 +330,19 @@ def prepare(log: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------- grading
 
 
-def grade(legs_log: pd.DataFrame, skips_log: pd.DataFrame, slate_log: pd.DataFrame, boxes: dict[str, dict]) -> tuple[pd.DataFrame, list[dict]]:
-    """Every leg and skip whose game can be graded, and the final games still waiting for their stats."""
+def grade(legs_log: pd.DataFrame, skips_log: pd.DataFrame, slate_log: pd.DataFrame, boxes: dict[str, dict],
+          closing_log: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[dict]]:
+    """Every leg and skip whose game can be graded, and the final games still waiting for their stats. With the
+    closing log, each leg also gets its closing price and which way its line went (closing_of())."""
     legs_log, skips_log, slate_log = prepare(legs_log), prepare(skips_log), prepare(slate_log)
     last = final_runs(slate_log, legs_log, skips_log)
+    closing = closing_at(closing_log, last)
     slate_at = {(row.game_id, row.run): row for row in slate_log.itertuples()} if len(slate_log) else {}
     games_seen = set(legs_log["game_id"]) | set(skips_log["game_id"])
     waiting = [{"game_id": game, "why": boxes[game]["why"]} for game in sorted(games_seen)
                if game in boxes and not boxes[game]["ready"] and boxes[game]["why"] != "not final"]
-    return in_order(graded_rows("leg", legs_log, last, slate_at, boxes) + graded_rows("skip", skips_log, last, slate_at, boxes)), waiting
+    return in_order(graded_rows("leg", legs_log, last, slate_at, boxes, closing)
+                    + graded_rows("skip", skips_log, last, slate_at, boxes)), waiting
 
 
 def in_order(rows: list[dict]) -> pd.DataFrame:
@@ -284,9 +352,38 @@ def in_order(rows: list[dict]) -> pd.DataFrame:
     return graded
 
 
-def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], slate_at: dict, boxes: dict[str, dict]) -> list[dict]:
+def closing_at(closing_log: pd.DataFrame | None, last: dict[str, pd.Timestamp]) -> dict[tuple, dict]:
+    """The closing log's rows from each game's official run, the last prices pulled before its kickoff, by leg:
+    {(game, player, market, side): row}."""
+    if closing_log is None or not len(closing_log):
+        return {}
+    runs = pd.to_datetime(closing_log["run_utc"], utc=True)
+    official = closing_log[pd.Series([last.get(game) == run for game, run in zip(closing_log["game_id"], runs)],
+                                     index=closing_log.index, dtype=bool)]
+    return {(row["game_id"], row["player_id"], row["market"], row["side"]): row for row in official.to_dict("records")}
+
+
+def closing_of(row: dict, close: dict | None, official) -> dict:
+    """A graded leg's closing price: the book that first listed it, and that book's line and price for the same side
+    at the game's official run (`close`, the leg's closing-log row from that run; None when the log has none).
+    "move" is move_of() from the first listing to that price. It is "new" when the leg was first listed at that very
+    run, so no later price exists to move to; "off" when the book had taken the price down; and empty when no
+    closing price was kept for the leg."""
+    number = lambda value: None if value is None or pd.isna(value) else float(value)  # noqa: E731
+    new = row["first_run"] == official
+    if close is None or close.get("book") != row["first_book"]:
+        return {"close_book": None, "close_line": None, "close_price": None, "close_implied": None, "move": "new" if new else None}
+    line, price = number(close.get("line")), number(close.get("price"))
+    move = "new" if new else "off" if price is None else move_of(row["side"], number(row["first_line"]), float(row["first_price"]), line, price)
+    return {"close_book": close["book"], "close_line": line, "close_price": None if price is None else int(price),
+            "close_implied": number(close.get("implied_prob")), "move": move}
+
+
+def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], slate_at: dict, boxes: dict[str, dict],
+                closing: dict[tuple, dict] | None = None) -> list[dict]:
     """One prepared log (legs or skips) as graded rows, one per leg, for the games that can be graded. `last` is the
-    official run for each game and `slate_at` the slate log's rows by (game, run)."""
+    official run for each game, `slate_at` the slate log's rows by (game, run) and `closing` the closing prices by
+    leg (closing_at()), which only the board's own legs have."""
     out = []
     for row in collapse(log, last).to_dict("records"):
         box = boxes.get(row["game_id"])
@@ -303,6 +400,9 @@ def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], sla
         literal = row.get("literal_prob")
         flags = row.get("flags") if isinstance(row.get("flags"), str) else ""
         tags = row.get("tags") if isinstance(row.get("tags"), str) else ""
+        first_implied, first_tier = row.get("first_implied"), row.get("first_tier")
+        closed = (closing_of(row, closing.get((row["game_id"], row["player_id"], row["market"], row["side"])), last.get(row["game_id"]))
+                  if closing is not None else {})
         out.append({
             "game_id": row["game_id"], "game": row["game"], "week": box["week"], "kickoff_utc": row["kickoff_utc"],
             "kind": kind, "skip_kind": row.get("kind") if kind == "skip" else None, "on_final_board": bool(row["on_final_board"]),
@@ -312,6 +412,8 @@ def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], sla
             "line": line, "book": row["book"], "price": int(row["price"]),
             "first_line": None if pd.isna(row["first_line"]) else float(row["first_line"]),
             "first_book": row["first_book"], "first_price": int(row["first_price"]),
+            "first_implied": None if first_implied is None or pd.isna(first_implied) else float(first_implied),
+            "first_tier": first_tier if kind == "leg" and isinstance(first_tier, str) else None, **closed,
             "model_prob": float(row["model_prob"]), "literal_prob": None if literal is None or pd.isna(literal) else float(literal),
             "implied_prob": float(row["implied_prob"]), "edge": float(row["edge"]),
             "literal_agrees": literal_agrees(row["side"], float(row["model_prob"]), literal, float(row["implied_prob"])) if kind == "leg" else None,
@@ -325,6 +427,115 @@ def graded_rows(kind: str, log: pd.DataFrame, last: dict[str, pd.Timestamp], sla
             "reason": row.get("reason") if kind == "skip" else None,
         })
     return out
+
+
+# ------------------------------------------------------------ the closing line
+
+
+def closing_record(graded: pd.DataFrame) -> dict:
+    """The History tab's closing line block: every graded leg the board listed, still on the last board or not, with
+    the tier it had when first listed and which way its line went by the last pull ("move": toward, against, same;
+    "new" and "off" as closing_of() gives them; None when no closing price was kept). The page counts them by tier
+    and by market for the period it is showing."""
+    legs = graded[graded["kind"] == "leg"] if len(graded) else graded
+    rows = [{"game_id": row["game_id"], "tier": row["first_tier"] if isinstance(row["first_tier"], str) else None,
+             "market_key": row["market_key"], "final": bool(row["on_final_board"]),
+             "move": row["move"] if isinstance(row["move"], str) and row["move"] else None} for row in legs.to_dict("records")]
+    return {"note": CLOSING_NOTE, "gap": CLOSING_GAP, "every_leg_from_utc": CLOSING_EVERY_LEG_UTC, "legs": rows}
+
+
+def closing_text(block: dict) -> str:
+    counts = {move: sum(1 for row in block["legs"] if row["move"] == move) for move in MOVES}
+    moved = counts["toward"] + counts["against"]
+    if not moved:
+        return " | closing line: no leg has moved yet"
+    return (f" | closing line: toward the model on {counts['toward']} of the {moved} legs that moved "
+            f"({counts['toward'] / moved:.0%}), {counts['same']} did not move")
+
+
+# ------------------------------------------------------- the suggested tickets
+
+
+def ticket_leg(box: dict, leg: dict) -> str:
+    """One ticket leg's result. A prop is graded as a leg is, at the ticket's own line. A moneyline (leg id
+    "game|moneyline|team") wins when that team won, loses when it lost and is a push on a tie."""
+    parts = str(leg["leg_id"]).split("|")
+    if parts[1] == MONEYLINE:
+        if parts[2] not in (box["home"], box["away"]):
+            raise ValueError(f"ticket leg {leg['leg_id']} names a team that did not play in {box['away']}@{box['home']}")
+        mine, theirs = (box["home_score"], box["away_score"]) if parts[2] == box["home"] else (box["away_score"], box["home_score"])
+        return "win" if mine > theirs else "loss" if mine < theirs else "push"
+    line = None if pd.isna(leg["line"]) else float(leg["line"])
+    return result_of(leg["side"], line, actual_of(box, parts[0], parts[1]))
+
+
+def settle(results: list[str], prices: list[float], boost: float = 0.0) -> tuple[str, float]:
+    """A whole ticket from its legs' results: (result, profit at one unit). Any lost leg loses it. Otherwise a leg
+    that pushed or did not play is taken out and the ticket pays the winning legs' prices multiplied together, with
+    `boost` added to the winnings (0.5 for a 50% boost). With no winning leg left the stake comes back: a push, or a
+    void when no leg played at all."""
+    if "loss" in results:
+        return "loss", -1.0
+    decimal = math.prod(decimal_odds(price) for result, price in zip(results, prices) if result == "win")
+    if "win" not in results:
+        return ("void" if all(result == "void" for result in results) else "push"), 0.0
+    return "win", round((1.0 + boost) * (decimal - 1.0), 4)
+
+
+def grade_tickets(tickets_log: pd.DataFrame, legs_log: pd.DataFrame, skips_log: pd.DataFrame, slate_log: pd.DataFrame,
+                  boxes: dict[str, dict]) -> pd.DataFrame:
+    """The suggested tickets on each graded game's official board, one row per ticket, settled as whole tickets.
+    A ticket belongs to one game, so the same rule as for legs says which run counts: the last one before that
+    game's kickoff. A ticket the board suggested earlier and no longer listed then is not graded."""
+    tickets_log, legs_log, skips_log, slate_log = prepare(tickets_log), prepare(legs_log), prepare(skips_log), prepare(slate_log)
+    last = final_runs(slate_log, legs_log, skips_log)
+    rows = []
+    official = tickets_log[pd.Series([last.get(game) == run for game, run in zip(tickets_log["game_id"], tickets_log["run"])],
+                                     index=tickets_log.index, dtype=bool)]
+    for (game_id, name, place), ticket in official.groupby(["game_id", "list", "place"], sort=False):
+        box = boxes.get(game_id)
+        if not box or not box["ready"]:
+            continue
+        head, legs = ticket.iloc[0], ticket.sort_values("leg", kind="stable").to_dict("records")
+        boost = 0.0 if pd.isna(head["boost"]) else float(head["boost"])
+        results = [ticket_leg(box, leg) for leg in legs]
+        result, profit = settle(results, [float(leg["leg_price"]) for leg in legs], boost)
+        rows.append({
+            "game_id": game_id, "game": head["game"], "week": box["week"], "kickoff_utc": head["kickoff_utc"], "run_utc": head["run_utc"],
+            "list": name, "place": int(place), "name": head["name"] if isinstance(head["name"], str) else "",
+            "boost": boost or None, "book": head["book"], "size": len(legs), "price": int(head["price"]),
+            "boosted_price": None if pd.isna(head["boosted_price"]) else int(head["boosted_price"]),
+            "model_prob": None if pd.isna(head["model_prob"]) else float(head["model_prob"]),
+            "value": None if pd.isna(head["value"]) else float(head["value"]), "group": head["group"],
+            "legs": " + ".join(f"{leg['player']} {leg['bet']} ({int(leg['leg_price']):+d})" for leg in legs),
+            "results": " ".join(RESULT_MARK[one] for one in results), "result": result, "profit": profit,
+        })
+    graded = pd.DataFrame(rows, columns=TICKET_FIELDS)
+    order = {name: place for place, (name, _) in enumerate(TICKET_LISTS)}
+    if len(graded):
+        graded = graded.assign(_list=graded["list"].map(order)).sort_values(["kickoff_utc", "game", "_list", "place"]).drop(
+            columns="_list").reset_index(drop=True)
+    return graded
+
+
+def tickets_record(tickets: pd.DataFrame) -> dict:
+    """The History tab's tickets block: each graded ticket with its list, the price it was offered at (the boosted
+    one for a boost ticket), its result and its profit. The page tallies them by list for the period it is showing."""
+    rows = [{"game_id": row["game_id"], "list": row["list"],
+             "price": int(row["price"] if row["boosted_price"] is None or pd.isna(row["boosted_price"]) else row["boosted_price"]),
+             "result": row["result"], "profit": float(row["profit"])} for row in tickets.to_dict("records")]
+    return {"note": TICKETS_NOTE, "lists": [{"key": key, "label": label} for key, label in TICKET_LISTS], "rows": rows}
+
+
+def tickets_text(block: dict) -> str:
+    if not block["rows"]:
+        return " | tickets: none graded yet"
+    parts = []
+    for one in block["lists"]:
+        rows = pd.DataFrame([row for row in block["rows"] if row["list"] == one["key"]], columns=["result", "profit"])
+        t = tally(rows)
+        parts.append(f"{one['label'].lower()} {t['w']}-{t['l']}" + (f"-{t['p']}" if t["p"] else "") + f" ({t['profit']:+.2f}u)")
+    return " | tickets: " + ", ".join(parts)
 
 
 # ------------------------------------------------------- live against shadow
@@ -405,11 +616,15 @@ def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict
 
     def rows_of(kind: str) -> list[dict]:
         part = final[final["kind"] == kind] if len(final) else final
-        keep = [field for field in GRADED_FIELDS if field not in ("kind", "on_final_board", "run_utc", "first_run_utc", "week")]
+        # of the closing columns the page shows a leg's closing line and price and which way it went; a skip has none
+        left = ("kind", "on_final_board", "run_utc", "first_run_utc", "week", "first_implied", "first_tier", "close_book", "close_implied")
+        keep = [field for field in GRADED_FIELDS if field not in left and (kind == "leg" or field not in CLOSING_SHOWN)]
         records = []
         for row in part[keep].to_dict("records"):
             row = {key: (None if isinstance(value, float) and math.isnan(value) else value) for key, value in row.items()}
             row["flags"], row["tags"] = split_flags(row["flags"]), split_flags(row["tags"])
+            if row.get("close_price") is not None:
+                row["close_price"] = int(row["close_price"])
             row["id"] = f"{row['player_id']}|{row['market_key']}|{row['side']}"
             records.append(row)
         return records
@@ -507,7 +722,8 @@ def save(graded: pd.DataFrame, record: dict) -> bool:
     """Write logs/graded.csv and docs/record.json. record.json only changes when what it records changes, so a run
     that grades nothing new commits nothing."""
     GRADED_FILE.parent.mkdir(parents=True, exist_ok=True)
-    graded.to_csv(GRADED_FILE, index=False, lineterminator="\n")
+    # a closing price is whole cents; its column has gaps, which pandas holds as decimals, so it is written as whole numbers
+    graded.assign(close_price=graded["close_price"].astype("Int64")).to_csv(GRADED_FILE, index=False, lineterminator="\n")
     old = json.loads(RECORD_FILE.read_text(encoding="utf-8")) if RECORD_FILE.exists() else {}
     if {k: v for k, v in old.items() if not k.startswith("generated")} == json.loads(json.dumps(record)):
         return False
@@ -548,22 +764,28 @@ def main() -> int:
     slates = read_log(SLATE_LOG, ["run_utc", "game_id", "kickoff_utc", "home_spread", "total", "favorite"])
     td_log = read_log(TD_LOG, [])
     shadow_log = read_log(SHADOW_LOG, ["run_utc", "kickoff_utc", "game_id"])
+    closing_log = read_log(CLOSING_LOG, ["run_utc", "game_id", "player_id", "market", "side"])
+    tickets_log = read_log(TICKETS_LOG, ["run_utc", "kickoff_utc", "game_id", "list", "place"])
     season = nfl.run_info()["current_season"]
     games = nfl.load("schedules", GAME_COLUMNS)
     games = games[games["game_id"].isin(set(legs.get("game_id", [])) | set(skips.get("game_id", [])) | set(td_log.get("game_id", []))
                                         | set(slates.get("game_id", [])))]
     boxes = box_scores(games, nfl.load("player_week", STAT_COLUMNS), nfl.load("snap_counts", SNAP_COLUMNS),
                        nfl.load("players", PLAYER_COLUMNS))
-    graded, waiting = grade(legs, skips, slates, boxes)
+    graded, waiting = grade(legs, skips, slates, boxes, closing_log)
     shadow_graded, coverage = grade_shadow(shadow_log, legs, skips, slates, boxes)
+    tickets = grade_tickets(tickets_log, legs, skips, slates, boxes)
     record = record_json(graded, boxes, waiting, season)
     # without the private TD log (its checkout failed, or this is a PC that has not cloned it) the line keeps its last numbers
     record["td_favourites"] = td_favourites(td_log, boxes) if len(td_log) else kept_favourites()
     record["shadow"] = shadow_record(graded, shadow_graded, coverage, boxes)
+    record["closing"] = closing_record(graded)
+    record["tickets"] = tickets_record(tickets)
     changed = save(graded, record)
     shadow_graded.to_csv(SHADOW_GRADED_FILE, index=False, lineterminator="\n")
+    tickets.to_csv(TICKETS_GRADED_FILE, index=False, lineterminator="\n")
     print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + shadow_text(record["shadow"])
-          + ("" if changed else " | record unchanged"))
+          + closing_text(record["closing"]) + tickets_text(record["tickets"]) + ("" if changed else " | record unchanged"))
     if not args.quiet and len(graded):
         final = graded[graded["on_final_board"] & (graded["kind"] == "leg")]
         for game, rows in final.groupby("game", sort=False):

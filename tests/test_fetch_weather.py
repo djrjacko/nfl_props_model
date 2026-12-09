@@ -157,7 +157,21 @@ class FlagTests(unittest.TestCase):
     def test_wind_is_flagged_above_15_mph_and_not_at_15(self):
         self.assertEqual(fw.flags(self.forecast(wind_mph=15)), [])
         self.assertEqual(fw.flags(self.forecast(wind_mph=16)), ["wind above 15 mph"])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=40, wind_avg_mph=20)), [])  # only the wind at kickoff counts
+        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=34, wind_avg_mph=20)), [])  # the steady wind over the game does not count
+
+    def test_gusts_raise_the_wind_flag_from_35_mph(self):
+        self.assertEqual(fw.GUST_FLAG_MPH, 35)  # the level backtest_weather.py found on 2022 to 2025; it prints the one to hold
+        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=34)), [])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=35)), ["gusts of 35 mph or more"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=15, gust_mph=44, precip_chance=67)), ["gusts of 35 mph or more", "rain likely"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=17, gust_mph=44)), ["wind above 15 mph"])  # one reason for the wind, the steady wind first
+        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=None)), [])  # a forecast with no gusts is not flagged for them
+
+    def test_the_wind_flag_and_the_rain_flag_can_be_asked_for_one_at_a_time(self):
+        storm = self.forecast(wind_mph=9, gust_mph=41, precip_chance=80, precip="snow")
+        self.assertEqual((fw.wind_flag(storm), fw.wet_flag(storm)), ("gusts of 35 mph or more", "snow likely"))
+        self.assertEqual((fw.wind_flag(self.forecast()), fw.wet_flag(self.forecast())), (None, None))
+        self.assertEqual(fw.flags(storm), [fw.wind_flag(storm), fw.wet_flag(storm)])
 
     def test_rain_or_snow_is_flagged_from_a_50_percent_chance(self):
         self.assertEqual(fw.flags(self.forecast(precip_chance=49)), [])

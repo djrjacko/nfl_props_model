@@ -1478,15 +1478,19 @@ class WeatherTests(unittest.TestCase):
                     mock.patch.object(board.fetch_weather, "load", return_value=forecast):
                 return board.build(36.0)[0]
 
-        calm, storm = built(None), built(self.pulled())
+        gusts = self.pulled()
+        gusts["games"][0]["forecast"].update(wind_mph=9, gust_mph=41)  # a steady wind under the line and gusts over theirs
+        calm, storm, gusty = built(None), built(self.pulled()), built(gusts)
         self.assertEqual(storm["slate"][0]["weather"]["flag"], "wind above 15 mph, snow likely")
+        self.assertEqual(gusty["slate"][0]["weather"]["flag"], "gusts of 35 mph or more, snow likely")
         self.assertIsNone(calm["slate"][0]["weather"]["flag"])
         self.assertTrue(storm["legs"] and storm["sgps"]["two_leg"])  # there is something for the weather to have changed
-        for part in ("legs", "skips", "gated", "sgps", "game_sgps", "boosts", "summary"):
-            with self.subTest(part=part):
-                self.assertEqual(storm[part], calm[part])
-        self.assertEqual([{k: v for k, v in g.items() if k != "weather"} for g in storm["slate"]],
-                         [{k: v for k, v in g.items() if k != "weather"} for g in calm["slate"]])
+        for flagged in (storm, gusty):
+            for part in ("legs", "skips", "gated", "sgps", "game_sgps", "boosts", "summary"):
+                with self.subTest(part=part, flag=flagged["slate"][0]["weather"]["flag"]):
+                    self.assertEqual(flagged[part], calm[part])
+            self.assertEqual([{k: v for k, v in g.items() if k != "weather"} for g in flagged["slate"]],
+                             [{k: v for k, v in g.items() if k != "weather"} for g in calm["slate"]])
         self.assertEqual([note for note in calm["notes"] if note not in storm["notes"]],
                          ["No weather forecast for 1 open-air game on this board: no forecast was pulled for this game."])
 

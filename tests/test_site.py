@@ -538,14 +538,15 @@ class BrowserTests(unittest.TestCase):
 
     def test_the_flag_is_seen_without_opening_the_card_and_nothing_scrolls_sideways(self):
         doctored = self.weather_board()
-        doctored["slate"][0]["weather"].update(line="-3°F · wind 28 mph (gusts 47) · rain or snow 100%, 0.35 in",
-                                               flag="wind above 15 mph, rain or snow likely")  # the longest a card can get
+        doctored["slate"][0]["weather"].update(line="-3°F · wind 15 mph (gusts 47) · rain or snow 100%, 0.35 in", wind_mph=15, gust_mph=47,
+                                               flag="gusts of 35 mph or more, rain or snow likely")  # the longest a card can get
         doctored["slate"][0]["blowout"] = True
         self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
         self.open()
         self.page.locator("#KC-BUF .g-head").click()  # shut the card: the first kickoff starts open
         self.assertNotIn("open", (self.page.locator("#KC-BUF").get_attribute("class") or "").split())
         self.assertTrue(self.page.locator("#KC-BUF .bd.w").is_visible())
+        self.assertEqual(self.page.locator("#KC-BUF .bd.w").all_inner_texts(), ["Weather: gusts of 35 mph or more, rain or snow likely"])
         self.assertIn("blowout rule on", self.venue_lines("KC", "BUF")[0])
         self.assertLessEqual(self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
         box = self.page.locator("#KC-BUF .bd.w").bounding_box()

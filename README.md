@@ -697,9 +697,12 @@ fall below the 5% edge.
   legs still on the last board, which may lean against the model, and the legs that had left the board
   are counted as "no closing price kept". Whether a leg leaving the board mostly means the line moved its
   way has not been measured; the full log will show it.
-- The weather: the back-test is one season, with one game of wind above 15 mph by the forecast's own
-  number and no snow. How good the forecast is two days ahead has not been measured, and neither has how
-  often Open-Meteo refuses a pull from GitHub; the weather log collects both (see "The weather").
+- The weather: nothing is priced with it. The back-test covers 2022 to 2026, but snow is 12 games, the
+  card's rain and snow flags can be checked on three seasons only, and the player rows of the comparison
+  with the model are 2026 alone. The gust level of the wind flag, 35 mph, is the best match on four
+  seasons, and anything from 28 to 36 matches about as well. How good the forecast is two days ahead has
+  not been measured, and neither has how often Open-Meteo refuses a pull from GitHub; the weather log
+  collects both (see "The weather").
 
 ## The website
 
@@ -800,8 +803,14 @@ run for every stadium on the board. For each open-air game the board keeps:
 A card is flagged, with a "Weather:" badge that shows without opening the card, when
 
 - the wind at kickoff is above 15 mph (the number is rounded first, so 16 and up), or
+- the strongest gust forecast during the game is 35 mph or more, or
 - rain or snow is likely: a chance of 50% or more in one of the game's hours. Open-Meteo counts an hour as
   wet from 0.1 mm of rain, so "likely" says that some rain is expected, not how much; the amount is beside it.
+
+The badge names the rule that raised it: "wind above 15 mph" or "gusts of 35 mph or more". The gust rule
+is there because the forecast's steady wind reads low. Over 2022 to 2025 the official gamebooks had wind
+above 15 mph in 45 open-air games, and the forecast's wind at kickoff was above 15 in 16 of them. 35 mph
+is the gust level at which the flag matched those gamebooks best (see "The gust level" below).
 
 Only open-air stadiums get a forecast. A fixed roof needs none. A retractable roof (Arizona, Atlanta,
 Dallas, Houston and Indianapolis) is opened or shut on game day and nothing here knows which, so those
@@ -823,123 +832,236 @@ tab, `board.txt` and this file carry it: [Weather data by Open-Meteo.com](https:
 limits are counted by address, and GitHub's machines share theirs with other people's jobs, so a pull may
 be refused now and then. How often is not known yet; the log's note column will show it.
 
-### The back-test: did wind or rain move what teams did?
+### The back-test: did rain, snow or wind move what teams did?
 
     python src/backtest_weather.py
 
-It asks whether wind above 15 mph or rain shifted a team's run rate, pass attempts and receiving yards
-this season, and how firm the answer is. It changes nothing the board reads. The first run pulls the
-season's past weather for the 20 open-air stadiums (20 free calls) and keeps it in `data/weather/`, which
-is not committed. The numbers below are from 2026-12-09, through week 13.
+It asks whether rain, snow or wind shifted a team's receiving yards, run rate and pass attempts, how firm
+each answer is, and whether the model's own projections miss in that weather. It also finds the gust level
+for the card's wind flag. It changes nothing the board reads. The numbers below are from 2026-12-09:
+seasons 2022 to 2026, the last through week 13.
 
-**The games.** Every regular-season game played at a team's own stadium: 184 games, 119 in the open air
-and 65 under a roof (a retractable roof counts as a roof, open or shut). The 9 neutral-site games are left
-out.
+**The earlier seasons.** A board run fetches this season's files only. The play-by-play of 2022 to 2025 is
+fetched once, by hand:
 
-**The weather, measured two ways.** The source is Open-Meteo's archive of its own forecasts, read by the
-same code as the game cards. The gamebook is the line the home team writes for the official gamebook
-before kickoff (a description, the temperature and the wind), which nflverse carries in its play-by-play
-file. A game is windy when the wind at kickoff is above 15 mph. It is wet when the source has at least
-0.01 inches during the game, or when the gamebook's description names rain. "The card's rain flag" is the
-card's own rule: a 50% chance in one of the game's hours.
+    python src/backtest_weather.py --download
 
-| Open-air games with | By the source | By the gamebook | By both |
+That is four files from nflverse, about 85 MB, kept in `data/nflverse/past/` and not committed. Without
+them the back-test runs on this season alone and says so. `--download players` fetches the same seasons'
+snap counts and weekly player stats (eight files, about 3 MB), which the player rows of the comparison
+with the model need. They have not been fetched, so those rows are 2026 only. The first run also pulls
+each season's past weather for the 20 open-air stadiums (20 free calls a season) and keeps it in
+`data/weather/`. 2022 is as far back as the source's archive of forecasts goes.
+
+**The games.** Every game played at a team's own stadium, regular season and playoffs: 1,295 games, 854 in
+the open air and 441 under a roof (a retractable roof counts as a roof, open or shut). Neutral-site games
+are left out. The playoffs are in because they hold 4 of the 12 snow games; every fit gives them a term of
+their own.
+
+**The weather, measured three ways.**
+
+- *The gamebook*: the line the home team writes for the official gamebook before kickoff (a description,
+  the temperature and the wind), which nflverse carries in its play-by-play file. Rain is a description
+  that names rain, drizzle or showers. Snow is one that names snow, flurries, sleet or a wintry mix. A
+  line that only expects it ("chance of rain") counts as neither. Wind is above 15 mph.
+- *The source*: Open-Meteo's archive of its own forecasts, read by the same code as the game cards. Rain
+  is at least 0.01 inches of water during the game and no snow. Snow is at least 0.1 inches of snow.
+- *The card's flag*: the card's own rules, as above. This is the one a board could act on.
+
+| Open-air games with | By the gamebook | By the source | The card's flag |
 |---|---|---|---|
-| Wind at kickoff above 15 mph | 1 | 5 | 1 |
-| Rain | 24 | 17 | 13 |
-| The card's rain flag | 18 | | 13 |
-| Gusts of 30 mph or more | 9 | | |
-| Snow | 0 | 0 | |
+| Wind | 50 | 28 | 49 |
+| Rain | 62 | 84 | 46 (2024 to 2026) |
+| Snow | 12 | 10 | 3 (2024 to 2026) |
 
-The two agree on temperature (correlation 0.99) and less well on wind (0.78). The source averages 7.0 mph
-and the gamebook 8.0, and in the five games the gamebook had at 17 to 21 mph the source had 9 to 16.
-**By the source's number, the card's wind flag would have gone up once all season.** Those five games had
-gusts of 21 to 44 mph, which is why the card names the gusts.
+The source's archive holds the chance of rain or snow only from 2024, so the card's rain and snow flags
+can be counted and checked on three seasons, 488 open-air games. The wind flag needs no chance and is
+checked on all five.
 
-**Two comparisons.** *Within each team*: a straight-line fit that takes out each team's own level, each
-opponent's own level, the spread and the week, so a team's games in the weather are set against its own
-open-air games without it. *Against the model*: what happened minus what the model projected from earlier
-games only (weeks 5 on), in the weather against every game with none. The second is the one that matters
-for pricing, because it is the miss a weather term would remove.
+The source and the gamebook agree on temperature (correlation 0.99) and less well on wind (0.80). The
+source averages 7.2 mph and the gamebook 8.1, and the 50 games the gamebook had above 15 mph averaged 18.1
+there and 14.4 by the source. Of the 74 games where the gamebook names rain or snow, the source had 47 as
+wet. One gamebook wind is left out as a misprint: 44 mph on a day the source had 4 mph and gusts of 9.
+
+**The gust level.** Found on 2022 to 2025 and checked on 2026. In those four seasons the gamebook had wind
+above 15 mph in 45 of 733 open-air games. The forecast's wind at kickoff was above 15 in 27 games, 16 of
+them among the 45. For each gust level from 20 to 45 mph the flag was taken as "wind at kickoff above 15,
+or a gust at or above the level", and scored by its match with the gamebook: twice the games both mark,
+over the games the flag marks plus the games the gamebook marks.
+
+| Gust level | Flagged | Windy in the gamebook too | False alarms | Missed | Match |
+|---|---|---|---|---|---|
+| No gust rule | 27 | 16 | 11 | 29 | 0.444 |
+| 40 | 30 | 16 | 14 | 29 | 0.427 |
+| **35** | 45 | 21 | 24 | 24 | **0.467** |
+| 30 | 68 | 24 | 44 | 21 | 0.425 |
+| 28 | 92 | 31 | 61 | 14 | 0.453 |
+| 25 | 126 | 37 | 89 | 8 | 0.433 |
+| 20 | 232 | 42 | 190 | 3 | 0.303 |
+
+35 mph matches best, so that is the level the card uses. Three things to know about it:
+
+- The games do not pin it down. Every level from 32 to 36, and 28 and 29, matches within 0.02 of the best,
+  and resampling the games puts the best level anywhere from 25 to 42 nine times in ten.
+- Gusts are a rough stand-in. At 35 the flag marks as many games as the gamebook does, 45, and 21 are the
+  same games. The 18 games the gust rule adds averaged 13.8 mph in the gamebook, and 5 were above 15.
+- A lower line for the steady wind would match better than any gust level. "Wind at kickoff of 14 mph or
+  more", with no gust rule, marks 62 games and 29 of them are the gamebook's (match 0.542). That is a
+  different rule and it is not in use.
+
+On 2026, which the level was not found on: 119 open-air games, 5 windy by the gamebook; the flag marks 4
+and 3 of them are right. The back-test prints the level `GUST_FLAG_MPH` in `fetch_weather.py` should hold,
+and says so in capitals when the two differ.
+
+**Two comparisons.** *Within each team*: a straight-line fit that takes out each team's own level that
+season, each opponent's own level that season, the spread, the week and the playoffs, so a team's games in
+the weather are set against its own open-air games without it. Rain, snow and wind go into the fit
+together, so each is measured with the other two held fixed. *Against the model*: what happened minus what
+the model projected from earlier games only (weeks 5 on), in each kind of weather against the open-air
+games with none, with each season's own average miss taken out. The second is the one that matters for
+pricing, because it is the miss a weather term would remove.
 
 **How firm.** Two checks that have to agree. The 95% interval comes from resampling whole games 2,000
 times, as in the other back-tests. "By luck" is how often a shift that big turns up when the open-air
-games swap their weather at random. FIRM is an interval clear of zero and luck under 5%; "leaning" is one
-of the two; a group of fewer than 5 games is not measured. The yardstick is roofed games against calm
-open-air games: neither has weather, so a shift there is not weather, and a weather shift no bigger than
-it is not evidence.
+games of each season swap their weather at random. FIRM is an interval clear of zero and luck under 5%;
+"leaning" is one of the two; a group of fewer than 5 games is not measured. The yardstick is roofed games
+against open-air games with none of that weather. A roof also takes away the light wind and the cold of
+an ordinary day, so the yardstick need not be zero. A weather shift no bigger than it is not evidence.
 
-Within each team, with wind and rain fitted together:
+Within each team, 2022 to 2026 (the card's rain and snow flags: 2024 to 2026). In open-air games without
+weather a team averaged 233 receiving yards, a run rate of 43.0% and 32.9 pass attempts:
 
 | | Weather | Games | Shift | 95% interval | By luck | |
 |---|---|---|---|---|---|---|
-| Receiving yards, a team | Rain, by the source | 24 | −25.5 | −52.2 to +3.8 | 3.8% | leaning |
-| | Rain, by the gamebook | 17 | −43.4 | −70.4 to −12.6 | 0.2% | FIRM |
-| | The card's rain flag | 18 | −35.8 | −65.0 to −3.2 | 0.9% | FIRM |
-| | Wind above 15, by the gamebook | 5 | −36.1 | −91.8 to +16.9 | 15.5% | not firm |
-| | Gusts of 30 or more | 9 | −47.4 | −104.2 to +11.7 | 2.1% | leaning |
-| | Yardstick: roofed | 65 | +2.3 | −19.9 to +23.2 | | about zero |
-| Run rate, in points | Rain, by the source | 24 | +2.3 | −1.2 to +5.9 | 15.5% | not firm |
-| | Rain, by the gamebook | 17 | +5.2 | +0.4 to +10.0 | 0.6% | FIRM |
-| | The card's rain flag | 18 | +3.4 | −0.9 to +7.9 | 6.0% | not firm |
-| | Wind above 15, by the gamebook | 5 | +3.6 | −2.8 to +9.9 | 26.8% | not firm |
-| | Gusts of 30 or more | 9 | +7.4 | −0.4 to +15.5 | 0.8% | leaning |
-| | Yardstick: roofed | 65 | +1.3 | −1.5 to +4.1 | | about zero |
-| Pass attempts | Rain, by the source | 24 | −1.6 | −4.4 to +1.2 | 25.4% | not firm |
-| | Rain, by the gamebook | 17 | −3.1 | −6.9 to +0.6 | 5.8% | not firm |
-| | The card's rain flag | 18 | −2.3 | −5.8 to +1.1 | 15.2% | not firm |
-| | Wind above 15, by the gamebook | 5 | −4.2 | −10.1 to +2.2 | 14.0% | not firm |
-| | Gusts of 30 or more | 9 | −5.2 | −11.3 to +0.8 | 3.2% | leaning |
-| | Yardstick: roofed | 65 | −1.2 | −3.5 to +1.2 | | about zero |
+| Receiving yards, a team | Rain, by the gamebook | 62 | −25.7 | −41.0 to −10.3 | under 0.1% | FIRM |
+| | Rain, by the source | 84 | −20.1 | −32.9 to −7.2 | 0.1% | FIRM |
+| | Rain, the card's flag | 46 | −13.2 | −31.7 to +7.2 | 12.4% | not firm |
+| | Snow, by the gamebook | 12 | −26.2 | −57.7 to +6.7 | 9.5% | not firm |
+| | Snow, by the source | 10 | −29.0 | −72.4 to +11.5 | 7.4% | not firm |
+| | Snow, the card's flag | 3 | | | | too few games |
+| | Wind above 15, by the gamebook | 50 | −21.1 | −37.1 to −4.1 | 0.6% | FIRM |
+| | Wind, the card's flag | 49 | −19.3 | −32.8 to −4.9 | 1.7% | FIRM |
+| | Yardstick: roofed | 441 | +8.8 | +1.1 to +16.7 | | not zero |
+| Run rate, in points | Rain, by the gamebook | 62 | +2.5 | +0.5 to +4.3 | 0.1% | FIRM |
+| | Rain, by the source | 84 | +1.8 | +0.3 to +3.3 | 1.1% | FIRM |
+| | Rain, the card's flag | 46 | +1.5 | −1.0 to +4.1 | 12.5% | not firm |
+| | Snow, by the gamebook | 12 | +2.5 | −1.6 to +6.3 | 12.7% | not firm |
+| | Snow, by the source | 10 | +3.0 | −1.2 to +7.1 | 9.3% | not firm |
+| | Snow, the card's flag | 3 | | | | too few games |
+| | Wind above 15, by the gamebook | 50 | +1.5 | −0.3 to +3.1 | 8.6% | not firm |
+| | Wind, the card's flag | 49 | +2.1 | +0.4 to +3.8 | 2.1% | FIRM |
+| | Yardstick: roofed | 441 | −0.1 | −1.1 to +0.7 | | about zero |
+| Pass attempts | Rain, by the gamebook | 62 | −1.2 | −2.8 to +0.4 | 10.1% | not firm |
+| | Rain, by the source | 84 | −1.0 | −2.2 to +0.3 | 9.8% | not firm |
+| | Rain, the card's flag | 46 | −1.0 | −2.9 to +0.7 | 23.0% | not firm |
+| | Snow, by the gamebook | 12 | −1.6 | −4.6 to +1.9 | 29.9% | not firm |
+| | Snow, by the source | 10 | −1.8 | −5.6 to +2.2 | 26.5% | not firm |
+| | Snow, the card's flag | 3 | | | | too few games |
+| | Wind above 15, by the gamebook | 50 | −1.4 | −3.0 to +0.3 | 5.8% | not firm |
+| | Wind, the card's flag | 49 | −1.1 | −2.7 to +0.4 | 13.4% | not firm |
+| | Yardstick: roofed | 441 | +0.5 | −0.3 to +1.3 | | about zero |
 
-Wind above 15 mph by the source is one game, so it is not measured. With the wind as a number instead of a
-line at 15, each 5 mph more at kickoff went with 10.7 fewer receiving yards a team (−24.5 to +3.0, luck
-12.0%), and with no change in run rate (−0.3 points, −2.0 to +1.5) or pass attempts (+0.2, −1.4 to +1.8).
-None of that is firm.
+The yards went with each throw being worth less, not with fewer throws. Receiving yards per attempt fell
+0.7 in rain by the gamebook and 0.4 by the source, and 0.4 to 0.5 in wind, all firm, against 7.1 in
+open-air games without weather. Pass attempts fell by one to two in every row and are firm in none.
 
-Against the model, weeks 5 on. The comparison is the 103 games with no weather, and the yardstick is the
-roofed ones among them against the calm open-air ones:
+With the wind as a number instead of a line at 15 mph, every open-air game counts. Each 5 mph more went
+with 8.6 fewer receiving yards a team by the gamebook's wind (−12.9 to −4.5) and 7.1 fewer by the source's
+(−11.5 to −2.6), both firm; with 0.5 points more run rate by the gamebook's wind (−0.0 to +0.9, leaning);
+and with 0.3 fewer pass attempts (not firm).
 
-| | Weather | Games | Gap | 95% interval | By luck | |
+Two checks on the gamebook's rows. *Season by season*, each season fitted on its own, with the games in
+brackets:
+
+| | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|
+| Receiving yards in rain | −21.9 (15) | −31.9 (17) | −43.5 (5) | +24.8 (8) | −43.4 (17) |
+| Receiving yards in snow | −13.3 (1) | −43.9 (3) | −28.0 (3) | −14.8 (5) | no games |
+| Receiving yards in wind | −1.5 (13) | −49.1 (7) | −26.1 (9) | −20.3 (16) | −36.2 (5) |
+| Run rate in rain, points | +2.3 (15) | +2.3 (17) | +0.9 (5) | −1.6 (8) | +5.2 (17) |
+| Run rate in snow | +3.8 (1) | +3.5 (3) | +5.9 (3) | −0.6 (5) | no games |
+| Run rate in wind | −1.1 (13) | +1.2 (7) | +1.8 (9) | +2.7 (16) | +3.6 (5) |
+| Pass attempts in rain | −1.2 (15) | −1.3 (17) | +0.1 (5) | +2.7 (8) | −3.1 (17) |
+| Pass attempts in snow | −1.0 (1) | −3.3 (3) | −5.1 (3) | +1.9 (5) | no games |
+| Pass attempts in wind | +0.9 (13) | −2.5 (7) | −1.9 (9) | −1.6 (16) | −4.2 (5) |
+
+Receiving yards fell in rain in four seasons of five; 2025's eight rain games went the other way on all
+three measures. They fell in wind in every season, though 2022's 13 games show next to nothing. *Within
+the stadium*: the same fit with each stadium's own level taken out as well, so a shift that belonged to
+the place and not to the weather would go away. It stays: rain −25.3 receiving yards (−40.3 to −9.2,
+firm) and +2.5 points of run rate (+0.5 to +4.3, firm); wind −20.3 yards (−37.7 to −2.5, firm); snow
+−25.2 yards (−57.6 to +9.0, not firm).
+
+Against the model, weeks 5 on. The teams are all five seasons, 983 games; in open-air games without
+weather the model's average miss was −0.4 points of run rate and +0.2 dropbacks. The players are 2026
+only, 123 games: the model projects a player from the season's snap counts and weekly player stats, and
+those files are not here for 2022 to 2025.
+
+| | Weather | Games | Shift | 95% interval | By luck | |
 |---|---|---|---|---|---|---|
-| Run rate, in points | The card's rain flag | 13 | +3.1 | −1.7 to +8.1 | 15.8% | not firm |
-| | Rain, by the gamebook | 13 | +6.5 | +2.2 to +10.9 | 0.4% | FIRM |
-| | Yardstick | 46 | +3.3 | +0.5 to +6.0 | | not zero |
-| Dropbacks | The card's rain flag | 13 | −2.1 | −6.4 to +2.3 | 25.4% | not firm |
-| | Rain, by the gamebook | 13 | −5.0 | −8.4 to −1.5 | 0.7% | FIRM |
-| | Yardstick | 46 | −2.6 | −5.0 to −0.3 | | not zero |
-| Receiving yards, a player | The card's rain flag | 13 | −1.3 | −8.6 to +5.7 | 72.1% | not firm |
-| | Rain, by the gamebook | 13 | −5.6 | −12.6 to +1.3 | 12.3% | not firm |
-| | Yardstick | 46 | −4.1 | −8.7 to +0.5 | | about zero |
-| Receptions, a player | The card's rain flag | 13 | −0.2 | −0.9 to +0.4 | 35.7% | not firm |
-| | Rain, by the gamebook | 13 | −0.7 | −1.2 to −0.1 | 0.8% | FIRM |
-| | Yardstick | 46 | −0.4 | −0.7 to −0.0 | | not zero |
+| Run rate, in points | Rain, by the gamebook | 46 | +2.4 | +0.1 to +4.6 | 2.7% | FIRM |
+| | Rain, by the source | 63 | +1.8 | −0.2 to +3.9 | 4.9% | leaning |
+| | Rain, the card's flag | 29 | +1.6 | −1.4 to +4.9 | 26.3% | not firm |
+| | Snow, by the gamebook | 12 | +4.7 | +0.2 to +9.5 | 1.5% | FIRM |
+| | Snow, by the source | 10 | +3.0 | −0.9 to +6.5 | 15.3% | not firm |
+| | Wind above 15, by the gamebook | 46 | +1.9 | −0.4 to +4.3 | 6.3% | not firm |
+| | Wind, the card's flag | 44 | +1.7 | −0.4 to +3.7 | 10.6% | not firm |
+| | Yardstick: roofed | 333 | +0.6 | −0.3 to +1.4 | | about zero |
+| Dropbacks | Rain, by the gamebook | 46 | −1.5 | −3.5 to +0.4 | 9.8% | not firm |
+| | Rain, by the source | 63 | −1.2 | −3.0 to +0.5 | 11.5% | not firm |
+| | Rain, the card's flag | 29 | −1.1 | −3.8 to +1.5 | 38.5% | not firm |
+| | Snow, by the gamebook | 12 | −3.1 | −7.3 to +0.9 | 5.9% | not firm |
+| | Snow, by the source | 10 | −1.4 | −5.3 to +2.6 | 46.6% | not firm |
+| | Wind above 15, by the gamebook | 46 | −1.6 | −3.4 to +0.3 | 7.5% | not firm |
+| | Wind, the card's flag | 44 | −1.0 | −2.5 to +0.7 | 29.0% | not firm |
+| | Yardstick: roofed | 333 | −0.2 | −0.9 to +0.6 | | about zero |
+| Receiving yards, a player (2026) | Rain, by the gamebook | 13 | −6.9 | −14.0 to −0.1 | 9.0% | leaning |
+| | Rain, by the source | 15 | −3.7 | −12.4 to +5.1 | 31.9% | not firm |
+| | Rain, the card's flag | 13 | −2.4 | −10.4 to +4.8 | 54.8% | not firm |
+| | Wind above 15, by the gamebook | 5 | −5.6 | −18.8 to +15.9 | 34.9% | not firm |
+| | Yardstick: roofed | 46 | −4.8 | −9.2 to −0.2 | | not zero |
+| Receptions, a player (2026) | Rain, by the gamebook | 13 | −0.8 | −1.4 to −0.3 | 1.1% | FIRM |
+| | Rain, by the source | 15 | −0.4 | −1.1 to +0.3 | 16.9% | not firm |
+| | Rain, the card's flag | 13 | −0.4 | −1.1 to +0.4 | 24.1% | not firm |
+| | Wind above 15, by the gamebook | 5 | −0.4 | −1.4 to +1.3 | 42.1% | not firm |
+| | Yardstick: roofed | 46 | −0.4 | −0.7 to −0.1 | | not zero |
 
 The players are receivers and tight ends the model projects for 3 or more targets. The model projects
-dropbacks, which are pass attempts plus sacks.
+dropbacks, which are pass attempts plus sacks. The card's snow flag has 3 games, too few to measure, and
+2026 has had no snow game and four games with the wind flag up, so the players have no row for either.
 
 What it says:
 
-- **Wind above 15 mph cannot be judged from this season.** The source had one such game and the gamebook
-  five. The five lean the way wind should (more runs, fewer passes, fewer yards) and none of it is firm.
-- **Rain took receiving yards off a team, and that is firm.** 26 to 43 yards a team, against 237 in calm
-  open-air games, by all three ways of marking rain, with the yardstick at +2. The gamebook's 0.2% is small
-  enough to stand after allowing for the 18 rows in the table. It came from both fewer attempts and fewer
-  yards an attempt (0.6 to 0.9 fewer), and neither of those is firm alone.
-- **Run rate and pass attempts moved the way rain should move them, and it is not firm.** Run rate is firm
-  only where the gamebook itself said rain. Pass attempts are firm nowhere, and the shifts by the source
-  are about the size of the yardstick.
-- **What a forecast can know is the weaker signal.** The gamebook is written at the stadium before kickoff
-  and no board can see it in time. The card's flag is the part a board could act on, and against the model
-  it shows nothing firm: a receiver's yards against his projection were 1.3 lower than in games with no
-  weather (−8.6 to +5.7).
-- **The model comparison has a yardstick that is not zero.** Roofed games sat 3.3 points of run rate above
-  calm open-air games against the model, with no weather in either. So those rows are overstated by an
-  amount nobody can put a number on, and the within-team table is the one to trust.
+- **Rain took receiving yards off a team, and that is firm.** 20 to 26 yards a team, by the gamebook and
+  by the source, in four seasons of five and within the stadium. The run rate went up about 2 points,
+  firm by both, and firm against the model's own projection by the gamebook (+2.4). Pass attempts fell by
+  about one and that is not firm.
+- **Wind took receiving yards off a team, and that is firm.** 19 to 21 yards a team above the line, and 7
+  to 9 yards for each 5 mph. On run rate the card's flag is firm (+2.1 points) and the gamebook's row is
+  not (+1.5, luck 8.6%); against the model neither is. Pass attempts fell by about one, not firm.
+- **Snow points the same way and cannot be called.** 12 games in five seasons by the gamebook: 26 fewer
+  receiving yards, 2.5 points more run rate and 1.6 fewer attempts, and every interval crosses zero. The
+  one firm row is against the model: teams ran 4.7 points more in the snow than it projected.
+- **The card's rain flag, the part a board could act on, is firm nowhere.** Three seasons, 46 games: 13.2
+  fewer receiving yards (−31.7 to +7.2). Its rain or snow flag went up in 49 games where the gamebook
+  names rain or snow in 38, and 25 are the same games. The snow flag would have gone up in 3 of the
+  gamebook's 8 snow games since 2024: the source misses light snow and lake-effect snow.
+- **The card's wind flag does about as well as the gamebook's wind**, with the gust rule in it: firm on
+  receiving yards and on run rate. It was read from the forecast within hours of kickoff, not two days out.
+- **Against the model, only the run rate has anything firm.** The model knows nothing of the weather, and
+  in rain and snow teams ran 2.4 and 4.7 points more than it projected. Dropbacks lean the same way (1.5
+  to 3.1 fewer) and are not firm. The players are one season: a receiver's yards against his projection
+  were 6.9 lower in rain by the gamebook, where the roofed yardstick alone is −4.8, so that row is not
+  evidence yet.
+- **The roofed yardstick is not zero for receiving yards** (+8.8, +1.1 to +16.7): a team gains a little
+  under a roof against its own open-air games with no rain, no snow and wind of 15 mph or less. The rain
+  and wind shifts are two to three times its size.
 
-Three limits. This is one season: 17 to 24 wet games and no snow. Every row is its own test, and among
-this many one or two come out firm by luck alone. And the past weather here is what the source said
-within hours of kickoff, where the board's forecast is pulled up to 60 hours ahead and will be less exact.
+Four limits. Every row is its own test, and among this many a few come out firm by luck alone; a kind of
+weather counts as settled only where the gamebook's row and the card's agree. Snow is 12 games. The card's
+rain and snow flags can only be checked from 2024. And the past weather here is what the source said
+within hours of kickoff, where the board's forecast is pulled up to 60 hours ahead and will be less exact;
+the weather log is there to measure that.
 
 So nothing is priced with the weather. It is shown, flagged and logged, and whether it goes into pricing
 is a decision that has not been made.
@@ -1379,7 +1501,8 @@ file: the first run that logs live closing prices came after the move.
 
 ## Data sources
 
-- [nflverse](https://github.com/nflverse/nflverse-data) release files for usage data
+- [nflverse](https://github.com/nflverse/nflverse-data) release files for usage data; the weather
+  back-test also reads the play-by-play of 2022 to 2025, fetched once by hand into `data/nflverse/past/`
 - [The Odds API](https://the-odds-api.com) for lines; raw responses are cached in `data/odds/` and not
   committed, because its terms do not allow republishing the data as files. The logs of its prices
   are kept in a private repository for the same reason (see "The private price logs")

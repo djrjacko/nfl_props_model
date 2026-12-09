@@ -1,66 +1,97 @@
-"""Back-test: did wind or rain shift a team's run rate, pass attempts and receiving yards this season?
+"""Back-test: did rain, snow or wind shift a team's run rate, pass attempts and receiving yards?
 
-    python src/backtest_weather.py            # the first run pulls the season's past weather, later runs reuse it
-    python src/backtest_weather.py --refresh  # pull the past weather again
+    python src/backtest_weather.py                      # every season on this machine; past weather is pulled once
+    python src/backtest_weather.py --download           # first, once: the 2022 to 2025 play-by-play files, about 85 MB
+    python src/backtest_weather.py --download players   # and those seasons' snap counts and weekly stats, about 3 MB
+    python src/backtest_weather.py --refresh            # pull the past weather again
 
 Nothing here changes pricing or any file the board reads. The weather is not used in pricing: this is the evidence
-for deciding whether it should be.
+for deciding whether it should be. It also finds the gust level of the game card's wind flag (section 3).
 
-The games. Every regular-season game played so far this season at a team's own stadium. Games at neutral sites are
-left out. A game is "open air" when its stadium has no roof (fetch_weather.STADIUMS); every other game, under a fixed
-roof or a retractable one whether it was open or shut, is "roofed" and counts as having no weather.
+The games. Every game played at a team's own stadium, regular season and playoffs, in this season and in each
+earlier season from 2022 whose play-by-play file is on this machine (2022 is where the source's archive starts).
+Games at neutral sites are left out. A game is "open air" when its stadium has no roof (fetch_weather.STADIUMS);
+every other game, under a fixed roof or a retractable one whether it was open or shut, is "roofed" and counts as
+having no weather.
 
-The weather, measured two ways so that one can check the other:
+The weather, measured three ways so that each can check the others:
 
-  the source    Open-Meteo's archive of its own forecasts, the same service and the same fields the board's game
-                cards use, read with the same code (fetch_weather.at_kickoff): wind and temperature for the hour
-                kickoff fell in, gusts and rain or snow for the four hours from it.
-  the gamebook  what the home team wrote down for the official gamebook before kickoff, which nflverse carries in
-                its play-by-play file as one line of text: a description, the temperature and the wind.
+  the gamebook     what the home team wrote down for the official gamebook before kickoff, which nflverse carries
+                   in its play-by-play file as one line of text: a description, the temperature and the wind. It is
+                   what was seen at the stadium, so it is the measure of what the weather was.
+  the source       Open-Meteo's archive of its own forecasts, the same service and the same fields the board's game
+                   cards use, read with the same code (fetch_weather.at_kickoff): wind and temperature for the hour
+                   kickoff fell in, gusts and rain or snow for the four hours from it.
+  the card's flag  what the game card would have been flagged for, by the card's own rules (fetch_weather.flags).
+                   The archive holds the chance of rain or snow from the 2024 season on, so the rain and snow flags
+                   can only be checked from there; the wind flag needs no chance and is checked on every season.
 
 Which games count as what:
 
-  windy          wind at kickoff above 15 mph: the game card's own rule (fetch_weather.WINDY_MPH)
-  gusty          the source's strongest gust during the game was 30 mph or more
-  wet            the source had at least 0.01 inches of rain or melted snow during the game; for the gamebook, its
-                 description names rain, drizzle, showers, snow, sleet or flurries (a gamebook with no description
-                 counts as not naming any)
-  flag for rain  the source's chance of rain or snow reached 50% in one of the game's hours: the card's own rule
+  rain   gamebook: its description names rain, drizzle or showers, and no snow. A line that only expects it
+         ("chance of rain", "rain possible") does not count, and neither does a gamebook with no description.
+         source: at least 0.01 inches of water during the game and no snow.
+         flag: the chance reached 50% in one of the game's hours and the forecast's amounts were rain.
+  snow   gamebook: its description names snow, flurries, sleet or a wintry mix.
+         source: at least 0.1 inches of snow during the game.
+         flag: the chance reached 50% and the forecast's amounts were snow, or rain and snow.
+  wind   gamebook: its wind was above 15 mph.
+         flag: the source's wind at kickoff was above 15 mph, or its strongest gust during the game was at or above
+         fetch_weather.GUST_FLAG_MPH. There is no separate "source" row for wind: the flag is the source's wind.
 
-What is measured, for each team in each game (so every game gives two rows):
+What is measured, for each team in each game (so every game gives two rows), all from the play-by-play:
 
   run rate          rush attempts / (rush attempts + dropbacks), the model's own definition (model.build_tables)
-  pass attempts     the official count: dropbacks that were not sacks
-  receiving yards   the team's receiving yards, as the props are graded
+  pass attempts     completions, incompletions and interceptions: the official count
+  receiving yards   the team's receiving yards, laterals included, as the props are graded
   and, to help read those three: plays, and receiving yards per pass attempt
 
 Two comparisons:
 
-  1. Within each team. A straight-line fit with a term for every team's own level on offence, every opponent's own
-     level on defence, the point spread (game script), the week of the season, whether the game was roofed, and the
-     weather. Wind and rain go in together, so each is read with the other held fixed. A weather term is a team's
-     games in that weather against its open-air games without it. This is the plain answer to "did the weather
-     shift it".
-  2. Against the model. What happened minus what the model projected from earlier games only, weeks 5 on, for the
-     team (model.project_team) and for each receiver and tight end with a real role (model.backtest): the average
-     miss in the weather minus the average miss in every game with no weather. This is the answer that matters for
-     pricing: it is the miss a weather term would remove.
+  1. Within each team. A straight-line fit with a level for every team in every season (its offence that year),
+     for every opponent in every season (its defence that year), the point spread (game script), the week, whether
+     the game was a playoff, whether it was roofed, and the weather. Rain, snow and wind go in together, so each is
+     read with the other two held fixed. A weather term is a team's games in that weather against its own open-air
+     games without it that season. This is the plain answer to "did the weather shift it".
+  2. Against the model. What happened minus what the model projected from earlier games of the same season, weeks
+     5 on, in a fit with each season's own average miss, roofed, and the same three kinds of weather: the miss in
+     the weather against the miss in open-air games without it. For the team (model.project_team) this needs only
+     the play-by-play. For each receiver and tight end with a real role (model.backtest) it also needs the season's
+     snap counts and weekly player stats, so it covers only the seasons that have those files here. This is the
+     answer that matters for pricing: it is the miss a weather term would remove.
 
 How firm, two ways that have to agree:
 
   the interval  the 2.5th to 97.5th percentile of the shift over 2,000 resamplings of whole games, the way the other
                 back-tests do it (both teams in a game share its weather, so they are drawn together)
-  by luck       the games swap their weather at random 2,000 times; this is how often a swap shows a shift at least
-                as big as the real one
+  by luck       the open-air games of each season swap their weather at random 2,000 times; this is how often a
+                swap shows a shift at least as big as the real one
 
 A shift is FIRM when the interval does not include zero and luck matches it less than 5% of the time, "leaning" when
 only one of the two says so, and not firm otherwise. A group of fewer than 5 games is not measured at all.
 
-The yardstick. Roofed games and calm open-air games both have no weather, so the shift between those two is not
-weather. It is printed beside every measure: a weather shift no bigger than the yardstick is not evidence.
+The yardstick. Roofed games against open-air games with none of that weather. Neither has rain, snow or wind above
+15 mph, so the shift between the two shows how big a shift can be without any of them. A roof also takes away the
+light wind and the cold of an ordinary day, so it need not be exactly zero. It is printed beside every measure: a
+weather shift no bigger than the yardstick is not evidence.
 
-The past weather is pulled once per stadium for the whole season (20 calls) and kept in data/weather/, which is not
-committed. It is Open-Meteo's data: Weather data by Open-Meteo.com, https://open-meteo.com/, licence CC BY 4.0.
+Two checks on the first comparison, for the gamebook's rows:
+
+  season by season    each season fitted on its own: a shift that is real should point the same way in most of them
+  within the stadium  the same fit with each stadium's own level taken out as well, so a team's games at one stadium
+                      are compared with and without the weather: a shift that belongs to the place and not to the
+                      weather would go away
+
+The gust level. The source's steady wind reads lower than the wind the gamebook records, so the card's wind flag
+also fires on gusts. The level is found on the seasons before this one and checked on this one: for every level from
+20 to 45 mph, the flag (wind at kickoff above 15 mph, or a gust at or above the level) is compared with the
+gamebook's wind above 15 mph, and the level with the best match wins, the lowest of equals. The match is twice the
+games both mark, divided by the games the flag marks plus the games the gamebook marks: 1 when they mark the same
+games, 0 when they share none. fetch_weather.GUST_FLAG_MPH should hold the level this prints.
+
+The files. This season's nflverse files are the ones every run fetches. An earlier season's are kept in
+data/nflverse/past/, and the past weather in data/weather/ (one call per stadium per season); neither is committed.
+The weather is Open-Meteo's data: Weather data by Open-Meteo.com, https://open-meteo.com/, licence CC BY 4.0.
 """
 from __future__ import annotations
 
@@ -69,11 +100,14 @@ import json
 import re
 import sys
 import time
+import warnings
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
+import requests
 
 import fetch_nflverse as nfl
 import fetch_weather
@@ -83,28 +117,51 @@ from common import az, utc_now
 RESAMPLES = 2000
 MIN_GAMES = 5  # a group with fewer games than this is counted and not measured
 LUCK = 0.05  # a shift that random swaps match less often than this counts as beating luck
-WET_INCHES = 0.01  # the source's rain and melted snow over the game from which a game counts as wet
-GUSTY_MPH = 30
-WET_WORDS = ("rain", "drizzle", "shower", "snow", "sleet", "flurr", "wintry")  # in the gamebook's description
+WET_INCHES = 0.01  # the source's water over the game from which a game counts as rain
+SNOW_INCHES = 0.1  # and its snow over the game from which a game counts as snow
+RAIN_WORDS = ("rain", "drizzle", "shower")  # in the gamebook's description
+SNOW_WORDS = ("snow", "flurr", "sleet", "wintry")
+# a description that only expects rain or snow: "chance of rain", "threat of rain", "rain possible", "light rain forecasted"
+EXPECTED = re.compile(r"(?:chance|threat) of|(?:rain|showers?|snow)\s+(?:is\s+)?(?:possible|forecast\w*|expected|likely)")
+MISPRINT_MPH = 30  # a gamebook wind this high that is more than double the source's strongest gust is taken as a misprint
 FIRST_WEEK = 5  # the model's own back-test projects from week 5 on (model.backtest)
-WEATHER_GROUPS = ("windy", "gusty", "wet", "flag_wet", "book_windy", "book_wet_game")
+GUST_LEVELS = range(20, 46)  # the gust levels tried for the card's wind flag
+
+PAST_SEASONS = (2022, 2023, 2024, 2025)  # the earlier seasons the source's archive of forecasts covers
+PAST_DIR = nfl.DATA_DIR / "past"  # their nflverse files, fetched once by --download; nothing else is kept there
+PLAYS, PLAYER_FILES = ("pbp",), ("player_week", "snap_counts")
+PLAY_COLUMNS = sorted({*model.PBP_COLUMNS, "complete_pass", "incomplete_pass", "interception", "receiving_yards",
+                       "lateral_receiving_yards", "weather"})
+
+WEATHER_GROUPS = ("book_rain", "book_snow", "book_windy", "src_rain", "src_snow", "windy", "flag_wind", "flag_rain", "flag_snow")
 MEASURES = (("run_rate", "run rate", 100.0, "pts"), ("pass_att", "pass attempts", 1.0, ""), ("rec_yds", "receiving yards", 1.0, ""),
             ("plays", "plays", 1.0, ""), ("ypa", "rec yards per attempt", 1.0, ""))
-MAIN = ("run_rate", "pass_att", "rec_yds")  # the three that were asked about; the other two help read them
-SOURCE_WIND, BOOK_WIND = "wind above 15 mph (source)", "wind above 15 mph (gamebook)"
-SOURCE_WET, BOOK_WET, FLAG_WET = "wet (source)", "rain named (gamebook)", "flagged for rain (source)"
-GUSTS = f"gusts {GUSTY_MPH}+ mph (source)"
-SOURCE_SLOPE, BOOK_SLOPE = "each 5 mph of wind (source)", "each 5 mph of wind (gamebook)"
+MAIN = ("rec_yds", "run_rate", "pass_att")  # the three that were asked about; the other two help read them
+RAIN_BOOK, RAIN_SOURCE, RAIN_FLAG = "rain: gamebook", "rain: source", "rain: the card's flag"
+SNOW_BOOK, SNOW_SOURCE, SNOW_FLAG = "snow: gamebook", "snow: source", "snow: the card's flag"
+WIND_BOOK, WIND_FLAG = "wind above 15 mph: gamebook", "wind: the card's flag"
+BOOK_SLOPE, SOURCE_SLOPE = "each 5 mph of wind: gamebook", "each 5 mph of wind: source"
 YARDSTICK = "yardstick: roofed, no weather"
-# the terms fitted together, and the names of the ones that are printed from that fit
-FITS = ((("windy", "wet"), (SOURCE_WIND, SOURCE_WET)), (("book_windy", "book_wet_game"), (BOOK_WIND, BOOK_WET)),
-        (("windy", "flag_wet"), (None, FLAG_WET)), (("gusty", "wet"), (GUSTS, None)))
-SLOPES = ((SOURCE_SLOPE, "wind", "wet"), (BOOK_SLOPE, "book_wind_mph", "book_wet_game"))
+ORDER = (RAIN_BOOK, RAIN_SOURCE, RAIN_FLAG, SNOW_BOOK, SNOW_SOURCE, SNOW_FLAG, WIND_BOOK, WIND_FLAG, YARDSTICK)  # a table's rows
+KINDS = (("rain", (RAIN_BOOK, RAIN_SOURCE, RAIN_FLAG)), ("snow", (SNOW_BOOK, SNOW_SOURCE, SNOW_FLAG)), ("wind", (WIND_BOOK, None, WIND_FLAG)))
+WIND_NUMBERS = ("book_wind_mph", "wind")  # terms that are a speed in mph, printed as the shift for each 5 mph
+
+
+class Fit(NamedTuple):
+    terms: tuple[str, ...]  # fitted together, with "roofed"
+    names: tuple[str | None, ...]  # what each term's row is called in the tables; None for one that is not printed
+    flags: bool = False  # True for a fit that needs the chance of rain or snow, which only some seasons have
+
+
+FITS = (Fit(("book_rain", "book_snow", "book_windy"), (RAIN_BOOK, SNOW_BOOK, WIND_BOOK)),
+        Fit(("src_rain", "src_snow", "flag_wind"), (RAIN_SOURCE, SNOW_SOURCE, WIND_FLAG)),
+        Fit(("book_rain", "book_snow", "book_wind_mph"), (None, None, BOOK_SLOPE)),
+        Fit(("src_rain", "src_snow", "wind"), (None, None, SOURCE_SLOPE)),
+        Fit(("flag_rain", "flag_snow", "flag_wind"), (RAIN_FLAG, SNOW_FLAG, None), True))
+TEAM_LEVELS, TEAM_NUMBERS = ("team_season", "opp_season"), ("fav", "week", "post")  # what the fit within teams holds fixed
+MODEL_LEVELS, MODEL_NUMBERS = ("season",), ("post",)  # and the fit of the model's misses
 MODEL_MISSES = (("miss_run_rate", "team run rate", 100.0, "pts", "teams"), ("miss_dropbacks", "team dropbacks", 1.0, "", "teams"),
                 ("miss_rec_yds", "receiving yards, a player", 1.0, "", "players"), ("miss_rec", "receptions, a player", 1.0, "", "players"))
-MODEL_GROUPS = ((SOURCE_WIND, "windy"), (BOOK_WIND, "book_windy"), (GUSTS, "gusty"), (SOURCE_WET, "wet"), (BOOK_WET, "book_wet_game"),
-                (FLAG_WET, "flag_wet"))
-ORDER = (SOURCE_WET, BOOK_WET, FLAG_WET, SOURCE_WIND, BOOK_WIND, GUSTS, YARDSTICK)  # the rows of a table, top to bottom
 
 
 class Found(NamedTuple):
@@ -115,6 +172,77 @@ class Found(NamedTuple):
     games: int  # the games the shift is measured on
 
 
+NOTHING = Found(float("nan"), float("nan"), float("nan"), None, 0)  # a row there is nothing to measure for
+
+
+# ------------------------------------------------------------------- the files
+
+
+def season_file(key: str, season: int, current: int) -> Path:
+    """Where a season's nflverse file is kept: this season's with the files every run fetches, an earlier season's
+    in a folder of its own."""
+    return (nfl.DATA_DIR if season == current else PAST_DIR) / nfl.BY_KEY[key].file_for(season)
+
+
+def seasons_here(current: int) -> list[int]:
+    """The seasons that can be measured: each earlier one whose play-by-play is on this machine, then this one."""
+    return [season for season in PAST_SEASONS if season < current and season_file("pbp", season, current).exists()] + [current]
+
+
+def download(keys: tuple[str, ...], current: int) -> int:
+    """Fetch from nflverse the earlier seasons' files of `keys` that are not on this machine yet, and say what was
+    done with each. A download is opened as a parquet file before it is kept. Returns how many could not be fetched."""
+    PAST_DIR.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for season in (season for season in PAST_SEASONS if season < current):
+        for key in keys:
+            dest = season_file(key, season, current)
+            if dest.exists() and not nfl.unreadable(dest):
+                print(f"  have        {dest.name}")
+                continue
+            part = dest.with_name(dest.name + ".part")
+            try:
+                with requests.get(f"{nfl.BASE_URL}/{nfl.BY_KEY[key].tag}/{dest.name}", stream=True, timeout=(15, 180)) as reply:
+                    reply.raise_for_status()
+                    with open(part, "wb") as handle:
+                        for chunk in reply.iter_content(chunk_size=1 << 20):
+                            handle.write(chunk)
+                problem = nfl.unreadable(part)
+            except (requests.RequestException, OSError) as error:
+                problem = f"{type(error).__name__}: {str(error)[:120]}"
+            if problem:
+                part.unlink(missing_ok=True)
+                failed += 1
+                print(f"  NOT FETCHED {dest.name}: {problem}")
+            else:
+                part.replace(dest)
+                print(f"  downloaded  {dest.name}  {dest.stat().st_size / 1048576:.1f} MB")
+    return failed
+
+
+def season_tables(season: int, current: int, games: pd.DataFrame, players: pd.DataFrame) -> tuple[model.Tables, pd.DataFrame, bool]:
+    """(the model's tables for one season, the season's plays, whether the tables hold the players). The teams need
+    only the play-by-play. The players also need the season's weekly stats and snap counts; without those two files
+    the tables have no players, and the model can still project the teams."""
+    plays = pd.read_parquet(season_file("pbp", season, current), columns=PLAY_COLUMNS)
+    stats, snaps = (season_file(key, season, current) for key in PLAYER_FILES)
+    whole = stats.exists() and snaps.exists()
+    tables = model.build_tables(
+        pbp=plays, games=games, players=players, season=season,
+        player_week=pd.read_parquet(stats, columns=model.PLAYER_WEEK_COLUMNS) if whole else pd.DataFrame(columns=model.PLAYER_WEEK_COLUMNS),
+        snaps=pd.read_parquet(snaps, columns=model.SNAP_COLUMNS) if whole else pd.DataFrame(columns=model.SNAP_COLUMNS))
+    return tables, plays, whole
+
+
+def played_at_home(games: pd.DataFrame, season: int) -> pd.DataFrame:
+    """The season's games played so far at a team's own stadium, regular season and playoffs, with their kickoffs
+    ("kick") and whether each was a playoff ("post")."""
+    games = games[(games["season"] == season) & games["home_score"].notna()]
+    games = games.assign(kick=nfl.kickoff_arizona(games).dt.tz_convert("UTC"),
+                         post=(games["game_type"] != "REG") if "game_type" in games.columns else False)
+    return games[[fetch_weather.venue(row)[0] != fetch_weather.NOT_KNOWN for row in games.to_dict("records")]]
+
+
 # ------------------------------------------------------------- the past weather
 
 
@@ -123,20 +251,20 @@ def history_file(season: int):
 
 
 def history(season: int, games: pd.DataFrame, refresh: bool = False) -> tuple[dict[str, dict[int, dict]], str]:
-    """Each open-air stadium's hourly weather for the season so far, {stadium_id: {hour: {field: value}}}, and when
-    it was pulled: from the copy in data/weather/ when it covers these games, from Open-Meteo otherwise."""
+    """Each open-air stadium's hourly weather over the season's games, {stadium_id: {hour: {field: value}}}, and
+    when it was pulled: from the copy in data/weather/ when it covers these games, from Open-Meteo otherwise."""
     first = games["kick"].min().strftime("%Y-%m-%d")
     last = (games["kick"].max() + timedelta(hours=fetch_weather.GAME_HOURS + 1)).strftime("%Y-%m-%d")
     stadiums = sorted(set(games["stadium_id"]))
     path = history_file(season)
     if not refresh and path.exists():
         kept = json.loads(path.read_text(encoding="utf-8"))
-        if kept.get("first_day") == first and kept.get("last_day") == last and set(stadiums) <= set(kept.get("stadiums", {})):
+        if kept.get("first_day", "9") <= first and kept.get("last_day", "") >= last and set(stadiums) <= set(kept.get("stadiums", {})):
             return {key: {int(hour): values for hour, values in hours.items()} for key, hours in kept["stadiums"].items()}, kept["pulled_utc"]
     pulled = {}
     for key in stadiums:
-        pulled[key] = fetch_weather.ask(fetch_weather.HISTORY_URL, [fetch_weather.STADIUMS[key][1:]], first, last)[0]
-        time.sleep(0.3)  # twenty calls, a few a second: far inside the service's limits
+        pulled[key] = fetch_weather.ask(fetch_weather.HISTORY_URL, [fetch_weather.STADIUMS[key][1:]], first, last, tries=3)[0]
+        time.sleep(1.5)  # a season of hours counts as several calls, and the service allows 600 a minute
     when = utc_now().isoformat(timespec="seconds")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"pulled_utc": when, "source": fetch_weather.SOURCE, "first_day": first, "last_day": last,
@@ -146,17 +274,20 @@ def history(season: int, games: pd.DataFrame, refresh: bool = False) -> tuple[di
 
 def read_gamebook(text) -> dict:
     """The gamebook's weather line, 'Rain Temp: 33° F, Humidity: 97%, Wind: NE 19 mph', as its description, its
-    temperature, its wind in mph (0 for "calm") and whether the description names rain or snow. Whatever the line
-    does not say is None; a line with no description names nothing, so it counts as not wet."""
+    temperature, its wind in mph (0 for "calm") and whether the description names rain or names snow. Whatever the
+    line does not say is None. A line with no description names neither; one that names both counts as snow."""
     if not isinstance(text, str) or not text.strip():
-        return {"book_said": None, "book_temp": None, "book_wind": None, "book_wet": None}
+        return {"book_said": None, "book_temp": None, "book_wind": None, "book_rain": None, "book_snow": None}
     said_ = re.split(r"\s*Temp:", text, maxsplit=1)[0].strip() if "Temp:" in text else text.strip()
     temp = re.search(r"Temp:\s*(-?\d+)", text)
     wind = re.search(r"Wind:\s*[A-Za-z]*\s*(\d+)", text)
     still = re.search(r"Wind:\s*calm", text, flags=re.IGNORECASE)
+    words = said_.lower()
+    falling = not EXPECTED.search(words)
+    snow = falling and any(word in words for word in SNOW_WORDS)
     return {"book_said": said_, "book_temp": float(temp.group(1)) if temp else None,
             "book_wind": float(wind.group(1)) if wind else 0.0 if still else None,
-            "book_wet": any(word in said_.lower() for word in WET_WORDS)}
+            "book_rain": falling and not snow and any(word in words for word in RAIN_WORDS), "book_snow": snow}
 
 
 def game_weather(games: pd.DataFrame, hourly: dict[str, dict[int, dict]], gamebook: dict[str, str]) -> pd.DataFrame:
@@ -166,128 +297,203 @@ def game_weather(games: pd.DataFrame, hourly: dict[str, dict[int, dict]], gamebo
     rows = []
     for game in games.to_dict("records"):
         roof = fetch_weather.venue(game)[0]
-        row = {"game_id": game["game_id"], "week": game["week"], "open_air": roof == fetch_weather.OUTDOORS, "roof": roof}
+        row = {"game_id": game["game_id"], "season": int(game.get("season", 0) or 0), "week": game["week"], "post": bool(game.get("post", False)),
+               "stadium_id": game.get("stadium_id"), "open_air": roof == fetch_weather.OUTDOORS, "roof": roof}
         if row["open_air"]:
-            source = fetch_weather.at_kickoff(hourly.get(game["stadium_id"], {}), game["kick"].to_pydatetime()) or {}
-            row.update(source, **read_gamebook(gamebook.get(game["game_id"])))
+            source = fetch_weather.at_kickoff(hourly.get(game["stadium_id"], {}), game["kick"].to_pydatetime())
+            wet = fetch_weather.wet_flag(source) if source else None
+            row.update(source or {}, **read_gamebook(gamebook.get(game["game_id"])), flag_wind=bool(source and fetch_weather.wind_flag(source)),
+                       flag_snow=bool(wet and "snow" in wet), flag_rain=bool(wet and "snow" not in wet))
         rows.append(row)
     table = pd.DataFrame(rows)
     for column in ("temp_f", "wind_mph", "gust_mph", "wind_avg_mph", "precip_chance", "precip_in", "snow_in", "book_temp", "book_wind"):
         table[column] = pd.to_numeric(table[column], errors="coerce") if column in table else np.nan
-    for column in ("book_said", "book_wet"):
+    for column in ("book_said", "book_rain", "book_snow", "flag_wind", "flag_rain", "flag_snow", "precip"):
         if column not in table:
             table[column] = None
     outside = table["open_air"]
+
+    def named(column: str) -> pd.Series:
+        return outside & table[column].map(lambda value: isinstance(value, (bool, np.bool_)) and bool(value))
+
     table["measured"] = ~outside | table["wind_mph"].notna()
+    # one line of the five seasons says "Wind: N 44 mph" on a day the source had 4 mph and gusts of 9
+    table["misprint"] = outside & (table["book_wind"] >= MISPRINT_MPH) & (table["book_wind"] > 2 * table["gust_mph"])
+    table.loc[table["misprint"], "book_wind"] = np.nan
     table["windy"] = outside & (table["wind_mph"] > fetch_weather.WINDY_MPH)
-    table["gusty"] = outside & (table["gust_mph"] >= GUSTY_MPH)
-    table["wet"] = outside & (table["precip_in"] >= WET_INCHES)
-    table["flag_wet"] = outside & (table["precip_chance"] >= fetch_weather.LIKELY_CHANCE)
+    table["src_snow"] = outside & (table["snow_in"] >= SNOW_INCHES)
+    table["src_rain"] = outside & (table["precip_in"] >= WET_INCHES) & ~table["src_snow"]
     table["book_windy"] = outside & (table["book_wind"] > fetch_weather.WINDY_MPH)
-    table["book_wet_game"] = outside & table["book_wet"].map(lambda named: isinstance(named, (bool, np.bool_)) and bool(named))
+    for column in ("book_rain", "book_snow", "flag_wind", "flag_rain", "flag_snow"):
+        table[column] = named(column)
+    table["chance_on_file"] = outside & table["precip_chance"].notna()
     table["roofed"] = ~outside
     table["wind"] = table["wind_mph"].where(outside, 0.0).fillna(0.0)  # mph at kickoff; a roofed game has none
-    table["book_wind_mph"] = table["book_wind"].where(outside, 0.0).fillna(0.0)
+    # the gamebook's wind as a number; the few open-air games whose gamebook has none to read take the source's
+    table["book_wind_mph"] = table["book_wind"].fillna(table["wind_mph"]).where(outside, 0.0).fillna(0.0)
     return table
 
 
 def calm(table: pd.DataFrame) -> pd.Series:
-    """The open-air games with no wind, gusts or rain by any measure."""
+    """The open-air games with no rain, snow or wind by any of the measures."""
     return table["open_air"] & ~table[list(WEATHER_GROUPS)].any(axis=1)
 
 
-def quiet(table: pd.DataFrame) -> pd.Series:
-    """Every game with no weather: the roofed ones and the calm open-air ones."""
-    return table["roofed"] | calm(table)
+def flag_seasons(weather: pd.DataFrame) -> list[int]:
+    """The seasons whose open-air games all have a chance of rain or snow on file: where the card's rain and snow
+    flags can be checked."""
+    outside = weather[weather["open_air"]]
+    return sorted(int(season) for season, part in outside.groupby("season") if part["chance_on_file"].all())
 
 
 # ---------------------------------------------------------------- the measures
 
 
-def team_rows(t: model.Tables, official: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
-    """One row per team per game in `weather`: what the team did, the spread, and the game's weather. `official` is
-    the player-week file's rows for the season, which hold the official pass attempts and receiving yards."""
-    stats = official.groupby(["game_id", "team"], as_index=False).agg(pass_att=("attempts", "sum"), rec_yds=("receiving_yards", "sum"))
-    rows = t.team_games.merge(stats, on=["game_id", "team"], how="left").merge(weather.drop(columns="week"), on="game_id")
+def team_stats(plays: pd.DataFrame) -> pd.DataFrame:
+    """Each team's pass attempts and receiving yards in each game, from the plays: the official counts (they match
+    nflverse's weekly player file, which is where the props are graded from)."""
+    kept = plays[(plays["two_point_attempt"] == 0) & plays["posteam"].notna()]
+    kept = kept.assign(attempt=kept[["complete_pass", "incomplete_pass", "interception"]].fillna(0).sum(axis=1),
+                       yards=kept["receiving_yards"].fillna(0) + kept["lateral_receiving_yards"].fillna(0))
+    return kept.groupby(["game_id", "posteam"], as_index=False).agg(pass_att=("attempt", "sum"), rec_yds=("yards", "sum")).rename(
+        columns={"posteam": "team"})
+
+
+def team_rows(t: model.Tables, plays: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
+    """One row per team per game in `weather`: what the team did, the spread, and the game's weather."""
+    rows = t.team_games.merge(team_stats(plays), on=["game_id", "team"], how="left").merge(weather.drop(columns="week"), on="game_id")
     rows["run_rate"] = rows["rush_att"] / rows["plays"]
     rows["ypa"] = rows["rec_yds"] / rows["pass_att"]
     rows["fav"] = rows["fav"].fillna(0.0)
+    rows["team_season"] = rows["team"] + " " + rows["season"].astype(str)
+    rows["opp_season"] = rows["opponent"] + " " + rows["season"].astype(str)
     return rows
 
 
-def effect(rows: pd.DataFrame, measure: str, terms: list[str], seed: int = 7, resamples: int = RESAMPLES) -> dict[str, Found]:
-    """How much `measure` moved with each of `terms` (and with "roofed", the yardstick): a straight-line fit with a
-    column for every team, every opponent but one, the spread, the week, roofed and the terms. Each shift comes with
-    its interval over resampled games; each of `terms` also with how often it is matched when the open-air games
-    swap their weather at random."""
-    rows = rows.dropna(subset=[measure]).reset_index(drop=True)
-    fixed = np.column_stack([pd.get_dummies(rows["team"], dtype=float).to_numpy(),
-                             pd.get_dummies(rows["opponent"], dtype=float).to_numpy()[:, 1:],
-                             rows[["fav", "week", "roofed"]].to_numpy(dtype=float)])
-    moving = rows[terms].to_numpy(dtype=float)
-    x, y, count = np.column_stack([fixed, moving]), rows[measure].to_numpy(dtype=float), len(terms)
-    fitted = np.linalg.lstsq(x, y, rcond=None)[0][-(count + 1):]  # roofed, then the terms
+def effects(rows: pd.DataFrame, measures: list[str], term_sets: list[list[str]], levels: tuple[str, ...], numbers: tuple[str, ...],
+            seed: int = 7, resamples: int = RESAMPLES, roofed: bool = True) -> list[dict[str, dict[str, Found]]]:
+    """How much each of `measures` moved with each term of each set in `term_sets`, and with "roofed" (the
+    yardstick), which every set is fitted with. One straight-line fit per set and measure: a level for every value
+    of each column in `levels`, a slope for each column in `numbers`, roofed, and the set's terms. The answer is one
+    {measure: {term: Found}} per set. Each shift comes with its interval over resampled games; each term also with
+    how often it is matched when the open-air games of a season swap their weather at random. A row without a
+    number for one of the measures is left out of all of them. `roofed` False leaves roofed out of the fit: for
+    `levels` that already say which games are roofed, such as the stadium."""
+    rows = rows.dropna(subset=measures).reset_index(drop=True)
+    first = ["roofed"] if roofed else []
+    moving = first + list(dict.fromkeys(term for chosen in term_sets for term in chosen))
+    spots = [list(range(len(first))) + [moving.index(term) for term in chosen] for chosen in term_sets]
+    fixed = np.column_stack([pd.get_dummies(rows[column], dtype=float).to_numpy() for column in levels] + [rows[list(numbers)].to_numpy(dtype=float)])
+    # the fixed columns overlap (every row is one team's and faces one opponent) and only what they span matters,
+    # so they are swapped for a set of columns that spans the same and does not overlap
+    basis, sizes, _ = np.linalg.svd(fixed, full_matrices=False)
+    basis = basis[:, sizes > sizes.max() * 1e-9]
+    y, m = rows[measures].to_numpy(dtype=float), rows[moving].to_numpy(dtype=float)
+    both, count = np.column_stack([y, m]), len(measures)
+
+    def answers(cross: np.ndarray) -> list[np.ndarray]:
+        """Each set's shifts, a row per term (roofed first) and a column per measure, from the cross-products of
+        the measures and the terms once the fixed columns have been taken out of both."""
+        out = []
+        for chosen in spots:
+            index = [count + spot for spot in chosen]
+            out.append(np.linalg.lstsq(cross[np.ix_(index, index)], cross[index, :count], rcond=None)[0])
+        return out
+
+    def taken_out(weights: np.ndarray) -> np.ndarray:
+        weighted = basis * weights[:, None]
+        held = weighted.T @ both
+        return (both * weights[:, None]).T @ both - held.T @ np.linalg.solve(weighted.T @ basis, held)
+
+    fitted = answers(taken_out(np.ones(len(rows))))
     codes, names = pd.factorize(rows["game_id"])
     size, rng = len(names), np.random.default_rng(seed)
 
-    # resampling whole games: each game's share of X'X and X'y, added up for the games drawn
-    squares, crosses, carries = np.zeros((size, x.shape[1], x.shape[1])), np.zeros((size, x.shape[1])), np.zeros((size, count))
-    np.add.at(squares, codes, x[:, :, None] * x[:, None, :])
-    np.add.at(crosses, codes, x * y[:, None])
-    np.add.at(carries, codes, np.abs(moving))
-    draws = []
+    # resampling whole games: a game drawn twice counts twice, one not drawn does not count
+    carried = np.zeros((size, len(moving)))
+    np.add.at(carried, codes, np.abs(m))
+    draws = [[] for _ in spots]
     for _ in range(resamples):
         times = np.bincount(rng.integers(0, size, size=size), minlength=size).astype(float)
-        if ((times[:, None] * carries).sum(axis=0) == 0).any():
-            continue  # a draw with no game in one of the groups cannot measure it
-        draws.append(np.linalg.lstsq(np.tensordot(times, squares, axes=1), times @ crosses, rcond=None)[0][-(count + 1):])
-    low, high = np.percentile(np.array(draws), [2.5, 97.5], axis=0) if draws else np.full((2, count + 1), np.nan)
+        try:
+            found = answers(taken_out(times[codes]))
+        except np.linalg.LinAlgError:
+            continue  # a draw that leaves a team or an opponent with no game cannot be fitted
+        there = times @ carried > 0  # a draw with no game of a kind cannot measure that kind
+        for kept, one, chosen in zip(draws, found, spots):
+            kept.append(np.where(there[chosen][:, None], one, np.nan))
 
-    # the swaps: the open-air games trade their weather among themselves and everything else stays as it was
-    inverse = np.linalg.pinv(fixed)
-    target, per_game = y - fixed @ (inverse @ y), np.zeros((size, count))  # what the fixed columns do not explain
-    per_game[codes] = moving  # both teams in a game have the same weather
-    open_air = np.flatnonzero(np.bincount(codes, weights=1.0 - rows["roofed"].to_numpy(dtype=float), minlength=size) > 0)
-    matched = np.zeros(count)
+    # the swaps: the open-air games of each season trade their weather among themselves, everything else stays
+    y_out = y - basis @ (basis.T @ y)  # what the fixed columns do not explain
+    per_game, season, outside = np.zeros((size, len(moving))), np.zeros(size, dtype=object), np.zeros(size, dtype=bool)
+    per_game[codes] = m  # both teams in a game have the same weather
+    season[codes] = rows["season"].to_numpy() if "season" in rows else 0
+    outside[codes] = rows["roofed"].to_numpy() == 0
+    pools = [np.flatnonzero(outside & (season == value)) for value in pd.unique(season)]
+    matched = [np.zeros(one.shape) for one in fitted]
     for _ in range(resamples):
-        swapped = per_game.copy()
-        swapped[open_air] = per_game[rng.permutation(open_air)]
-        spread = swapped[codes]
-        matched += np.abs(np.linalg.lstsq(spread - fixed @ (inverse @ spread), target, rcond=None)[0]) >= np.abs(fitted[1:]) - 1e-12
-    luck = (matched + 1) / (resamples + 1)
+        order = np.arange(size)
+        for pool in pools:
+            order[pool] = rng.permutation(pool)
+        spread = per_game[order][codes]
+        cross = np.column_stack([y_out, spread - basis @ (basis.T @ spread)])
+        for tally, one, real in zip(matched, answers(cross.T @ cross), fitted):
+            tally += np.abs(one) >= np.abs(real) - 1e-12
 
-    out = {"roofed": Found(float(fitted[0]), float(low[0]), float(high[0]), None, int(rows.loc[rows["roofed"] != 0, "game_id"].nunique()))}
-    for index, term in enumerate(terms, start=1):
-        out[term] = Found(float(fitted[index]), float(low[index]), float(high[index]), float(luck[index - 1]),
-                          int(rows.loc[rows[term] != 0, "game_id"].nunique()))
+    out = []
+    for chosen, real, kept, tally in zip(spots, fitted, draws, matched):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # a kind of weather no game had has no draws to rank
+            low, high = np.nanpercentile(np.array(kept), [2.5, 97.5], axis=0) if kept else np.full((2, *real.shape), np.nan)
+        luck = (tally + 1) / (resamples + 1)
+        one = {}
+        for column, measure in enumerate(measures):
+            one[measure] = {moving[spot]: Found(float(real[position, column]), float(low[position, column]), float(high[position, column]),
+                                                None if moving[spot] == "roofed" else float(luck[position, column]),
+                                                int(rows.loc[rows[moving[spot]] != 0, "game_id"].nunique()))
+                            for position, spot in enumerate(chosen)}
+        out.append(one)
     return out
 
 
-def gap(values, games, group, rest, seed: int = 7, resamples: int = RESAMPLES) -> Found:
-    """The average of `values` over the rows in `group` minus the average over the rows in `rest`, its interval over
-    resampled games, and how often the gap is matched when the games of the two sets swap sets at random. Rows are
-    drawn and swapped a whole game at a time; a game's rows are all in one set."""
-    values, group, rest = np.asarray(values, dtype=float), np.asarray(group, dtype=bool), np.asarray(rest, dtype=bool)
-    codes, names = pd.factorize(np.asarray(games))
-    size, rng = len(names), np.random.default_rng(seed)
-    sums = [np.bincount(codes, weights=values * mask, minlength=size) for mask in (group, rest)]
-    counts = [np.bincount(codes, weights=mask.astype(float), minlength=size) for mask in (group, rest)]
-    in_group = int((counts[0] > 0).sum())
-    if not group.any() or not rest.any():
-        return Found(float("nan"), float("nan"), float("nan"), None, in_group)
-    shift = float(values[group].mean() - values[rest].mean())
-    picks = rng.integers(0, size, size=(resamples, size))
-    totals = [count[picks].sum(axis=1) for count in counts]
-    fine = (totals[0] > 0) & (totals[1] > 0)
-    draws = sums[0][picks].sum(axis=1)[fine] / totals[0][fine] - sums[1][picks].sum(axis=1)[fine] / totals[1][fine]
-    pool = np.flatnonzero(counts[0] + counts[1] > 0)  # the games in either set
-    total, number, marked = (sums[0] + sums[1])[pool], (counts[0] + counts[1])[pool], counts[0][pool] > 0
-    matched = 0
-    for _ in range(resamples):
-        swapped = rng.permutation(marked)
-        there = total[swapped].sum() / number[swapped].sum() - total[~swapped].sum() / number[~swapped].sum()
-        matched += abs(there) >= abs(shift) - 1e-12
-    return Found(shift, float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5)), (matched + 1) / (resamples + 1), in_group)
+def shifts(rows: pd.DataFrame, measures: list[str], levels: tuple[str, ...], numbers: tuple[str, ...], seasons: list[int],
+           seed: int = 7, resamples: int = RESAMPLES) -> dict[str, dict[str, Found]]:
+    """For each measure, every row of the tables: {measure: {name: Found}} for the names in ORDER and the two wind
+    slopes. The fits that need the card's rain and snow flags are run on the rows of `seasons` only (flag_seasons);
+    the others on every row. The yardstick is the first fit's roofed term."""
+    out = {measure: {} for measure in measures}
+    flagged = rows[rows["season"].isin(seasons)] if "season" in rows else rows
+    for fits, part in (([fit for fit in FITS if not fit.flags], rows), ([fit for fit in FITS if fit.flags], flagged)):
+        if part.empty or not fits:
+            continue
+        outside = int(part.loc[part["roofed"] == 0, "game_id"].nunique())
+        for fit, found in zip(fits, effects(part, measures, [list(fit.terms) for fit in fits], levels, numbers, seed, resamples)):
+            for measure in measures:
+                for term, name in zip(fit.terms, fit.names):
+                    one = found[measure][term]
+                    if name and term in WIND_NUMBERS:  # a speed: the shift for each 5 mph, over every open-air game
+                        out[measure][name] = Found(one.shift * 5, one.low * 5, one.high * 5, one.luck, outside)
+                    elif name:
+                        out[measure][name] = one
+                if fit is FITS[0]:
+                    out[measure][YARDSTICK] = found[measure]["roofed"]
+    return out
+
+
+def checks(rows: pd.DataFrame, seed: int = 7, resamples: int = RESAMPLES) -> dict:
+    """Two checks on the gamebook's rows for the three measures asked about. "stadium": the same fit with each
+    stadium's own level taken out as well, {measure: {name: Found}}. "seasons": each season fitted on its own,
+    {measure: {name: {season: Found}}}, the shift and its games only."""
+    fit, measures = FITS[0], list(MAIN)
+    found = effects(rows, measures, [list(fit.terms)], TEAM_LEVELS + ("stadium_id",), TEAM_NUMBERS, seed, resamples, roofed=False)[0]
+    stadium = {measure: {name: found[measure][term] for term, name in zip(fit.terms, fit.names)} for measure in measures}
+    seasons = {measure: {name: {} for name in fit.names} for measure in measures}
+    for season, part in rows.groupby("season"):
+        alone = effects(part, measures, [list(fit.terms)], TEAM_LEVELS, TEAM_NUMBERS, seed, 0)[0]
+        for measure in measures:
+            for term, name in zip(fit.terms, fit.names):
+                seasons[measure][name][int(season)] = alone[measure][term]
+    return {"stadium": stadium, "seasons": seasons}
 
 
 def verdict(found: Found) -> str:
@@ -302,22 +508,7 @@ def verdict(found: Found) -> str:
     return "FIRM" if clear and lucky else "leaning" if clear or lucky else "not firm"
 
 
-def within_team(rows: pd.DataFrame, open_air_games: int, seed: int = 7, resamples: int = RESAMPLES) -> dict[str, dict[str, Found]]:
-    """For every measure: each kind of weather's shift within teams, the yardstick, and the shift for each 5 mph
-    more wind at kickoff by the source and by the gamebook."""
-    out = {}
-    for measure, *_ in MEASURES:
-        found = {}
-        for number, (terms, names) in enumerate(FITS):
-            fitted = effect(rows, measure, list(terms), seed, resamples)
-            found.update({name: fitted[term] for term, name in zip(terms, names) if name})
-            if number == 0:
-                found[YARDSTICK] = fitted["roofed"]
-        for name, term, other in SLOPES:
-            slope = effect(rows, measure, [term, other], seed, resamples)[term]
-            found[name] = Found(slope.shift * 5, slope.low * 5, slope.high * 5, slope.luck, open_air_games)
-        out[measure] = found
-    return out
+# ---------------------------------------------------------- against the model
 
 
 def team_misses(t: model.Tables, rows: pd.DataFrame, first_week: int = FIRST_WEEK) -> pd.DataFrame:
@@ -342,19 +533,71 @@ def receiver_misses(t: model.Tables, weather: pd.DataFrame, first_week: int = FI
     return kept.assign(miss_rec_yds=kept["a_rec_yds"] - kept["p_rec_yds"], miss_rec=kept["a_rec"] - kept["p_rec"])
 
 
-def against_model(misses: pd.DataFrame, receivers: pd.DataFrame, seed: int = 7, resamples: int = RESAMPLES) -> dict[str, dict]:
-    """For each of the model's misses: its average in the games with no weather, and each kind of weather's gap from
-    that. The yardstick here is roofed games against calm open-air games."""
+def against_model(misses: pd.DataFrame, receivers: pd.DataFrame | None, seasons: list[int], seed: int = 7,
+                  resamples: int = RESAMPLES) -> dict[str, dict]:
+    """For each of the model's misses: its average in the open-air games without weather, and how far each kind of
+    weather moved it from there, with each season's own average miss taken out. `receivers` is None when no season
+    has its player files."""
     out = {}
-    for column, _, _, _, which in MODEL_MISSES:
-        table = misses if which == "teams" else receivers
-        base = quiet(table).to_numpy()
-        found = {name: gap(table[column], table["game_id"], table[group].to_numpy(), base, seed, resamples) for name, group in MODEL_GROUPS}
-        found[YARDSTICK] = gap(table[column], table["game_id"], table["roofed"].to_numpy(), calm(table).to_numpy(), seed,
-                               resamples)._replace(luck=None)  # read from its interval alone, like the yardstick within teams
-        out[column] = {"base": float(table.loc[base, column].mean()), "base_games": int(table.loc[base, "game_id"].nunique()),
-                       "base_rows": int(base.sum()), "found": found}
+    for which, table in (("teams", misses), ("players", receivers)):
+        columns = [column for column, *_, kind in MODEL_MISSES if kind == which]
+        if table is None or table.empty:
+            out.update({column: None for column in columns})
+            continue
+        found = shifts(table, columns, MODEL_LEVELS, MODEL_NUMBERS, seasons, seed, resamples)
+        plain = calm(table)
+        for column in columns:
+            out[column] = {"base": float(table.loc[plain, column].mean()), "base_games": int(table.loc[plain, "game_id"].nunique()),
+                           "base_rows": int(plain.sum()), "seasons": sorted(int(season) for season in table["season"].unique()),
+                           "games": int(table["game_id"].nunique()), "found": found[column]}
     return out
+
+
+# --------------------------------------------------------------- the gust level
+
+
+def marks(outside: pd.DataFrame) -> pd.DataFrame:
+    """The open-air games both the gamebook and the source have a wind for."""
+    return outside.dropna(subset=["book_wind", "wind_mph", "gust_mph"])
+
+
+def gust_table(outside: pd.DataFrame, levels=GUST_LEVELS) -> pd.DataFrame:
+    """For each gust level: the games the card's wind flag would mark at that level (wind at kickoff above 15 mph,
+    or a gust at or above the level), the ones of those the gamebook also has above 15 mph, the false alarms, the
+    gamebook's windy games it misses, and the match: twice the games both mark over the games either marks, counted
+    once for each."""
+    known = marks(outside)
+    truth, steady, gust = known["book_windy"].to_numpy(dtype=bool), known["windy"].to_numpy(dtype=bool), known["gust_mph"].to_numpy(dtype=float)
+    rows = []
+    for level in levels:
+        flag = steady | (gust >= level)
+        both, flagged, there = int((flag & truth).sum()), int(flag.sum()), int(truth.sum())
+        rows.append({"level": int(level), "flagged": flagged, "both": both, "false": flagged - both, "missed": there - both,
+                     "match": 2 * both / (flagged + there) if flagged + there else 0.0})
+    return pd.DataFrame(rows)
+
+
+def gust_level(table: pd.DataFrame) -> int | None:
+    """The level whose flag matches the gamebook best, the lowest of equals. None when no level matched anything."""
+    if table.empty or table["match"].max() <= 0:
+        return None
+    return int(table.loc[table["match"].idxmax(), "level"])
+
+
+def gust_spread(outside: pd.DataFrame, levels=GUST_LEVELS, seed: int = 7, resamples: int = RESAMPLES) -> tuple[float, float] | None:
+    """The 5th and 95th percentile of the best level over resampled games: how well the games pin the level down."""
+    known = marks(outside)
+    if known.empty or not known["book_windy"].any():
+        return None
+    truth = known["book_windy"].to_numpy(dtype=float)
+    flag = (known["windy"].to_numpy(dtype=bool)[None, :] | (known["gust_mph"].to_numpy(dtype=float)[None, :] >= np.array(list(levels))[:, None])).astype(float)
+    rng, best = np.random.default_rng(seed), []
+    for _ in range(resamples):
+        times = np.bincount(rng.integers(0, len(known), size=len(known)), minlength=len(known)).astype(float)
+        flagged, both = flag @ times, flag @ (times * truth)
+        match = np.divide(2 * both, flagged + times @ truth, out=np.zeros(len(flagged)), where=flagged + times @ truth > 0)
+        best.append(list(levels)[int(match.argmax())])
+    return float(np.percentile(best, 5)), float(np.percentile(best, 95))
 
 
 # ------------------------------------------------------------------ the report
@@ -385,29 +628,35 @@ def said(found: Found, scale: float, unit: str) -> str:
     return f"{signed(found.shift, scale, unit)} ({span(found, scale)}), {found.games} games, {verdict(found)}"
 
 
-def report(season: int, weather: pd.DataFrame, rows: pd.DataFrame, within: dict, against: dict, pulled: str, left_out: int = 0) -> list[str]:
+def years(seasons: list[int]) -> str:
+    seasons = sorted(seasons)
+    return str(seasons[0]) if len(seasons) == 1 else f"{seasons[0]}-{seasons[-1]}" if seasons == list(range(seasons[0], seasons[-1] + 1)) \
+        else ", ".join(str(season) for season in seasons)
+
+
+def count_lines(weather: pd.DataFrame, flagged: list[int]) -> list[str]:
     outside = weather[weather["open_air"]]
-    out = [f"WEATHER BACK-TEST | season {season} | weeks {int(weather['week'].min())}-{int(weather['week'].max())} | "
-           f"{len(weather)} games at a team's own stadium: {len(outside)} open air, {int(weather['roofed'].sum())} roofed",
-           f"past weather: Open-Meteo's archive of its forecasts, pulled {pulled}; the gamebook's line for "
-           f"{int(outside['book_wind'].notna().sum())} of the {len(outside)} open-air games"]
-    if left_out:
-        out.append(f"left out: {left_out} open-air game{'' if left_out == 1 else 's'} the source has no weather for yet")
-    out.append("")
+    out = ["1. HOW MANY GAMES HAD WEATHER (open-air games; a game can be in more than one column)",
+           f"  {'':<8}{'':>6} | {'the gamebook':^23} | {'the source':^23} | {'the card would be flagged for':^29}",
+           f"  {'season':<8}{'games':>6} | {'wind>15':>8}{'rain':>7}{'snow':>7} | {'wind>15':>8}{'rain':>7}{'snow':>7} | {'wind':>8}{'rain':>10}{'snow':>10}"]
+    for name, part, checked in [(str(season), part, season in flagged) for season, part in outside.groupby("season")] + [("all", outside, bool(flagged))]:
+        flags_ = "".join(f"{int(part.loc[part['season'].isin(flagged), column].sum()):>10}" if checked else f"{'-':>10}" for column in ("flag_rain", "flag_snow"))
+        out.append(f"  {name:<8}{len(part):>6} | {int(part['book_windy'].sum()):>8}{int(part['book_rain'].sum()):>7}{int(part['book_snow'].sum()):>7} | "
+                   f"{int(part['windy'].sum()):>8}{int(part['src_rain'].sum()):>7}{int(part['src_snow'].sum()):>7} | {int(part['flag_wind'].sum()):>8}{flags_}")
+    out.append(f"  the card's wind flag: wind at kickoff above {fetch_weather.WINDY_MPH} mph, or a gust of {fetch_weather.GUST_FLAG_MPH} mph or more during the game")
+    out.append("  the chance of rain or snow is in the source's archive for " + (years(flagged) if flagged else "no season here")
+               + ", so the rain and snow flags are counted and checked there only")
+    out.append(f"  no rain, snow or wind by any of these (calm): {int(calm(outside).sum())} games; "
+               f"{int((outside['book_said'].fillna('') == '').sum())} gamebooks give no description and count as naming neither")
+    for row in outside[outside["misprint"]].itertuples():
+        out.append(f"  left out as a misprint: the gamebook's wind for {row.game_id}, where the source had {row.wind_mph:.0f} mph and gusts of {row.gust_mph:.0f}")
+    return out + [""]
 
-    both_wet = outside["wet"] & outside["book_wet_game"]
-    out += ["1. HOW MANY GAMES HAD WEATHER (open-air games)",
-            f"  {'':<46}{'by the source':>15}{'by the gamebook':>18}{'by both':>10}"]
-    for name, mine, theirs in (("wind at kickoff above 15 mph", "windy", "book_windy"), ("rain or snow", "wet", "book_wet_game"),
-                               ("the card would have been flagged for rain", "flag_wet", "book_wet_game")):
-        out.append(f"  {name:<46}{int(outside[mine].sum()):>15}{int(outside[theirs].sum()):>18}{int((outside[mine] & outside[theirs]).sum()):>10}")
-    out += [f"  {f'gusts of {GUSTY_MPH} mph or more during the game':<46}{int(outside['gusty'].sum()):>15}",
-            f"  {'snow':<46}{int((outside['snow_in'] > 0).sum()):>15}{int(outside['book_said'].fillna('').str.contains('snow|flurr', case=False).sum()):>18}",
-            f"  {'none of these by either measure (calm)':<46}{int(calm(outside).sum()):>15}",
-            f"  {int((outside['book_said'].fillna('') == '').sum())} of the gamebooks give no description; they count as not naming rain", ""]
 
+def source_lines(weather: pd.DataFrame, flagged: list[int]) -> list[str]:
+    outside = weather[weather["open_air"]]
     both = outside.dropna(subset=["wind_mph", "book_wind"])
-    out.append("2. THE SOURCE AGAINST THE GAMEBOOK (open-air games)")
+    out = ["2. THE SOURCE AGAINST THE GAMEBOOK (open-air games)"]
     if len(both) > 2 and both["wind_mph"].nunique() > 1:
         slope, start = np.polyfit(both["wind_mph"], both["book_wind"], 1)
         out += [f"  temperature: correlation {outside['temp_f'].corr(outside['book_temp']):.2f}; the source averages {outside['temp_f'].mean():.0f}F "
@@ -416,112 +665,245 @@ def report(season: int, weather: pd.DataFrame, rows: pd.DataFrame, within: dict,
                 f"gamebook {both['book_wind'].mean():.1f}. On average the gamebook reads {start:.1f} + {slope:.2f} x the source"]
     blowy = outside[outside["book_windy"]]
     if len(blowy):
-        each = "" if len(blowy) > 8 else (": the gamebook's " + ", ".join(f"{row.book_wind:.0f}" for row in blowy.itertuples())
-                                          + " were the source's " + ", ".join(f"{row.wind_mph:.0f}" for row in blowy.itertuples()))
         out.append(f"  the {len(blowy)} games the gamebook had above 15 mph averaged {blowy['book_wind'].mean():.1f} mph there and "
-                   f"{blowy['wind_mph'].mean():.1f} by the source, with gusts of {blowy['gust_mph'].mean():.1f}{each}")
-    out += [f"  rain: of the {int(outside['wet'].sum())} games the source had as wet the gamebook named rain in {int(both_wet.sum())}; "
-            f"of the {int(outside['book_wet_game'].sum())} the gamebook named, the source had {int(both_wet.sum())} as wet", ""]
-    listed = outside[~calm(outside)]
-    out += [f"  the {len(listed)} open-air games with wind, gusts or rain by either measure:",
-            f"  {'game':<17}{'source: temp':>13}{'wind':>6}{'gusts':>7}{'chance':>8}{'inches':>8}   {'gamebook: temp':>14}{'wind':>6}  said"]
-    for row in listed.sort_values(["week", "game_id"]).itertuples():
-        out.append(f"  {row.game_id:<17}{row.temp_f:>12.0f}F{row.wind_mph:>6.0f}{row.gust_mph:>7.0f}{row.precip_chance:>7.0f}%{row.precip_in:>8.2f}   "
-                   f"{row.book_temp:>13.0f}F{row.book_wind:>6.0f}  {row.book_said or '(nothing)'}")
-    out.append("")
+                   f"{blowy['wind_mph'].mean():.1f} by the source, with gusts of {blowy['gust_mph'].mean():.1f}; the source had "
+                   f"{int(blowy['windy'].sum())} of them above 15 mph")
+    wet, named = outside["src_rain"] | outside["src_snow"], outside["book_rain"] | outside["book_snow"]
+    out.append(f"  rain or snow: the gamebook names it in {int(named.sum())} games and the source had {int((named & wet).sum())} of those as wet; "
+               f"the source had {int(wet.sum())} games as wet and the gamebook names it in {int((named & wet).sum())} of those")
+    recent = outside[outside["season"].isin(flagged)]
+    if len(recent):
+        marked, there = recent["flag_rain"] | recent["flag_snow"], recent["book_rain"] | recent["book_snow"]
+        out.append(f"  the card's rain or snow flag ({years(flagged)}): it would have fired in {int(marked.sum())} games, {int((marked & there).sum())} of "
+                   f"them among the {int(there.sum())} where the gamebook names rain or snow")
+    snowed = outside[outside["book_snow"]]
+    out.append(f"  snow: the gamebook names it in {len(snowed)} games, and the source had snow in {int(snowed['src_snow'].sum())} of those"
+               + (f"; in {years(flagged)} the card's snow flag would have fired in {int((snowed['flag_snow'] & snowed['season'].isin(flagged)).sum())} "
+                  f"of the gamebook's {int(snowed['season'].isin(flagged).sum())}" if flagged else ""))
+    snowy = outside[outside["book_snow"] | outside["src_snow"] | outside["flag_snow"]]
+    out += ["", f"  the {len(snowy)} games with snow by the gamebook, the source or the card's flag:",
+            f"  {'game':<17}{'gamebook: temp':>15}{'wind':>6}  {'said':<28}{'source: temp':>13}{'wind':>6}{'gusts':>7}{'chance':>8}{'water':>7}{'snow':>6}  flag"]
+    for row in snowy.sort_values("game_id").itertuples():
+        chance = f"{row.precip_chance:.0f}%" if not np.isnan(row.precip_chance) else "-"
+        out.append(f"  {row.game_id:<17}{row.book_temp:>14.0f}F{row.book_wind:>6.0f}  {(row.book_said or '(nothing)')[:26]:<28}{row.temp_f:>12.0f}F"
+                   f"{row.wind_mph:>6.0f}{row.gust_mph:>7.0f}{chance:>8}{row.precip_in:>7.2f}{row.snow_in:>6.1f}  "
+                   f"{'snow' if row.flag_snow else 'rain' if row.flag_rain else '-'}")
+    return out + [""]
 
-    groups = (("open air, calm", calm(rows)), ("roofed", rows["roofed"]), (SOURCE_WET, rows["wet"]), (BOOK_WET, rows["book_wet_game"]),
-              (FLAG_WET, rows["flag_wet"]), (GUSTS, rows["gusty"]), (BOOK_WIND, rows["book_windy"]), (SOURCE_WIND, rows["windy"]))
-    out += ["3. WHAT TEAMS DID, PLAIN AVERAGES (no adjustment: different teams play in different weather)",
-            f"  {'group':<34}{'games':>6}{'run rate':>10}{'pass att':>10}{'rec yards':>11}{'plays':>8}{'yds/att':>9}"]
+
+def gust_lines(weather: pd.DataFrame, current: int, seed: int = 7, resamples: int = RESAMPLES) -> list[str]:
+    outside = weather[weather["open_air"]]
+    earlier, this = outside[outside["season"] < current], outside[outside["season"] == current]
+    out = ["3. THE GUST LEVEL FOR THE CARD'S WIND FLAG"]
+    table = gust_table(earlier)
+    level = gust_level(table)
+    if level is None:
+        return out + ["  This needs earlier seasons with wind above 15 mph in the gamebook. Fetch them first:",
+                      "  python src/backtest_weather.py --download", ""]
+    known = marks(earlier)
+    there, steady = int(known["book_windy"].sum()), int(known["windy"].sum())
+    out += [f"  found on {years(sorted(int(season) for season in earlier['season'].unique()))}: {len(known)} open-air games, {there} with gamebook wind above 15 mph",
+            f"  the flag = wind at kickoff above {fetch_weather.WINDY_MPH} mph (it alone marks {steady} games, {int((known['windy'] & known['book_windy']).sum())} "
+            "of them right), or a gust during the game at or above the level",
+            f"  {'gust level':>12}{'flagged':>9}{'both':>6}{'false alarms':>14}{'missed':>8}{'match':>8}"]
+    for row in table.itertuples():
+        out.append(f"  {row.level:>12}{row.flagged:>9}{row.both:>6}{row.false:>14}{row.missed:>8}{row.match:>8.3f}" + ("   <- best" if row.level == level else ""))
+    best = table[table["level"] == level].iloc[0]
+    near = table.loc[table["match"] >= best["match"] - 0.02, "level"]
+    out.append(f"  the best match is at {level} mph: the flag marks {int(best['flagged'])} games against the gamebook's {there}, and {int(best['both'])} are the same games")
+    out.append(f"  levels within 0.02 of that match: {', '.join(str(int(one)) for one in near)}")
+    spread = gust_spread(earlier, seed=seed, resamples=resamples)
+    if spread:
+        out.append(f"  resampling the games puts the best level between {spread[0]:.0f} and {spread[1]:.0f} mph nine times in ten: the games do not pin it down closely")
+    if known["gust_mph"].nunique() > 1:
+        slope, start = np.polyfit(known["gust_mph"], known["book_wind"], 1)
+        if slope > 0:
+            out.append(f"  as a straight line the gamebook's wind is {start:.1f} + {slope:.2f} x the strongest gust, which puts 15 mph in the gamebook at a "
+                       f"gust of {(15 - start) / slope:.0f} mph")
+    only = known[(known["gust_mph"] >= level) & ~known["windy"]]
+    if len(only):
+        out.append(f"  the {len(only)} games the gusts add at that level: the gamebook's wind averaged {only['book_wind'].mean():.1f} mph and was above 15 in "
+                   f"{int(only['book_windy'].sum())}")
+    steadier = [(lowest, int((known["wind_mph"] >= lowest).sum()), int(((known["wind_mph"] >= lowest) & known["book_windy"]).sum())) for lowest in range(10, 17)]
+    lowest, flagged, right = max(steadier, key=lambda one: 2 * one[2] / (one[1] + there) if one[1] + there else 0.0)
+    out.append(f"  for comparison, the source's steady wind alone matches best at {lowest} mph or more: it marks {flagged} games, {right} of them right "
+               f"(match {2 * right / (flagged + there):.3f})")
+    checked = marks(this)
+    if len(checked):
+        flag = checked["windy"] | (checked["gust_mph"] >= level)
+        out.append(f"  checked on {current}, which the level was not found on: {len(checked)} open-air games, {int(checked['book_windy'].sum())} with gamebook wind "
+                   f"above 15 mph; the flag marks {int(flag.sum())}, {int((flag & checked['book_windy']).sum())} of them right")
+    held = fetch_weather.GUST_FLAG_MPH
+    out.append(f"  fetch_weather.GUST_FLAG_MPH is {held}: " + ("it holds the level found here" if held == level else f"CHANGE IT to {level}"))
+    return out + [""]
+
+
+def average_lines(rows: pd.DataFrame, flagged: list[int]) -> list[str]:
+    recent = rows["season"].isin(flagged)
+    groups = (("open air, calm", calm(rows)), ("roofed", rows["roofed"]), (RAIN_BOOK, rows["book_rain"]), (RAIN_SOURCE, rows["src_rain"]),
+              (RAIN_FLAG, rows["flag_rain"] & recent), (SNOW_BOOK, rows["book_snow"]), (SNOW_SOURCE, rows["src_snow"]),
+              (SNOW_FLAG, rows["flag_snow"] & recent), (WIND_BOOK, rows["book_windy"]), (WIND_FLAG, rows["flag_wind"]))
+    out = ["4. WHAT TEAMS DID, PLAIN AVERAGES (no adjustment: different teams play in different weather)",
+           f"  {'group':<34}{'games':>6}{'run rate':>10}{'pass att':>10}{'rec yards':>11}{'plays':>8}{'yds/att':>9}"]
     for name, mask in groups:
         part = rows[mask]
         out.append(f"  {name:<34}{part['game_id'].nunique():>6}" + ("" if part.empty else
                    f"{part['run_rate'].mean():>10.1%}{part['pass_att'].mean():>10.1f}{part['rec_yds'].mean():>11.1f}{part['plays'].mean():>8.1f}"
                    f"{part['rec_yds'].sum() / part['pass_att'].sum():>9.2f}"))
-    out.append("")
+    return out + [""]
 
-    out += ["4. WITHIN EACH TEAM: a team's games in the weather against its open-air games without it",
-            "  (each team's own level, each opponent's own level, the spread and the week are taken out; wind and rain are fitted together)",
-            TABLE_HEAD]
+
+def check_lines(checked: dict | None) -> list[str]:
+    if not checked:
+        return []
+    labels = {measure: (label, scale, unit) for measure, label, scale, unit in MEASURES}
+    out = ["  check 1, season by season: the gamebook's rows with each season fitted on its own (games in brackets)"]
+    for measure in MAIN:
+        label, scale, unit = labels[measure]
+        for name, by_season in checked["seasons"][measure].items():
+            each = "   ".join(f"{season} {signed(found.shift, scale) if found.games else '-':>6} ({found.games:>2})"
+                              for season, found in sorted(by_season.items()))
+            out.append(f"  {label:<17}{name:<29}{each}")
+    out += ["", "  check 2, within the stadium: the same fit with each stadium's own level taken out as well", TABLE_HEAD]
+    for measure in MAIN:
+        label, scale, unit = labels[measure]
+        out += [table_line(label, name, found, scale, unit) for name, found in checked["stadium"][measure].items()]
+    return out + [""]
+
+
+def within_lines(within: dict, flagged: list[int]) -> list[str]:
+    out = ["5. WITHIN EACH TEAM: a team's games in the weather against its own open-air games without it that season",
+           "  (each team's level and each opponent's level that season, the spread, the week and the playoffs are taken out;",
+           "   rain, snow and wind are fitted together, so each row is that kind of weather with the other two held fixed;",
+           f"   the card's rain and snow flags are fitted on {years(flagged) if flagged else 'no season'} only, where the chance is on file)",
+           TABLE_HEAD]
     for measure, label, scale, unit in MEASURES:
-        out += [table_line(label, name, within[measure][name], scale, unit) for name in ORDER] + [""]
+        out += [table_line(label, name, within[measure].get(name, NOTHING), scale, unit) for name in ORDER] + [""]
     out += ["  the wind as a number instead of a line at 15 mph (every open-air game counts, so this has more to go on):", TABLE_HEAD]
     for measure, label, scale, unit in MEASURES:
-        out += [table_line(label, name, within[measure][name], scale, unit) for name in (SOURCE_SLOPE, BOOK_SLOPE)]
-    out.append("")
+        out += [table_line(label, name, within[measure].get(name, NOTHING), scale, unit) for name in (BOOK_SLOPE, SOURCE_SLOPE)]
+    return out + [""]
 
-    out += [f"5. AGAINST THE MODEL: what happened minus what the model projected from earlier games (weeks {FIRST_WEEK} on)",
-            "  (each group's average miss minus the average miss in every game with no weather, roofed or calm open air;",
-            "   the yardstick is the roofed games against the calm open-air ones)", TABLE_HEAD]
-    for column, label, scale, unit, _ in MODEL_MISSES:
-        part = against[column]
-        out.append(f"  {label}: with no weather the model's average miss is {signed(part['base'], scale, unit)} "
-                   f"({part['base_games']} games, {part['base_rows']} rows)")
-        out += [table_line(label, name, part["found"][name], scale, unit) for name in ORDER] + [""]
 
-    out += ["6. THE SHORT VERSION", "  within each team (section 4):"]
-    for measure, label, scale, unit in MEASURES:
-        if measure not in MAIN:
+def model_lines(against: dict) -> list[str]:
+    out = [f"6. AGAINST THE MODEL: what happened minus what the model projected from earlier games (weeks {FIRST_WEEK} on)",
+           "  (each row is how far that kind of weather moved the model's miss from its miss in open-air games without weather,",
+           "   with each season's own average miss taken out and the three kinds fitted together; the yardstick is the roofed games)",
+           TABLE_HEAD]
+    for column, label, scale, unit, which in MODEL_MISSES:
+        part = against.get(column)
+        if not part:
+            out += [f"  {label}: not measured. The model projects a player from the season's snap counts and weekly player stats,",
+                    "  and no season here has both files.", ""]
             continue
-        found = within[measure]
-        out += [f"  {label}",
-                f"    rain             by the source: {said(found[SOURCE_WET], scale, unit)}",
-                f"                     by the gamebook: {said(found[BOOK_WET], scale, unit)}",
-                f"                     by the card's flag: {said(found[FLAG_WET], scale, unit)}",
-                f"    wind above 15    by the source: {said(found[SOURCE_WIND], scale, unit)}",
-                f"                     by the gamebook: {said(found[BOOK_WIND], scale, unit)}",
-                f"    each 5 mph more  by the source: {said(found[SOURCE_SLOPE], scale, unit)}",
-                f"    the yardstick    roofed games, where there is no weather: {signed(found[YARDSTICK].shift, scale, unit)} "
-                f"({span(found[YARDSTICK], scale)})"]
-    out.append("  against the model (section 5):")
-    for column, label, scale, unit, _ in MODEL_MISSES:
-        found = against[column]["found"]
-        out += [f"  {label}",
-                f"    rain             by the card's flag: {said(found[FLAG_WET], scale, unit)}",
-                f"                     by the gamebook: {said(found[BOOK_WET], scale, unit)}",
-                f"    the yardstick    {signed(found[YARDSTICK].shift, scale, unit)} ({span(found[YARDSTICK], scale)})"]
-    out += ["", "  How to read it. One season is a small sample for weather. Every row is its own test, and with this many rows",
-            "  one or two would come out FIRM by luck alone, so a FIRM beside rows that are not is weak evidence. The yardstick",
-            "  compares two kinds of game that both have no weather: a weather shift no bigger than it is not evidence either.",
-            "  The past weather here is what the source said within hours of kickoff. The board's forecast is pulled up to 60",
-            "  hours ahead and will be less exact than that."]
+        out.append(f"  {label}: seasons {years(part['seasons'])}, {part['games']} games; in open-air games without weather the model's average miss "
+                   f"is {signed(part['base'], scale, unit)} ({part['base_games']} games, {part['base_rows']} rows)")
+        out += [table_line(label, name, part["found"].get(name, NOTHING), scale, unit) for name in ORDER] + [""]
     return out
 
 
-def played_at_home(season: int) -> pd.DataFrame:
-    """The season's regular-season games played so far at a team's own stadium, with their kickoffs."""
-    games = nfl.load("schedules")
-    games = games[(games["season"] == season) & games["home_score"].notna()]
-    if "game_type" in games.columns:
-        games = games[games["game_type"] == "REG"]
-    games = games.assign(kick=nfl.kickoff_arizona(games).dt.tz_convert("UTC"))
-    return games[[fetch_weather.venue(row)[0] != fetch_weather.NOT_KNOWN for row in games.to_dict("records")]]
+def short_lines(within: dict, against: dict) -> list[str]:
+    def kinds(found: dict, scale: float, unit: str) -> list[str]:
+        lines = []
+        for kind, names in KINDS:
+            for start, name, how in zip((f"    {kind:<6}", " " * 10, " " * 10), names, ("by the gamebook", "by the source", "by the card's flag")):
+                if name:
+                    lines.append(f"{start}{how + ':':<20}{said(found.get(name, NOTHING), scale, unit)}")
+        yardstick = found.get(YARDSTICK, NOTHING)
+        return lines + [f"    the yardstick, roofed games:  {signed(yardstick.shift, scale, unit)} ({span(yardstick, scale)}), {verdict(yardstick)}"]
+
+    out = ["7. THE SHORT VERSION", "  within each team (section 5):"]
+    for measure, label, scale, unit in sorted((one for one in MEASURES if one[0] in MAIN), key=lambda one: MAIN.index(one[0])):
+        out += [f"  {label}"] + kinds(within[measure], scale, unit)
+    out.append("  against the model (section 6):")
+    for column, label, scale, unit, _ in MODEL_MISSES:
+        part = against.get(column)
+        out += [f"  {label} ({years(part['seasons'])})"] + kinds(part["found"], scale, unit) if part else [f"  {label}: not measured (no player files)"]
+    return out + ["", "  How to read it. Every row is its own test, and with this many rows a few would come out FIRM by luck alone, so a",
+                  "  FIRM beside rows that are not is weak evidence, and a kind of weather is only settled when the gamebook's row and the",
+                  "  card's row agree. The gamebook's rows say what the weather did. The card's rows say what a flag on the board would",
+                  "  have caught. The yardstick is roofed games against open-air games with none of that weather: a weather shift no",
+                  "  bigger than it is not evidence either. The past weather here is what the source said within hours of kickoff; the",
+                  "  board's forecast is pulled up to 60 hours ahead and will be less exact than that."]
+
+
+def report(weather: pd.DataFrame, rows: pd.DataFrame, within: dict, against: dict, current: int, pulled: str, left_out: int = 0,
+           missing: list[int] | None = None, checked: dict | None = None, seed: int = 7, resamples: int = RESAMPLES) -> list[str]:
+    outside, seasons, flagged = weather[weather["open_air"]], sorted(int(season) for season in weather["season"].unique()), flag_seasons(weather)
+    last = weather[weather["season"] == current]
+    out = [f"WEATHER BACK-TEST | seasons {years(seasons)}" + (f" ({current} through week {int(last['week'].max())})" if len(last) else "")
+           + f" | {len(weather)} games at a team's own stadium, playoffs included: {len(outside)} open air, {int(weather['roofed'].sum())} roofed",
+           f"past weather: Open-Meteo's archive of its forecasts, last pulled {pulled}; the gamebook's line for "
+           f"{int(outside['book_temp'].notna().sum())} of the {len(outside)} open-air games"]
+    if missing:
+        out.append(f"not on this machine: the play-by-play of {years(missing)}. Fetch it with: python src/backtest_weather.py --download")
+    if left_out:
+        out.append(f"left out: {left_out} open-air game{'' if left_out == 1 else 's'} the source has no weather for yet")
+    out.append("")
+    return (out + count_lines(weather, flagged) + source_lines(weather, flagged) + gust_lines(weather, current, seed, resamples)
+            + average_lines(rows, flagged) + within_lines(within, flagged) + check_lines(checked) + model_lines(against)
+            + short_lines(within, against))
+
+
+class Gathered(NamedTuple):
+    weather: pd.DataFrame  # one row per game
+    rows: pd.DataFrame  # one row per team per game
+    misses: pd.DataFrame  # the rows from week 5 on, with the model's misses for the team
+    receivers: pd.DataFrame | None  # the model's misses for each receiver, in the seasons that have the player files
+    pulled: str  # when the newest of the past weather was pulled
+    left_out: int  # open-air games the source has no weather for
+
+
+def gather(current: int, refresh: bool = False) -> Gathered:
+    """Everything the report is built from, for every season on this machine. fetch_weather.WeatherError when a
+    season's past weather is not on disk and cannot be pulled."""
+    schedule, players = nfl.load("schedules"), nfl.load("players", model.PLAYER_COLUMNS)
+    weathers, rows, misses, receivers, pulls, left_out = [], [], [], [], [], 0
+    for season in seasons_here(current):
+        games = played_at_home(schedule, season)
+        outside = games[[fetch_weather.venue(row)[0] == fetch_weather.OUTDOORS for row in games.to_dict("records")]]
+        hourly, pulled = history(season, outside, refresh)
+        tables, plays, whole = season_tables(season, current, schedule, players)
+        lines = plays[["game_id", "weather"]].drop_duplicates("game_id")
+        weather = game_weather(games, hourly, dict(zip(lines["game_id"], lines["weather"])))
+        left_out += int((~weather["measured"]).sum())
+        weather = weather[weather["measured"]].reset_index(drop=True)
+        season_rows = team_rows(tables, plays, weather)
+        weathers.append(weather)
+        rows.append(season_rows)
+        misses.append(team_misses(tables, season_rows))
+        if whole:
+            receivers.append(receiver_misses(tables, weather))
+        pulls.append(pulled)
+    return Gathered(pd.concat(weathers, ignore_index=True), pd.concat(rows, ignore_index=True), pd.concat(misses, ignore_index=True),
+                    pd.concat(receivers, ignore_index=True) if receivers else None, max(pulls), left_out)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Did wind or rain shift team run rate, pass attempts and receiving yards this season?")
-    parser.add_argument("--refresh", action="store_true", help="pull the season's past weather again instead of reusing the copy on disk")
+    parser = argparse.ArgumentParser(description="Did rain, snow or wind shift team run rate, pass attempts and receiving yards?")
+    parser.add_argument("--refresh", action="store_true", help="pull the past weather again instead of reusing the copies on disk")
+    parser.add_argument("--download", nargs="?", const="plays", choices=("plays", "players"),
+                        help="fetch the earlier seasons' nflverse files first: their play-by-play (the default, about 85 MB), or "
+                             "\"players\" for their snap counts and weekly player stats (about 3 MB)")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
-    t = model.load_tables()
-    games = played_at_home(t.season)
-    outside = games[[fetch_weather.venue(row)[0] == fetch_weather.OUTDOORS for row in games.to_dict("records")]]
+    current = nfl.run_info()["current_season"]
+    if args.download:
+        print(f"nflverse files of the seasons before {current}, kept in {PAST_DIR.relative_to(nfl.DATA_DIR.parents[1])}:")
+        if download(PLAYS if args.download == "plays" else PLAYER_FILES, current):
+            return 1
     try:
-        hourly, pulled = history(t.season, outside, args.refresh)
+        found = gather(current, args.refresh)
     except fetch_weather.WeatherError as error:
         print(f"The past weather could not be pulled from Open-Meteo: {error}")
         return 1
-    lines = pd.read_parquet(nfl.DATA_DIR / nfl.BY_KEY["pbp"].file_for(t.season), columns=["game_id", "weather"]).drop_duplicates("game_id")
-    weather = game_weather(games, hourly, dict(zip(lines["game_id"], lines["weather"])))
-    left_out = int((~weather["measured"]).sum())
-    weather = weather[weather["measured"]].reset_index(drop=True)
-    official = nfl.load("player_week", ["game_id", "team", "season", "attempts", "receiving_yards"])
-    rows = team_rows(t, official[official["season"] == t.season], weather)
-    within = within_team(rows, int(weather["open_air"].sum()))
-    against = against_model(team_misses(t, rows), receiver_misses(t, weather))
-    for line in report(t.season, weather, rows, within, against, az(datetime.fromisoformat(pulled)), left_out):
+    flagged = flag_seasons(found.weather)
+    within = shifts(found.rows, [measure for measure, *_ in MEASURES], TEAM_LEVELS, TEAM_NUMBERS, flagged)
+    against = against_model(found.misses, found.receivers, flagged)
+    missing = [season for season in PAST_SEASONS if season < current and season not in set(found.weather["season"])]
+    for line in report(found.weather, found.rows, within, against, current, az(datetime.fromisoformat(found.pulled)), found.left_out, missing,
+                       checks(found.rows)):
         print(line)
     return 0
 

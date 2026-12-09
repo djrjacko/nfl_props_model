@@ -925,13 +925,15 @@ def ticket_rows(board: dict) -> list[dict]:
     return rows
 
 
-def closing_rows(board: dict, quotes: dict, log: pd.DataFrame) -> list[dict]:
+def closing_rows(board: dict, quotes: dict, log: pd.DataFrame, unread=()) -> list[dict]:
     """Where every leg the board has ever listed for this slate's games stands at this run, as closing-log rows: one
     per leg (game, player, market and side) with the book that first listed it and that book's line and price for
     the same side now. `log` is the picks log with this run's rows already in it and `quotes` is model.price_slate()'s
     "quotes". An alt-line leg is followed at its own alt line. A leg whose book posts no price for it now still gets
     a row, with the line and price empty. The row from the last run before kickoff is a leg's closing price
-    (grade.py), and an empty one says the book had taken it down."""
+    (grade.py), and an empty one says the book had taken it down. A leg in a player market the model could not read
+    the prices of at this run (`unread`, price_slate()'s "quotes_unread") gets no row: nothing is known, which is not
+    the same as the book having no price."""
     games = {game["game_id"]: game for game in board["slate"] if game.get("game_id")}
     if not games or not len(log):
         return []
@@ -941,7 +943,10 @@ def closing_rows(board: dict, quotes: dict, log: pd.DataFrame) -> list[dict]:
     rows = []
     for leg in listed.drop_duplicates(["game_id", "player_id", "market", "side"], keep="first").to_dict("records"):
         game, alt = games[leg["game_id"]], str(leg["market"]).endswith(ALT_MARK)
-        quote = quotes.get((leg["game_id"], leg["player_id"], labels.get(str(leg["market"]).replace(ALT_MARK, ""))), {}).get(leg["book"])
+        market = (leg["game_id"], leg["player_id"], labels.get(str(leg["market"]).replace(ALT_MARK, "")))
+        if market in unread:
+            continue
+        quote = quotes.get(market, {}).get(leg["book"])
         line = price = implied = None
         if quote and alt:
             rung = quote["alts"].get(float(leg["line"]))
@@ -960,15 +965,18 @@ def track(board: dict, result: dict) -> list[str]:
     """Write this run's rows to the tickets log and the closing log, and say what was written. The board is already
     on disk when this runs, and these two logs only feed the History tab's records, so a problem with either is
     reported as a warning and never stops the run."""
-    said = []
+    said, unread = [], result.get("quotes_unread") or {}
     for name, path, fields, rows in (
             ("tickets", TICKETS_LOG, TICKETS_LOG_FIELDS, lambda: ticket_rows(board)),
             ("closing price", CLOSING_LOG, CLOSING_LOG_FIELDS, lambda: closing_rows(
-                board, result.get("quotes", {}), pd.read_csv(PICKS_LOG, dtype={"player_id": str, "game_id": str})))):
+                board, result.get("quotes", {}), pd.read_csv(PICKS_LOG, dtype={"player_id": str, "game_id": str}), unread))):
         try:
             said.append(f"{plural(append_rows(path, fields, rows()), 'row')} added to {path.relative_to(ROOT)}")
         except Exception as error:  # noqa: BLE001 - whatever went wrong, the board itself stands
             said.append(f"::warning::The {name} log could not be written for this run: {type(error).__name__}: {error}")
+    if unread:
+        said.append(f"::warning::The prices of {plural(len(unread), 'player market')} could not be read for the closing log this run. "
+                    f"The first: {next(iter(unread.values()))}")
     return said
 
 

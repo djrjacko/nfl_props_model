@@ -652,6 +652,16 @@ class CachedGameTests(unittest.TestCase):
             self.assertEqual(json.dumps(again[key], sort_keys=True, default=str), json.dumps(self.result[key], sort_keys=True, default=str))
         self.assertEqual(again["quotes"], self.result["quotes"])
 
+    def test_prices_the_quotes_cannot_take_in_never_stop_the_pricing(self):
+        self.assertEqual(self.result["quotes_unread"], {})
+        with mock.patch.object(model, "_quotes", side_effect=ValueError("cannot convert float NaN to integer")):
+            result = self.price()
+        for key in ("legs", "skips", "priced", "td_lines", "volume_lines"):
+            self.assertEqual(json.dumps(result[key], sort_keys=True, default=str), json.dumps(self.result[key], sort_keys=True, default=str))
+        self.assertEqual(result["quotes"], {})
+        self.assertEqual(set(result["quotes_unread"]), set(self.result["quotes"]))  # every player market, each with its reason
+        self.assertEqual(set(result["quotes_unread"].values()), {"ValueError: cannot convert float NaN to integer"})
+
     def test_quotes_follow_an_alt_leg_at_its_own_alt_line(self):
         lines = self.lines.copy()
         lines["home_spread"] = -10.5

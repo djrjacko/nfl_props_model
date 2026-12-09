@@ -1167,6 +1167,30 @@ class TrackingLogTests(unittest.TestCase):
         old = self.picks([("2026-11-29T04:07:00+00:00", "passer", "passing yards", "over", "DK", 220.5, -110)])  # a market no longer priced
         self.assertEqual([(row["market"], row["price"]) for row in board.closing_rows(made, quotes, old)], [("passing yards", None)])
 
+    def test_a_leg_whose_prices_could_not_be_read_gets_no_row_and_the_run_says_so(self):
+        run = "2026-11-29T04:07:00+00:00"
+        log = self.picks([(run, "back", "rush yards", "over", "DK", 20.5, -150), (run, "catcher", "receptions", "under", "DK", 3.5, -110)])
+        quotes = {(self.GAME_ID, "catcher", "player_receptions"): {"DK": self.quote(3.5, -120, 100)}}
+        unread = {(self.GAME_ID, "back", "player_rush_yds"): "ValueError: cannot convert float NaN to integer"}
+        bare = {**make_board([]), "slate": [dict(self.GAME)]}
+        rows = board.closing_rows(bare, quotes, log, unread)
+        self.assertEqual([(row["player_id"], row["price"]) for row in rows], [("catcher", 100)])  # no row is not "the book had no price"
+        self.assertEqual(len(board.closing_rows(bare, quotes, log)), 2)
+        made = self.made()
+        with tempfile.TemporaryDirectory() as folder:
+            logs, patches = self.files(folder)
+            for patch in patches:
+                patch.start()
+            self.addCleanup(mock.patch.stopall)
+            board.append_log(made)
+            first = made["legs"][0]
+            said = board.track(made, {"quotes": {}, "quotes_unread": {(self.GAME_ID, first["player_id"], first["market_key"]): "ValueError: bad price"}})
+            self.assertEqual(len(pd.read_csv(logs["closing_log"])), len(made["legs"]) - 1)
+            self.assertEqual(len(said), 3)
+            self.assertEqual(said[2], "::warning::The prices of 1 player market could not be read for the closing log this run. "
+                                      "The first: ValueError: bad price")
+            self.assertEqual(len(board.track(made, {"quotes": {}, "quotes_unread": {}})), 2)
+
     # ---- both logs, written by a run
 
     def files(self, folder: str):

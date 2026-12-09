@@ -805,6 +805,9 @@ last prices pulled before kickoff. The grader sets it beside the first listing:
   has prices for the legs on it. So those games have a closing price only for legs still on the last
   board, and the card says so whenever the period it shows includes them.
 
+Neither log can stop a board run: a problem writing one, or a price that cannot be read, is a warning in
+the run's log, and the leg goes without a row for that run.
+
 `logs/graded.csv` keeps each leg's implied chance and tier at first listing, and its closing book, line,
 price, implied chance and move. `docs/record.json` carries the closing line, price and move for the legs on
 the official record, and one short row per graded leg for the card.

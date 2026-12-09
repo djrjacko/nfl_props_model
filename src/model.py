@@ -1174,6 +1174,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
     volume_lines: list[dict] = []  # every priced player's attempts and receptions lines, for the private volume log
     td_lines: list[dict] = []  # every anytime TD price for a player the model can project, for the private TD log
     quotes: dict[tuple, dict] = {}  # (game id, player id, market) -> what each book offers him now, see _quotes()
+    quotes_unread: dict[tuple, str] = {}  # the same key -> why his prices could not be set down as quotes
     benched: dict[tuple[str, str], set[str]] = {}  # (game, player id) -> sides of his attempts or receptions legs benched as too large
     too_small = quarterback_tds = 0
 
@@ -1296,7 +1297,11 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                                          "book": BOOK_NAME.get(book, book), "price": int(offers[book]["yes"]), "fair_prob": round(fair, 4),
                                          "own_prob": round(own, 4), "model_prob": round(td_priced, 4),
                                          "snap_share": None if proj["snap_share"] is None else round(proj["snap_share"], 3)})
-                quotes[(game["game_id"], gsis_id, market)] = _quotes(offers, td_fairs, player_rows[player_rows["market"] == ALT_OF.get(market, "")])
+                quoted = (game["game_id"], gsis_id, market)
+                try:  # nothing is priced from the quotes, so prices they cannot take in must never stop the pricing
+                    quotes[quoted] = _quotes(offers, td_fairs, player_rows[player_rows["market"] == ALT_OF.get(market, "")])
+                except Exception as error:  # noqa: BLE001 - the closing log goes without this player's row for one run
+                    quotes_unread[quoted] = f"{type(error).__name__}: {error}"
                 if ((stat in ("rush_att", "rush_yds") and proj["raw"]["rush_att"] < MIN_ROLE["carries"])
                         or (stat in ("rec", "rec_yds") and role_targets(stat, proj) < MIN_ROLE["targets"])
                         or (stat == "td" and (proj["snap_share"] or 0.0) < PART_TIME_SNAPS)):
@@ -1464,6 +1469,7 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
         "volume_lines": volume_lines,
         "td_lines": td_lines,
         "quotes": quotes,  # every price posted for a player the model can project: board.py's closing log reads it
+        "quotes_unread": quotes_unread,  # the player markets whose prices could not be set down, and why: board.py warns
     }
 
 

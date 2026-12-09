@@ -1196,7 +1196,8 @@ class TrackingLogTests(unittest.TestCase):
     def files(self, folder: str):
         root = Path(folder)
         (root / "logs").mkdir()
-        logs = {name: root / "logs" / f"{name}.csv" for name in ("picks_log", "slate_log", "tickets_log", "closing_log")}
+        logs = {name: root / "logs" / f"{name}.csv" for name in ("picks_log", "slate_log", "tickets_log")}
+        logs["closing_log"] = root / "private_logs" / "closing_log.csv"  # with the other price logs, in a folder the run makes if it has to
         patches = [mock.patch.object(board, "ROOT", root), mock.patch.object(board, "PICKS_LOG", logs["picks_log"]),
                    mock.patch.object(board, "SLATE_LOG", logs["slate_log"]), mock.patch.object(board, "TICKETS_LOG", logs["tickets_log"]),
                    mock.patch.object(board, "CLOSING_LOG", logs["closing_log"])]
@@ -1214,7 +1215,7 @@ class TrackingLogTests(unittest.TestCase):
             said = board.track(made, {"quotes": quotes})
             tickets, closing = pd.read_csv(logs["tickets_log"]), pd.read_csv(logs["closing_log"])
             self.assertEqual(said, [f"{len(tickets)} rows added to {Path('logs') / 'tickets_log.csv'}",
-                                    f"{len(closing)} rows added to {Path('logs') / 'closing_log.csv'}"])
+                                    f"{len(closing)} rows added to {Path('private_logs') / 'closing_log.csv'}"])
             self.assertEqual((list(tickets.columns), list(closing.columns)), (board.TICKETS_LOG_FIELDS, board.CLOSING_LOG_FIELDS))
             self.assertEqual(len(tickets), len(board.ticket_rows(made)))
             self.assertEqual(sorted(zip(closing["player_id"], closing["line"], closing["price"])),
@@ -1237,7 +1238,7 @@ class TrackingLogTests(unittest.TestCase):
             with mock.patch.object(board, "ticket_rows", side_effect=KeyError("sgps")):
                 said = board.track(made, {})
             self.assertTrue(said[0].startswith("::warning::The tickets log could not be written for this run: KeyError"), said[0])
-            self.assertEqual(said[1], f"{len(made['legs'])} rows added to {Path('logs') / 'closing_log.csv'}")
+            self.assertEqual(said[1], f"{len(made['legs'])} rows added to {Path('private_logs') / 'closing_log.csv'}")
             self.assertTrue(pd.read_csv(logs["closing_log"])["price"].isna().all())  # no quotes: every leg is logged with no price
 
     def test_the_grader_reads_back_what_two_runs_logged(self):
@@ -1289,10 +1290,13 @@ class TrackingLogTests(unittest.TestCase):
         self.assertTrue((settled["result"] == "win").any() and (settled["result"] == "loss").any())
         self.assertTrue(any("BBB moneyline" in text for text in settled["legs"]))  # the home side won 24-17, so its moneyline leg wins
 
-    def test_both_logs_sit_beside_the_picks_log_where_the_run_commits_them(self):
-        self.assertEqual({board.TICKETS_LOG.parent, board.CLOSING_LOG.parent}, {board.PICKS_LOG.parent})
+    def test_the_tickets_log_sits_beside_the_picks_log_and_the_closing_log_with_the_price_logs(self):
+        self.assertEqual(board.TICKETS_LOG.parent, board.PICKS_LOG.parent)  # the model's own tickets: public, committed by the run
+        self.assertEqual(board.CLOSING_LOG, common.PRIVATE_LOGS / "closing_log.csv")  # book prices for legs the board no longer shows: private
+        self.assertEqual(board.CLOSING_LOG.parent, board.TD_LOG.parent)
         self.assertEqual((grade.TICKETS_LOG, grade.CLOSING_LOG), (board.TICKETS_LOG, board.CLOSING_LOG))
         self.assertEqual(grade.TICKETS_GRADED_FILE.parent, grade.GRADED_FILE.parent)
+        self.assertEqual(grade.CLOSING_GRADED_FILE.parent, common.PRIVATE_LOGS)  # each graded leg's closing price is a book price too
         self.assertEqual(grade.MONEYLINE, board.MONEYLINE)
         text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
         self.assertIn("git add docs logs", text)

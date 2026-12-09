@@ -796,20 +796,94 @@ class BrowserTests(unittest.TestCase):
             ["Two leg", "3", "1-1-1", "+1.50u", "+50.0%"], ["Three leg", "2", "0-2", "−2.00u", "-100.0%"], ["Boost", "0", "–", "–", "–"],
             ["All tickets", "5", "1-3-1", "−0.50u", "-10.0%"]])  # the void ticket is no bet; the push is a bet that returned its stake
 
-    def test_a_graded_leg_says_where_its_first_book_closed(self):
+    def test_a_graded_leg_says_which_way_its_first_book_went_and_not_at_what_price(self):
         record = self.record()
+        self.assertEqual([key for leg in record["legs"] + record["skips"] for key in leg if key.startswith("close_")], [])  # not published
         legs = [leg for leg in record["legs"] if leg["game_id"] == record["games"][0]["game_id"]]
-        words = {"toward": "toward this side", "against": "against this side", "same": "no move"}
+        words = {"toward": "had moved toward this side", "against": "had moved against this side", "same": "had not moved"}
         moved = next((leg for leg in legs if leg.get("move") in words), None)
         if moved is None:
             self.skipTest("the newest graded game has no leg with a closing price")
         self.open_history()
         row = self.page.locator(f"#h-{moved['game_id']} .leg.graded[data-id='{moved['id']}']").first
         row.locator(".leg-main").click()
-        line = "" if moved["close_line"] is None else f"{moved['close_line']:g} at "
-        price = ("+" if moved["close_price"] > 0 else "") + str(moved["close_price"])
         said = self.page.locator(f"#h-{moved['game_id']} .leg.graded[data-id='{moved['id']}'] .leg-more").first.inner_text()
-        self.assertIn(f"{moved['first_book']} closed {line}{price}: {words[moved['move']]}.", said)
+        self.assertIn(f"By the last board {moved['first_book']} {words[moved['move']]}.", said)
+        self.assertNotIn(" closed ", said)
+        notes = self.page.evaluate("""() => ['toward', 'against', 'same', 'new', 'off', null].map((move) => closeNote({ move, first_book: 'DK' }))""")
+        self.assertEqual(notes, [" By the last board DK had moved toward this side.", " By the last board DK had moved against this side.",
+                                 " By the last board DK had not moved.", " First listed on the last board.",
+                                 " DK had taken its price down by the last board.", ""])
+
+    # ---- the Tickets tab's records (the same file, fetched when the tab is opened)
+
+    TICKET_HEADINGS = (("boost", "Boosts"), ("two_leg", "Same-game parlays, 2 legs"), ("three_leg", "Same-game parlays, 3 legs"))
+
+    def ticket_slots(self) -> dict[str, str]:
+        return self.page.evaluate("() => Object.fromEntries([...document.querySelectorAll('#tickets [data-rec]')].map((s) => [s.dataset.rec, s.textContent]))")
+
+    def test_each_ticket_type_shows_its_graded_record_beside_its_heading(self):
+        tickets = self.record().get("tickets")
+        if not tickets:
+            self.skipTest("docs/record.json has no suggested tickets block yet")
+        self.page.evaluate("() => localStorage.setItem('historyWindow', '7')")  # History's period is History's: these are the whole record
+        self.open("#tickets")
+        self.page.wait_for_function("() => state.record !== undefined")
+        slots = self.ticket_slots()
+        self.assertEqual(list(slots), [key for key, _ in self.TICKET_HEADINGS])  # boosts first, as the tab lists them
+        for key, title in self.TICKET_HEADINGS:
+            with self.subTest(list=key):
+                t = self.tally([row for row in tickets["rows"] if row["list"] == key])
+                slot = self.page.locator(f"#tickets [data-rec='{key}']")
+                self.assertTrue(slot.evaluate("s => s.parentElement.tagName === 'H2' && s.parentElement.firstChild.textContent") == title)
+                if not t["n"]:
+                    self.assertEqual(slots[key], "")
+                    continue
+                units = ("+" if t["profit"] >= 0 else "−") + self.fixed(abs(t["profit"]), 2) + "u"
+                self.assertEqual(slots[key], f" · record {t['record']}, {units}")
+                self.assertEqual(slot.locator("span").get_attribute("class"), "good" if t["profit"] >= 0 else "bad")
+        self.assertLessEqual(self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
+        self.page.click("#refresh")  # a refresh draws the tab again and asks for the record again
+        self.page.wait_for_function("() => !document.getElementById('refresh').disabled")
+        self.page.wait_for_function("() => [...document.querySelectorAll('#tickets [data-rec]')].length === 3 && state.record")
+        self.assertEqual(self.ticket_slots(), slots)
+
+    def test_the_ticket_records_count_a_made_up_record_exactly(self):
+        record = self.record()
+        game = record["games"][0]["game_id"]
+        row = lambda name, price, result, profit: {"game_id": game, "list": name, "price": price, "result": result, "profit": profit}  # noqa: E731
+        made_up = {"note": "A made-up note.", "lists": [{"key": "two_leg", "label": "Two leg"}, {"key": "three_leg", "label": "Three leg"},
+                                                        {"key": "boost", "label": "Boost"}],
+                   "rows": [row("two_leg", 250, "win", 2.5), row("two_leg", 300, "loss", -1.0), row("two_leg", 280, "push", 0.0), row("two_leg", 260, "void", 0.0),
+                            row("three_leg", 600, "loss", -1.0), row("three_leg", 650, "loss", -1.0)]}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                       body=json.dumps({**record, "tickets": made_up})))
+        self.open("#tickets")
+        self.page.wait_for_function("() => state.record !== undefined")
+        self.assertEqual(self.ticket_slots(), {"boost": "", "two_leg": " · record 1-1-1, +1.50u", "three_leg": " · record 0-2, −2.00u"})
+        self.assertEqual(self.page.locator("#tickets [data-rec='two_leg'] span").get_attribute("class"), "good")
+        self.assertEqual(self.page.locator("#tickets [data-rec='three_leg'] span").get_attribute("class"), "bad")
+        self.assertEqual(self.page.locator("#tickets [data-rec='boost'] span").count(), 0)  # no graded boost ticket: the heading stands alone
+
+    def test_the_record_is_fetched_only_when_a_tab_that_shows_it_is_opened_and_the_tickets_tab_stands_without_it(self):
+        asked: list[str] = []
+        self.page.on("request", lambda request: asked.append(request.url) if "record.json" in request.url else None)
+        self.open()
+        self.assertEqual(asked, [])  # the Games tab does not need the big file
+        self.assertTrue(self.page.evaluate("() => state.record === undefined"))
+        self.page.click("#t-tickets")
+        self.page.wait_for_function("() => state.record !== undefined")
+        self.assertEqual(len(asked), 1)
+        self.page.click("#t-history")  # History uses the copy the Tickets tab fetched
+        self.page.wait_for_function("() => document.getElementById('history').textContent.length > 20")
+        self.assertEqual(len(asked), 1)
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=404, body="not found"))
+        self.open("#tickets")  # before the first game has been graded there is no record file at all
+        self.page.wait_for_function("() => state.record === null")
+        self.assertEqual(self.ticket_slots(), {"boost": "", "two_leg": "", "three_leg": ""})
+        headings = [" ".join(text.split()).upper() for text in self.page.locator("#tickets h2").all_inner_texts()]
+        self.assertEqual(headings[0], "BOOSTS")
+        self.assertTrue(headings[1].startswith("SAME-GAME PARLAYS, 2 LEGS"))
 
     def test_whats_hitting_lately_lists_the_best_and_worst_buckets_of_15_or_more(self):
         record = self.record()

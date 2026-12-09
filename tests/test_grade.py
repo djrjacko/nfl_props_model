@@ -4,9 +4,11 @@
 """
 from __future__ import annotations
 
+import contextlib
 import io
 import json
 import math
+import shutil
 import sys
 import tempfile
 import unittest
@@ -247,7 +249,7 @@ class FileTests(unittest.TestCase):
             self.assertFalse(grade.save(graded, record))  # same record: the file and its time stay
             self.assertEqual((folder / "record.json").read_text(encoding="utf-8"), first)
             self.assertNotIn(b"\r", (folder / "graded.csv").read_bytes())
-            self.assertEqual(list(pd.read_csv(folder / "graded.csv").columns), grade.GRADED_FIELDS)
+            self.assertEqual(list(pd.read_csv(folder / "graded.csv").columns), grade.PUBLIC_FIELDS)
             record["games"][0]["home_score"] = 36
             self.assertTrue(grade.save(graded, record))
 
@@ -487,24 +489,83 @@ class ClosingLineTests(unittest.TestCase):
         skip = graded[graded["kind"] == "skip"].iloc[0]
         self.assertTrue(all(pd.isna(skip[field]) for field in ("close_book", "close_line", "close_price", "close_implied", "move", "first_tier")))
 
-    def test_the_page_gets_each_legs_closing_line_and_the_csv_keeps_the_rest(self):
+    def test_the_public_files_say_which_way_a_leg_went_and_only_the_private_file_keeps_the_price(self):
         graded = self.graded(GradeTests().legs(), [close_row(RUNS[2])])
         record = grade.record_json(graded, boxes(), [], 2026)
-        leg = record["legs"][0]
-        self.assertEqual((leg["close_line"], leg["close_price"], leg["move"]), (8.5, -118, "toward"))
-        self.assertIsInstance(leg["close_price"], int)
+        self.assertEqual(record["legs"][0]["move"], "toward")
         for row in record["legs"] + record["skips"]:
-            self.assertFalse({"first_implied", "first_tier", "close_book", "close_implied"} & set(row))  # graded.csv has them
-        self.assertFalse(set(grade.CLOSING_SHOWN) & set(record["skips"][0]))
-        json.dumps(record)
+            self.assertFalse({"first_implied", "first_tier", *grade.CLOSE_PRICES} & set(row))
+        self.assertEqual(grade.CLOSING_SHOWN, ("move",))
+        self.assertNotIn("move", record["skips"][0])
+        self.assertNotIn("close_", json.dumps(record))  # the closing line block has no price in it either
+        folder = Path(tempfile.mkdtemp())
+        private = folder / "private_logs" / "closing_graded.csv"
+        with mock.patch.object(grade, "GRADED_FILE", folder / "graded.csv"), mock.patch.object(grade, "RECORD_FILE", folder / "record.json"), \
+                mock.patch.object(grade, "CLOSING_GRADED_FILE", private):
+            grade.save(graded, record)
+            public = (folder / "graded.csv").read_text(encoding="utf-8")
+            self.assertEqual(list(pd.read_csv(folder / "graded.csv").columns), grade.PUBLIC_FIELDS)
+            self.assertFalse(set(grade.CLOSE_PRICES) & set(grade.PUBLIC_FIELDS))
+            self.assertIn(",7.5,DK,-114,0.49,A,toward,", public)  # the first listing, then the direction and nothing of the close
+            self.assertNotIn("-118", public + (folder / "record.json").read_text(encoding="utf-8"))  # the closing price is in neither public file
+            self.assertFalse(private.parent.exists())  # save() writes nothing private
+            grade.save_closing(graded)
+            kept = pd.read_csv(private, dtype={"player_id": str})
+            self.assertEqual(list(kept.columns), grade.CLOSING_GRADED_FIELDS)
+            self.assertEqual(kept["player"].tolist(), ["Dropped Back", "Kyle Monangai"])  # every graded leg, on the last board or not; no skips
+            self.assertIn(",A,DK,7.5,-114,0.49,DK,8.5,-118,0.51,toward,loss\n", private.read_text(encoding="utf-8"))  # -118, not -118.0
+            self.assertTrue(kept[kept["player"] == "Dropped Back"][grade.CLOSE_PRICES + ["move"]].isna().all().all())  # nothing kept for him
+            self.assertNotIn(b"\r", private.read_bytes())
+            blind = self.graded(GradeTests().legs(), None)
+            self.assertTrue(grade.save(blind, grade.record_json(blind, boxes(), [], 2026)))
+            self.assertNotIn("toward", (folder / "graded.csv").read_text(encoding="utf-8"))  # no closing log and nothing kept: the column is there, empty
+
+    def test_the_closing_log_is_read_only_from_the_private_repositorys_own_checkout(self):
+        folder = Path(tempfile.mkdtemp()) / "private_logs"
+        with mock.patch.object(grade, "CLOSING_LOG", folder / "closing_log.csv"), mock.patch.object(grade, "PRIVATE_CHECKOUT", folder / ".git"):
+            self.assertIsNone(grade.read_closing())  # no folder at all: a PC that has not cloned it
+            folder.mkdir()
+            frame([close_row(RUNS[2])]).to_csv(folder / "closing_log.csv", index=False)
+            self.assertFalse(grade.private_logs_here())
+            self.assertIsNone(grade.read_closing())  # a board run whose checkout failed wrote this: one run, and nothing before it
+            (folder / ".git").mkdir()
+            self.assertTrue(grade.private_logs_here())
+            log = grade.read_closing()
+            self.assertEqual((len(log), log["player_id"].iloc[0], log["game_id"].iloc[0]), (1, "00-0040001", "2026_12_CHI_DET"))
+            (folder / "closing_log.csv").write_bytes(b"")
+            self.assertIsNone(grade.read_closing())  # there, but it cannot be read
+            (folder / "closing_log.csv").unlink()
+            self.assertIsNone(grade.read_closing())  # the checkout is there and the log is not in it
+        self.assertEqual((grade.CLOSING_LOG, grade.CLOSING_GRADED_FILE), (common.PRIVATE_LOGS / "closing_log.csv", common.PRIVATE_LOGS / "closing_graded.csv"))
+        self.assertEqual(grade.PRIVATE_CHECKOUT, common.PRIVATE_LOGS / ".git")
+
+    def test_a_run_that_cannot_see_the_closing_log_keeps_every_legs_last_move(self):
+        twice = lambda name, player_id: [leg_row(RUNS[0], player=name, player_id=player_id), leg_row(RUNS[2], player=name, player_id=player_id)]  # noqa: E731
+        legs = (twice("Kyle Monangai", "00-0040001") + twice("Gone Dark", "00-0000002") + twice("Not Kept", "00-0000003")
+                + [leg_row(RUNS[2], player="Late", player_id="00-0000005")])
+        closing = [close_row(RUNS[2], line=9.5), close_row(RUNS[2], player_id="00-0000002", line=None, price=None, implied=None),
+                   close_row(RUNS[2], player_id="00-0000005")]
+        said = lambda graded: {name: move for name, move in graded.set_index("player")["move"].items() if isinstance(move, str)}  # noqa: E731
+        seen = self.graded(frame(legs), closing)
+        self.assertEqual(said(seen), {"Kyle Monangai": "toward", "Gone Dark": "off", "Late": "new"})
         folder = Path(tempfile.mkdtemp())
         with mock.patch.object(grade, "GRADED_FILE", folder / "graded.csv"), mock.patch.object(grade, "RECORD_FILE", folder / "record.json"):
-            grade.save(graded, record)
-            text = (folder / "graded.csv").read_text(encoding="utf-8")
-            self.assertEqual(list(pd.read_csv(folder / "graded.csv").columns), grade.GRADED_FIELDS)
-            self.assertIn(",7.5,DK,-114,0.49,A,DK,8.5,-118,0.51,toward,", text)  # first listing, then the close; -118, not -118.0
-            self.assertTrue(grade.save(self.graded(GradeTests().legs(), None), grade.record_json(self.graded(GradeTests().legs(), None), boxes(), [], 2026)))
-            self.assertNotIn("toward", (folder / "graded.csv").read_text(encoding="utf-8"))  # no closing log: the columns are there, empty
+            grade.save(seen, grade.record_json(seen, boxes(), [], 2026))
+            old = grade.read_log(folder / "graded.csv", grade.GRADED_FIELDS)  # all a later run has: the public file, moves and no prices
+        blind = self.graded(frame(legs + twice("First Time", "00-0000006")), None)  # the next night: no log, and one more leg to grade
+        self.assertEqual(said(blind), {"Late": "new"})  # a leg first listed on the last board needs no log to be called new
+        kept = grade.keep_moves(blind, old)
+        self.assertEqual(said(kept), {"Kyle Monangai": "toward", "Gone Dark": "off", "Late": "new"})
+        self.assertEqual(list(kept.columns), grade.GRADED_FIELDS)
+        self.assertTrue(kept[grade.CLOSE_PRICES].isna().all().all())  # the direction is kept; no price is, the public file never had one
+        moves = lambda graded: sorted(str(row["move"]) for row in grade.closing_record(graded)["legs"])  # noqa: E731
+        self.assertEqual(moves(kept), sorted(moves(seen) + ["None"]))  # the card keeps its numbers, and the new leg waits for a later run
+        self.assertEqual(said(grade.keep_moves(blind, old.drop(columns="move"))), {"Late": "new"})  # a graded.csv from before the closing line
+        self.assertEqual(said(grade.keep_moves(blind, pd.DataFrame(columns=grade.GRADED_FIELDS))), {"Late": "new"})  # no graded.csv at all
+        twins = pd.concat([old, old[old["player"] == "Kyle Monangai"].assign(move="against")])
+        self.assertEqual(said(grade.keep_moves(blind, twins)), {"Gone Dark": "off", "Late": "new"})  # two old rows alike: neither is guessed
+        self.assertEqual(grade.leg_key(old[old["player"] == "Kyle Monangai"].iloc[0].to_dict()),
+                         grade.leg_key(blind[blind["player"] == "Kyle Monangai"].iloc[0].to_dict()))  # read back or in memory, one spelling
 
 
 MONANGAI_OVER = ("00-0040001|player_rush_attempts|over", "Kyle Monangai", "over 7.5 rush attempts", "over", 7.5, -114)  # 8 carries: wins
@@ -729,6 +790,83 @@ class TdFavouritesTests(unittest.TestCase):
     def test_the_td_log_is_read_from_the_private_folder(self):
         self.assertEqual(grade.TD_LOG, common.PRIVATE_LOGS / "td_log.csv")
         self.assertEqual(grade.TD_LOG, board.TD_LOG)
+
+
+class MainTests(unittest.TestCase):
+    """grade.main() on files in a temporary folder: a night with the private repository checked out, then a night
+    when its checkout failed and the board step left a folder of its own making in its place."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.logs, self.private, docs = self.root / "logs", self.root / "private_logs", self.root / "docs"
+        for folder in (self.logs, docs, self.private / ".git"):
+            folder.mkdir(parents=True)
+        paths = {"PICKS_LOG": self.logs / "picks_log.csv", "SKIPS_LOG": self.logs / "skips_log.csv", "SLATE_LOG": self.logs / "slate_log.csv",
+                 "SHADOW_LOG": self.logs / "shadow_log.csv", "TICKETS_LOG": self.logs / "tickets_log.csv", "GRADED_FILE": self.logs / "graded.csv",
+                 "SHADOW_GRADED_FILE": self.logs / "shadow_graded.csv", "TICKETS_GRADED_FILE": self.logs / "tickets_graded.csv",
+                 "RECORD_FILE": docs / "record.json", "TD_LOG": self.private / "td_log.csv", "CLOSING_LOG": self.private / "closing_log.csv",
+                 "CLOSING_GRADED_FILE": self.private / "closing_graded.csv", "PRIVATE_CHECKOUT": self.private / ".git"}
+        self.record = paths["RECORD_FILE"]
+        patches = [mock.patch.object(grade, name, path) for name, path in paths.items()]
+        patches += [mock.patch.object(grade, "box_scores", return_value=boxes()),
+                    mock.patch.object(grade.nfl, "run_info", return_value={"current_season": 2026}),
+                    mock.patch.object(grade.nfl, "load", return_value=pd.DataFrame({"game_id": ["2026_12_CHI_DET"]})),
+                    mock.patch.object(sys, "argv", ["grade.py", "--quiet"])]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.legs = [leg_row(RUNS[0]), leg_row(RUNS[2]), leg_row(RUNS[2], player="Late", player_id="00-0000005")]
+        frame([skip_row(RUNS[2])]).to_csv(self.logs / "skips_log.csv", index=False)
+        frame([slate_row(run) for run in RUNS]).to_csv(self.logs / "slate_log.csv", index=False)
+        self.record.write_text(json.dumps({"td_favourites": {"periods": [{"key": "since", "n": 31, "scored": 9, "book": 0.39}]}}), encoding="utf-8")
+
+    def night(self, legs: list[dict]) -> tuple[str, dict]:
+        """One nightly grading run on these legs: what it printed and the record it left."""
+        frame(legs).to_csv(self.logs / "picks_log.csv", index=False)
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.assertEqual(grade.main(), 0)
+        return said.getvalue(), json.loads(self.record.read_text(encoding="utf-8"))
+
+    def test_a_night_without_the_private_logs_keeps_the_closing_line_and_writes_nothing_private(self):
+        frame([close_row(RUNS[2], line=9.5), close_row(RUNS[2], player_id="00-0000005")]).to_csv(self.private / "closing_log.csv", index=False)
+        said, first = self.night(self.legs)
+        self.assertIn("closing line: toward the model on 1 of the 1 legs that moved (100%), 0 did not move", said)
+        self.assertNotIn("::warning::", said)
+        self.assertEqual([row["move"] for row in first["closing"]["legs"]], ["toward", "new"])
+        self.assertEqual([leg["move"] for leg in first["legs"]], ["toward", "new"])
+        kept = pd.read_csv(self.private / "closing_graded.csv")
+        self.assertEqual((kept["close_line"].tolist(), kept["close_price"].tolist()), ([9.5, 8.5], [-118, -118]))
+        public = "".join(path.read_text(encoding="utf-8") for path in (self.logs / "graded.csv", self.logs / "shadow_graded.csv", self.record))
+        self.assertNotIn("close_", public)
+        self.assertNotIn("-118", public)  # the closing prices went to the private folder and nowhere else
+        self.assertEqual(first["td_favourites"]["periods"][0]["n"], 31)  # no TD log in the folder: the line keeps its last numbers
+
+        # The next night the checkout fails. The board step still writes this run's rows, into a folder it makes itself.
+        shutil.rmtree(self.private)
+        self.private.mkdir()
+        frame([close_row(AFTER, price=-300)]).to_csv(self.private / "closing_log.csv", index=False)
+        frame([td_row("Scorer", "DK", 150, 0.38)]).to_csv(self.private / "td_log.csv", index=False)
+        again = self.legs + [leg_row(RUNS[0], player="First Time", player_id="00-0000006"), leg_row(RUNS[2], player="First Time", player_id="00-0000006")]
+        said, second = self.night(again)
+        self.assertIn("::warning::The private closing log could not be read", said)
+        self.assertIn("closing line: toward the model on 1 of the 1 legs that moved (100%), 0 did not move", said)  # the card's numbers stand
+        self.assertEqual([row["move"] for row in second["closing"]["legs"]], [None, "toward", "new"])  # the leg graded tonight has none yet
+        self.assertEqual([(leg["player"], leg["move"]) for leg in second["legs"]], [("First Time", None), ("Kyle Monangai", "toward"), ("Late", "new")])
+        self.assertEqual(second["td_favourites"], first["td_favourites"])  # one run's TD prices are not the TD log either
+        self.assertFalse((self.private / "closing_graded.csv").exists())  # nothing is written into a folder that is not the repository
+        graded = pd.read_csv(self.logs / "graded.csv")
+        self.assertEqual(graded[graded["kind"] == "leg"].set_index("player")["move"].dropna().to_dict(), {"Kyle Monangai": "toward", "Late": "new"})
+
+        # The night after, the checkout works again: the log is read and the file of closing prices is written again.
+        (self.private / ".git").mkdir()
+        frame([close_row(RUNS[2], line=9.5), close_row(RUNS[2], player_id="00-0000005"),
+               close_row(RUNS[2], player_id="00-0000006", line=7.5)]).to_csv(self.private / "closing_log.csv", index=False)
+        said, third = self.night(again)
+        self.assertNotIn("::warning::", said)
+        self.assertEqual([(leg["player"], leg["move"]) for leg in third["legs"]], [("First Time", "against"), ("Kyle Monangai", "toward"), ("Late", "new")])
+        self.assertEqual(len(pd.read_csv(self.private / "closing_graded.csv")), 3)
 
 
 if __name__ == "__main__":

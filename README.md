@@ -17,8 +17,8 @@ run is started with: 60 for every automatic run):
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
-| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, for every leg it has listed for these games, where that leg's book has it priced now (see Grading). |
-| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, the shadow run's legs beside them, each leg's closing line and the suggested tickets as whole tickets (see Grading). No Odds API calls, and a problem here never stops the board. |
+| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, in the private price logs, where the book that first listed each leg has it priced now (see Grading). |
+| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, the shadow run's legs beside them, which way each leg's line had gone by the close and the suggested tickets as whole tickets (see Grading). No Odds API calls, and a problem here never stops the board. |
 
 Outputs:
 
@@ -35,11 +35,8 @@ Outputs:
 - `logs/slate_log.csv` one row per game per run, with the spread and total that run saw, any refit it
   priced with, and whether it priced the shadow as well; it tells the grader which run was the last before
   each kickoff, even one that listed no leg
-- `logs/graded.csv` every leg and skip the board has listed, graded once its game is final, each leg with its
-  closing line and price
-- `logs/closing_log.csv` one row per run for every leg the board has ever listed for a game on the slate,
-  still listed or not: the line and price at the book that first listed it, as that run saw them. The row
-  from the last run before kickoff is the leg's closing price (see Grading)
+- `logs/graded.csv` every leg and skip the board has listed, graded once its game is final, each leg with
+  which way its line had gone by the close (toward it, against it or no move) and not the closing price
 - `logs/tickets_log.csv` one row per run for each leg of every ticket the board suggests: the two-leg and
   three-leg lists and each boost's pick, with the ticket's book and price
 - `logs/tickets_graded.csv` the tickets from the last run before each kickoff, graded as whole tickets
@@ -51,8 +48,13 @@ Outputs:
 - `private_logs/td_log.csv` every anytime TD price for a back, receiver or tight end the model can project,
   a row each time a price is new or moves, for back-testing touchdowns against the books (see Touchdowns
   against the books)
+- `private_logs/closing_log.csv` one row per run for every leg the board has ever listed for a game on the
+  slate, still listed or not: the line and price at the book that first listed it, as that run saw them.
+  The row from the last run before kickoff is the leg's closing price (see Grading)
+- `private_logs/closing_graded.csv` written by the grader from that log: every graded leg with its closing
+  book, line and price
 
-Those last two hold the books' prices, so they are not in this repository: see "The private price logs".
+Those last four hold the books' prices, so they are not in this repository: see "The private price logs".
 - `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
@@ -721,7 +723,12 @@ and a card with nothing left is hidden. Sorting by edge or price also moves the 
 
 **Tickets** has the two boost suggestions, the board's best same-game parlays and "My ticket": every
 starred leg, with a button that copies them as plain text, one per line (player, market, line, price,
-book). The model builds no multi-game parlays, so that part says so.
+book). The model builds no multi-game parlays, so that part says so. Beside the Boosts, 2 legs and 3 legs
+headings is that ticket type's graded record, won-lost and units ("record 7-19, −1.13u"): every graded
+ticket of that type at one unit each, the same count as the History tab's "Suggested tickets" card over
+the whole record, whatever period History is set to. It appears a moment after the tab opens, because
+the record file is only fetched when the Tickets or History tab is opened, and a type with no graded
+ticket shows nothing.
 
 **Changes** shows the same cards with only what changed. **Re-run** starts a run with one tap and lists the
 next runs.
@@ -754,7 +761,8 @@ days or the season, and everything below it follows the toggle except "What's hi
 - **Every graded leg**, newest game first, in the same cards as Games with a Picks and a Skips section and
   the same filter bar (one set of filters for both tabs). Each row has the result, the actual stat and the
   margin, the price and its tier, and the first price the board listed it at, so line moves show. Open a
-  leg to see where the book that first listed it closed.
+  leg to see which way the book that first listed it had moved by the last board (the closing price itself
+  is not published).
 
 A leg that is new, or whose line or price moved, since the board that phone last showed is marked "new" or
 "moved". All of this memory (filters, open cards, starred legs, the last board seen, the theme) is kept in
@@ -786,10 +794,10 @@ python src/grade.py           # grade what can be graded, and print each game's 
   not have at kickoff), and a flag with a semicolon inside its brackets was shown as two. Wins and losses
   were never affected.
 
-**The closing line.** Every board run writes a row to `logs/closing_log.csv` for each leg the board has
-ever listed for a game on its slate, still listed or not: the line and price for that side at the book that
-first listed it, as that run saw them. A leg's closing price is its row from the game's official run, the
-last prices pulled before kickoff. The grader sets it beside the first listing:
+**The closing line.** Every board run writes a row to `private_logs/closing_log.csv` for each leg the board
+has ever listed for a game on its slate, still listed or not: the line and price for that side at the book
+that first listed it, as that run saw them. A leg's closing price is its row from the game's official run,
+the last prices pulled before kickoff. The grader sets it beside the first listing:
 
 - **A moved line decides it.** Up is toward an over and down is toward an under. When the line stayed, a
   shorter price is toward the leg and a longer one against it. An anytime TD has only its price.
@@ -808,9 +816,26 @@ last prices pulled before kickoff. The grader sets it beside the first listing:
 Neither log can stop a board run: a problem writing one, or a price that cannot be read, is a warning in
 the run's log, and the leg goes without a row for that run.
 
-`logs/graded.csv` keeps each leg's implied chance and tier at first listing, and its closing book, line,
-price, implied chance and move. `docs/record.json` carries the closing line, price and move for the legs on
-the official record, and one short row per graded leg for the card.
+**What is public and what is not (since 2026-12-08).** The closing log follows a leg after it has left
+the board, so it holds book prices the board never showed. It is kept with the other price logs in the
+private repository (see "The private price logs"), and so is `closing_graded.csv`, which the grader
+writes there each night: every graded leg with its closing book, line, price and implied chance beside
+its first listing, its move and its result. This repository gets only the direction:
+
+- `logs/graded.csv` keeps each leg's implied chance and tier at first listing and its `move` (toward,
+  against, same, new, off or empty). It has no closing price column.
+- `docs/record.json` carries the move for the legs on the official record, and one short row per graded
+  leg for the card (game, tier, market, still on the last board or not, move). The History card is built
+  from those rows alone, so it is as public as before.
+
+**If the private log is out of reach** (its checkout failed in a board run, or the grader is run on a PC
+with no clone), the grader does not empty the card. Every leg keeps the move the last `logs/graded.csv`
+has for it, a leg graded for the first time that night has none until a later run can read the log, and
+nothing is written to the private folder. The run's log carries a warning. A board run whose checkout
+failed still writes that run's rows into a `private_logs/` folder of its own making, which is not the
+log; so the grader reads the folder only when it is the repository's own checkout (it has a `.git`), and
+the same holds for the TD log behind the "TD favourites" card. On a PC, run `python src/private_logs.py`
+before `python src/grade.py` so the copy it reads is the latest.
 
 **The suggested tickets.** Every board run also writes the tickets it suggests to `logs/tickets_log.csv`, one
 row per leg: the Tickets tab's two-leg and three-leg lists and the pick for each boost. The stand-in shown
@@ -1143,10 +1168,12 @@ runs use to reach the private price logs (next section).
 
 ## The private price logs
 
-Two of the board's logs are the books' own prices: `volume_log.csv` (rush attempts and receptions lines)
-and `td_log.csv` (anytime TD prices). The Odds API's terms do not allow republishing its data, so since
-2026-12-01 they are kept out of this public repository. They live in a private repository with this
-one's name and `_logs` on the end.
+Three of the board's logs are the books' own prices: `volume_log.csv` (rush attempts and receptions
+lines), `td_log.csv` (anytime TD prices) and, since 2026-12-08, `closing_log.csv` (where each leg the board
+has listed stands at every run, at the book that first listed it). The Odds API's terms do not allow
+republishing its data, so they are kept out of this public repository, the first two since 2026-12-01.
+They live in a private repository with this one's name and `_logs` on the end, with one file the grader
+makes from the closing log: `closing_graded.csv`, each graded leg's closing price.
 
 - **The board runs** check that repository out into `private_logs/` and push their new rows back after
   the board is built. They reach it with a deploy key: its private half is the Actions secret
@@ -1156,19 +1183,28 @@ one's name and `_logs` on the end.
 - **On your PC** `private_logs/` is an ordinary clone made with your own GitHub sign-in. The two
   back-tests bring it up to date before they read it, and `python src/private_logs.py` does the same by
   hand. The folder is in `.gitignore`, so nothing in it can be committed here by accident.
-- **The nightly grader** reads the TD log there for the History tab's "TD favourites" card.
+- **The nightly grader** reads the TD log there for the History tab's "TD favourites" card and the closing
+  log for its "Closing line" card, and writes `closing_graded.csv` there. Its step runs before the push,
+  so that file goes up in the same run. Without the folder both cards keep their last numbers (see
+  Grading).
 - **If the key is lost or leaked,** delete it under Settings, Deploy keys in the private repository, make
   a new pair with `ssh-keygen -t ed25519`, add the `.pub` file there as a deploy key with write access,
   and put the private file's contents in the `PRIVATE_LOGS_KEY` secret here.
 
 The board's own picks, skips and graded results stay in `logs/` here: the grader and the site need them.
-So do the tickets log and the closing log. The closing log holds a book's line and price only for legs the
-board itself listed, at that leg's first book, not the books' price lists.
+So do the tickets log and the graded tickets: they are the board's own suggestions at the prices it
+showed.
+
+The closing log was public for a few hours on 2026-12-08, as `logs/closing_log.csv`, and that file is
+still in this repository's history. It held 350 rows, all rebuilt from the boards already saved here, so
+every price in it had been shown on a board. The same is true of the closing line and price columns that
+`logs/graded.csv` and `docs/record.json` carried for those hours. No board run added a row to the public
+file: the first run that logs live closing prices came after the move.
 
 ## Data sources
 
 - [nflverse](https://github.com/nflverse/nflverse-data) release files for usage data
 - [The Odds API](https://the-odds-api.com) for lines; raw responses are cached in `data/odds/` and not
-  committed, because its terms do not allow republishing the data as files. The two logs of its prices
+  committed, because its terms do not allow republishing the data as files. The logs of its prices
   are kept in a private repository for the same reason (see "The private price logs")
 - ESPN's public JSON endpoints for player status; they are unofficial and may change without notice

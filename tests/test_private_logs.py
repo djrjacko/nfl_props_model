@@ -40,11 +40,12 @@ def step(name: str) -> str:
 
 
 class PathTests(unittest.TestCase):
-    def test_both_price_logs_are_written_to_the_private_folder_not_to_logs(self):
+    def test_every_price_log_is_written_to_the_private_folder_not_to_logs(self):
         self.assertEqual(common.PRIVATE_LOGS, ROOT / "private_logs")
-        for path in (board.VOLUME_LOG, board.TD_LOG, grade.TD_LOG):
+        for path in (board.VOLUME_LOG, board.TD_LOG, board.CLOSING_LOG, grade.TD_LOG, grade.CLOSING_LOG, grade.CLOSING_GRADED_FILE):
             self.assertEqual(path.parent, common.PRIVATE_LOGS)
-        self.assertEqual((board.VOLUME_LOG.name, board.TD_LOG.name), ("volume_log.csv", "td_log.csv"))
+        self.assertEqual((board.VOLUME_LOG.name, board.TD_LOG.name, board.CLOSING_LOG.name, grade.CLOSING_GRADED_FILE.name), private_logs.FILES)
+        self.assertEqual(private_logs.FILES, ("volume_log.csv", "td_log.csv", "closing_log.csv", "closing_graded.csv"))
         self.assertEqual(board.PICKS_LOG.parent, ROOT / "logs")  # the board's own picks stay public: the grader and the site need them
 
     @unittest.skipIf(IN_ACTIONS, "a check of the repository's own files must never stop a board run")
@@ -57,7 +58,20 @@ class PathTests(unittest.TestCase):
             self.skipTest("git is not available")
         if not tracked:
             self.skipTest("not a git checkout")
-        self.assertEqual([name for name in tracked if name.endswith(("volume_log.csv", "td_log.csv")) or name.startswith("private_logs/")], [])
+        self.assertEqual([name for name in tracked if name.endswith(private_logs.FILES) or name.startswith("private_logs/")], [])
+
+    @unittest.skipIf(IN_ACTIONS, "a check of the repository's own files must never stop a board run")
+    def test_the_public_graded_files_say_which_way_a_leg_went_and_hold_no_closing_price(self):
+        self.assertIn("move", grade.PUBLIC_FIELDS)
+        self.assertFalse(set(grade.CLOSE_PRICES) & set(grade.PUBLIC_FIELDS))
+        for name in ("graded.csv", "shadow_graded.csv"):
+            path = ROOT / "logs" / name
+            if path.exists():
+                with open(path, encoding="utf-8") as fh:
+                    self.assertEqual(fh.readline().strip().split(","), grade.PUBLIC_FIELDS, name)
+        record = ROOT / "docs" / "record.json"
+        if record.exists():
+            self.assertNotIn('"close_', record.read_text(encoding="utf-8"))
 
 
 class WorkflowTests(unittest.TestCase):
@@ -86,6 +100,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("git pull --rebase", push)
         self.assertLess(WORKFLOW.index("- name: Build the board"), WORKFLOW.index("- name: Push the private price logs"))
         self.assertLess(WORKFLOW.index("- name: Push the private price logs"), WORKFLOW.index("- name: Commit docs and logs"))
+
+    def test_what_the_grader_writes_privately_is_pushed_in_the_same_run(self):
+        self.assertLess(WORKFLOW.index("- name: Grade finished games"), WORKFLOW.index("- name: Push the private price logs"))
+        self.assertIn("git add -A", step("Push the private price logs"))  # every file in the folder: the grader's as well as the board's
+        self.assertIn("closing_log.csv", step("Check out the private price logs"))  # the step's note names what the folder holds
 
     def test_the_public_commit_takes_docs_and_logs_and_nothing_else(self):
         public = step("Commit docs and logs")

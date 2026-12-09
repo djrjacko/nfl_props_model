@@ -1,7 +1,7 @@
 """Grade the board's legs and skips once their games are final.
 
     python src/grade.py           # grade what can be graded; writes logs/graded.csv, logs/shadow_graded.csv,
-                                  # logs/tickets_graded.csv and docs/record.json
+                                  # logs/tickets_graded.csv, docs/record.json and private_logs/closing_graded.csv
     python src/grade.py --quiet   # the same, printing one summary line (what the nightly board run does)
 
 Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here touches the network):
@@ -9,11 +9,12 @@ Inputs, all on disk (run fetch_nflverse.py first for fresh stats; nothing here t
     logs/skips_log.csv   one row per skip per board run
     logs/slate_log.csv   the games each run covered, with the spread and total it saw, and whether it priced the shadow
     logs/shadow_log.csv  one row per run for each receiving yards leg the shadow run would have listed (board.py)
-    logs/closing_log.csv one row per run for every leg the board has ever listed for a game: the price now at the
-                         book that first listed it
     logs/tickets_log.csv one row per run for each leg of each ticket the board suggested
-    private_logs/td_log.csv   every anytime TD price each run saw (the private repository, see private_logs.py);
-                         only the "TD favourites" line reads it, and without it that line keeps its last numbers
+    private_logs/closing_log.csv   one row per run for every leg the board has ever listed for a game: the price now
+                         at the book that first listed it (the private repository, see private_logs.py). Without it
+                         every leg keeps the move the last logs/graded.csv has for it
+    private_logs/td_log.csv   every anytime TD price each run saw (the private repository too); only the "TD
+                         favourites" line reads it, and without it that line keeps its last numbers
     nflverse             schedule (final scores), player stats, snap counts, the player id table
 
 The rules:
@@ -47,6 +48,12 @@ tier each leg had when first listed: a leg whose line moves its way can lose its
 counting only the ones that stayed could count against the model. Games from before 2026-12-09 have a closing price
 only for legs still on the last board, because those boards are all that was kept (see the README).
 
+The closing prices are the books' numbers, so they are kept in the private repository and nowhere else: the closing
+log is read from there, and each graded leg's closing book, line and price are written there, to
+private_logs/closing_graded.csv. The public files, logs/graded.csv and docs/record.json, carry only which way each
+leg went. A run that cannot see the private log (its checkout failed, or this is a PC without the clone) changes
+none of that: every leg keeps the move it already had (keep_moves()), so the History card keeps its last numbers.
+
 The suggested tickets. Every ticket on the last board before a game's kickoff (the two-leg and three-leg lists and
 each boost's pick) is graded as one bet at one unit: it wins when every leg wins and loses when any leg loses. A leg
 that pushed or did not play is taken out and the ticket pays on the legs left, as a book settles a parlay; with no
@@ -78,6 +85,7 @@ SLATE_LOG = ROOT / "logs" / "slate_log.csv"
 GRADED_FILE = ROOT / "logs" / "graded.csv"
 RECORD_FILE = ROOT / "docs" / "record.json"
 TD_LOG = PRIVATE_LOGS / "td_log.csv"
+PRIVATE_CHECKOUT = PRIVATE_LOGS / ".git"  # there when private_logs/ is the private repository itself, see private_logs_here()
 # The "TD favourites" line: a favourite's longest anytime TD price before kickoff is shorter than this, and he is a
 # player the board prices a touchdown for (the model's PART_TIME_SNAPS).
 TD_FAVOURITE_UNDER = 200
@@ -100,10 +108,12 @@ SHADOW_NOTE = ("The shadow prices receiving yards on the league's average team p
 
 # The closing line (board.py's closing log): the three ways a line can have gone, and the moment from which every
 # run has logged every leg ever listed. Before it the log was rebuilt from the boards saved in git, which hold
-# prices only for the legs still on them.
-CLOSING_LOG = ROOT / "logs" / "closing_log.csv"
+# prices only for the legs still on them. The log and the file of each graded leg's closing price are book prices,
+# so both live in the private repository's folder.
+CLOSING_LOG = PRIVATE_LOGS / "closing_log.csv"
+CLOSING_GRADED_FILE = PRIVATE_LOGS / "closing_graded.csv"
 MOVES = ("toward", "against", "same")
-CLOSING_SHOWN = ("close_line", "close_price", "move")  # what record.json carries for each leg on the last board
+CLOSING_SHOWN = ("move",)  # what record.json carries for each leg on the last board: the direction, never the price
 CLOSING_EVERY_LEG_UTC = "2026-12-09T00:00:00+00:00"  # after the last board run of Dec 8 that listed a leg, before the next
 CLOSING_NOTE = ("Did the market move the model's way between the first board that listed a leg and the last prices pulled before "
                 "kickoff, at the book that first listed it? A moved line decides it: up is toward an over, down toward an under. "
@@ -143,6 +153,16 @@ GRADED_FIELDS = ["game_id", "game", "week", "kickoff_utc", "kind", "skip_kind", 
                  "close_implied", "move", "model_prob", "literal_prob", "implied_prob", "edge", "literal_agrees",
                  "tier", "flags", "tags", "status", "rooting_conflict", "home_spread", "total", "fav", "total_bucket", "actual",
                  "result", "margin", "margin_text", "profit", "breakeven", "reason"]
+# A leg's closing book, line, price and implied chance are the books' numbers. Graded rows hold them in memory, and
+# they are written only to the private CLOSING_GRADED_FILE. The public files get PUBLIC_FIELDS: "move" says which way
+# the leg went, and nothing says at what price.
+CLOSE_PRICES = ["close_book", "close_line", "close_price", "close_implied"]
+PUBLIC_FIELDS = [field for field in GRADED_FIELDS if field not in CLOSE_PRICES]
+CLOSING_GRADED_FIELDS = ["game_id", "game", "week", "kickoff_utc", "on_final_board", "run_utc", "first_run_utc", "player", "player_id",
+                         "market", "market_key", "side", "first_tier", "first_book", "first_line", "first_price", "first_implied",
+                         *CLOSE_PRICES, "move", "result"]
+# What tells one graded leg from every other, in columns a row holds alike in memory and read back from graded.csv.
+LEG_KEY = ["game_id", "player_id", "market", "side", "first_run_utc", "first_book", "first_line", "first_price"]
 
 
 # --------------------------------------------------------------- one bet
@@ -444,6 +464,27 @@ def closing_record(graded: pd.DataFrame) -> dict:
     return {"note": CLOSING_NOTE, "gap": CLOSING_GAP, "every_leg_from_utc": CLOSING_EVERY_LEG_UTC, "legs": rows}
 
 
+def leg_key(row: dict) -> tuple:
+    """A graded leg's LEG_KEY, spelled the same whether the row is in memory or was read back from graded.csv."""
+    return tuple(value if isinstance(value, str) else None if value is None or pd.isna(value) else float(value)
+                 for value in (row[field] for field in LEG_KEY))
+
+
+def keep_moves(graded: pd.DataFrame, old: pd.DataFrame) -> pd.DataFrame:
+    """For a run that cannot see the closing log: every leg keeps the move the last logs/graded.csv (`old`) has for
+    it, so the History tab's closing line keeps its last numbers instead of emptying. A leg graded for the first time
+    on such a run has no move until a later run can see the log. One first listed on the last board is "new" either
+    way, which needs no log. Two old rows alike enough to share a key give neither's move: nothing is guessed."""
+    kept: dict[tuple, str | None] = {}
+    if "move" in old.columns:
+        for row in old[old["kind"] == "leg"].to_dict("records"):
+            key = leg_key(row)
+            kept[key] = row["move"] if key not in kept and isinstance(row["move"], str) else None
+    moves = [row["move"] if row["kind"] != "leg" or isinstance(row["move"], str) else kept.get(leg_key(row))
+             for row in graded.to_dict("records")]
+    return graded.assign(move=pd.Series(moves, index=graded.index, dtype=object))
+
+
 def closing_text(block: dict) -> str:
     counts = {move: sum(1 for row in block["legs"] if row["move"] == move) for move in MOVES}
     moved = counts["toward"] + counts["against"]
@@ -616,15 +657,13 @@ def record_json(graded: pd.DataFrame, boxes: dict[str, dict], waiting: list[dict
 
     def rows_of(kind: str) -> list[dict]:
         part = final[final["kind"] == kind] if len(final) else final
-        # of the closing columns the page shows a leg's closing line and price and which way it went; a skip has none
-        left = ("kind", "on_final_board", "run_utc", "first_run_utc", "week", "first_implied", "first_tier", "close_book", "close_implied")
+        # of the closing columns the page gets which way a leg went and none of the book's prices; a skip has no close
+        left = ("kind", "on_final_board", "run_utc", "first_run_utc", "week", "first_implied", "first_tier", *CLOSE_PRICES)
         keep = [field for field in GRADED_FIELDS if field not in left and (kind == "leg" or field not in CLOSING_SHOWN)]
         records = []
         for row in part[keep].to_dict("records"):
             row = {key: (None if isinstance(value, float) and math.isnan(value) else value) for key, value in row.items()}
             row["flags"], row["tags"] = split_flags(row["flags"]), split_flags(row["tags"])
-            if row.get("close_price") is not None:
-                row["close_price"] = int(row["close_price"])
             row["id"] = f"{row['player_id']}|{row['market_key']}|{row['side']}"
             records.append(row)
         return records
@@ -718,12 +757,29 @@ def read_log(path, columns: list[str]) -> pd.DataFrame:
     return pd.read_csv(path, dtype={"player_id": str, "game_id": str}) if path.exists() else pd.DataFrame(columns=columns)
 
 
+def private_logs_here() -> bool:
+    """Whether private_logs/ is the private repository itself: the workflow's checkout, or a clone on a PC. A board
+    run whose checkout failed still writes its rows to a private_logs/ of its own making, which holds that one run
+    and nothing before it, so a file being there proves nothing. The checkout's own .git folder does."""
+    return PRIVATE_CHECKOUT.exists()
+
+
+def read_closing() -> pd.DataFrame | None:
+    """The private closing log, or None when this run cannot see it: private_logs/ is not the private repository
+    (private_logs_here()), the log is not in it, or it cannot be read."""
+    if not private_logs_here() or not CLOSING_LOG.exists():
+        return None
+    try:
+        return pd.read_csv(CLOSING_LOG, dtype={"player_id": str, "game_id": str})
+    except (OSError, ValueError):
+        return None
+
+
 def save(graded: pd.DataFrame, record: dict) -> bool:
     """Write logs/graded.csv and docs/record.json. record.json only changes when what it records changes, so a run
-    that grades nothing new commits nothing."""
+    that grades nothing new commits nothing. Both are public, so graded.csv is written without the closing prices."""
     GRADED_FILE.parent.mkdir(parents=True, exist_ok=True)
-    # a closing price is whole cents; its column has gaps, which pandas holds as decimals, so it is written as whole numbers
-    graded.assign(close_price=graded["close_price"].astype("Int64")).to_csv(GRADED_FILE, index=False, lineterminator="\n")
+    graded[PUBLIC_FIELDS].to_csv(GRADED_FILE, index=False, lineterminator="\n")
     old = json.loads(RECORD_FILE.read_text(encoding="utf-8")) if RECORD_FILE.exists() else {}
     if {k: v for k, v in old.items() if not k.startswith("generated")} == json.loads(json.dumps(record)):
         return False
@@ -731,6 +787,16 @@ def save(graded: pd.DataFrame, record: dict) -> bool:
     data = {"generated_utc": now.isoformat(timespec="seconds"), "generated_arizona": az(now), **record}
     RECORD_FILE.write_text(compact_json(data), encoding="utf-8", newline="\n")
     return True
+
+
+def save_closing(graded: pd.DataFrame) -> None:
+    """Write private_logs/closing_graded.csv: every graded leg the board listed, with the last line and price pulled
+    before its kickoff at the book that first listed it. They are the books' prices, so the file goes to the private
+    repository with the closing log it is worked out from."""
+    legs = graded[graded["kind"] == "leg"] if len(graded) else graded
+    CLOSING_GRADED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    # a closing price is whole cents; its column has gaps, which pandas holds as decimals, so it is written as whole numbers
+    legs[CLOSING_GRADED_FIELDS].assign(close_price=legs["close_price"].astype("Int64")).to_csv(CLOSING_GRADED_FILE, index=False, lineterminator="\n")
 
 
 def compact_json(data: dict) -> str:
@@ -762,9 +828,9 @@ def main() -> int:
         sys.stdout.reconfigure(errors="replace")
     legs, skips = read_log(PICKS_LOG, []), read_log(SKIPS_LOG, [])
     slates = read_log(SLATE_LOG, ["run_utc", "game_id", "kickoff_utc", "home_spread", "total", "favorite"])
-    td_log = read_log(TD_LOG, [])
+    td_log = read_log(TD_LOG, []) if private_logs_here() else pd.DataFrame()
     shadow_log = read_log(SHADOW_LOG, ["run_utc", "kickoff_utc", "game_id"])
-    closing_log = read_log(CLOSING_LOG, ["run_utc", "game_id", "player_id", "market", "side"])
+    closing_log = read_closing()
     tickets_log = read_log(TICKETS_LOG, ["run_utc", "kickoff_utc", "game_id", "list", "place"])
     season = nfl.run_info()["current_season"]
     games = nfl.load("schedules", GAME_COLUMNS)
@@ -773,6 +839,8 @@ def main() -> int:
     boxes = box_scores(games, nfl.load("player_week", STAT_COLUMNS), nfl.load("snap_counts", SNAP_COLUMNS),
                        nfl.load("players", PLAYER_COLUMNS))
     graded, waiting = grade(legs, skips, slates, boxes, closing_log)
+    if closing_log is None:  # the private log is out of reach: every leg keeps the move it already had
+        graded = keep_moves(graded, read_log(GRADED_FILE, GRADED_FIELDS))
     shadow_graded, coverage = grade_shadow(shadow_log, legs, skips, slates, boxes)
     tickets = grade_tickets(tickets_log, legs, skips, slates, boxes)
     record = record_json(graded, boxes, waiting, season)
@@ -782,10 +850,15 @@ def main() -> int:
     record["closing"] = closing_record(graded)
     record["tickets"] = tickets_record(tickets)
     changed = save(graded, record)
-    shadow_graded.to_csv(SHADOW_GRADED_FILE, index=False, lineterminator="\n")
+    if closing_log is not None:
+        save_closing(graded)
+    shadow_graded[PUBLIC_FIELDS].to_csv(SHADOW_GRADED_FILE, index=False, lineterminator="\n")
     tickets.to_csv(TICKETS_GRADED_FILE, index=False, lineterminator="\n")
     print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + shadow_text(record["shadow"])
           + closing_text(record["closing"]) + tickets_text(record["tickets"]) + ("" if changed else " | record unchanged"))
+    if closing_log is None:
+        print("::warning::The private closing log could not be read, so every leg kept the move it already had and a leg "
+              "graded for the first time has none yet. A later run that can read the log fills them in.")
     if not args.quiet and len(graded):
         final = graded[graded["on_final_board"] & (graded["kind"] == "leg")]
         for game, rows in final.groupby("game", sort=False):

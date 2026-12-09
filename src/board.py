@@ -16,12 +16,12 @@ nflverse data on disk, then writes:
                         against the board's own, and are never shown: not in picks.json, board.txt or any ticket
     logs/tickets_log.csv  one row per leg of every ticket the run suggests (the two-leg and three-leg lists and each
                         boost's pick), so the grader can settle each ticket as one bet
-    logs/closing_log.csv  where every leg the board has ever listed for these games stands at this run: the book that
-                        first listed it, and that book's line and price for the same side now. The row from the last
-                        run before kickoff is the leg's closing price
     private_logs/volume_log.csv and private_logs/td_log.csv  the attempts and receptions lines and the anytime TD
                         prices this run saw, a row when one is new or has moved, for the back-tests. They are book
                         prices, so they go to the private repository (src/private_logs.py), not to this one
+    private_logs/closing_log.csv  where every leg the board has ever listed for these games stands at this run: the
+                        book that first listed it, and that book's line and price for the same side now. The row from
+                        the last run before kickoff is the leg's closing price. Book prices again, so private again
 
 Same-game tickets. Legs are grouped by game script (see model.py): everything in a group is helped by the
 same team being ahead. A ticket takes one leg per player from one group, all priced at the same book. The
@@ -98,15 +98,16 @@ TICKETS_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc"
                       "boosted_price", "model_prob", "value", "group", "leg", "leg_id", "player", "team", "bet", "side", "line",
                       "leg_price"]
 TICKET_BET = re.compile(r"^(over|under) (\d+(?:\.\d+)?) ")  # bet_text(): "under 12.5 rush attempts"
-# Where every leg the board has ever listed stands at each run, at the book that first listed it. They are the
-# model's own legs at one book, like the picks log, so the log sits beside it. Nothing reads it but the grader.
-CLOSING_LOG = ROOT / "logs" / "closing_log.csv"
+# Where every leg the board has ever listed stands at each run, at the book that first listed it. It follows a leg
+# after it has left the board, so it holds book prices the board never showed: it is written to the private
+# repository's folder with the other price logs, never to logs/. Nothing reads it but the grader.
+CLOSING_LOG = PRIVATE_LOGS / "closing_log.csv"
 CLOSING_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "market", "side",
                       "book", "line", "price", "implied_prob"]
 ALT_MARK = " (alt line)"
 # Every priced player's rush attempts and receptions lines, for back-testing model.VOLUME_ANCHOR. A row is written
 # when a line is new or has moved, so the line in force at any run is the latest row for it at or before that run.
-# This log and the next hold book prices, so they are written to the private repository's folder, never to logs/.
+# This log and the next hold book prices too, so they are written to the private repository's folder, never to logs/.
 VOLUME_LOG = PRIVATE_LOGS / "volume_log.csv"
 VOLUME_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "player", "player_id", "team", "position",
                      "market_key", "book", "line", "over", "under"]
@@ -962,9 +963,9 @@ def closing_rows(board: dict, quotes: dict, log: pd.DataFrame, unread=()) -> lis
 
 
 def track(board: dict, result: dict) -> list[str]:
-    """Write this run's rows to the tickets log and the closing log, and say what was written. The board is already
-    on disk when this runs, and these two logs only feed the History tab's records, so a problem with either is
-    reported as a warning and never stops the run."""
+    """Write this run's rows to the tickets log (public, beside the picks log) and the closing log (private, with the
+    other price logs), and say what was written. The board is already on disk when this runs, and these two logs only
+    feed the History tab's records, so a problem with either is reported as a warning and never stops the run."""
     said, unread = [], result.get("quotes_unread") or {}
     for name, path, fields, rows in (
             ("tickets", TICKETS_LOG, TICKETS_LOG_FIELDS, lambda: ticket_rows(board)),

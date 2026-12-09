@@ -3,17 +3,20 @@
     python src/private_logs.py           # get the latest copy: clones the first time, pulls after that
     python src/private_logs.py --push    # send rows written on this machine (after backfill_td.py --to-log)
 
-Every board run logs the books' prices it saw, for the back-tests:
+Every board run logs the books' prices it saw, for the back-tests and the closing line:
 
-    volume_log.csv   every priced player's rush attempts and receptions lines
-    td_log.csv       every anytime TD price for a back, receiver or tight end the model can project
+    volume_log.csv      every priced player's rush attempts and receptions lines
+    td_log.csv          every anytime TD price for a back, receiver or tight end the model can project
+    closing_log.csv     where every leg the board has ever listed stands at each run, at the book that first listed it
+    closing_graded.csv  written by the nightly grader from that log: each graded leg's last price before kickoff
 
 They are book prices, and The Odds API's terms do not allow republishing its data, so they are kept out of the public
 repository. They live in a private repository named after this one with "_logs" on the end. The board runs check it
 out into private_logs/ with a deploy key (the Actions secret PRIVATE_LOGS_KEY, see .github/workflows/run.yml) and
 push their new rows back. On a PC the same folder is an ordinary clone made with your own GitHub sign-in; the
-back-tests (backtest_volume.py, backtest_td.py) bring it up to date before they read it. private_logs/ is in
-.gitignore, so nothing in it can be committed to the public repository by accident.
+back-tests (backtest_volume.py, backtest_td.py) bring it up to date before they read it. The grader (grade.py) does
+not: run this script first when grading on a PC. private_logs/ is in .gitignore, so nothing in it can be committed to
+the public repository by accident.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import board
 from common import PRIVATE_LOGS, ROOT, az, utc_now
 
 SUFFIX = "_logs"
+FILES = ("volume_log.csv", "td_log.csv", "closing_log.csv", "closing_graded.csv")  # what the folder holds, see the top of this file
 
 
 def repo() -> str | None:
@@ -91,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     print(sync())
     if args.push:
         print(push())
-    for name in ("volume_log.csv", "td_log.csv"):
+    for name in FILES:
         path = PRIVATE_LOGS / name
         size = f"{sum(1 for _ in open(path, encoding='utf-8')) - 1:,} rows" if path.exists() else "not there yet"
         print(f"  {path.relative_to(ROOT)}: {size}")

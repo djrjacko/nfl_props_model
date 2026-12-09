@@ -51,6 +51,7 @@
   section[hidden] { display: none; }
   h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 22px 0 8px; }
   h2 .count { font-weight: 400; }
+  h2 .rec { text-transform: none; letter-spacing: 0; }
   a { color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
   .card.flush { padding: 0; }
@@ -317,6 +318,11 @@ async function getJson(name, bust) {
   } catch (error) {
     return null;
   }
+}
+// The graded record is a big file, so it is fetched only when a tab that shows it is opened: Tickets or History.
+function getRecord(again) {
+  if (!state.asked || again) state.asked = getJson("record.json", `?t=${Date.now()}`).then((rc) => { state.record = rc; });
+  return state.asked;
 }
 // Notices come from the pregame check when a run after inactives was given up on. They live in their own
 // small file because no board can be built at that moment. The board still shows if the file is missing.
@@ -609,8 +615,20 @@ function ticketsOf(g) {
   const mine = gs ? gs.two_leg.concat(gs.three_leg) : sg.two_leg.concat(sg.three_leg).filter((tk) => tk.game === g.game);
   return mine.filter((tk) => !hiddenTicket(tk));
 }
+function recordSlot(h, key) {  // a heading's place for that ticket type's graded record; ticketRecords() fills it
+  const slot = el("span", "count rec");
+  slot.dataset.rec = key;
+  return add(h, slot);
+}
+function ticketRecords() {  // every graded ticket of each type at one unit each, as the History tab's "Suggested tickets" counts them
+  const rc = state.record, gt = rc && rc.tickets;
+  document.querySelectorAll("#tickets [data-rec]").forEach((slot) => {
+    const t = tally(gt ? gt.rows.filter((gr) => gr.list === slot.dataset.rec) : []);
+    slot.replaceChildren(...(t.n ? [document.createTextNode(` · record\u00a0${wl(t)},\u00a0`), el("span", t.profit >= 0 ? "good" : "bad", units(t.profit))] : []));
+  });
+}
 function renderTickets() {
-  const p = state.picks, sg = p.sgps, root = $("tickets"), out = [heading("Boosts")];
+  const p = state.picks, sg = p.sgps, root = $("tickets"), out = [recordSlot(heading("Boosts"), "boost")];
   out.push(el("div", "meta", p.anchor_rule === false ? "Anchor rule off: a ticket can be any legs that share a game script."
     : "Anchor rule: every ticket starts from an RB rush over, an anytime TD or a moneyline, then adds legs on the same game script."));
   p.boosts.forEach((bo) => {
@@ -622,9 +640,9 @@ function renderTickets() {
     out.push(card);
   });
   out.push(el("div", "meta", "Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than that when the legs move together, so check the real price is still in range before using a boost."));
-  [["Same-game parlays, 2 legs", sg.two_leg], ["Same-game parlays, 3 legs", sg.three_leg]].forEach(([title, list]) => {
+  [["Same-game parlays, 2 legs", sg.two_leg, "two_leg"], ["Same-game parlays, 3 legs", sg.three_leg, "three_leg"]].forEach(([title, list, key]) => {
     const shown = list.filter((tk) => !hiddenTicket(tk));
-    out.push(heading(title, shown.length));
+    out.push(recordSlot(heading(title, shown.length), key));
     out.push(shown.length ? add(el("div", "card flush tickets"), ...shown.map((tk) => ticketBox(tk, tk.game))) : el("div", "meta", "None on this board."));
   });
   out.push(heading("Multi-game parlays"), el("div", "meta", "None on this board. The model only builds tickets inside one game, where it knows which legs move together."));
@@ -633,6 +651,7 @@ function renderTickets() {
   out.push(heading("My ticket"), tray);
   root.replaceChildren(...out);
   drawTray();
+  ticketRecords();
 }
 
 // ---------------------------------------------------------------- changes
@@ -1010,11 +1029,11 @@ function calibrationCard(legs) {  // does a "65%" leg hit 65%? model probability
   return card;
 }
 
-function closeNote(rl) {  // where the book that first listed a leg stood at the last pull before kickoff
+function closeNote(rl) {  // which way the book that first listed a leg had gone by the last pull before kickoff; its closing prices are not published
   if (!rl.move) return "";
   if (rl.move === "new") return " First listed on the last board.";
   if (rl.move === "off") return ` ${rl.first_book} had taken its price down by the last board.`;
-  return ` ${rl.first_book} closed ${rl.close_line === null ? "" : rl.close_line + " at "}${signed(rl.close_price)}: ${{ toward: "toward this side", against: "against this side", same: "no move" }[rl.move]}.`;
+  return ` By the last board ${rl.first_book} had ${{ toward: "moved toward this side", against: "moved against this side", same: "not moved" }[rl.move]}.`;
 }
 function gradedRow(rl) {
   const skip = Boolean(rl.skip_kind), key = `h|${rl.game_id}|${rl.id}|${rl.skip_kind || ""}`, open = state.expanded.has(key);
@@ -1093,7 +1112,7 @@ async function renderHistory(again) {
   const root = $("history");
   if (state.record === undefined || again) {
     if (!$("h-list")) root.replaceChildren(el("div", "meta", "Loading…"));
-    state.record = await getJson("record.json", `?t=${Date.now()}`);
+    await getRecord(again);
   }
   const rc = state.record;
   if (!rc) {
@@ -1288,6 +1307,7 @@ function render() {
   paintHead();
   renderGames(); renderTickets(); renderChanges(); renderRerun();
   if (state.tab === "history") renderHistory(true);
+  if (state.tab === "tickets") getRecord(true).then(ticketRecords);
   if (!state.routed) { state.routed = true; route(true); }  // a link to one game is followed once, not on every reload
 }
 function show(tab, keepAddress) {
@@ -1296,6 +1316,7 @@ function show(tab, keepAddress) {
   TABS.forEach((id) => { $(id).hidden = id !== tab; });
   if (!keepAddress) { history.replaceState(null, "", tab === "games" ? location.pathname + location.search : `#${tab}`); window.scrollTo(0, 0); }
   if (tab === "history") renderHistory();
+  if (tab === "tickets") getRecord().then(ticketRecords);
 }
 // #tickets, #changes, #history and #rerun are tabs. Anything else is tried as a game, like #KC-BUF.
 function route(firstLoad) {

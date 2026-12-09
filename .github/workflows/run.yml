@@ -28,10 +28,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Check out the private price logs
-        # volume_log.csv and td_log.csv hold the books' prices, so they are kept in a private repository named
-        # after this one with "_logs" on the end, not here. The deploy key in the secret PRIVATE_LOGS_KEY can
-        # read and write that repository and nothing else. If the checkout fails the board is still built; this
-        # run's lines are then not kept, and the last step says so.
+        # volume_log.csv, td_log.csv and closing_log.csv hold the books' prices, so they are kept in a private
+        # repository named after this one with "_logs" on the end, not here. The deploy key in the secret
+        # PRIVATE_LOGS_KEY can read and write that repository and nothing else. If the checkout fails the board
+        # is still built; this run's lines are then not kept, the push step below says so, and the grader leaves
+        # the History tab's closing line as it was.
         continue-on-error: true
         uses: actions/checkout@v7
         with:
@@ -91,8 +92,9 @@ jobs:
           python src/grade.py
 
       - name: Push the private price logs
-        # The rows the board just wrote to private_logs/. A problem here must never stop the board from being
-        # published, so it cannot fail the run.
+        # The rows the board just wrote to private_logs/ and, on the nightly run, the grader's file of each
+        # graded leg's closing price. A problem here must never stop the board from being published, so it
+        # cannot fail the run.
         continue-on-error: true
         run: |
           if [ ! -d private_logs/.git ]; then

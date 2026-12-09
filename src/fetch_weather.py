@@ -20,11 +20,15 @@ free, no key and no sign-up) for the hourly forecast at the stadium and keeps th
 "At kickoff" is the hour kickoff falls in. Open-Meteo forecasts by the hour, so a 4:25 kickoff reads the 4:00 numbers.
 "During the game" is the four hours from the start of that hour, which holds every game from kickoff to the end.
 
-A game is flagged for wind when the wind at kickoff is above 15 mph, or when the strongest gust forecast during the
-game is 35 mph or more. The gusts count because the forecast's steady wind reads lower than the wind a stadium
-records: over the 2022 to 2025 seasons the gamebooks had wind above 15 mph in 45 open-air games and the forecast's
-steady wind was above 15 in 16 of them. 35 mph is the gust level at which the flag matched those games best
-(backtest_weather.py finds it and prints the level this file should hold).
+A game is flagged for wind when the wind at kickoff is 14 mph or more. The line is 14, and not the 15 mph a windy
+game is held to, because the forecast's steady wind reads lower than the wind a stadium records: over the 2022 to
+2025 seasons the gamebooks had wind above 15 mph in 45 open-air games, and a forecast wind above 15 caught 16 of
+them. 14 mph or more catches 29, and it is the line at which the flag matched those gamebooks best
+(backtest_weather.py finds it and prints the level this file should hold). The gusts are shown on the card and raise
+no flag: with the same share of false alarms, a gust rule catches fewer of the windy games. That is a match with the
+gamebooks' wind and no more than that. The same back-test found that the games this line marks do not show the firm
+drop in receiving yards that a gust rule's games did (wind above 15 mph, or a gust of 35 mph or more), so which of
+the two the card should hold is an open question (README, "The weather").
 
 A game is flagged for rain or snow when it is likely: a chance of 50% or more in one of the game's hours. Open-Meteo
 counts an hour as wet from 0.1 mm of rain (0.004 inches), so "likely" says that some rain is expected, not how much;
@@ -69,10 +73,9 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 # The same fields for days gone by: Open-Meteo's archive of its own forecasts, from 2022 on. backtest_weather.py uses it.
 HISTORY_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 
-WINDY_MPH = 15  # a game is flagged when the wind at kickoff is above this
-# or when the strongest gust forecast during the game is this or more. It is the level at which the flag matched the
-# gamebooks' "wind above 15 mph" best over the 2022 to 2025 seasons; backtest_weather.py prints the level to hold here.
-GUST_FLAG_MPH = 35
+# A game is flagged when the wind at kickoff is this or more. It is the line at which the flag matched the gamebooks'
+# "wind above 15 mph" best over the 2022 to 2025 seasons; backtest_weather.py prints the level to hold here.
+WIND_FLAG_MPH = 14
 LIKELY_CHANCE = 50  # and when the chance of rain or snow in one of its hours is this or more
 GUSTS_SHOWN = 20  # the card names the gusts from this speed up
 GAME_HOURS = 4  # the hours from the start of the kickoff hour that count as "during the game"
@@ -238,13 +241,9 @@ def at_kickoff(hourly: dict[int, dict], kickoff: datetime) -> dict | None:
 
 
 def wind_flag(forecast: dict) -> str | None:
-    """Why a game's card is flagged for wind, or None: the wind at kickoff is above WINDY_MPH, or failing that the
-    strongest gust during the game is GUST_FLAG_MPH or more."""
-    if forecast["wind_mph"] > WINDY_MPH:
-        return f"wind above {WINDY_MPH} mph"
-    gust = forecast.get("gust_mph")
-    if gust is not None and gust >= GUST_FLAG_MPH:
-        return f"gusts of {GUST_FLAG_MPH} mph or more"
+    """Why a game's card is flagged for wind, or None: the wind at kickoff is WIND_FLAG_MPH or more."""
+    if forecast["wind_mph"] >= WIND_FLAG_MPH:
+        return f"wind of {WIND_FLAG_MPH} mph or more"
     return None
 
 

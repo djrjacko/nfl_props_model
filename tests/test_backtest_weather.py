@@ -1,6 +1,6 @@
 """Tests for src/backtest_weather.py, the back-test of rain, snow and wind against team run rate, pass attempts and
-receiving yards, and of the gust level of the game card's wind flag. Two made-up seasons with planted rain and snow
-effects, made-up gamebook lines and temporary files; no network.
+receiving yards and against the model's projections for a player, and of the line for the game card's wind flag.
+Two made-up seasons with planted rain and snow effects, made-up gamebook lines and temporary files; no network.
 
     python -m unittest discover -s tests -v
 """
@@ -36,9 +36,9 @@ TEAMS = [f"T{number:02d}" for number in range(12)]
 KINDS = {"calm": (60, 6, 12, 5, 0.00, 0.0, "Sunny Temp: 60° F, Humidity: 40%, Wind: S 7 mph"),
          "rain": (50, 8, 18, 80, 0.05, 0.0, "Rain Temp: 50° F, Humidity: 90%, Wind: NE 9 mph"),
          "windy": (45, 19, 28, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 21 mph"),
-         "gusty": (45, 12, 38, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 17 mph"),  # the steady wind reads low
+         "breezy": (45, 14, 24, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 17 mph"),  # the source's wind reads low
          "storm": (38, 21, 36, 90, 0.10, 0.0, "Rain Temp: 38° F, Humidity: 95%, Wind: N 23 mph"),
-         "snow": (28, 9, 20, 70, 0.03, 0.3, "Light Snow Temp: 28° F, Humidity: 85%, Wind: NW 10 mph")}
+         "snow": (28, 13, 20, 70, 0.03, 0.3, "Light Snow Temp: 28° F, Humidity: 85%, Wind: NW 10 mph")}  # just under the card's line
 CHANCES = [0.50, 0.22, 0.08, 0.05, 0.07, 0.08]  # how often an open-air game is each kind
 RAIN_YARDS, SNOW_YARDS = -30.0, -40.0  # what rain and snow are made to cost a team's receiving yards
 SEASONS = (2025, 2026)  # the earlier one's archive has no chance of rain, like the real 2022 and 2023
@@ -179,7 +179,7 @@ class GameWeatherTests(unittest.TestCase):
 
     def test_each_open_air_game_is_put_in_the_groups_its_weather_belongs_to(self):
         expected = {"calm": set(), "roof": set(), "rain": {"book_rain", "src_rain", "flag_rain"},
-                    "windy": {"book_windy", "windy", "flag_wind"}, "gusty": {"book_windy", "flag_wind"},
+                    "windy": {"book_windy", "windy", "flag_wind"}, "breezy": {"book_windy", "flag_wind"},
                     "storm": {"book_rain", "book_windy", "src_rain", "windy", "flag_wind", "flag_rain"},
                     "snow": {"book_snow", "src_snow", "flag_snow"}}
         table = WEATHERS[2026].assign(kind=WEATHERS[2026]["game_id"].map(KIND))
@@ -203,16 +203,19 @@ class GameWeatherTests(unittest.TestCase):
         self.assertEqual((row["temp_f"], row["wind_mph"], row["gust_mph"], row["precip_chance"], row["precip_in"]),
                          (card["temp_f"], card["wind_mph"], card["gust_mph"], card["precip_chance"], card["precip_in"]))
         self.assertEqual((row["wind_mph"], row["gust_mph"], row["precip_chance"], row["precip_in"]), (21, 36, 90, 0.4))  # four hours of 0.10
-        self.assertEqual(fw.flags(card), ["wind above 15 mph", "rain likely"])  # the flag groups are the card's own flags
+        self.assertEqual(fw.flags(card), ["wind of 14 mph or more", "rain likely"])  # the flag groups are the card's own flags
         self.assertEqual((bool(row["flag_wind"]), bool(row["flag_rain"]), bool(row["flag_snow"])), (True, True, False))
         self.assertEqual((row["book_said"], row["book_temp"], row["book_wind"], row["season"], row["stadium_id"]),
                          ("Rain", 38.0, 23.0, 2026, game["stadium_id"]))
 
     def test_the_lines_are_drawn_where_the_card_draws_them(self):
         dry = "Cloudy Temp: 50° F, Humidity: 50%, Wind: W 15 mph"
-        self.assertEqual(self.groups(self.one(15.4, 34.4, 49, 0.0, 0.0, dry)), set())  # 15 is not above 15, and 34 is not 35
-        self.assertEqual(self.groups(self.one(15.4, 34.6, 49, 0.0, 0.0, dry)), {"flag_wind"})  # gusts of 35 raise the flag on their own
+        self.assertEqual(self.groups(self.one(13.4, 44.0, 49, 0.0, 0.0, dry)), set())  # 13 is under the card's 14, whatever the gusts
+        self.assertEqual(self.groups(self.one(13.6, 20.0, 49, 0.0, 0.0, dry)), {"flag_wind"})  # the card's line: a steady 14 or more
+        self.assertEqual(self.groups(self.one(15.4, 20.0, 49, 0.0, 0.0, dry)), {"flag_wind"})  # 15 is not above 15, by the source or the gamebook
         self.assertEqual(self.groups(self.one(15.6, 20.0, 49, 0.0, 0.0, dry.replace("15", "16"))), {"windy", "flag_wind", "book_windy"})
+        self.assertEqual(self.groups(self.one(5, 10, 49, 0.0, 0.0, dry.replace("15", "16"))), {"book_windy"})  # the gamebook's line has not moved
+        self.assertEqual((bw.BOOK_WINDY_MPH, fw.WIND_FLAG_MPH), (15, 14))
         self.assertEqual(self.groups(self.one(5, 10, 50, 0.0025, 0.0, dry)), {"src_rain", "flag_rain"})  # 0.0025 an hour is 0.01 over the game
         self.assertEqual(self.groups(self.one(5, 10, 49, 0.001, 0.0, dry)), set())  # 0.004 over the game: the card would show 0.00
         self.assertEqual(self.groups(self.one(5, 10, 0, 0.0, 0.0, "Drizzle Temp: 50° F, Humidity: 90%, Wind: W 3 mph")), {"book_rain"})
@@ -246,7 +249,8 @@ class GameWeatherTests(unittest.TestCase):
         self.assertTrue((bw.calm(WEATHER) == (WEATHER["game_id"].map(KIND) == "calm")).all())
         dry = "Cloudy Temp: 50° F, Humidity: 50%, Wind: W 12 mph"
         self.assertEqual(bw.calm(self.table(12, 30, 10, 0.0, 0.0, dry)).tolist(), [True])
-        self.assertEqual(bw.calm(self.table(12, 36, 10, 0.0, 0.0, dry)).tolist(), [False])  # the card's gust flag alone is weather
+        self.assertEqual(bw.calm(self.table(12, 44, 10, 0.0, 0.0, dry)).tolist(), [True])  # gusts alone are weather by none of the measures
+        self.assertEqual(bw.calm(self.table(14, 20, 10, 0.0, 0.0, dry)).tolist(), [False])  # the card's wind flag alone is weather
         self.assertEqual(bw.calm(self.table(12, 30, 60, 0.0, 0.0, dry)).tolist(), [False])  # and so is its rain flag alone
         self.assertEqual(bw.calm(self.table(12, 30, 10, 0.0, 0.0, dry.replace("Cloudy", "Drizzle"))).tolist(), [False])  # or the gamebook alone
 
@@ -403,6 +407,128 @@ class EffectTests(unittest.TestCase):
         self.assertIsNotNone(found["book_rain"].luck)
 
 
+class AgainstRoofedTests(unittest.TestCase):
+    """Each kind of weather set against roofed games as well as against open-air games without it."""
+
+    FIT = (["rec_yds"], [BOOK], bw.MODEL_LEVELS, bw.MODEL_NUMBERS)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.plain = bw.effects(ROWS, *cls.FIT, resamples=400)[0]["rec_yds"]
+        cls.both = bw.effects(ROWS, *cls.FIT, resamples=400, versus_roofed=True)[0]["rec_yds"]
+
+    def test_it_is_the_terms_shift_minus_the_roofs_and_asking_for_it_changes_nothing_else(self):
+        self.assertEqual(set(self.both), {"roofed", *BOOK, *(bw.vs_roofed(term) for term in BOOK)})
+        self.assertEqual(set(self.plain), {"roofed", *BOOK})
+        self.assertEqual({term: self.both[term] for term in self.plain}, self.plain)
+        for term in BOOK:
+            against = self.both[bw.vs_roofed(term)]
+            with self.subTest(term=term):
+                self.assertAlmostEqual(against.shift, self.both[term].shift - self.both["roofed"].shift, places=10)
+                self.assertEqual(against.games, self.both[term].games)
+                self.assertTrue(against.low < against.shift < against.high)
+                self.assertTrue(0 < against.luck <= 1)
+
+    def test_the_planted_rain_shows_against_both_and_wind_against_neither(self):
+        for name in ("book_rain", bw.vs_roofed("book_rain")):
+            self.assertLess(abs(self.both[name].shift - RAIN_YARDS), 10, name)
+            self.assertEqual(bw.verdict(self.both[name]), "FIRM", name)
+        for name in ("book_windy", bw.vs_roofed("book_windy")):
+            self.assertTrue(self.both[name].low < 0 < self.both[name].high, name)
+            self.assertGreater(self.both[name].luck, bw.LUCK, name)
+
+    def test_a_roof_effect_shows_against_roofed_games_and_not_against_open_air_games(self):
+        """Every roofed game is given 25 more yards. Wind still does nothing: against open-air games without it there
+        is nothing to see, and against roofed games it is 25 yards short, which is the roof and not the wind."""
+        lifted = ROWS.assign(rec_yds=ROWS["rec_yds"] + 25.0 * ROWS["roofed"])
+        moved = bw.effects(lifted, *self.FIT, resamples=400, versus_roofed=True)[0]["rec_yds"]
+        self.assertAlmostEqual(moved["roofed"].shift, self.both["roofed"].shift + 25.0, places=8)
+        self.assertEqual((bw.verdict(self.both["roofed"]), bw.verdict(moved["roofed"])), ("about zero", "not zero"))
+        for term in BOOK:
+            with self.subTest(term=term):
+                self.assertAlmostEqual(moved[term].shift, self.both[term].shift, places=8)  # against open air the roof changes nothing
+                self.assertEqual(moved[term].luck, self.both[term].luck)
+                self.assertAlmostEqual(moved[bw.vs_roofed(term)].shift, self.both[bw.vs_roofed(term)].shift - 25.0, places=8)
+        windy = moved[bw.vs_roofed("book_windy")]
+        self.assertTrue(windy.high < 0 and windy.luck < bw.LUCK)
+        self.assertEqual((bw.verdict(windy), bw.verdict(moved["book_windy"])), ("FIRM", bw.verdict(self.both["book_windy"])))
+
+    def test_its_interval_is_the_one_a_plain_refit_of_resampled_games_gives(self):
+        rng = np.random.default_rng(11)
+        x = np.column_stack([pd.get_dummies(ROWS["season"], dtype=float), ROWS[["post", "roofed", *BOOK]].astype(float)])
+        y, (codes, names) = ROWS["rec_yds"].to_numpy(dtype=float), pd.factorize(ROWS["game_id"])
+        members = [np.flatnonzero(codes == game) for game in range(len(names))]
+        draws = []
+        for _ in range(300):
+            picked = np.concatenate([members[game] for game in rng.integers(0, len(names), len(names))])
+            fit = np.linalg.lstsq(x[picked], y[picked], rcond=None)[0]
+            draws.append(fit[-3] - fit[-4])  # the rain term minus the roofed term
+        low, high = np.percentile(draws, [2.5, 97.5])
+        rain = self.both[bw.vs_roofed("book_rain")]
+        self.assertLess(abs(rain.low - low), 3.0)  # another stream of draws, so the ends agree to a few yards
+        self.assertLess(abs(rain.high - high), 3.0)
+
+    def test_its_swaps_are_among_every_game_of_the_season_roofed_or_not(self):
+        seen = []
+        real = np.random.default_rng
+
+        def watched(seed):
+            rng = real(seed)
+            return SimpleNamespace(integers=rng.integers, permutation=lambda pool: seen.append(np.array(pool)) or rng.permutation(pool))
+
+        with mock.patch.object(bw.np.random, "default_rng", watched):
+            bw.effects(ROWS, *self.FIT, resamples=3, versus_roofed=True)
+        games = ROWS.drop_duplicates("game_id").reset_index(drop=True)
+        outside, everyone = seen[:6], seen[6:]  # three swaps of two seasons, among the open-air games; then three among all of them
+        self.assertEqual(len(everyone), 6)
+        for pool in outside:
+            self.assertFalse(games.loc[pool, "roofed"].any())
+        for pool in everyone:
+            self.assertEqual(games.loc[pool, "season"].nunique(), 1)  # still one season's games at a time
+            self.assertTrue(games.loc[pool, "roofed"].any())  # with its roofed games among them
+        self.assertEqual({len(pool) for pool in everyone}, {int(games["season"].eq(season).sum()) for season in SEASONS})
+
+    def test_its_luck_is_what_swapping_whole_games_by_hand_gives(self):
+        """The same swaps done the long way: every game of a season trades its roof and its weather, as one, with
+        another game of that season, and the fit is run again from scratch each time."""
+        resamples = 60
+        found = bw.effects(ROWS, *self.FIT, resamples=resamples, versus_roofed=True)[0]["rec_yds"]
+        fixed = np.column_stack([pd.get_dummies(ROWS["season"], dtype=float), ROWS[["post"]].astype(float)])
+        y, (codes, names) = ROWS["rec_yds"].to_numpy(dtype=float), pd.factorize(ROWS["game_id"])
+        games = ROWS.drop_duplicates("game_id").reset_index(drop=True)
+        per_game = games[["roofed", *BOOK]].to_numpy(dtype=float)
+
+        def gaps(weather: np.ndarray) -> np.ndarray:
+            fit = np.linalg.lstsq(np.column_stack([fixed, weather[codes]]), y, rcond=None)[0][-4:]
+            return fit[1:] - fit[0]  # each kind of weather minus roofed
+
+        rng = np.random.default_rng(7)
+        outside = [np.flatnonzero((games["season"] == season) & ~games["roofed"]) for season in SEASONS]
+        everyone = [np.flatnonzero(games["season"] == season) for season in SEASONS]
+        for _ in range(resamples):
+            rng.integers(0, len(names), size=len(names))  # the resampled games are drawn first
+        for _ in range(resamples):
+            for pool in outside:
+                rng.permutation(pool)  # then the swaps among the open-air games
+        real, matched = gaps(per_game), np.zeros(len(BOOK))
+        for _ in range(resamples):
+            order = np.arange(len(names))
+            for pool in everyone:
+                order[pool] = rng.permutation(pool)
+            matched += np.abs(gaps(per_game[order])) >= np.abs(real) - 1e-9
+        for term, count in zip(BOOK, matched):
+            self.assertAlmostEqual(found[bw.vs_roofed(term)].luck, (count + 1) / (resamples + 1), places=10, msg=term)
+
+    def test_it_needs_roofed_in_the_fit(self):
+        with self.assertRaises(ValueError):
+            bw.effects(ROWS, ["rec_yds"], [BOOK], bw.TEAM_LEVELS + ("stadium_id",), bw.TEAM_NUMBERS, resamples=0, roofed=False, versus_roofed=True)
+
+    def test_with_no_swaps_run_luck_is_not_claimed(self):
+        found = bw.effects(ROWS, *self.FIT, resamples=0, versus_roofed=True)[0]["rec_yds"]
+        self.assertEqual((found[bw.vs_roofed("book_rain")].luck, found["book_rain"].luck), (1.0, 1.0))
+        self.assertEqual(bw.verdict(found[bw.vs_roofed("book_rain")]), "too few games")  # no interval either: it is not measured
+
+
 class ShiftTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -445,11 +571,31 @@ class ShiftTests(unittest.TestCase):
         raw = bw.effects(ROWS, ["rec_yds"], [BOOK], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, resamples=10)[0]["rec_yds"]["roofed"]
         self.assertAlmostEqual(self.within["rec_yds"][bw.YARDSTICK].shift, raw.shift, places=8)
         self.assertIsNone(self.within["rec_yds"][bw.YARDSTICK].luck)
+        # as the seasons were made, the gamebook's fit and the source's mark the same games and are one fit. With the
+        # breezy games' gamebooks taken down to 15 or less they part, and the yardstick is still the gamebook's
+        apart = ROWS.assign(book_windy=ROWS["book_windy"] & (ROWS["game_id"].map(KIND) != "breezy"))
+        book, source = (bw.effects(apart, ["rec_yds"], [terms], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, resamples=0)[0]["rec_yds"]["roofed"].shift
+                        for terms in (BOOK, ["src_rain", "src_snow", "flag_wind"]))
+        self.assertGreater(abs(book - source), 0.01)
+        found = bw.shifts(apart, ["rec_yds"], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, [2026], resamples=10)["rec_yds"]
+        self.assertAlmostEqual(found[bw.YARDSTICK].shift, book, places=8)
 
-    def test_the_two_checks_on_the_gamebooks_rows(self):
+    def test_the_rows_can_also_be_set_against_roofed_games(self):
+        found = bw.shifts(ROWS, ["rec_yds"], bw.MODEL_LEVELS, bw.MODEL_NUMBERS, [2026], resamples=40, versus_roofed=True)["rec_yds"]
+        named = [name for name in bw.ORDER if name != bw.YARDSTICK]
+        self.assertEqual(set(found), {*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE, *(bw.vs_roofed(name) for name in named)})
+        for name in named:
+            self.assertEqual(found[bw.vs_roofed(name)].games, found[name].games, name)
+        self.assertAlmostEqual(found[bw.vs_roofed(bw.RAIN_BOOK)].shift, found[bw.RAIN_BOOK].shift - found[bw.YARDSTICK].shift, places=8)
+        recent = bw.effects(ROWS[ROWS["season"] == 2026], ["rec_yds"], [["flag_rain", "flag_snow", "flag_wind"]], bw.MODEL_LEVELS, bw.MODEL_NUMBERS,
+                            resamples=0)[0]["rec_yds"]  # the card's rain flag is set against the roofed games of its own seasons
+        self.assertAlmostEqual(found[bw.vs_roofed(bw.RAIN_FLAG)].shift, recent["flag_rain"].shift - recent["roofed"].shift, places=8)
+        self.assertFalse(any("against roofed" in name for name in self.within["rec_yds"]))  # only where it is asked for
+
+    def test_the_three_checks(self):
         checked = bw.checks(ROWS, resamples=60)
         names = [bw.RAIN_BOOK, bw.SNOW_BOOK, bw.WIND_BOOK]
-        self.assertEqual(set(checked), {"stadium", "seasons"})
+        self.assertEqual(set(checked), {"stadium", "seasons", "flag"})
         self.assertEqual(list(checked["stadium"]), list(bw.MAIN))
         self.assertEqual(list(checked["stadium"]["rec_yds"]), names)
         self.assertEqual(bw.verdict(checked["stadium"]["rec_yds"][bw.RAIN_BOOK]), "FIRM")  # it holds within the stadium
@@ -468,66 +614,138 @@ class ShiftTests(unittest.TestCase):
         self.assertTrue(any("check 2, within the stadium" in line for line in lines))
         self.assertEqual(bw.check_lines(None), [])
 
+    def test_the_cards_wind_flag_is_checked_in_two_halves_each_way_beside_the_gust_rule_it_replaced(self):
+        names = [name for group in bw.FLAG_CHECKS for _, name in group]
+        self.assertEqual(names, ["flag up, gamebook above 15 too", "flag up, gamebook 15 or less", "flag up, source above 15",
+                                 "flag up, source 15 or less", "gust rule: all it marked", "gust rule, gamebook above 15",
+                                 "gust rule, gamebook 15 or less"])
+        self.assertTrue(all(len(name) < 32 for name in names))  # every name fits its column
+        self.assertEqual(bw.OLD_GUST_MPH, 35)
+        kind = ROWS["game_id"].map(KIND)
+        early = (kind == "calm") & (ROWS["week"] <= 3)
+        count = {name: int(ROWS.loc[kind == name, "game_id"].nunique()) for name in KINDS}
+        gusted = int(ROWS.loc[early, "game_id"].nunique())
+        self.assertGreater(gusted, 4)
+        # the breezy games' gamebooks are taken down to 15 or less, so there the flag is up alone; and the calm games
+        # of the first three weeks are given gusts of 35, which the gust rule marks (from 35) and nothing else does
+        doctored = ROWS.assign(book_windy=ROWS["book_windy"] & (kind != "breezy"), gust_mph=ROWS["gust_mph"].where(~early, 35.0))
+        checked = bw.checks(doctored, resamples=40)
+        found = checked["flag"]["rec_yds"]
+        self.assertEqual(list(checked["flag"]), list(bw.MAIN))
+        self.assertEqual(list(found), names)
+        blown = count["windy"] + count["storm"]  # the games the source has above 15: their gamebooks do too
+        self.assertEqual([found[name].games for name in names],
+                         [blown, count["breezy"],  # the flag by the gamebook
+                          blown, count["breezy"],  # and by the source: the breezy games' 14 is not above 15
+                          blown + gusted, blown, gusted])  # the gust rule: the breezy games' gusts of 24 are under its 35
+        self.assertEqual(found[names[0]].games + found[names[1]].games, int(WEATHER["flag_wind"].sum()))  # a pair is every flagged game
+        old = doctored["windy"] | (doctored["gust_mph"] >= 35)
+        direct = bw.effects(doctored.assign(gust_rule=old, flag_high=doctored["flag_wind"] & doctored["windy"],
+                                            flag_low=doctored["flag_wind"] & ~doctored["windy"]), ["rec_yds"],
+                            [["src_rain", "src_snow", "gust_rule"], ["src_rain", "src_snow", "flag_high", "flag_low"]], bw.TEAM_LEVELS,
+                            bw.TEAM_NUMBERS, resamples=0)
+        self.assertAlmostEqual(found[names[4]].shift, direct[0]["rec_yds"]["gust_rule"].shift, places=8)  # each group with the source's rain and snow
+        self.assertAlmostEqual(found[names[2]].shift, direct[1]["rec_yds"]["flag_high"].shift, places=8)
+        self.assertAlmostEqual(found[names[3]].shift, direct[1]["rec_yds"]["flag_low"].shift, places=8)
+        lines = bw.check_lines(checked)
+        start = next(place for place, line in enumerate(lines) if "check 3, the card's wind flag" in line)
+        self.assertIn("the source's wind above 15 mph, or a gust of 35 mph or more", lines[start + 1])
+        self.assertEqual(lines[start + 2], bw.TABLE_HEAD)
+        self.assertEqual([line[29:61].strip() for line in lines[start + 3:start + 10]], names)  # receiving yards first, a row for each
+        self.assertTrue(all(line.startswith("  receiving yards") for line in lines[start + 3:start + 10]))
+        whole = bw.checks(ROWS, resamples=10)  # as the seasons were made, neither rule is ever up without the gamebook
+        for name in (names[1], names[6]):
+            self.assertEqual((whole["flag"]["rec_yds"][name].games, bw.verdict(whole["flag"]["rec_yds"][name])), (0, "too few games"), name)
+        # and there the two ways of halving part: the breezy games are above 15 in the gamebook and at 14 by the source
+        self.assertEqual([whole["flag"]["rec_yds"][name].games for name in names[:4]], [blown + count["breezy"], 0, blown, count["breezy"]])
+        self.assertIn("too few games to measure", "\n".join(bw.check_lines(whole)))
 
-class GustLevelTests(unittest.TestCase):
+
+class WindLevelTests(unittest.TestCase):
+    # (the gamebook's wind, the source's wind at kickoff, its strongest gust): the gamebook has the first four above 15
+    GAMES = [(20, 18, 30), (18, 14, 36), (17, 13, 33), (16, 9, 24), (8, 16, 34), (7, 14, 12), (9, 10, 20), (6, 4, 10)]
+
     def outside(self, games: list[tuple]) -> pd.DataFrame:
         """Open-air games from (the gamebook's wind, the source's wind at kickoff, its strongest gust)."""
         table = pd.DataFrame(games, columns=["book_wind", "wind_mph", "gust_mph"]).astype(float)
         return table.assign(book_windy=table["book_wind"] > 15, windy=table["wind_mph"] > 15, season=2025)
 
     def test_each_level_is_scored_by_the_games_the_flag_and_the_gamebook_both_mark(self):
-        games = self.outside([(20, 18, 30), (18, 12, 36), (17, 11, 33), (16, 9, 24), (8, 6, 34), (7, 5, 12), (9, 16, 20), (6, 4, 10)])
-        table = bw.gust_table(games).set_index("level")
-        self.assertEqual(list(table.index), list(bw.GUST_LEVELS))
-        # at 33: the steady wind marks games 1 and 7; the gusts add games 2, 3 and 5. The gamebook has games 1 to 4.
-        self.assertEqual(table.loc[33, ["flagged", "both", "false", "missed"]].tolist(), [5, 3, 2, 1])
-        self.assertAlmostEqual(table.loc[33, "match"], 2 * 3 / (5 + 4))
-        self.assertEqual(table.loc[45, ["flagged", "both", "false", "missed"]].tolist(), [2, 1, 1, 3])  # the steady wind alone
-        self.assertEqual(table.loc[24, ["flagged", "both", "false", "missed"]].tolist(), [6, 4, 2, 0])
+        table = bw.flag_table(self.outside(self.GAMES)).set_index("level")
+        self.assertEqual(list(table.index), list(bw.WIND_LEVELS))
+        self.assertEqual((min(bw.WIND_LEVELS), max(bw.WIND_LEVELS)), (10, 20))
+        # at 14 the flag marks games 1, 2, 5 and 6: two of the gamebook's four, and two that are not
+        self.assertEqual(table.loc[14, ["flagged", "both", "false", "missed"]].tolist(), [4, 2, 2, 2])
+        self.assertAlmostEqual(table.loc[14, "match"], 2 * 2 / (4 + 4))
+        self.assertEqual(table.loc[13, ["flagged", "both", "false", "missed"]].tolist(), [5, 3, 2, 1])  # at or above: game 3's 13 counts at 13
+        self.assertEqual(table.loc[10, ["flagged", "both", "false", "missed"]].tolist(), [6, 3, 3, 1])
+        self.assertEqual(table.loc[19, ["flagged", "both", "false", "missed"]].tolist(), [0, 0, 0, 4])
+        self.assertEqual(table.loc[19, "match"], 0.0)
 
     def test_the_best_level_is_the_best_match_and_the_lowest_of_equals(self):
-        games = self.outside([(20, 18, 30), (18, 12, 36), (17, 11, 33), (16, 9, 24), (8, 6, 34), (7, 5, 12), (9, 16, 20), (6, 4, 10)])
-        table = bw.gust_table(games)
+        table = bw.flag_table(self.outside(self.GAMES))
         best = table["match"].max()
-        self.assertEqual(bw.gust_level(table), int(table.loc[table["match"] == best, "level"].min()))
-        self.assertEqual(bw.gust_level(table), 20)  # 4 of 4 with two false alarms, at every level from 20 to 24
-        self.assertEqual(table.set_index("level").loc[20:24, "match"].round(6).nunique(), 1)
-        self.assertLess(table.set_index("level").loc[25, "match"], best)  # at 25 the fourth game's gusts of 24 no longer count
-        self.assertIsNone(bw.gust_level(bw.gust_table(self.outside([(8, 6, 34), (7, 5, 12)]))))  # no gamebook wind above 15: nothing to match
-        self.assertIsNone(bw.gust_level(bw.gust_table(self.outside([]))))
+        self.assertEqual(bw.best_level(table), int(table.loc[table["match"] == best, "level"].min()))
+        self.assertEqual(bw.best_level(table), 11)  # three of the gamebook's four with two false alarms, at 11, 12 and 13
+        self.assertEqual(table.set_index("level").loc[11:13, "match"].round(6).nunique(), 1)
+        self.assertLess(table.set_index("level").loc[10, "match"], best)  # at 10 the seventh game's 10 mph is one false alarm more
+        self.assertLess(table.set_index("level").loc[14, "match"], best)  # at 14 the third game's 13 mph is lost
+        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([(8, 6, 34), (7, 5, 12)]))))  # no gamebook wind above 15: nothing to match
+        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([]))))
 
-    def test_the_made_up_seasons_put_the_level_where_their_gusts_are(self):
+    def test_a_rule_with_gusts_in_it_is_scored_the_same_way(self):
+        table = bw.flag_table(self.outside(self.GAMES), bw.GUST_LEVELS, bw.with_gusts).set_index("level")
+        self.assertEqual(list(table.index), list(bw.GUST_LEVELS))
+        # at 33: the wind above 15 marks games 1 and 5; gusts of 33 or more add games 2 and 3
+        self.assertEqual(table.loc[33, ["flagged", "both", "false", "missed"]].tolist(), [4, 3, 1, 1])
+        self.assertAlmostEqual(table.loc[33, "match"], 2 * 3 / (4 + 4))
+        self.assertEqual(table.loc[45, ["flagged", "both", "false", "missed"]].tolist(), [2, 1, 1, 3])  # the wind above 15 alone
+        self.assertEqual(table.loc[24, ["flagged", "both", "false", "missed"]].tolist(), [5, 4, 1, 0])
+
+    def test_the_made_up_seasons_put_the_line_at_14(self):
         earlier = WEATHERS[2025][WEATHERS[2025]["open_air"]]
-        table = bw.gust_table(earlier).set_index("level")
+        table = bw.flag_table(earlier).set_index("level")
         kinds = earlier["game_id"].map(KIND)
-        windy = int(kinds.isin(["windy", "gusty", "storm"]).sum())
-        self.assertEqual(table.loc[30, ["flagged", "both", "false", "missed"]].tolist(), [windy, windy, 0, 0])  # the gusty games gust to 38
-        self.assertEqual(table.loc[39, "missed"], int((kinds == "gusty").sum()))  # above their gusts, the flag loses them
-        self.assertEqual(table.loc[20, "false"], int((kinds == "snow").sum()))  # the snow games gust to 20
-        self.assertEqual(bw.gust_level(table.reset_index()), 21)
+        windy = int(kinds.isin(["windy", "breezy", "storm"]).sum())
+        self.assertEqual(table.loc[14, ["flagged", "both", "false", "missed"]].tolist(), [windy, windy, 0, 0])  # the breezy games read 14
+        self.assertEqual(table.loc[15, "missed"], int((kinds == "breezy").sum()))  # above 14 the flag loses them
+        self.assertEqual(table.loc[13, "false"], int((kinds == "snow").sum()))  # the snow games read 13, and their gamebooks 10
+        self.assertEqual(bw.best_level(table.reset_index()), 14)
+        self.assertEqual(int(earlier["flag_wind"].sum()), windy)  # the flag column is the card's own rule, at the level it holds
+        self.assertEqual(bw.best_level(bw.flag_table(earlier, bw.GUST_LEVELS, bw.with_gusts)), 21)  # a gust rule: over the snow games' 20
 
     def test_a_game_one_of_the_two_has_no_wind_for_is_not_scored(self):
         games = self.outside([(20, 18, 30), (np.nan, 20, 40), (18, np.nan, np.nan), (6, 4, 10)])
         self.assertEqual(len(bw.marks(games)), 2)
-        self.assertEqual(bw.gust_table(games).set_index("level").loc[30, ["flagged", "both"]].tolist(), [1, 1])
+        self.assertEqual(bw.flag_table(games).set_index("level").loc[14, ["flagged", "both"]].tolist(), [1, 1])
 
     def test_the_spread_of_the_best_level_over_resampled_games(self):
         earlier = WEATHERS[2025][WEATHERS[2025]["open_air"]]
-        low, high = bw.gust_spread(earlier, resamples=200)
-        self.assertTrue(min(bw.GUST_LEVELS) <= low <= high <= max(bw.GUST_LEVELS))
-        self.assertEqual((low, high), bw.gust_spread(earlier, resamples=200))  # the same seed, the same answer
-        self.assertIsNone(bw.gust_spread(self.outside([(8, 6, 34), (7, 5, 12)])))
+        low, high = bw.level_spread(earlier, resamples=200)
+        self.assertTrue(min(bw.WIND_LEVELS) <= low <= 14 <= high <= max(bw.WIND_LEVELS))
+        self.assertEqual((low, high), bw.level_spread(earlier, resamples=200))  # the same seed, the same answer
+        self.assertIsNone(bw.level_spread(self.outside([(8, 6, 34), (7, 5, 12)])))
+        gusts = bw.level_spread(earlier, bw.GUST_LEVELS, bw.with_gusts, resamples=50)
+        self.assertTrue(min(bw.GUST_LEVELS) <= gusts[0] <= gusts[1] <= max(bw.GUST_LEVELS))
 
     def test_the_report_says_whether_the_card_holds_the_level_found(self):
-        with mock.patch.object(fw, "GUST_FLAG_MPH", 21):
-            text = "\n".join(bw.gust_lines(WEATHER, 2026, resamples=50))
-        self.assertIn("found on 2025:", text)
-        self.assertIn("the best match is at 21 mph", text)
-        self.assertIn("checked on 2026, which the level was not found on", text)
-        self.assertIn("fetch_weather.GUST_FLAG_MPH is 21: it holds the level found here", text)
-        with mock.patch.object(fw, "GUST_FLAG_MPH", 35):
-            self.assertIn("fetch_weather.GUST_FLAG_MPH is 35: CHANGE IT to 21", "\n".join(bw.gust_lines(WEATHER, 2026, resamples=50)))
-        alone = "\n".join(bw.gust_lines(WEATHERS[2026], 2026, resamples=50))  # no earlier season on this machine
+        text = "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50))
+        for part in ("3. THE LINE FOR THE CARD'S WIND FLAG", "found on 2025:", "the best match is at 14 mph or more",
+                     "checked on 2026, which the level was not found on", "fetch_weather.WIND_FLAG_MPH is 14: it holds the level found here",
+                     "a rule with gusts in it (wind above 15 mph, or a gust at or above a level) matches best at a gust of 21 mph"):
+            with self.subTest(part=part):
+                self.assertIn(part, text)
+        rows = [line for line in text.splitlines() if line.split()[0].isdigit()]
+        self.assertEqual([int(line.split()[0]) for line in rows], list(bw.WIND_LEVELS))
+        self.assertTrue(next(line for line in rows if line.split()[0] == "14").endswith("0%   1.000   <- best"))  # no false alarm at 14
+        self.assertTrue(next(line for line in rows if line.split()[0] == "16").endswith("the gamebook's own line, above 15 mph"))
+        snowy = int((WEATHERS[2025]["game_id"].map(KIND) == "snow").sum())
+        self.assertEqual(next(line for line in rows if line.split()[0] == "13").split()[3], str(snowy))  # its false alarms
+        this = WEATHERS[2026][WEATHERS[2026]["open_air"]]
+        self.assertIn(f"the flag marks {int(this['flag_wind'].sum())}, {int((this['flag_wind'] & this['book_windy']).sum())} of them right", text)
+        with mock.patch.object(fw, "WIND_FLAG_MPH", 16):
+            self.assertIn("fetch_weather.WIND_FLAG_MPH is 16: CHANGE IT to 14", "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50)))
+        alone = "\n".join(bw.wind_lines(WEATHERS[2026], 2026, resamples=50))  # no earlier season on this machine
         self.assertIn("python src/backtest_weather.py --download", alone)
         self.assertNotIn("CHANGE IT", alone)
 
@@ -557,6 +775,24 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(line.split(), ["run", "rate", "rain:", "gamebook", "62", "+2.5", "pts", "+0.5", "to", "+4.3", "0.1%", "FIRM"])
         self.assertEqual(len(bw.TABLE_HEAD.split("firm?")[0]), len(line.split("FIRM")[0]))  # the columns line up
         self.assertTrue(all(len(name) < 32 for name in (*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE)))  # every name fits its column
+
+    def test_a_row_of_the_models_table_sets_the_weather_against_roofed_games_and_against_open_air_games(self):
+        self.assertEqual(bw.vs_roofed(bw.RAIN_BOOK), "rain: gamebook, against roofed")
+        found = {bw.RAIN_BOOK: bw.Found(-6.0, -10.1, -1.8, 0.006, 46), bw.vs_roofed(bw.RAIN_BOOK): bw.Found(-7.0, -11.0, -2.6, 0.001, 46)}
+        line = bw.pair_line("receiving yards, a player", bw.RAIN_BOOK, found, 1.0, "")
+        self.assertEqual(line.split(), ["receiving", "yards,", "a", "player", "rain:", "gamebook", "46", "|", "-7.0", "-11.0", "to", "-2.6", "0.1%",
+                                        "FIRM", "|", "-6.0", "-10.1", "to", "-1.8", "0.6%", "FIRM"])  # against roofed games first
+        bars = [place for place, letter in enumerate(line) if letter == "|"]
+        for head in bw.MODEL_HEAD:  # the two halves line up under their headings
+            self.assertEqual([place for place, letter in enumerate(head) if letter == "|"], bars)
+        self.assertEqual(bw.MODEL_HEAD[0].split("|")[1].strip(), "against roofed games")
+        self.assertEqual(bw.MODEL_HEAD[0].split("|")[2].strip(), "against open-air games without that weather")
+        rate = {bw.SNOW_BOOK: bw.Found(0.047, 0.002, 0.095, 0.015, 12), bw.vs_roofed(bw.SNOW_BOOK): bw.Found(0.041, -0.005, 0.090, 0.037, 12)}
+        self.assertEqual(bw.pair_line("team run rate", bw.SNOW_BOOK, rate, 100.0, "pts").split("|")[1].split(),
+                         ["+4.1", "pts", "-0.5", "to", "+9.0", "3.7%", "leaning"])
+        few = bw.pair_line("receiving yards, a player", bw.SNOW_FLAG, {bw.SNOW_FLAG: bw.Found(-9.0, -9.5, -8.5, 0.001, 3)}, 1.0, "")
+        self.assertTrue(few.endswith(" 3 |   too few games to measure"))
+        self.assertIn("too few games to measure", bw.pair_line("receiving yards, a player", bw.RAIN_BOOK, {bw.RAIN_BOOK: found[bw.RAIN_BOOK]}, 1.0, ""))
 
     def test_seasons_are_written_as_a_span_when_they_are_one(self):
         self.assertEqual((bw.years([2026]), bw.years([2024, 2025, 2026]), bw.years([2022, 2026])), ("2026", "2024-2026", "2022, 2026"))
@@ -673,16 +909,23 @@ class FileTests(unittest.TestCase):
 class EarlierSeasonTests(unittest.TestCase):
     """The real files of an earlier season, on the machine that downloaded them."""
 
-    @unittest.skipIf(IN_ACTIONS, "the earlier seasons are only on the machine that downloaded them")
-    def test_the_model_projects_a_team_from_an_earlier_seasons_plays_alone(self):
+    def earlier(self, with_players: bool) -> tuple:
+        """(an earlier season, this season, the schedule, the players): the first earlier season whose play-by-play
+        is on this machine, and its snap counts and weekly stats too when they are asked for."""
         try:
             current = nfl.run_info()["current_season"]
             season = next(one for one in bw.PAST_SEASONS if one < current and bw.season_file("pbp", one, current).exists()
-                          and not bw.season_file("snap_counts", one, current).exists())
-            schedule, players = nfl.load("schedules"), nfl.load("players", bw.model.PLAYER_COLUMNS)
+                          and (not with_players or all(bw.season_file(key, one, current).exists() for key in bw.PLAYER_FILES)))
+            return season, current, nfl.load("schedules"), nfl.load("players", bw.model.PLAYER_COLUMNS)
         except (FileNotFoundError, KeyError, StopIteration):
-            self.skipTest("no earlier season's play-by-play on disk without its player files")
-        tables, plays, whole = bw.season_tables(season, current, schedule, players)
+            self.skipTest("no earlier season's files on disk")
+
+    @unittest.skipIf(IN_ACTIONS, "the earlier seasons are only on the machine that downloaded them")
+    def test_the_model_projects_a_team_from_an_earlier_seasons_plays_alone(self):
+        season, current, schedule, players = self.earlier(with_players=False)
+        real, nowhere = bw.season_file, Path("no such folder")
+        with mock.patch.object(bw, "season_file", lambda key, one, now: nowhere / key if key in bw.PLAYER_FILES else real(key, one, now)):
+            tables, plays, whole = bw.season_tables(season, current, schedule, players)  # as on a machine without the player files
         self.assertFalse(whole)
         self.assertEqual(len(tables.player_games), 0)
         self.assertGreater(len(tables.team_games), 500)  # two rows a game
@@ -691,6 +934,30 @@ class EarlierSeasonTests(unittest.TestCase):
         self.assertTrue(40 < projected["plays"] < 85 and 0.2 < projected["run_rate"] < 0.7)
         stats = bw.team_stats(plays)
         self.assertTrue(stats["pass_att"].between(5, 80).all() and stats["rec_yds"].between(-20, 600).all())
+
+    @unittest.skipIf(IN_ACTIONS, "the earlier seasons are only on the machine that downloaded them")
+    def test_the_model_projects_the_players_of_an_earlier_season_from_its_own_files(self):
+        season, current, schedule, players = self.earlier(with_players=True)
+        tables, _, whole = bw.season_tables(season, current, schedule, players)
+        self.assertTrue(whole)
+        self.assertGreater(len(tables.player_games), 3000)
+        self.assertEqual(int(tables.season), season)
+        games = bw.played_at_home(schedule, season)
+        weather = bw.game_weather(games, {}, {})  # where each game was played is all this needs
+        found = bw.player_misses(tables, weather, first_week=16)  # the model's own back-test, on the last weeks to keep it quick
+        self.assertGreaterEqual(int(found["week"].min()), 16)
+        self.assertTrue(set(found["game_id"]) <= set(games["game_id"]))
+        self.assertTrue(found["roofed"].any() and found["open_air"].any())
+        for column, stat, positions, raw, role in bw.PLAYER_ROLES:
+            with self.subTest(column=column):
+                measured = found[found[column].notna()]
+                self.assertGreater(len(measured), 40)
+                self.assertTrue(set(measured["position"]) <= set(positions))
+                self.assertGreaterEqual(float(measured[raw].min()), bw.model.MIN_ROLE[role])
+                self.assertTrue(np.allclose(measured[column], measured[f"a_{stat}"] - measured[f"p_{stat}"]))
+                self.assertLess(abs(measured[column].mean()), {"rec_yds": 12.0, "rec": 1.0, "rush_att": 3.0}[stat])  # a miss, not a total
+                others = found[found[column].isna()]
+                self.assertFalse((others["position"].isin(positions) & (others[raw] >= bw.model.MIN_ROLE[role])).any())
 
 
 class GatherTests(unittest.TestCase):
@@ -711,10 +978,18 @@ class GatherTests(unittest.TestCase):
 
         def backtest(t, first_week):
             games = WEATHERS[t.season]
-            return pd.DataFrame([{"week": game.week, "game_id": game.game_id, "position": "WR", "raw_targets": 6.0, "p_rec_yds": 50.0,
-                                  "a_rec_yds": 44.0, "p_rec": 4.0, "a_rec": 3.0} for game in games.itertuples() if game.week >= first_week])
+            return pd.DataFrame([{"week": game.week, "game_id": game.game_id, "position": position, "raw_targets": targets, "raw_rush_att": carries,
+                                  "p_rec_yds": 50.0, "a_rec_yds": 44.0, "p_rec": 4.0, "a_rec": 3.0, "p_rush_att": 12.0, "a_rush_att": 14.0}
+                                 for game in games.itertuples() if game.week >= first_week
+                                 for position, targets, carries in (("WR", 6.0, 0.0), ("RB", 1.0, 12.0), ("QB", 0.0, 4.0))])
 
-        with mock.patch.object(bw.nfl, "load", lambda key, columns=None: key), mock.patch.object(bw, "seasons_here", lambda current: list(SEASONS)),                 mock.patch.object(bw, "played_at_home", lambda schedule, season: MADE[season].games), mock.patch.object(bw, "history", history),                 mock.patch.object(bw, "season_tables", season_tables), mock.patch.object(bw.model, "backtest", backtest),                 mock.patch.object(bw.model, "project_team", lambda t, team, kick, fav: {"run_rate": 0.43, "plays": 62.0, "runs": 26.66}):
+        stand_ins = ((bw.nfl, "load", lambda key, columns=None: key), (bw, "seasons_here", lambda current: list(SEASONS)),
+                     (bw, "played_at_home", lambda schedule, season: MADE[season].games), (bw, "history", history),
+                     (bw, "season_tables", season_tables), (bw.model, "backtest", backtest),
+                     (bw.model, "project_team", lambda t, team, kick, fav: {"run_rate": 0.43, "plays": 62.0, "runs": 26.66}))
+        with contextlib.ExitStack() as stack:
+            for where, name, stand_in in stand_ins:
+                stack.enter_context(mock.patch.object(where, name, stand_in))
             return bw.gather(2026, refresh)
 
     def test_every_season_on_the_machine_is_gathered(self):
@@ -733,11 +1008,16 @@ class GatherTests(unittest.TestCase):
 
     def test_the_players_are_gathered_only_for_the_seasons_that_have_their_files(self):
         found = self.gathered()
-        self.assertEqual(set(found.receivers["season"]), {2026})
-        self.assertEqual(len(found.receivers), int((WEATHERS[2026]["week"] >= bw.FIRST_WEEK).sum()))
-        self.assertTrue((found.receivers["miss_rec_yds"] == -6.0).all())
-        self.assertEqual(set(self.gathered(whole=SEASONS).receivers["season"]), set(SEASONS))
-        self.assertIsNone(self.gathered(whole=()).receivers)  # no season has the player files
+        games = int((WEATHERS[2026]["week"] >= bw.FIRST_WEEK).sum())
+        self.assertEqual(set(found.players["season"]), {2026})
+        self.assertEqual(len(found.players), 2 * games)  # the receiver and the back: the quarterback has no role that is measured
+        receivers, backs = (found.players[found.players["position"] == position] for position in ("WR", "RB"))
+        self.assertEqual((len(receivers), len(backs)), (games, games))
+        self.assertTrue((receivers["miss_rec_yds"] == -6.0).all() and (receivers["miss_rec"] == -1.0).all())
+        self.assertTrue(receivers["miss_rush_att"].isna().all())  # no carries to speak of: not measured on them
+        self.assertTrue((backs["miss_rush_att"] == 2.0).all() and backs["miss_rec_yds"].isna().all() and backs["miss_rec"].isna().all())
+        self.assertEqual(set(self.gathered(whole=SEASONS).players["season"]), set(SEASONS))
+        self.assertIsNone(self.gathered(whole=()).players)  # no season has the player files
 
     def test_an_open_air_game_the_source_has_nothing_for_is_left_out_and_counted(self):
         home = int((MADE[2026].games["stadium_id"] == "BUF00").sum())
@@ -801,6 +1081,9 @@ class ModelSideTests(unittest.TestCase):
     """What happened against what the model projected, with the model's own functions stood in for."""
 
     PROJECTED = {"run_rate": 0.43, "plays": 62.0, "runs": 26.66}
+    #          position, projected targets, projected carries
+    ROSTER = (("WR", 7.0, 0.0), ("WR", 4.0, 0.2), ("TE", 3.0, 0.0), ("WR", 2.9, 0.0), ("RB", 5.0, 14.0), ("RB", 1.0, 6.0), ("RB", 2.9, 5.9),
+              ("QB", 0.0, 7.0))
 
     def setUp(self):
         self.asked = []
@@ -810,21 +1093,21 @@ class ModelSideTests(unittest.TestCase):
             return None if team == "T00" else self.PROJECTED
 
         rng = np.random.default_rng(5)
-        players = []
+        played = []
         for game in WEATHERS[2026].itertuples():
-            rained = bool(game.src_rain)
-            for position, targets in (("WR", 7.0), ("WR", 4.0), ("TE", 3.0), ("WR", 2.9), ("RB", 5.0)):
-                projected = 8.0 * targets
-                players.append({"week": game.week, "game_id": game.game_id, "position": position, "raw_targets": targets, "p_rec_yds": projected,
-                                "a_rec_yds": projected + (-6.0 if rained else 0.0) + rng.normal(0, 4), "p_rec": 0.65 * targets,
-                                "a_rec": 0.65 * targets + (-0.7 if rained else 0.0) + rng.normal(0, 0.4)})
-        self.players = pd.DataFrame(players)
+            rained = bool(game.src_rain)  # rain costs every player 6 receiving yards and 0.7 catches, and gives him 2 more carries
+            for position, targets, carries in self.ROSTER:
+                played.append({"week": game.week, "game_id": game.game_id, "position": position, "raw_targets": targets, "raw_rush_att": carries,
+                               "p_rec_yds": 8.0 * targets, "a_rec_yds": 8.0 * targets + (-6.0 if rained else 0.0) + rng.normal(0, 4),
+                               "p_rec": 0.65 * targets, "a_rec": 0.65 * targets + (-0.7 if rained else 0.0) + rng.normal(0, 0.4),
+                               "p_rush_att": carries, "a_rush_att": carries + (2.0 if rained else 0.0) + rng.normal(0, 1.5)})
+        self.played = pd.DataFrame(played)
         for patch in (mock.patch.object(bw.model, "project_team", project_team),
-                      mock.patch.object(bw.model, "backtest", lambda t, first_week: self.players[self.players["week"] >= first_week])):
+                      mock.patch.object(bw.model, "backtest", lambda t, first_week: self.played[self.played["week"] >= first_week])):
             patch.start()
             self.addCleanup(patch.stop)
         self.misses = pd.concat([bw.team_misses(MADE[season].tables, ROWS[ROWS["season"] == season]) for season in SEASONS], ignore_index=True)
-        self.receivers = bw.receiver_misses(MADE[2026].tables, WEATHERS[2026])
+        self.players = bw.player_misses(MADE[2026].tables, WEATHERS[2026])
 
     def test_a_teams_miss_is_what_it_did_minus_the_models_projection_from_week_five_on(self):
         self.assertEqual(int(self.misses["week"].min()), bw.FIRST_WEEK)
@@ -835,30 +1118,63 @@ class ModelSideTests(unittest.TestCase):
         self.assertAlmostEqual(row["miss_run_rate"], row["run_rate"] - 0.43)
         self.assertAlmostEqual(row["miss_dropbacks"], row["dropbacks"] - (62.0 - 26.66))  # the model projects dropbacks, sacks included
 
-    def test_only_receivers_and_tight_ends_with_a_real_role_are_measured(self):
-        self.assertEqual(set(self.receivers["position"]), {"WR", "TE"})
-        self.assertEqual(float(self.receivers["raw_targets"].min()), 3.0)
-        self.assertEqual(len(self.receivers), 3 * int((WEATHERS[2026]["week"] >= bw.FIRST_WEEK).sum()))
-        self.assertTrue(np.allclose(self.receivers["miss_rec_yds"], self.receivers["a_rec_yds"] - self.receivers["p_rec_yds"]))
-        self.assertIn("src_rain", self.receivers.columns)  # each row carries its game's weather
-        self.assertEqual(set(self.receivers["season"]), {2026})
+    def test_a_player_is_measured_on_what_the_model_gives_him_a_real_role_for(self):
+        self.assertEqual(bw.PLAYER_ROLES, (("miss_rec_yds", "rec_yds", ("WR", "TE"), "raw_targets", "targets"),
+                                           ("miss_rec", "rec", ("RB", "WR", "TE"), "raw_targets", "targets"),
+                                           ("miss_rush_att", "rush_att", ("RB",), "raw_rush_att", "carries")))
+        self.assertEqual(bw.model.MIN_ROLE, {"carries": 6.0, "targets": 3.0})  # the model's own floors, which its back-test reads by
+        games = int((WEATHERS[2026]["week"] >= bw.FIRST_WEEK).sum())
+        yards, catches, carries = (self.players[self.players[column].notna()] for column in ("miss_rec_yds", "miss_rec", "miss_rush_att"))
+        self.assertEqual((set(yards["position"]), float(yards["raw_targets"].min()), len(yards)), ({"WR", "TE"}, 3.0, 3 * games))
+        self.assertEqual((set(catches["position"]), float(catches["raw_targets"].min()), len(catches)), ({"RB", "WR", "TE"}, 3.0, 4 * games))
+        self.assertEqual((set(carries["position"]), float(carries["raw_rush_att"].min()), len(carries)), ({"RB"}, 6.0, 2 * games))
+        # of the eight on the roster, the receiver under 3 targets, the back under both floors and the quarterback are measured on nothing
+        self.assertEqual(len(self.players), 5 * games)
+        self.assertTrue(np.allclose(yards["miss_rec_yds"], yards["a_rec_yds"] - yards["p_rec_yds"]))
+        self.assertTrue(np.allclose(catches["miss_rec"], catches["a_rec"] - catches["p_rec"]))
+        self.assertTrue(np.allclose(carries["miss_rush_att"], carries["a_rush_att"] - carries["p_rush_att"]))
+        self.assertIn("src_rain", self.players.columns)  # each row carries its game's weather
+        self.assertEqual((set(self.players["season"]), int(self.players["week"].min())), ({2026}, bw.FIRST_WEEK))
 
-    def test_each_kind_of_weather_is_set_against_the_open_air_games_without_it(self):
-        found = bw.against_model(self.misses, self.receivers, [2026], resamples=300)
+    def test_a_back_test_with_nobody_in_it_gives_no_players(self):
+        with mock.patch.object(bw.model, "backtest", lambda t, first_week: self.played.iloc[:0]):
+            nobody = bw.player_misses(MADE[2026].tables, WEATHERS[2026])
+        self.assertTrue(nobody.empty)
+        found = bw.against_model(self.misses, nobody, [2026], resamples=10)
+        self.assertEqual([found[column] for column, *_ in bw.PLAYER_ROLES], [None, None, None])
+        self.assertIsNotNone(found["miss_run_rate"])
+
+    def test_each_kind_of_weather_is_set_against_roofed_games_and_against_the_open_air_games_without_it(self):
+        found = bw.against_model(self.misses, self.players, [2026], resamples=300)
         self.assertEqual(list(found), [column for column, *_ in bw.MODEL_MISSES])
+        self.assertEqual(list(found), ["miss_rec_yds", "miss_rec", "miss_rush_att", "miss_run_rate", "miss_dropbacks"])  # what was asked about first
         yards = found["miss_rec_yds"]
-        plain = self.receivers[bw.calm(self.receivers)]
+        measured = self.players.dropna(subset=["miss_rec_yds"])
+        plain, under = measured[bw.calm(measured)], measured[measured["roofed"]]
         self.assertAlmostEqual(yards["base"], plain["miss_rec_yds"].mean())
+        self.assertAlmostEqual(yards["roofed"], under["miss_rec_yds"].mean())
         self.assertEqual((yards["base_games"], yards["base_rows"], yards["seasons"]), (plain["game_id"].nunique(), len(plain), [2026]))
-        self.assertEqual(yards["games"], self.receivers["game_id"].nunique())
-        self.assertEqual(set(yards["found"]), {*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE})
-        rain = yards["found"][bw.RAIN_SOURCE]
-        self.assertLess(abs(rain.shift + 6.0), 1.5)
-        self.assertEqual(bw.verdict(rain), "FIRM")
+        self.assertEqual((yards["roofed_games"], yards["roofed_rows"]), (under["game_id"].nunique(), len(under)))
+        self.assertEqual((yards["games"], yards["rows"]), (measured["game_id"].nunique(), len(measured)))
+        for column, *_ in bw.PLAYER_ROLES:  # each miss on the players who have the role for it, and on nobody else
+            self.assertEqual(found[column]["rows"], int(self.players[column].notna().sum()), column)
+        named = [name for name in bw.ORDER if name != bw.YARDSTICK]
+        self.assertEqual(set(yards["found"]), {*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE, *(bw.vs_roofed(name) for name in named)})
+        for column, planted, room in (("miss_rec_yds", -6.0, 2.5), ("miss_rec", -0.7, 0.25), ("miss_rush_att", 2.0, 1.2)):
+            for name in (bw.RAIN_SOURCE, bw.vs_roofed(bw.RAIN_SOURCE)):  # the planted rain shows against both
+                with self.subTest(column=column, name=name):
+                    self.assertLess(abs(found[column]["found"][name].shift - planted), room)
+                    self.assertEqual(bw.verdict(found[column]["found"][name]), "FIRM")
         self.assertEqual(bw.verdict(found["miss_rec"]["found"][bw.RAIN_BOOK]), "FIRM")
         wind, snow = yards["found"][bw.WIND_BOOK], yards["found"][bw.SNOW_SOURCE]
-        self.assertEqual((wind.games, bw.verdict(wind)), (7, "not firm"))  # wind costs these made-up receivers nothing
+        blown = WEATHERS[2026][(WEATHERS[2026]["week"] >= bw.FIRST_WEEK) & WEATHERS[2026]["book_windy"]]
+        self.assertEqual(wind.games, len(blown))
+        self.assertGreaterEqual(wind.games, bw.MIN_GAMES)
+        for name in (bw.WIND_BOOK, bw.vs_roofed(bw.WIND_BOOK)):  # wind costs these made-up players nothing, against either
+            self.assertLess(abs(yards["found"][name].shift), 3.0, name)
+            self.assertNotEqual(bw.verdict(yards["found"][name]), "FIRM", name)
         self.assertEqual((snow.games, bw.verdict(snow)), (1, "too few games"))  # one snow game from week 5 on: counted, not measured
+        self.assertEqual(bw.verdict(yards["found"][bw.vs_roofed(bw.SNOW_SOURCE)]), "too few games")
         yardstick = yards["found"][bw.YARDSTICK]
         self.assertIsNone(yardstick.luck)
         self.assertEqual(bw.verdict(yardstick), "about zero")
@@ -867,33 +1183,65 @@ class ModelSideTests(unittest.TestCase):
         self.assertEqual(bw.verdict(teams["found"][bw.RAIN_BOOK]), "FIRM")  # the four plays rain moved to the run
         self.assertEqual(teams["found"][bw.RAIN_FLAG].games, int((WEATHERS[2026]["flag_rain"] & (WEATHERS[2026]["week"] >= bw.FIRST_WEEK)).sum()))
 
+    def test_a_miss_that_belongs_to_the_roof_is_not_put_down_to_the_weather(self):
+        """Every receiver under a roof is given 5 yards more than his projection. Wind still costs nothing: it shows
+        against roofed games, where the 5 yards are, and not against the open-air games without it."""
+        nobody = self.misses.iloc[:0]  # the teams are not needed here
+        lifted = self.players.assign(miss_rec_yds=self.players["miss_rec_yds"] + 5.0 * self.players["roofed"])
+        plain, moved = (bw.against_model(nobody, players, [2026], resamples=300)["miss_rec_yds"] for players in (self.players, lifted))
+        self.assertAlmostEqual(moved["roofed"], plain["roofed"] + 5.0)
+        self.assertAlmostEqual(moved["base"], plain["base"])
+        self.assertEqual((bw.verdict(plain["found"][bw.YARDSTICK]), bw.verdict(moved["found"][bw.YARDSTICK])), ("about zero", "not zero"))
+        for name in (bw.RAIN_BOOK, bw.WIND_BOOK, bw.WIND_FLAG):
+            with self.subTest(name=name):
+                self.assertAlmostEqual(moved["found"][name].shift, plain["found"][name].shift, places=8)
+                self.assertAlmostEqual(moved["found"][bw.vs_roofed(name)].shift, plain["found"][bw.vs_roofed(name)].shift - 5.0, places=8)
+        self.assertEqual(bw.verdict(moved["found"][bw.vs_roofed(bw.WIND_BOOK)]), "FIRM")  # the roof, seen from the windy games
+        self.assertNotEqual(bw.verdict(moved["found"][bw.WIND_BOOK]), "FIRM")  # and nothing where the roof cannot be the reason
+        text = "\n".join(bw.model_lines({"miss_rec_yds": moved}))
+        self.assertRegex(text, r"the roof itself, roofed games against open-air games without weather: \+\d\.\d \(\+\d\.\d to \+\d\.\d\), not zero")
+        self.assertRegex(text, r"The model's average miss: \+\d\.\d in roofed games \(\d+ games\), [-+]\d\.\d in open-air games without weather \(\d+ games\)")
+        short = bw.short_lines({measure: {} for measure in bw.MAIN}, {"miss_rec_yds": moved})  # the short version: each shift by its own baseline
+        line = next(line for line in short if line.startswith("    wind  by the gamebook:") and "against roofed games" in line)
+        under, outside = moved["found"][bw.vs_roofed(bw.WIND_BOOK)], moved["found"][bw.WIND_BOOK]
+        self.assertNotEqual(bw.signed(under.shift), bw.signed(outside.shift))
+        self.assertTrue(line.endswith(f"{outside.games} games; against roofed games {bw.signed(under.shift)} ({bw.span(under)}), FIRM; "
+                                      f"against open air without it {bw.signed(outside.shift)} ({bw.span(outside)}), {bw.verdict(outside)}"), line)
+
     def test_the_fit_of_a_miss_has_each_seasons_own_average_and_no_team_levels(self):
         found = bw.against_model(self.misses, None, [2026], resamples=20)
         x = np.column_stack([pd.get_dummies(self.misses["season"], dtype=float), self.misses[["roofed", *BOOK]].astype(float)])
-        direct = np.linalg.lstsq(x, self.misses["miss_run_rate"].to_numpy(dtype=float), rcond=None)[0][-3:]
+        roofed, *direct = np.linalg.lstsq(x, self.misses["miss_run_rate"].to_numpy(dtype=float), rcond=None)[0][-4:]
         for name, answer in zip((bw.RAIN_BOOK, bw.SNOW_BOOK, bw.WIND_BOOK), direct):
             self.assertAlmostEqual(found["miss_run_rate"]["found"][name].shift, answer, places=8)
+            self.assertAlmostEqual(found["miss_run_rate"]["found"][bw.vs_roofed(name)].shift, answer - roofed, places=8)
+        self.assertAlmostEqual(found["miss_run_rate"]["found"][bw.YARDSTICK].shift, roofed, places=8)
 
     def test_without_player_files_the_players_are_not_measured_and_the_report_says_why(self):
         found = bw.against_model(self.misses, None, [2026], resamples=20)
-        self.assertIsNone(found["miss_rec_yds"])
-        self.assertIsNone(found["miss_rec"])
+        self.assertEqual([found[column] for column, *_ in bw.PLAYER_ROLES], [None, None, None])
         self.assertIsNotNone(found["miss_run_rate"])
         text = "\n".join(bw.model_lines(found))
-        self.assertIn("receiving yards, a player: not measured. The model projects a player from the season's snap counts and weekly player stats,", text)
-        self.assertIn("receptions, a player: not measured (no player files)", "\n".join(bw.short_lines(
-            bw.shifts(ROWS, [measure for measure, *_ in bw.MEASURES], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, [2026], resamples=10), found)))
+        short = "\n".join(bw.short_lines(bw.shifts(ROWS, [measure for measure, *_ in bw.MEASURES], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, [2026],
+                                                   resamples=10), found))
+        for label in ("receiving yards", "receptions", "rush attempts"):
+            with self.subTest(label=label):
+                self.assertIn(f"{label}, a player: not measured. The model projects a player from the season's snap counts and weekly player stats,", text)
+                self.assertIn(f"{label}, a player: not measured (no player files)", short)
+        self.assertIn("team run rate: seasons 2025-2026", text)  # the teams need no player files
 
     def test_the_report_has_every_section_and_says_what_was_found(self):
         within = bw.shifts(ROWS, [measure for measure, *_ in bw.MEASURES], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, [2026], resamples=60)
-        against = bw.against_model(self.misses, self.receivers, [2026], resamples=60)
+        against = bw.against_model(self.misses, self.players, [2026], resamples=60)
         lines = bw.report(WEATHER, ROWS, within, against, 2026, "Wed Dec 9 1:23 AM MST", left_out=1, missing=[2022, 2023, 2024],
                           checked=bw.checks(ROWS, resamples=20), resamples=40)
         text = "\n".join(lines)
         for head in ("WEATHER BACK-TEST | seasons 2025-2026 (2026 through week 14) | 168 games at a team's own stadium, playoffs included:",
-                     "1. HOW MANY GAMES HAD WEATHER", "2. THE SOURCE AGAINST THE GAMEBOOK", "3. THE GUST LEVEL FOR THE CARD'S WIND FLAG",
+                     "1. HOW MANY GAMES HAD WEATHER", "2. THE SOURCE AGAINST THE GAMEBOOK", "3. THE LINE FOR THE CARD'S WIND FLAG",
                      "4. WHAT TEAMS DID, PLAIN AVERAGES", "5. WITHIN EACH TEAM", "check 1, season by season", "check 2, within the stadium",
-                     "6. AGAINST THE MODEL", "7. THE SHORT VERSION", "left out: 1 open-air game the source has no weather for yet",
+                     "check 3, the card's wind flag", "6. AGAINST THE MODEL", "7. THE SHORT VERSION",
+                     "the card's wind flag: the source's wind at kickoff of 14 mph or more",
+                     "left out: 1 open-air game the source has no weather for yet",
                      "last pulled Wed Dec 9 1:23 AM MST",
                      "not on this machine: the play-by-play of 2022-2024. Fetch it with: python src/backtest_weather.py --download",
                      "the chance of rain or snow is in the source's archive for 2026, so the rain and snow flags are counted and checked there only"):
@@ -904,6 +1252,16 @@ class ModelSideTests(unittest.TestCase):
         self.assertRegex(short, r"    snow  by the gamebook:    -\d+\.\d \(-\d+\.\d to -\d+\.\d\), \d+ games, FIRM")
         self.assertRegex(short, r"    wind  by the gamebook:    [-+]\d+\.\d \(-\d+\.\d to \+\d+\.\d\), \d+ games, not firm")
         self.assertIn("the yardstick, roofed games:", short)
+        both = r"against roofed games -\d+\.\d \(-\d+\.\d to -\d+\.\d\), FIRM; against open air without it -\d+\.\d \(-\d+\.\d to -\d+\.\d\), FIRM"
+        self.assertRegex(short, r"receiving yards, a player \(2026\)\n    rain  by the gamebook:    \d+ games; " + both)
+        self.assertRegex(short, r"receptions, a player \(2026\)\n    rain  by the gamebook:    \d+ games; " + both)
+        self.assertRegex(short, r"rush attempts, a player \(2026\)\n    rain  by the gamebook:    \d+ games; " + both.replace("-", r"\+"))
+        self.assertRegex(short, r"    snow  by the gamebook:    1 game, too few to measure\n")  # a player's snow: one game from week 5 on
+        self.assertEqual(short.count("the roof itself, roofed games against open-air games without weather:"), len(bw.MODEL_MISSES))
+        model = text.split("6. AGAINST THE MODEL")[1].split("7. THE SHORT VERSION")[0]
+        self.assertTrue(model.index("receiving yards, a player:") < model.index("receptions, a player:") < model.index("rush attempts, a player:")
+                        < model.index("team run rate:"))  # the three that were asked about, then the teams
+        self.assertEqual(model.count(bw.MODEL_HEAD[1]), len(bw.MODEL_MISSES))
         self.assertTrue(short.index("receiving yards") < short.index("run rate") < short.index("pass attempts"))  # the order they were asked in
         self.assertTrue(text.isascii())  # it prints on any console
         self.assertLess(max(len(line) for line in lines), 200)
@@ -961,14 +1319,14 @@ class MainTests(unittest.TestCase):
         with mock.patch.object(bw.model, "project_team", lambda t, team, kick, fav: {"run_rate": 0.43, "plays": 62.0, "runs": 26.66}):
             misses = pd.concat([bw.team_misses(MADE[season].tables, ROWS[ROWS["season"] == season]) for season in SEASONS], ignore_index=True)
         gather = mock.Mock(return_value=bw.Gathered(WEATHER, ROWS, misses, None, "2026-12-09T08:23:00+00:00", 0))
-        code, said = self.run_main(["--refresh"], gather=gather, effects=self.quick(bw.effects, 6), gust_spread=self.quick(bw.gust_spread, 3))
+        code, said = self.run_main(["--refresh"], gather=gather, effects=self.quick(bw.effects, 6), level_spread=self.quick(bw.level_spread, 4))
         self.assertEqual(code, 0)
         gather.assert_called_once_with(2026, True)
         lines = said.splitlines()
         self.assertTrue(lines[0].startswith("WEATHER BACK-TEST | seasons 2025-2026 (2026 through week 14) | 168 games"))
-        for part in ("last pulled Wed Dec 9 1:23 AM MST", "3. THE GUST LEVEL FOR THE CARD'S WIND FLAG", "check 2, within the stadium",
-                     "7. THE SHORT VERSION", "not on this machine: the play-by-play of 2022-2024",
-                     "receiving yards, a player: not measured"):
+        for part in ("last pulled Wed Dec 9 1:23 AM MST", "3. THE LINE FOR THE CARD'S WIND FLAG", "check 2, within the stadium",
+                     "check 3, the card's wind flag", "7. THE SHORT VERSION", "not on this machine: the play-by-play of 2022-2024",
+                     "receiving yards, a player: not measured", "rush attempts, a player: not measured"):
             with self.subTest(part=part):
                 self.assertIn(part, said)
 
@@ -980,11 +1338,11 @@ class NoPricingTests(unittest.TestCase):
         self.assertFalse("import backtest_weather" in (ROOT / "src" / "fetch_weather.py").read_text(encoding="utf-8"))  # it only names it
         self.assertFalse("backtest_weather" in WORKFLOW)  # it is run by hand, never by a board run
 
-    def test_the_gust_level_reaches_the_card_only_through_the_flag(self):
+    def test_the_wind_flags_line_reaches_the_card_only_through_the_flag(self):
         for name in ("model.py", "fetch_odds.py", "grade.py", "recalibrate.py", "pregame.py"):
             source = (ROOT / "src" / name).read_text(encoding="utf-8")
-            self.assertFalse("fetch_weather" in source or "GUST_FLAG" in source, name)  # nothing that prices reads the weather
-        self.assertNotIn("GUST_FLAG", (ROOT / "src" / "board.py").read_text(encoding="utf-8"))  # the board takes the flag's words as they come
+            self.assertFalse("fetch_weather" in source or "WIND_FLAG" in source, name)  # nothing that prices reads the weather
+        self.assertNotIn("WIND_FLAG", (ROOT / "src" / "board.py").read_text(encoding="utf-8"))  # the board takes the flag's words as they come
 
     def test_the_back_test_writes_only_the_past_weather_and_the_files_it_was_told_to_download(self):
         source = (ROOT / "src" / "backtest_weather.py").read_text(encoding="utf-8")

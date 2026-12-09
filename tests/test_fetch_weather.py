@@ -154,24 +154,37 @@ class FlagTests(unittest.TestCase):
         return {"temp_f": 40, "wind_mph": 8, "gust_mph": 12, "wind_avg_mph": 8, "precip_chance": 5, "precip_in": 0.0, "snow_in": 0.0,
                 "precip": "rain", **changes}
 
-    def test_wind_is_flagged_above_15_mph_and_not_at_15(self):
-        self.assertEqual(fw.flags(self.forecast(wind_mph=15)), [])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=16)), ["wind above 15 mph"])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=34, wind_avg_mph=20)), [])  # the steady wind over the game does not count
+    def test_wind_is_flagged_from_a_steady_14_mph_at_kickoff(self):
+        self.assertEqual(fw.WIND_FLAG_MPH, 14)  # the line backtest_weather.py found on 2022 to 2025; it prints the one to hold
+        self.assertEqual(fw.flags(self.forecast(wind_mph=13)), [])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=14)), ["wind of 14 mph or more"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=15)), ["wind of 14 mph or more"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=31)), ["wind of 14 mph or more"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=8, wind_avg_mph=20)), [])  # the steady wind over the game does not count
 
-    def test_gusts_raise_the_wind_flag_from_35_mph(self):
-        self.assertEqual(fw.GUST_FLAG_MPH, 35)  # the level backtest_weather.py found on 2022 to 2025; it prints the one to hold
-        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=34)), [])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=35)), ["gusts of 35 mph or more"])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=15, gust_mph=44, precip_chance=67)), ["gusts of 35 mph or more", "rain likely"])
-        self.assertEqual(fw.flags(self.forecast(wind_mph=17, gust_mph=44)), ["wind above 15 mph"])  # one reason for the wind, the steady wind first
-        self.assertEqual(fw.flags(self.forecast(wind_mph=8, gust_mph=None)), [])  # a forecast with no gusts is not flagged for them
+    def test_the_wind_that_is_flagged_is_the_whole_number_the_card_shows(self):
+        def read(wind: float) -> dict:
+            return fw.at_kickoff(hourly("2026-12-13T21:00", [(33.5, wind, 22.0, 10, 0.0, 0.0, 0.0, 0.0)] + COLD[1:]), KICK)
+
+        under, over = read(13.49), read(13.5)
+        self.assertEqual((under["wind_mph"], fw.wind_flag(under)), (13, None))
+        self.assertEqual((over["wind_mph"], fw.wind_flag(over)), (14, "wind of 14 mph or more"))
+        self.assertIn("wind 14 mph", fw.describe(over))
+
+    def test_gusts_are_shown_and_raise_no_flag(self):
+        self.assertFalse(hasattr(fw, "GUST_FLAG_MPH"))
+        self.assertEqual(fw.flags(self.forecast(wind_mph=13, gust_mph=60)), [])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=13, gust_mph=44, precip_chance=67)), ["rain likely"])
+        self.assertEqual(fw.flags(self.forecast(wind_mph=14, gust_mph=None)), ["wind of 14 mph or more"])  # a forecast with no gusts
+        self.assertIn("(gusts 60)", fw.describe(self.forecast(wind_mph=13, gust_mph=60)))  # the card still names them
 
     def test_the_wind_flag_and_the_rain_flag_can_be_asked_for_one_at_a_time(self):
-        storm = self.forecast(wind_mph=9, gust_mph=41, precip_chance=80, precip="snow")
-        self.assertEqual((fw.wind_flag(storm), fw.wet_flag(storm)), ("gusts of 35 mph or more", "snow likely"))
+        storm = self.forecast(wind_mph=19, gust_mph=41, precip_chance=80, precip="snow")
+        self.assertEqual((fw.wind_flag(storm), fw.wet_flag(storm)), ("wind of 14 mph or more", "snow likely"))
         self.assertEqual((fw.wind_flag(self.forecast()), fw.wet_flag(self.forecast())), (None, None))
         self.assertEqual(fw.flags(storm), [fw.wind_flag(storm), fw.wet_flag(storm)])
+        gusty = self.forecast(wind_mph=9, gust_mph=41, precip_chance=80, precip="snow")
+        self.assertEqual((fw.wind_flag(gusty), fw.flags(gusty)), (None, ["snow likely"]))
 
     def test_rain_or_snow_is_flagged_from_a_50_percent_chance(self):
         self.assertEqual(fw.flags(self.forecast(precip_chance=49)), [])
@@ -179,7 +192,7 @@ class FlagTests(unittest.TestCase):
         self.assertEqual(fw.flags(self.forecast(precip_chance=80, precip="snow")), ["snow likely"])
         self.assertEqual(fw.flags(self.forecast(precip_chance=None)), [])
         self.assertEqual(fw.flags(self.forecast(wind_mph=22, precip_chance=90, precip="rain or snow")),
-                         ["wind above 15 mph", "rain or snow likely"])
+                         ["wind of 14 mph or more", "rain or snow likely"])
 
     def test_the_words_give_temperature_wind_and_the_chance_with_gusts_from_20_and_an_amount_when_there_is_one(self):
         self.assertEqual(fw.describe(self.forecast()), "40°F · wind 8 mph · rain 5%")
@@ -318,7 +331,7 @@ class BoardSideTests(unittest.TestCase):
         found = fw.for_game(self.pulled(), self.OPEN, self.KICKOFF, NOW)
         self.assertEqual({key: found[key] for key in self.FORECAST}, self.FORECAST)
         self.assertEqual((found["roof"], found["line"], found["flag"], found["note"]),
-                         (fw.OUTDOORS, "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind above 15 mph, snow likely", None))
+                         (fw.OUTDOORS, "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind of 14 mph or more, snow likely", None))
         self.assertEqual(found["pulled_utc"], "2026-12-12T11:55:00+00:00")
         calm = fw.for_game(self.pulled(forecast={**self.FORECAST, "wind_mph": 9, "gust_mph": 12, "precip_chance": 10}), self.OPEN, self.KICKOFF, NOW)
         self.assertEqual((calm["line"], calm["flag"]), ("28°F · wind 9 mph · snow 10%, 1.2 in", None))

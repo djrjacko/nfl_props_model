@@ -733,7 +733,8 @@ function cardFrame(g, spec) {
   const top = add(el("div", "g-top"), add(el("span", "g-when"), el("b", null, `${at.day} ${at.time}`), el("span", "g-date", ` · ${at.date}`),
     el("span", "g-vs", ` · ${g.away} @ ${g.home}`)), add(el("span", "g-right"), ...spec.right));
   const head = add(el("div", "g-head"), teamRow(g.away, spec.records[0], spec.numbers[0], spec.titles[0]),
-    teamRow(g.home, spec.records[1], spec.numbers[1], spec.titles[1]), spec.venue ? el("div", "g-venue", spec.venue) : null);
+    teamRow(g.home, spec.records[1], spec.numbers[1], spec.titles[1]), spec.venue ? el("div", "g-venue", spec.venue) : null,
+    spec.flag ? add(el("div", "g-venue"), el("span", "bd w", `Weather: ${spec.flag}`)) : null);
   head.tabIndex = 0; head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(Boolean(spec.section)));
   head.setAttribute("aria-label", `${teamName(g.away)} at ${teamName(g.home)}, ${at.day} ${at.time}`);
   top.onclick = spec.onToggle; head.onclick = spec.onToggle;
@@ -761,8 +762,9 @@ function gameCard(g, legs, o) {
   if (o.started) right.push(el("span", "bd", "kicked off"));
   right.push(el("span", "g-count", onGames ? `A ${legs.filter((leg) => leg.tier === "A").length} · B ${legs.filter((leg) => leg.tier === "B").length}`
     : `${o.moves.length} change${o.moves.length === 1 ? "" : "s"}`));
-  const venue = [g.stadium, g.roof, g.temp === null || g.temp === undefined ? null : `${g.temp}°F`,
-    g.wind === null || g.wind === undefined ? null : `wind ${g.wind} mph`, g.blowout ? "blowout rule on" : null].filter(Boolean).join(" · ");
+  const wx = (onGames && g.weather) || {};  // the forecast for kickoff: shown, never priced with (src/fetch_weather.py)
+  const venue = [g.stadium, g.roof, wx.line, wx.line || g.temp === null || g.temp === undefined ? null : `${g.temp}°F`,
+    wx.line || g.wind === null || g.wind === undefined ? null : `wind ${g.wind} mph`, g.blowout ? "blowout rule on" : null].filter(Boolean).join(" · ");
   const tickets = onGames ? ticketsOf(g) : [], skips = onGames ? p.skips.filter((sk) => sk.game === g.game) : [];
   const moves = onGames ? changesOf(g.game) : o.moves;
 
@@ -790,7 +792,7 @@ function gameCard(g, legs, o) {
   }
 
   return cardFrame(g, {
-    id: onGames ? gameKey(g) : null, next: o.next, started: o.started, section: o.section, right, venue,
+    id: onGames ? gameKey(g) : null, next: o.next, started: o.started, section: o.section, right, venue, flag: wx.flag,
     records: [g.away_record, g.home_record], titles: ["Game total", `${g.home} spread`],
     numbers: [`o${g.total}`, g.home_spread === 0 ? "PK" : (g.home_spread > 0 ? "+" : "") + g.home_spread],
     onToggle: onGames ? () => openSection(g, o.section ? "" : "picks") : () => { state.changesShut[g.game] = Boolean(o.section); renderChanges(); },
@@ -841,9 +843,12 @@ function renderGames() {
   const notes = notices.filter((text) => !p.notes.includes(text)).concat(p.notes);  // a later board repeats a notice in its own notes
   const foot = [];
   if (notes.length) foot.push(add(el("details"), el("summary", null, `Notes from this run (${notes.length})`), add(el("ul", "plain card"), ...notes.map((note) => el("li", null, note)))));
-  foot.push(el("footer", null, `Odds pulled ${so.odds_pulled_utc ? ago(so.odds_pulled_utc) : "never"} from The Odds API (DraftKings, FanDuel). ` +
+  const credit = el("a", null, "Weather data by Open-Meteo.com");  // the credit and link its licence asks for
+  credit.href = "https://open-meteo.com/"; credit.target = "_blank"; credit.rel = "noopener";
+  foot.push(add(el("footer", null, `Odds pulled ${so.odds_pulled_utc ? ago(so.odds_pulled_utc) : "never"} from The Odds API (DraftKings, FanDuel). ` +
     `Player status ${so.status_generated_utc ? ago(so.status_generated_utc) : "not available"} (${so.status_source || "none"}). ` +
-    `Usage data from nflverse through week ${so.last_completed_week}. Calibration ${p.calibration}. Model output for personal use, not advice.`));
+    `Usage data from nflverse through week ${so.last_completed_week}. Calibration ${p.calibration}. Model output for personal use, not advice. ` +
+    "The forecast on a game card is for its kickoff and changes no price: "), credit));
   $("g-foot").replaceChildren(...foot);
 }
 

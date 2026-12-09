@@ -74,6 +74,12 @@ jobs:
         continue-on-error: true
         run: python src/fetch_status.py --hours "$HOURS"
 
+      - name: Fetch the weather forecast
+        # Open-Meteo: free, no key, one call a run. The forecast is shown on the game cards and logged, and it
+        # prices nothing. If it cannot be pulled, the board still builds and says there is no forecast.
+        continue-on-error: true
+        run: python src/fetch_weather.py --hours "$HOURS"
+
       - name: Build the board
         run: python src/board.py --hours "$HOURS"
 

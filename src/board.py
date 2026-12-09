@@ -16,6 +16,9 @@ nflverse data on disk, then writes:
                         against the board's own, and are never shown: not in picks.json, board.txt or any ticket
     logs/tickets_log.csv  one row per leg of every ticket the run suggests (the two-leg and three-leg lists and each
                         boost's pick), so the grader can settle each ticket as one bet
+    logs/weather_log.csv  one row per game per run: its roof and, for an open-air game, the forecast for its kickoff
+                        that fetch_weather.py pulled (temperature, wind, rain or snow) and why its card is flagged.
+                        The weather is shown and logged only: no price, probability or tier here reads it
     private_logs/volume_log.csv and private_logs/td_log.csv  the attempts and receptions lines and the anytime TD
                         prices this run saw, a row when one is new or has moved, for the back-tests. They are book
                         prices, so they go to the private repository (src/private_logs.py), not to this one
@@ -60,6 +63,7 @@ import pandas as pd
 import fetch_nflverse as nfl
 import fetch_odds
 import fetch_status
+import fetch_weather
 import model
 import pregame
 from common import PRIVATE_LOGS, ROOT, az, daily_board_runs, load_config, outside_schedule, utc_now
@@ -98,6 +102,13 @@ TICKETS_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc"
                       "boosted_price", "model_prob", "value", "group", "leg", "leg_id", "player", "team", "bet", "side", "line",
                       "leg_price"]
 TICKET_BET = re.compile(r"^(over|under) (\d+(?:\.\d+)?) ")  # bet_text(): "under 12.5 rush attempts"
+# What each run knew of each game's weather (fetch_weather.for_game()): the roof, the forecast for kickoff and the
+# reason its card was flagged. It is Open-Meteo's forecast, not a book's price, so it sits here with the public logs.
+# Nothing reads it yet: it is the record a later study of the forecasts, or of weather in pricing, would start from.
+WEATHER_LOG = ROOT / "logs" / "weather_log.csv"
+WEATHER_FIELDS = ["roof", "pulled_utc", "temp_f", "wind_mph", "gust_mph", "wind_avg_mph", "precip_chance", "precip_in", "snow_in",
+                  "precip", "flag", "note"]
+WEATHER_LOG_FIELDS = ["run_utc", "run_arizona", "game_id", "game", "kickoff_utc", "stadium"] + WEATHER_FIELDS
 # Where every leg the board has ever listed stands at each run, at the book that first listed it. It follows a leg
 # after it has left the board, so it holds book prices the board never showed: it is written to the private
 # repository's folder with the other price logs, never to logs/. Nothing reads it but the grader.
@@ -279,11 +290,14 @@ def game_injuries(game: dict, status: dict | None) -> list[dict]:
     return sorted(found, key=lambda entry: (order[entry["status"]], entry["team"] != game["away"], entry["player"]))
 
 
-def add_card_details(slate: list[dict], status: dict | None, season: int) -> None:
+def add_card_details(slate: list[dict], status: dict | None, season: int, forecast: dict | None = None,
+                     now: datetime | None = None) -> None:
     """Add to each game what its card on the site shows beside the lines: both teams' records, the stadium, the
-    roof, the weather when the schedule has it (it rarely does before a game) and the injury strip.
+    roof, the weather and the injury strip. "weather" is the forecast for kickoff out of `forecast`, the file
+    fetch_weather.py wrote for this run (fetch_weather.for_game() says what it holds); "temp" and "wind" are the
+    schedule's own, which it rarely has before a game.
 
-    These are decoration. A missing column or game leaves the value empty; it never stops a board.
+    These are decoration. A missing column, game or forecast leaves the value empty; it never stops a board.
     """
     try:
         games = nfl.load("schedules")
@@ -303,7 +317,15 @@ def add_card_details(slate: list[dict], status: dict | None, season: int) -> Non
         row = rows.get(game.get("game_id"), {})
         game.update(away_record=records.get(game["away"]), home_record=records.get(game["home"]),
                     stadium=text(row.get("stadium")), roof=text(row.get("roof")), temp=number(row.get("temp")),
-                    wind=number(row.get("wind")), injuries=game_injuries(game, status))
+                    wind=number(row.get("wind")), injuries=game_injuries(game, status),
+                    weather=fetch_weather.for_game(forecast, row, str(game.get("kickoff_utc")), now or utc_now()))
+
+
+def weather_notes(slate: list[dict]) -> list[str]:
+    """A note for the board when open-air games on it have no forecast, with the first one's reason."""
+    bare = [game["weather"] for game in slate
+            if (game.get("weather") or {}).get("roof") == fetch_weather.OUTDOORS and game["weather"].get("temp_f") is None]
+    return [f"No weather forecast for {plural(len(bare), 'open-air game')} on this board: {bare[0].get('note') or 'none was pulled'}."] if bare else []
 
 
 def game_tickets(tickets: dict[int, list[dict]], slate: list[dict]) -> dict[str, dict]:
@@ -725,9 +747,9 @@ def build(hours: float) -> tuple[dict, dict]:
         notes.append("No player status file was found, so nobody could be checked against the injury gate.")
     if not slate:
         notes.append(f"No games with posted odds kick off in the next {hours:g} hours.")
-    add_card_details(slate, status, result["season"])
+    add_card_details(slate, status, result["season"], fetch_weather.load(), now)
     inactives = official_inactives(status, slate)
-    notes += inactives_notes(status, slate)
+    notes += inactives_notes(status, slate) + weather_notes(slate)
 
     board = {
         "generated_utc": now.isoformat(timespec="seconds"), "generated_arizona": az(now), "repo": repo_name(),
@@ -773,6 +795,12 @@ def render_text(board: dict, changes: dict) -> str:
     for game in board["slate"]:
         out.append(f"  {game['game']:<9}{game['kickoff_arizona']:<25}{game['home']} {game['home_spread']:+g}, total {game['total']:g}"
                    + ("  BLOWOUT RULE ON" if game["blowout"] else ""))
+        weather = game.get("weather") or {}
+        if weather.get("line"):  # the forecast for an open-air game, or the words "retractable roof"
+            said = fetch_weather.describe(weather, ", ", "F") if weather.get("temp_f") is not None else weather["line"]
+            out.append(f"{'':<11}weather: {said}" + (f"  WEATHER FLAG: {weather['flag']}" if weather.get("flag") else ""))
+    if any((game.get("weather") or {}).get("temp_f") is not None for game in board["slate"]):
+        out.append(f"  Forecast for each kickoff; it is shown here and prices nothing. {fetch_weather.CREDIT} ({fetch_weather.CREDIT_LINK})")
     out += ["", board["summary"]["line"]]
     if board["summary"]["warning"]:
         out.append(f"WARNING: {board['summary']['warning']}")
@@ -962,6 +990,23 @@ def closing_rows(board: dict, quotes: dict, log: pd.DataFrame, unread=()) -> lis
     return rows
 
 
+def weather_rows(board: dict) -> list[dict]:
+    """One weather-log row per game the run covered: what its card says about the roof and the forecast."""
+    return [{"run_utc": board["generated_utc"], "run_arizona": board["generated_arizona"], "game_id": game.get("game_id"),
+             "game": game["game"], "kickoff_utc": game["kickoff_utc"], "stadium": game.get("stadium"),
+             **{field: game["weather"].get(field) for field in WEATHER_FIELDS}}
+            for game in board["slate"] if game.get("weather")]
+
+
+def log_weather(board: dict) -> str:
+    """Add this run's rows to the weather log and say what was written. The board is already on disk when this
+    runs and nothing reads the log yet, so a problem with it is a warning and never stops the run."""
+    try:
+        return f"{plural(append_rows(WEATHER_LOG, WEATHER_LOG_FIELDS, weather_rows(board)), 'row')} added to {WEATHER_LOG.relative_to(ROOT)}"
+    except Exception as error:  # noqa: BLE001 - whatever went wrong, the board itself stands
+        return f"::warning::The weather log could not be written for this run: {type(error).__name__}: {error}"
+
+
 def track(board: dict, result: dict) -> list[str]:
     """Write this run's rows to the tickets log (public, beside the picks log) and the closing log (private, with the
     other price logs), and say what was written. The board is already on disk when this runs, and these two logs only
@@ -1089,7 +1134,7 @@ def main() -> int:
     moved = append_volume_log(VOLUME_LOG, lines)
     td_prices = td_rows(board, result.get("td_lines", []))
     td_moved = append_td_log(TD_LOG, td_prices)
-    tracked = track(board, result)
+    tracked = track(board, result) + [log_weather(board)]
     print(text)
     print(f"wrote {PICKS_FILE.relative_to(ROOT)}, {TEXT_FILE.relative_to(ROOT)}, {CHANGES_FILE.relative_to(ROOT)}; "
           f"{plural(logged, 'row')} added to {PICKS_LOG.relative_to(ROOT)}; {len(lines)} attempts and receptions lines seen, "

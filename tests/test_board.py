@@ -1,5 +1,5 @@
-"""Unit tests for board.py: the under-lean summary, same-game tickets and their anchor rule, the boost rules
-and the change log.
+"""Unit tests for board.py: the under-lean summary, same-game tickets and their anchor rule, the boost rules,
+the change log, the game cards' details and the weather that is shown and logged with them.
 
     python -m unittest discover -s tests -v
 
@@ -1332,6 +1332,168 @@ class MissedRunNoteTests(unittest.TestCase):
         self.assertEqual(self.notes(now, "not json"), [])
         self.assertEqual(self.notes(now, json.dumps({"notices": [{"kickoff_utc": "not a time", "text": "x"}, {"text": "no kickoff"}]})), [])
         self.assertEqual(self.notes(now, json.dumps({"notices": []})), [])
+
+
+class WeatherTests(unittest.TestCase):
+    """The forecast for each game's kickoff (fetch_weather.py) on the board: on the game's card, in the text board
+    and in the weather log. It is shown and logged only, so nothing here may change a leg, a ticket or a boost, and
+    like the other card details nothing here may ever stop a board."""
+
+    VENUES = pd.DataFrame([
+        # game_id, away, home, stadium, the schedule's roof, where, stadium_id
+        ("2026_13_AAA_BBB", "AAA", "BBB", "Bee Field", "outdoors", "Home", "BOS00"),
+        ("2026_13_CCC_DDD", "CCC", "DDD", "Dee Dome", "dome", "Home", "DET00"),
+        ("2026_13_EEE_FFF", "EEE", "FFF", "Eff Stadium", "", "Home", "PHO00"),
+        ("2026_13_GGG_HHH", "GGG", "HHH", "Wembley", "outdoors", "Neutral", "LON00"),
+    ], columns=["game_id", "away_team", "home_team", "stadium", "roof", "location", "stadium_id"]).assign(
+        season=2026, game_type="REG", away_score=None, home_score=None, temp=None, wind=None)
+    FORECAST = {"temp_f": 28, "wind_mph": 18, "gust_mph": 31, "wind_avg_mph": 17, "precip_chance": 70, "precip_in": 0.1,
+                "snow_in": 1.2, "precip": "snow"}
+
+    def pulled(self, **changes) -> dict:
+        game = {"game_id": "2026_13_AAA_BBB", "game": "AAA@BBB", "kickoff_utc": KICK, "stadium": "Bee Field", "stadium_id": "BOS00",
+                "roof": "outdoors", "note": None, "forecast": dict(self.FORECAST)}
+        return {"pulled_utc": (NOW - timedelta(minutes=4)).isoformat(timespec="seconds"), "source": "Open-Meteo", "window_hours": 60,
+                "problem": None, "games": [game], **changes}
+
+    def games(self) -> list[dict]:
+        return [{"game": f"{row.away_team}@{row.home_team}", "game_id": row.game_id, "away": row.away_team, "home": row.home_team,
+                 "kickoff_utc": KICK} for row in self.VENUES.itertuples()]
+
+    def carded(self, forecast: dict | None) -> list[dict]:
+        games = self.games()
+        with mock.patch.object(board.nfl, "load", return_value=self.VENUES):
+            board.add_card_details(games, None, 2026, forecast, NOW)
+        return games
+
+    def test_an_open_air_game_gets_the_forecast_and_a_roofed_one_gets_none(self):
+        outside, dome, retractable, abroad = (game["weather"] for game in self.carded(self.pulled()))
+        self.assertEqual({key: outside[key] for key in self.FORECAST}, self.FORECAST)
+        self.assertEqual((outside["roof"], outside["line"], outside["flag"]),
+                         ("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind above 15 mph, snow likely"))
+        self.assertEqual((dome["roof"], dome["line"], dome["flag"], dome["temp_f"]), ("dome", None, None, None))
+        self.assertEqual((retractable["roof"], retractable["line"], retractable["flag"]), ("retractable roof", "retractable roof", None))
+        self.assertEqual((abroad["roof"], abroad["line"], abroad["note"]), ("not known", None, "neutral site"))
+        self.assertTrue(all(set(game["weather"]) == set(outside) and set(board.WEATHER_FIELDS) <= set(outside) for game in self.carded(None)))
+        json.dumps(self.carded(self.pulled()))  # nothing from pandas is left in it
+
+    def test_a_run_whose_forecast_could_not_be_pulled_says_so_once_and_shows_no_weather(self):
+        for forecast, why in ((None, "no forecast was pulled for this game"),
+                              (self.pulled(problem="HTTP 429: Daily API request limit exceeded"), "no forecast: HTTP 429: Daily API request limit exceeded"),
+                              ({**self.pulled(), "pulled_utc": (NOW - timedelta(hours=7)).isoformat()}, "the forecast on file was pulled 7 hours ago")):
+            with self.subTest(why=why):
+                games = self.carded(forecast)
+                self.assertEqual((games[0]["weather"]["roof"], games[0]["weather"]["line"], games[0]["weather"]["flag"]), ("outdoors", None, None))
+                self.assertEqual(board.weather_notes(games), [f"No weather forecast for 1 open-air game on this board: {why}."])
+        self.assertEqual(board.weather_notes(self.carded(self.pulled())), [])
+        self.assertEqual(board.weather_notes(self.carded(None)[1:]), [])  # a dome, a retractable roof and a neutral site need none
+        self.assertEqual(board.weather_notes([{"game": "AAA@BBB"}]), [])  # a game with no weather on it at all
+
+    def test_the_weather_never_stops_a_board(self):
+        game = self.games()[0]
+        with mock.patch.object(board.nfl, "load", side_effect=FileNotFoundError("no nflverse data")):
+            board.add_card_details([game], None, 2026, self.pulled(), NOW)
+        self.assertEqual((game["weather"]["roof"], game["weather"]["line"], game["weather"]["note"]), ("not known", None, "the game is not in the schedule"))
+        game = self.games()[0]
+        with mock.patch.object(board.nfl, "load", return_value=SCHEDULE):  # a schedule without the columns that say where a game is
+            board.add_card_details([game], None, 2026, self.pulled(), NOW)
+        self.assertEqual((game["weather"]["roof"], game["weather"]["line"]), ("not known", None))
+        for broken in ("not a forecast", {"games": "nor is this"}, {"pulled_utc": "when", "games": [{"game_id": "2026_13_AAA_BBB"}]}, []):
+            with self.subTest(forecast=broken):
+                self.assertEqual(self.carded(broken)[0]["weather"]["line"], None)
+        no_kickoff = [{"game": "AAA@BBB", "game_id": "2026_13_AAA_BBB", "away": "AAA", "home": "BBB"}]
+        with mock.patch.object(board.nfl, "load", return_value=self.VENUES):
+            board.add_card_details(no_kickoff, None, 2026, self.pulled())  # no kickoff on the game and no clock passed in
+        self.assertEqual(no_kickoff[0]["weather"]["temp_f"], None)
+
+    def board_with(self, games: list[dict]) -> dict:
+        slate_games = [{**game, "kickoff_arizona": "Sun Nov 29 11:00 AM MST", "home_spread": -3.0, "total": 44.0, "blowout": False} for game in games]
+        return {**make_board([]), "window_hours": 60.0, "calibration": "on", "summary": board.summarise([]), "slate": slate_games,
+                "sgps": {"two_leg": [], "three_leg": []}, "boosts": [], "anchor_rule": True,
+                "credits": {"this_run": 7, "used": 7, "remaining": 19993}, "notes": []}
+
+    def test_the_text_board_gives_each_games_weather_in_plain_ascii_with_the_credit(self):
+        made = self.board_with(self.carded(self.pulled()))
+        text = board.render_text(made, board.diff(None, made, [], NOW))
+        text.encode("ascii")  # raises if anything would not paste cleanly into Notepad
+        lines = text.splitlines()
+        game = next(place for place, line in enumerate(lines) if line.startswith("  AAA@BBB"))
+        self.assertEqual(lines[game + 1], "           weather: 28F, wind 18 mph (gusts 31), snow 70%, 1.2 in  WEATHER FLAG: wind above 15 mph, snow likely")
+        self.assertTrue(lines[game + 2].startswith("  CCC@DDD"))  # the dome has no weather line
+        self.assertEqual(lines[game + 4], "           weather: retractable roof")
+        self.assertEqual(sum("weather:" in line for line in lines), 2)
+        self.assertEqual(sum("Weather data by Open-Meteo.com (https://open-meteo.com/)" in line for line in lines), 1)
+        bare = self.board_with(self.carded(None))
+        text = board.render_text(bare, board.diff(None, bare, [], NOW))
+        self.assertNotIn("Open-Meteo", text)  # no forecast shown, so no credit
+        self.assertNotIn("WEATHER FLAG", text)
+
+    def test_every_run_logs_one_weather_row_for_each_game(self):
+        made = self.board_with(self.carded(self.pulled()))
+        rows = board.weather_rows(made)
+        self.assertEqual([row["game"] for row in rows], ["AAA@BBB", "CCC@DDD", "EEE@FFF", "GGG@HHH"])
+        self.assertTrue(all(list(row) == board.WEATHER_LOG_FIELDS for row in rows))
+        self.assertEqual(rows[0], {"run_utc": made["generated_utc"], "run_arizona": "test time", "game_id": "2026_13_AAA_BBB", "game": "AAA@BBB",
+                                   "kickoff_utc": KICK, "stadium": "Bee Field", "roof": "outdoors",
+                                   "pulled_utc": (NOW - timedelta(minutes=4)).isoformat(timespec="seconds"), **self.FORECAST,
+                                   "flag": "wind above 15 mph, snow likely", "note": None})
+        self.assertEqual([(row["roof"], row["temp_f"], row["note"]) for row in rows[1:]],
+                         [("dome", None, None), ("retractable roof", None, None), ("not known", None, "neutral site")])
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "logs" / "weather_log.csv"
+            with mock.patch.object(board, "WEATHER_LOG", log), mock.patch.object(board, "ROOT", Path(folder)):
+                self.assertEqual(board.log_weather(made), f"4 rows added to {Path('logs') / 'weather_log.csv'}")
+                self.assertEqual(board.log_weather(made), f"4 rows added to {Path('logs') / 'weather_log.csv'}")  # a row every run
+                written = pd.read_csv(log)
+                self.assertEqual(list(written.columns), board.WEATHER_LOG_FIELDS)
+                self.assertEqual(len(written), 8)
+                self.assertEqual((written.loc[0, "temp_f"], written.loc[0, "wind_mph"], written.loc[0, "precip"], written.loc[0, "flag"]),
+                                 (28, 18, "snow", "wind above 15 mph, snow likely"))
+                self.assertTrue(pd.isna(written.loc[1, "temp_f"]) and pd.isna(written.loc[1, "flag"]))
+                with mock.patch.object(board, "append_rows", side_effect=PermissionError("locked")):
+                    self.assertEqual(board.log_weather(made), "::warning::The weather log could not be written for this run: PermissionError: locked")
+        self.assertEqual(board.weather_rows(make_board([])), [])  # a board built before the weather was added
+
+    def test_the_weather_log_is_public_and_written_after_the_board_itself(self):
+        self.assertEqual(board.WEATHER_LOG.parent, board.PICKS_LOG.parent)  # a forecast is not a book's price
+        source = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
+        self.assertLess(source.index("write_json(PICKS_FILE, board)"), source.index("log_weather(board)"))
+        self.assertIn("data/weather/", (ROOT / ".gitignore").read_text(encoding="utf-8"))  # the pulled file itself is not committed
+
+    def test_a_flagged_forecast_changes_no_leg_ticket_or_boost(self):
+        """The same slate built with no forecast and with a storm: everything but the game's weather is the same."""
+        game = {"game": "AAA@BBB", "game_id": "2026_13_AAA_BBB", "away": "AAA", "home": "BBB", "kickoff_utc": KICK, "home_spread": -3.0,
+                "total": 44.0, "favorite": "BBB", "blowout": False, "implied_points": {"AAA": 20.5, "BBB": 23.5},
+                "moneylines": {"BBB": {"DK": {"price": -200, "fair": 0.64}}, "AAA": {"DK": {"price": 170, "fair": 0.36}}}}
+        legs = [leg("back"), leg("other", price=120, prob=0.55), leg("catcher", "under", market="receiving yards", line=47.5), leg("scorer", "yes")]
+
+        def built(forecast: dict | None) -> dict:
+            result = {"season": 2026, "games": [json.loads(json.dumps(game))], "legs": json.loads(json.dumps(legs)), "skips": [], "gated": [],
+                      "notes": [], "priced": [], "shadow": None}
+            with mock.patch.object(board, "utc_now", return_value=NOW), mock.patch.object(board.model, "run", return_value=result), \
+                    mock.patch.object(board.nfl, "run_info", return_value={"fetched_utc": None, "last_completed_week": 13}), \
+                    mock.patch.object(board.nfl, "load", return_value=self.VENUES), \
+                    mock.patch.object(board.fetch_odds, "LAST_PULL_FILE", Path("no such file")), \
+                    mock.patch.object(board.fetch_status, "load", side_effect=FileNotFoundError), \
+                    mock.patch.object(board.fetch_weather, "load", return_value=forecast):
+                return board.build(36.0)[0]
+
+        calm, storm = built(None), built(self.pulled())
+        self.assertEqual(storm["slate"][0]["weather"]["flag"], "wind above 15 mph, snow likely")
+        self.assertIsNone(calm["slate"][0]["weather"]["flag"])
+        self.assertTrue(storm["legs"] and storm["sgps"]["two_leg"])  # there is something for the weather to have changed
+        for part in ("legs", "skips", "gated", "sgps", "game_sgps", "boosts", "summary"):
+            with self.subTest(part=part):
+                self.assertEqual(storm[part], calm[part])
+        self.assertEqual([{k: v for k, v in g.items() if k != "weather"} for g in storm["slate"]],
+                         [{k: v for k, v in g.items() if k != "weather"} for g in calm["slate"]])
+        self.assertEqual([note for note in calm["notes"] if note not in storm["notes"]],
+                         ["No weather forecast for 1 open-air game on this board: no forecast was pulled for this game."])
+
+    def test_nothing_that_prices_or_grades_mentions_the_weather(self):
+        for name in ("model.py", "fetch_odds.py", "grade.py", "recalibrate.py", "pregame.py"):
+            with self.subTest(file=name):
+                self.assertNotIn("weather", (ROOT / "src" / name).read_text(encoding="utf-8").lower())
 
 
 class TextTests(unittest.TestCase):

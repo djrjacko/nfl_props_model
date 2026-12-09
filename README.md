@@ -9,7 +9,7 @@ lines, so whether its edges are real can only be judged from its record over tim
 
 ## How a run works
 
-Each run does four things in order, only for games kicking off in the look-ahead window (the `hours` the
+Each run does these steps in order, only for games kicking off in the look-ahead window (the `hours` the
 run is started with: 60 for every automatic run):
 
 | Step | Script | What it does |
@@ -17,13 +17,15 @@ run is started with: 60 for every automatic run):
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
 | 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
-| 4 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, in the private price logs, where the book that first listed each leg has it priced now (see Grading). |
-| 5 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, the shadow run's legs beside them, which way each leg's line had gone by the close and the suggested tickets as whole tickets (see Grading). No Odds API calls, and a problem here never stops the board. |
+| 4 | `src/fetch_weather.py` | Open-Meteo's forecast for the kickoff of each open-air game: temperature, wind, gusts and the chance and amount of rain or snow. One free call, no key. If it fails, the board is built without weather. Nothing is priced with it (see The weather). |
+| 5 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, in the private price logs, where the book that first listed each leg has it priced now (see Grading). |
+| 6 | `src/grade.py` | In the 9:07 PM run only: grades every leg and skip whose game is final, the shadow run's legs beside them, which way each leg's line had gone by the close and the suggested tickets as whole tickets (see Grading). No Odds API calls, and a problem here never stops the board. |
 
 Outputs:
 
 - `docs/picks.json` everything the site shows: the slate (each game with its lines, both teams' records, the
-  stadium and roof, and the skill players who are out or questionable), the legs, the skips, the same-game
+  stadium and roof, the forecast for its kickoff, and the skill players who are out or questionable), the legs, the
+  skips, the same-game
   tickets for the whole slate and for each game, and the boosts
 - `docs/board.txt` the same board as plain text
 - `docs/changes.json` what changed since the previous run: each change as a sentence, and the same change in
@@ -58,6 +60,8 @@ Those last four hold the books' prices, so they are not in this repository: see 
 - `docs/record.json` the official record for the History tab (see Grading)
 - `logs/odds_credits.csv` one row per paid Odds API call
 - `logs/practice_log.csv` practice participation seen each run, used for the "no practice this week" gate
+- `logs/weather_log.csv` one row per game per run: the roof and, for an open-air game, the forecast that
+  run showed (see The weather)
 
 ## The model
 
@@ -693,6 +697,9 @@ fall below the 5% edge.
   legs still on the last board, which may lean against the model, and the legs that had left the board
   are counted as "no closing price kept". Whether a leg leaving the board mostly means the line moved its
   way has not been measured; the full log will show it.
+- The weather: the back-test is one season, with one game of wind above 15 mph by the forecast's own
+  number and no snow. How good the forecast is two days ahead has not been measured, and neither has how
+  often Open-Meteo refuses a pull from GitHub; the weather log collects both (see "The weather").
 
 ## The website
 
@@ -702,8 +709,9 @@ Times are Arizona time. It follows the phone's light or dark setting until the s
 tapped.
 
 **Games** is one card per game, in kickoff order. A card shows the kickoff, the count of A and B legs, both
-teams with their records, the total and the home spread, the stadium, and a badge when a skill player is
-out or questionable. The next kickoff has an accent border; games that have kicked off go grey and move to
+teams with their records, the total and the home spread, the stadium with its roof and, for an open-air
+game, the forecast for kickoff, a badge when a skill player is out or questionable, and a "Weather:" badge
+when the wind or rain flag is up (see The weather). The next kickoff has an accent border; games that have kicked off go grey and move to
 the bottom. Four buttons open a card in place:
 
 - **Picks** A tier, then B tier, one row per leg: the best price and its book, the other book's price, the
@@ -767,6 +775,174 @@ days or the season, and everything below it follows the toggle except "What's hi
 A leg that is new, or whose line or price moved, since the board that phone last showed is marked "new" or
 "moved". All of this memory (filters, open cards, starred legs, the last board seen, the theme) is kept in
 that browser only.
+
+## The weather: shown and logged, not priced
+
+Every run pulls a forecast for each open-air game in its window (`src/fetch_weather.py`) and puts it on that
+game's card. Nothing is priced with it. No probability, edge, tier or ticket reads the weather: one test
+builds the same board with a storm in the forecast and with no forecast, and checks that every leg, ticket
+and boost comes out the same; another checks that the files that price and grade never mention it.
+
+### What a card shows
+
+The source is [Open-Meteo](https://open-meteo.com/)'s forecast: free, no key, no sign-up, and one call a
+run for every stadium on the board. For each open-air game the board keeps:
+
+- the temperature at kickoff, in Fahrenheit
+- the wind at kickoff, in miles an hour: the steady wind 10 metres above the ground, not the gusts
+- the strongest gust forecast during the game, which the card names from 20 mph up
+- the chance of rain or snow during the game (the highest of the game's hours) and how much is forecast,
+  in inches of water, or inches of snow when it is snow
+
+"At kickoff" is the hour kickoff falls in: Open-Meteo forecasts by the hour, so a 4:25 kickoff reads the
+4:00 numbers. "During the game" is the four hours from the start of that hour.
+
+A card is flagged, with a "Weather:" badge that shows without opening the card, when
+
+- the wind at kickoff is above 15 mph (the number is rounded first, so 16 and up), or
+- rain or snow is likely: a chance of 50% or more in one of the game's hours. Open-Meteo counts an hour as
+  wet from 0.1 mm of rain, so "likely" says that some rain is expected, not how much; the amount is beside it.
+
+Only open-air stadiums get a forecast. A fixed roof needs none. A retractable roof (Arizona, Atlanta,
+Dallas, Houston and Indianapolis) is opened or shut on game day and nothing here knows which, so those
+cards say "retractable roof" and are never flagged. A game at a neutral site gets no forecast: the table of
+stadiums in `fetch_weather.py` holds the 30 home stadiums and nothing else.
+
+The forecast is on the Games tab's cards and in `docs/board.txt`. If Open-Meteo cannot be reached the run
+goes on, the board is built without weather and a note on it says so. A forecast pulled more than three
+hours before the board was built, or for another kickoff time, is not shown.
+
+Every run adds one row per game to `logs/weather_log.csv`: the roof, the numbers above, the flag, and a
+note when there was no forecast. Weather is not a book's price, so this log is public like the picks log.
+It is there to check later how good the forecast is at the board's range, which is up to 60 hours before
+kickoff.
+
+Open-Meteo's terms, read on 2026-12-08: the free service is for non-commercial use and under 10,000 calls a
+day, and the data is licensed CC BY 4.0, which asks for a credit and a link wherever it is shown. The Games
+tab, `board.txt` and this file carry it: [Weather data by Open-Meteo.com](https://open-meteo.com/). Its
+limits are counted by address, and GitHub's machines share theirs with other people's jobs, so a pull may
+be refused now and then. How often is not known yet; the log's note column will show it.
+
+### The back-test: did wind or rain move what teams did?
+
+    python src/backtest_weather.py
+
+It asks whether wind above 15 mph or rain shifted a team's run rate, pass attempts and receiving yards
+this season, and how firm the answer is. It changes nothing the board reads. The first run pulls the
+season's past weather for the 20 open-air stadiums (20 free calls) and keeps it in `data/weather/`, which
+is not committed. The numbers below are from 2026-12-09, through week 13.
+
+**The games.** Every regular-season game played at a team's own stadium: 184 games, 119 in the open air
+and 65 under a roof (a retractable roof counts as a roof, open or shut). The 9 neutral-site games are left
+out.
+
+**The weather, measured two ways.** The source is Open-Meteo's archive of its own forecasts, read by the
+same code as the game cards. The gamebook is the line the home team writes for the official gamebook
+before kickoff (a description, the temperature and the wind), which nflverse carries in its play-by-play
+file. A game is windy when the wind at kickoff is above 15 mph. It is wet when the source has at least
+0.01 inches during the game, or when the gamebook's description names rain. "The card's rain flag" is the
+card's own rule: a 50% chance in one of the game's hours.
+
+| Open-air games with | By the source | By the gamebook | By both |
+|---|---|---|---|
+| Wind at kickoff above 15 mph | 1 | 5 | 1 |
+| Rain | 24 | 17 | 13 |
+| The card's rain flag | 18 | | 13 |
+| Gusts of 30 mph or more | 9 | | |
+| Snow | 0 | 0 | |
+
+The two agree on temperature (correlation 0.99) and less well on wind (0.78). The source averages 7.0 mph
+and the gamebook 8.0, and in the five games the gamebook had at 17 to 21 mph the source had 9 to 16.
+**By the source's number, the card's wind flag would have gone up once all season.** Those five games had
+gusts of 21 to 44 mph, which is why the card names the gusts.
+
+**Two comparisons.** *Within each team*: a straight-line fit that takes out each team's own level, each
+opponent's own level, the spread and the week, so a team's games in the weather are set against its own
+open-air games without it. *Against the model*: what happened minus what the model projected from earlier
+games only (weeks 5 on), in the weather against every game with none. The second is the one that matters
+for pricing, because it is the miss a weather term would remove.
+
+**How firm.** Two checks that have to agree. The 95% interval comes from resampling whole games 2,000
+times, as in the other back-tests. "By luck" is how often a shift that big turns up when the open-air
+games swap their weather at random. FIRM is an interval clear of zero and luck under 5%; "leaning" is one
+of the two; a group of fewer than 5 games is not measured. The yardstick is roofed games against calm
+open-air games: neither has weather, so a shift there is not weather, and a weather shift no bigger than
+it is not evidence.
+
+Within each team, with wind and rain fitted together:
+
+| | Weather | Games | Shift | 95% interval | By luck | |
+|---|---|---|---|---|---|---|
+| Receiving yards, a team | Rain, by the source | 24 | −25.5 | −52.2 to +3.8 | 3.8% | leaning |
+| | Rain, by the gamebook | 17 | −43.4 | −70.4 to −12.6 | 0.2% | FIRM |
+| | The card's rain flag | 18 | −35.8 | −65.0 to −3.2 | 0.9% | FIRM |
+| | Wind above 15, by the gamebook | 5 | −36.1 | −91.8 to +16.9 | 15.5% | not firm |
+| | Gusts of 30 or more | 9 | −47.4 | −104.2 to +11.7 | 2.1% | leaning |
+| | Yardstick: roofed | 65 | +2.3 | −19.9 to +23.2 | | about zero |
+| Run rate, in points | Rain, by the source | 24 | +2.3 | −1.2 to +5.9 | 15.5% | not firm |
+| | Rain, by the gamebook | 17 | +5.2 | +0.4 to +10.0 | 0.6% | FIRM |
+| | The card's rain flag | 18 | +3.4 | −0.9 to +7.9 | 6.0% | not firm |
+| | Wind above 15, by the gamebook | 5 | +3.6 | −2.8 to +9.9 | 26.8% | not firm |
+| | Gusts of 30 or more | 9 | +7.4 | −0.4 to +15.5 | 0.8% | leaning |
+| | Yardstick: roofed | 65 | +1.3 | −1.5 to +4.1 | | about zero |
+| Pass attempts | Rain, by the source | 24 | −1.6 | −4.4 to +1.2 | 25.4% | not firm |
+| | Rain, by the gamebook | 17 | −3.1 | −6.9 to +0.6 | 5.8% | not firm |
+| | The card's rain flag | 18 | −2.3 | −5.8 to +1.1 | 15.2% | not firm |
+| | Wind above 15, by the gamebook | 5 | −4.2 | −10.1 to +2.2 | 14.0% | not firm |
+| | Gusts of 30 or more | 9 | −5.2 | −11.3 to +0.8 | 3.2% | leaning |
+| | Yardstick: roofed | 65 | −1.2 | −3.5 to +1.2 | | about zero |
+
+Wind above 15 mph by the source is one game, so it is not measured. With the wind as a number instead of a
+line at 15, each 5 mph more at kickoff went with 10.7 fewer receiving yards a team (−24.5 to +3.0, luck
+12.0%), and with no change in run rate (−0.3 points, −2.0 to +1.5) or pass attempts (+0.2, −1.4 to +1.8).
+None of that is firm.
+
+Against the model, weeks 5 on. The comparison is the 103 games with no weather, and the yardstick is the
+roofed ones among them against the calm open-air ones:
+
+| | Weather | Games | Gap | 95% interval | By luck | |
+|---|---|---|---|---|---|---|
+| Run rate, in points | The card's rain flag | 13 | +3.1 | −1.7 to +8.1 | 15.8% | not firm |
+| | Rain, by the gamebook | 13 | +6.5 | +2.2 to +10.9 | 0.4% | FIRM |
+| | Yardstick | 46 | +3.3 | +0.5 to +6.0 | | not zero |
+| Dropbacks | The card's rain flag | 13 | −2.1 | −6.4 to +2.3 | 25.4% | not firm |
+| | Rain, by the gamebook | 13 | −5.0 | −8.4 to −1.5 | 0.7% | FIRM |
+| | Yardstick | 46 | −2.6 | −5.0 to −0.3 | | not zero |
+| Receiving yards, a player | The card's rain flag | 13 | −1.3 | −8.6 to +5.7 | 72.1% | not firm |
+| | Rain, by the gamebook | 13 | −5.6 | −12.6 to +1.3 | 12.3% | not firm |
+| | Yardstick | 46 | −4.1 | −8.7 to +0.5 | | about zero |
+| Receptions, a player | The card's rain flag | 13 | −0.2 | −0.9 to +0.4 | 35.7% | not firm |
+| | Rain, by the gamebook | 13 | −0.7 | −1.2 to −0.1 | 0.8% | FIRM |
+| | Yardstick | 46 | −0.4 | −0.7 to −0.0 | | not zero |
+
+The players are receivers and tight ends the model projects for 3 or more targets. The model projects
+dropbacks, which are pass attempts plus sacks.
+
+What it says:
+
+- **Wind above 15 mph cannot be judged from this season.** The source had one such game and the gamebook
+  five. The five lean the way wind should (more runs, fewer passes, fewer yards) and none of it is firm.
+- **Rain took receiving yards off a team, and that is firm.** 26 to 43 yards a team, against 237 in calm
+  open-air games, by all three ways of marking rain, with the yardstick at +2. The gamebook's 0.2% is small
+  enough to stand after allowing for the 18 rows in the table. It came from both fewer attempts and fewer
+  yards an attempt (0.6 to 0.9 fewer), and neither of those is firm alone.
+- **Run rate and pass attempts moved the way rain should move them, and it is not firm.** Run rate is firm
+  only where the gamebook itself said rain. Pass attempts are firm nowhere, and the shifts by the source
+  are about the size of the yardstick.
+- **What a forecast can know is the weaker signal.** The gamebook is written at the stadium before kickoff
+  and no board can see it in time. The card's flag is the part a board could act on, and against the model
+  it shows nothing firm: a receiver's yards against his projection were 1.3 lower than in games with no
+  weather (−8.6 to +5.7).
+- **The model comparison has a yardstick that is not zero.** Roofed games sat 3.3 points of run rate above
+  calm open-air games against the model, with no weather in either. So those rows are overstated by an
+  amount nobody can put a number on, and the within-team table is the one to trust.
+
+Three limits. This is one season: 17 to 24 wet games and no snow. Every row is its own test, and among
+this many one or two come out firm by luck alone. And the past weather here is what the source said
+within hours of kickoff, where the board's forecast is pulled up to 60 hours ahead and will be less exact.
+
+So nothing is priced with the weather. It is shown, flagged and logged, and whether it goes into pricing
+is a decision that has not been made.
 
 ## Grading
 
@@ -1208,3 +1384,6 @@ file: the first run that logs live closing prices came after the move.
   committed, because its terms do not allow republishing the data as files. The logs of its prices
   are kept in a private repository for the same reason (see "The private price logs")
 - ESPN's public JSON endpoints for player status; they are unofficial and may change without notice
+- [Open-Meteo](https://open-meteo.com/) for the forecast on the game cards and the past weather in the
+  weather back-test, free for non-commercial use and licensed CC BY 4.0:
+  [Weather data by Open-Meteo.com](https://open-meteo.com/)

@@ -23,7 +23,7 @@ import os
 import re
 import threading
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -44,7 +44,8 @@ def published() -> tuple[dict, dict, dict | None]:
 
 
 def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str, list[dict]]:
-    """For each variable name the page uses, the objects in the published files that it stands for. record.json
+    """For each variable name the page uses, the objects in the published files that it stands for. wx is a slate
+    game's weather (the forecast for its kickoff, from src/fetch_weather.py). record.json
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
     for its stats, tf for the "TD favourites" block and tp for one of its periods, sw for the "live against shadow"
     block and sv for one of its rows, cl for the closing line block and cv for one of its legs, gt for the suggested
@@ -59,6 +60,7 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
     held = {
         "p": [picks], "sm": [picks["summary"]], "cr": [picks["credits"]], "so": [picks["sources"]], "sc": [picks["schedule"]],
         "nr": picks["next_runs"], "g": picks["slate"], "inj": [entry for game in picks["slate"] for entry in game.get("injuries", [])],
+        "wx": [game["weather"] for game in picks["slate"] if game.get("weather")],
         "leg": picks["legs"], "bk": [offer for leg in picks["legs"] for offer in leg["books"].values()], "sk": picks["skips"],
         "tk": tickets, "tl": [leg for ticket in tickets for leg in ticket["legs"]], "bo": picks["boosts"],
         "sg": [picks["sgps"]], "gs": list(picks.get("game_sgps", {}).values()),
@@ -481,6 +483,86 @@ class BrowserTests(unittest.TestCase):
             small = self.page.evaluate("""() => [...document.querySelectorAll('#history .wins button, #history .fbar button, #history .g-acts button')]
                 .filter(n => n.offsetParent !== null && (n.offsetHeight < 44 || n.offsetWidth < 44)).map(n => n.textContent + ' ' + n.offsetWidth + 'x' + n.offsetHeight)""")
             self.assertEqual(small, [])
+
+    # ---- the weather on a game card (src/fetch_weather.py; shown, never priced with)
+
+    WEATHER_KEYS = ("roof", "line", "flag", "pulled_utc", "temp_f", "wind_mph", "gust_mph", "wind_avg_mph", "precip_chance", "precip_in",
+                    "snow_in", "precip", "note")
+
+    def weather(self, roof: str, line: str | None = None, flag: str | None = None, **numbers) -> dict:
+        """One game's "weather" with the keys fetch_weather.for_game() writes."""
+        return {**dict.fromkeys(self.WEATHER_KEYS), "roof": roof, "line": line, "flag": flag, **numbers}
+
+    def weather_board(self) -> dict:
+        """The published board with its games swapped for five made-up ones: a storm, a calm day, a dome, a
+        retractable roof, and a game from a board built before the weather was added."""
+        kickoff = (datetime.now(timezone.utc) + timedelta(days=2)).replace(minute=0, second=0, microsecond=0)
+
+        def game(away: str, home: str, stadium: str, roof: str | None, hours: int, **more) -> dict:
+            return {"game": f"{away}@{home}", "game_id": f"2026_15_{away}_{home}", "away": away, "home": home,
+                    "kickoff_utc": (kickoff + timedelta(hours=hours)).isoformat(timespec="minutes"), "home_spread": -3.0, "total": 41.5,
+                    "blowout": False, "away_record": "8-5", "home_record": "9-4", "stadium": stadium, "roof": roof, "temp": None, "wind": None,
+                    "injuries": [], "moneylines": {}, **more}
+
+        storm = self.weather("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind above 15 mph, snow likely", temp_f=28,
+                             wind_mph=18, gust_mph=31, wind_avg_mph=17, precip_chance=70, precip_in=0.1, snow_in=1.2, precip="snow")
+        calm = self.weather("outdoors", "37°F · wind 4 mph · rain 4%", temp_f=37, wind_mph=4, gust_mph=8, wind_avg_mph=4, precip_chance=4,
+                            precip_in=0.0, snow_in=0.0, precip="rain")
+        slate = [game("KC", "BUF", "Highmark Stadium", "outdoors", 0, weather=storm, temp=30, wind=9),  # the schedule's own numbers too
+                 game("MIN", "NE", "Gillette Stadium", "outdoors", 1, weather=calm),
+                 game("TEN", "DET", "Ford Field", "dome", 2, weather=self.weather("dome")),
+                 game("PHI", "ARI", "State Farm Stadium", None, 3, weather=self.weather("retractable roof", "retractable roof")),
+                 game("DAL", "SEA", "Lumen Field", "outdoors", 4, temp=49, wind=13)]  # no "weather" at all
+        return {**self.picks, "slate": slate, "legs": [], "skips": [], "gated": [], "sgps": {"two_leg": [], "three_leg": []}, "game_sgps": {},
+                "boosts": [], "inactives": []}
+
+    def show_weather_board(self) -> dict:
+        doctored = self.weather_board()
+        self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        self.open()
+        return doctored
+
+    def venue_lines(self, away: str, home: str) -> list[str]:
+        return self.page.locator(f"#{away}-{home} .g-venue").all_inner_texts()
+
+    def test_a_game_card_shows_the_forecast_for_kickoff_and_flags_wind_rain_or_snow(self):
+        self.show_weather_board()
+        self.assertEqual(self.venue_lines("KC", "BUF"), ["Highmark Stadium · outdoors · 28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in",
+                                                         "Weather: wind above 15 mph, snow likely"])  # the forecast, not the schedule's 30°F
+        self.assertEqual(self.page.locator("#KC-BUF .g-head .bd.w").all_inner_texts(), ["Weather: wind above 15 mph, snow likely"])
+        self.assertEqual(self.venue_lines("MIN", "NE"), ["Gillette Stadium · outdoors · 37°F · wind 4 mph · rain 4%"])
+        self.assertEqual(self.venue_lines("TEN", "DET"), ["Ford Field · dome"])
+        self.assertEqual(self.venue_lines("PHI", "ARI"), ["State Farm Stadium · retractable roof"])
+        self.assertEqual(self.venue_lines("DAL", "SEA"), ["Lumen Field · outdoors · 49°F · wind 13 mph"])  # an older board still reads
+        self.assertEqual(self.page.locator("#games .g-head .bd.w").count(), 1)  # one flagged game of the five
+
+    def test_the_flag_is_seen_without_opening_the_card_and_nothing_scrolls_sideways(self):
+        doctored = self.weather_board()
+        doctored["slate"][0]["weather"].update(line="-3°F · wind 28 mph (gusts 47) · rain or snow 100%, 0.35 in",
+                                               flag="wind above 15 mph, rain or snow likely")  # the longest a card can get
+        doctored["slate"][0]["blowout"] = True
+        self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        self.open()
+        self.page.locator("#KC-BUF .g-head").click()  # shut the card: the first kickoff starts open
+        self.assertNotIn("open", (self.page.locator("#KC-BUF").get_attribute("class") or "").split())
+        self.assertTrue(self.page.locator("#KC-BUF .bd.w").is_visible())
+        self.assertIn("blowout rule on", self.venue_lines("KC", "BUF")[0])
+        self.assertLessEqual(self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
+        box = self.page.locator("#KC-BUF .bd.w").bounding_box()
+        self.assertLessEqual(box["x"] + box["width"], 390)
+
+    def test_the_games_tab_credits_open_meteo_with_a_link_beside_the_forecasts(self):
+        self.show_weather_board()
+        link = self.page.locator("#g-foot footer a")
+        self.assertEqual(link.all_inner_texts(), ["Weather data by Open-Meteo.com"])
+        self.assertEqual((link.get_attribute("href"), link.get_attribute("target"), link.get_attribute("rel")),
+                         ("https://open-meteo.com/", "_blank", "noopener"))
+        self.assertIn("changes no price", self.page.inner_text("#g-foot footer"))
+
+    def test_the_forecast_is_only_read_for_the_games_tab_where_the_credit_is(self):
+        self.assertIn("(onGames && g.weather) || {}", function_body("gameCard"))
+        self.assertEqual(re.findall(r"\bwx\.(\w+)", script_text()), ["line", "line", "line", "flag"])
+        self.assertNotIn("weather", function_body("cardFrame").replace("Weather: ${spec.flag}", ""))  # History's cards share this frame
 
     # ---- the History tab (docs/record.json, written by src/grade.py)
 

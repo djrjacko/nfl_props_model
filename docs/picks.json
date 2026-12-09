@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-09T04:08:09+00:00",
- "generated_arizona": "Tue Dec 8 9:08 PM MST",
+ "generated_utc": "2026-12-09T13:38:30+00:00",
+ "generated_arizona": "Wed Dec 9 6:38 AM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "NE": {
      "DK": {
-      "price": 182,
-      "fair": 0.3409
+      "price": 186,
+      "fair": 0.3359
      },
      "FD": {
       "price": 194,
-      "fair": 0.3252
+      "fair": 0.3265
      }
     },
     "MIN": {
      "DK": {
-      "price": -218,
-      "fair": 0.6591
+      "price": -224,
+      "fair": 0.6641
      },
      "FD": {
-      "price": -240,
-      "fair": 0.6748
+      "price": -235,
+      "fair": 0.6735
      }
     }
    },
@@ -146,13 +146,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "37\u00b0F \u00b7 wind 4 mph \u00b7 rain 4%",
+    "line": "38\u00b0F \u00b7 wind 4 mph \u00b7 rain 4%",
     "flag": null,
-    "pulled_utc": "2026-12-09T06:47:01+00:00",
-    "temp_f": 37,
+    "pulled_utc": "2026-12-09T13:38:29+00:00",
+    "temp_f": 38,
     "wind_mph": 4,
     "gust_mph": 10,
-    "wind_avg_mph": 4,
+    "wind_avg_mph": 5,
     "precip_chance": 4,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -233,8 +233,8 @@
    "books": {
     "DK": {
      "line": 3.5,
-     "over": 109.0,
-     "under": -139.0
+     "over": 113.0,
+     "under": -144.0
     },
     "FD": {
      "line": 3.5,
@@ -275,12 +275,12 @@
    "side": "under",
    "line": 3.5,
    "book": "DK",
-   "price": -149,
+   "price": -143,
    "books": {
     "DK": {
      "line": 3.5,
-     "over": 117.0,
-     "under": -149.0
+     "over": 112.0,
+     "under": -143.0
     },
     "FD": {
      "line": 3.5,
@@ -290,8 +290,8 @@
    },
    "projection": 2.72,
    "model_prob": 0.7037,
-   "implied_prob": 0.5649,
-   "edge": 0.1388,
+   "implied_prob": 0.5551,
+   "edge": 0.1486,
    "literal_prob": 0.5051,
    "literal_agrees": true,
    "tier": "B",
@@ -306,53 +306,6 @@
    "correlation_group": "MIN@NE: NE ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 2.7 catches against 3.5: 14% of about 25 team targets (13% this season, 18% over his last 3), at a 81% catch rate."
-  },
-  {
-   "id": "00-0038621|player_receptions|under",
-   "game": "MIN@NE",
-   "game_id": "2026_14_MIN_NE",
-   "kickoff_utc": "2026-12-11T01:15+00:00",
-   "player": "DeMario Douglas",
-   "player_id": "00-0038621",
-   "position": "WR",
-   "team": "NE",
-   "opponent": "MIN",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "DK",
-   "price": -143,
-   "books": {
-    "DK": {
-     "line": 3.5,
-     "over": 112.0,
-     "under": -143.0
-    },
-    "FD": {
-     "line": 3.5,
-     "over": 124.0,
-     "under": -166.0
-    }
-   },
-   "projection": 2.85,
-   "model_prob": 0.6774,
-   "implied_prob": 0.5551,
-   "edge": 0.1223,
-   "literal_prob": 0.5445,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "questionable (Ankle; practice: limited Mon, limited Tue)",
-    "role change: A.J. Brown is out but played in 1 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "MIN@NE: NE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.9 catches against 3.5: 19% of about 25 team targets (18% this season, 21% over his last 3), at a 65% catch rate."
   },
   {
    "id": "00-0036875|player_rush_attempts|under",
@@ -393,6 +346,53 @@
    "correlation_group": "MIN@NE: MIN ahead",
    "correlation_role": "rb_volume_under",
    "reasoning": "Projects 13.3 carries against 14.5: NE run about 27 times and he has taken 52% of them over his last 3 games."
+  },
+  {
+   "id": "00-0038621|player_receptions|under",
+   "game": "MIN@NE",
+   "game_id": "2026_14_MIN_NE",
+   "kickoff_utc": "2026-12-11T01:15+00:00",
+   "player": "DeMario Douglas",
+   "player_id": "00-0038621",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "MIN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": -150,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": 117.0,
+     "under": -150.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": 124.0,
+     "under": -166.0
+    }
+   },
+   "projection": 2.85,
+   "model_prob": 0.6774,
+   "implied_prob": 0.5656,
+   "edge": 0.1118,
+   "literal_prob": 0.5445,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "questionable (Ankle; practice: limited Mon, limited Tue, limited Wed)",
+    "role change: A.J. Brown is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "MIN@NE: NE ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.9 catches against 3.5: 19% of about 25 team targets (18% this season, 21% over his last 3), at a 65% catch rate."
   },
   {
    "id": "00-0035229|player_receptions|under",
@@ -457,9 +457,9 @@
    "price": -114,
    "books": {
     "DK": {
-     "line": 27.5,
-     "over": -115.0,
-     "under": -109.0
+     "line": 28.5,
+     "over": -112.0,
+     "under": -112.0
     },
     "FD": {
      "line": 26.5,
@@ -467,10 +467,10 @@
      "under": -114.0
     }
    },
-   "projection": 32.58,
-   "model_prob": 0.5802,
+   "projection": 32.7,
+   "model_prob": 0.5817,
    "implied_prob": 0.5,
-   "edge": 0.0802,
+   "edge": 0.0817,
    "literal_prob": 0.6816,
    "literal_agrees": true,
    "tier": "B",
@@ -540,9 +540,9 @@
    "price": -114,
    "books": {
     "DK": {
-     "line": 32.5,
-     "over": -109.0,
-     "under": -115.0
+     "line": 30.5,
+     "over": -115.0,
+     "under": -109.0
     },
     "FD": {
      "line": 29.5,
@@ -550,16 +550,15 @@
      "under": -114.0
     }
    },
-   "projection": 35.48,
-   "model_prob": 0.5755,
+   "projection": 35.32,
+   "model_prob": 0.5737,
    "implied_prob": 0.5,
-   "edge": 0.0755,
+   "edge": 0.0737,
    "literal_prob": 0.6798,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "questionable (Ankle; practice: limited Mon, limited Tue)",
-    "books differ: DK 32.5, FD 29.5",
+    "questionable (Ankle; practice: limited Mon, limited Tue, limited Wed)",
     "role change: A.J. Brown is out but played in 1 of the last 3 games"
    ],
    "tags": [],
@@ -629,11 +628,11 @@
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": 170,
+   "price": 175,
    "books": {
     "DK": {
      "line": null,
-     "yes": 170.0
+     "yes": 175.0
     },
     "FD": {
      "line": null,
@@ -641,8 +640,8 @@
     }
    },
    "projection": 0.47,
-   "model_prob": 0.358,
-   "implied_prob": 0.3045,
+   "model_prob": 0.3581,
+   "implied_prob": 0.3046,
    "edge": 0.0535,
    "literal_prob": 0.3104,
    "literal_agrees": true,
@@ -694,22 +693,22 @@
    "reason": "Model gives the over 56%, the price implies 60% after vig: a typical game is about 3.1 against a line of 2.5."
   },
   {
-   "id": "00-0038994|player_receptions|under",
+   "id": "00-0037525|player_rush_yds|under",
    "game": "MIN@NE",
-   "player": "Jordan Addison",
+   "player": "Jordan Mason",
    "team": "MIN",
-   "position": "WR",
-   "market": "receptions",
+   "position": "RB",
+   "market": "rush yards",
    "side": "over",
-   "line": 3.5,
+   "line": 49.5,
    "book": "DK",
-   "price": 125,
-   "projection": 3.15,
-   "model_prob": 0.3811,
-   "implied_prob": 0.4194,
-   "edge": -0.0382,
+   "price": -112,
+   "projection": 47.34,
+   "model_prob": 0.4668,
+   "implied_prob": 0.5,
+   "edge": -0.0332,
    "kind": "popular",
-   "reason": "Model gives the over 38%, the price implies 42% after vig: a typical game is about 3.2 against a line of 3.5."
+   "reason": "Model gives the over 47%, the price implies 50% after vig: a typical game is about 47.3 against a line of 49.5."
   }
  ],
  "gated": [],
@@ -787,8 +786,8 @@
       "player": "Jordan Mason",
       "team": "MIN",
       "bet": "anytime TD",
-      "price": 170,
-      "model_prob": 0.358,
+      "price": 175,
+      "model_prob": 0.3581,
       "edge": 0.0535,
       "tier": "B",
       "flagged": false,
@@ -802,11 +801,11 @@
     ],
     "anchor": "00-0037525|player_anytime_td|yes",
     "anchor_player": "Jordan Mason",
-    "decimal": 5.008,
-    "price": 401,
-    "model_prob": 0.2236,
+    "decimal": 5.1,
+    "price": 410,
+    "model_prob": 0.2237,
     "implied_prob": 0.1548,
-    "value": 0.1199,
+    "value": 0.141,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -835,8 +834,8 @@
       "player": "Jordan Mason",
       "team": "MIN",
       "bet": "anytime TD",
-      "price": 170,
-      "model_prob": 0.358,
+      "price": 175,
+      "model_prob": 0.3581,
       "edge": 0.0535,
       "tier": "B",
       "flagged": false,
@@ -850,11 +849,11 @@
     ],
     "anchor": "00-0037525|player_anytime_td|yes",
     "anchor_player": "Jordan Mason",
-    "decimal": 5.155,
-    "price": 415,
+    "decimal": 5.25,
+    "price": 425,
     "model_prob": 0.2171,
     "implied_prob": 0.151,
-    "value": 0.1188,
+    "value": 0.1399,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boostable": true
@@ -883,8 +882,8 @@
       "player": "NE",
       "team": "NE",
       "bet": "moneyline",
-      "price": 182,
-      "model_prob": 0.3409,
+      "price": 186,
+      "model_prob": 0.3359,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -898,11 +897,11 @@
     ],
     "anchor": "MIN@NE|moneyline|NE",
     "anchor_player": "NE",
-    "decimal": 5.17,
-    "price": 417,
-    "model_prob": 0.2017,
-    "implied_prob": 0.1754,
-    "value": 0.0428,
+    "decimal": 5.243,
+    "price": 424,
+    "model_prob": 0.1988,
+    "implied_prob": 0.1729,
+    "value": 0.0421,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boostable": true
@@ -946,8 +945,8 @@
       "player": "Jordan Mason",
       "team": "MIN",
       "bet": "anytime TD",
-      "price": 170,
-      "model_prob": 0.358,
+      "price": 175,
+      "model_prob": 0.3581,
       "edge": 0.0535,
       "tier": "B",
       "flagged": false,
@@ -962,11 +961,11 @@
     ],
     "anchor": "00-0037525|player_anytime_td|yes",
     "anchor_player": "Jordan Mason",
-    "decimal": 9.56,
-    "price": 856,
+    "decimal": 9.737,
+    "price": 874,
     "model_prob": 0.1356,
-    "implied_prob": 0.0767,
-    "value": 0.2963,
+    "implied_prob": 0.0768,
+    "value": 0.3207,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1008,8 +1007,8 @@
       "player": "MIN",
       "team": "MIN",
       "bet": "moneyline",
-      "price": -218,
-      "model_prob": 0.6591,
+      "price": -224,
+      "model_prob": 0.6641,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1024,11 +1023,11 @@
     ],
     "anchor": "MIN@NE|moneyline|MIN",
     "anchor_player": "MIN",
-    "decimal": 5.165,
-    "price": 417,
-    "model_prob": 0.2496,
-    "implied_prob": 0.1661,
-    "value": 0.2894,
+    "decimal": 5.122,
+    "price": 412,
+    "model_prob": 0.2515,
+    "implied_prob": 0.1674,
+    "value": 0.2882,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1070,8 +1069,8 @@
       "player": "NE",
       "team": "NE",
       "bet": "moneyline",
-      "price": 182,
-      "model_prob": 0.3409,
+      "price": 186,
+      "model_prob": 0.3359,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1086,11 +1085,11 @@
     ],
     "anchor": "00-0040556|player_rush_yds|over",
     "anchor_player": "Corey Kiner",
-    "decimal": 9.745,
-    "price": 875,
-    "model_prob": 0.1145,
-    "implied_prob": 0.0881,
-    "value": 0.1155,
+    "decimal": 9.883,
+    "price": 888,
+    "model_prob": 0.1128,
+    "implied_prob": 0.0868,
+    "value": 0.1148,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1172,8 +1171,8 @@
        "player": "Jordan Mason",
        "team": "MIN",
        "bet": "anytime TD",
-       "price": 170,
-       "model_prob": 0.358,
+       "price": 175,
+       "model_prob": 0.3581,
        "edge": 0.0535,
        "tier": "B",
        "flagged": false,
@@ -1187,11 +1186,11 @@
      ],
      "anchor": "00-0037525|player_anytime_td|yes",
      "anchor_player": "Jordan Mason",
-     "decimal": 5.008,
-     "price": 401,
-     "model_prob": 0.2236,
+     "decimal": 5.1,
+     "price": 410,
+     "model_prob": 0.2237,
      "implied_prob": 0.1548,
-     "value": 0.1199,
+     "value": 0.141,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -1235,8 +1234,8 @@
        "player": "Jordan Mason",
        "team": "MIN",
        "bet": "anytime TD",
-       "price": 170,
-       "model_prob": 0.358,
+       "price": 175,
+       "model_prob": 0.3581,
        "edge": 0.0535,
        "tier": "B",
        "flagged": false,
@@ -1251,11 +1250,11 @@
      ],
      "anchor": "00-0037525|player_anytime_td|yes",
      "anchor_player": "Jordan Mason",
-     "decimal": 9.56,
-     "price": 856,
+     "decimal": 9.737,
+     "price": 874,
      "model_prob": 0.1356,
-     "implied_prob": 0.0767,
-     "value": 0.2963,
+     "implied_prob": 0.0768,
+     "value": 0.3207,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -1297,8 +1296,8 @@
        "player": "MIN",
        "team": "MIN",
        "bet": "moneyline",
-       "price": -218,
-       "model_prob": 0.6591,
+       "price": -224,
+       "model_prob": 0.6641,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1313,11 +1312,11 @@
      ],
      "anchor": "MIN@NE|moneyline|MIN",
      "anchor_player": "MIN",
-     "decimal": 5.165,
-     "price": 417,
-     "model_prob": 0.2496,
-     "implied_prob": 0.1661,
-     "value": 0.2894,
+     "decimal": 5.122,
+     "price": 412,
+     "model_prob": 0.2515,
+     "implied_prob": 0.1674,
+     "value": 0.2882,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -1394,85 +1393,22 @@
    "legs": 3,
    "range": "+300 to +400",
    "pick": "best expected value",
-   "ticket": {
-    "size": 3,
-    "group": "MIN@NE: MIN ahead",
-    "game": "MIN@NE",
-    "book": "FD",
-    "legs": [
-     {
-      "id": "00-0035229|player_reception_yds|under",
-      "player": "T.J. Hockenson",
-      "team": "MIN",
-      "bet": "under 47.5 receiving yards",
-      "price": -114,
-      "model_prob": 0.6181,
-      "edge": 0.1181,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0033555|player_reception_yds|over",
-      "player": "Mack Hollins",
-      "team": "NE",
-      "bet": "over 26.5 receiving yards",
-      "price": -114,
-      "model_prob": 0.5802,
-      "edge": 0.0802,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "MIN@NE|moneyline|MIN",
-      "player": "MIN",
-      "team": "MIN",
-      "bet": "moneyline",
-      "price": -240,
-      "model_prob": 0.6748,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": true,
-      "moneyline": true
-     }
-    ],
-    "leg_ids": [
-     "00-0033555|player_reception_yds|over",
-     "00-0035229|player_reception_yds|under",
-     "MIN@NE|moneyline|MIN"
-    ],
-    "anchor": "MIN@NE|moneyline|MIN",
-    "anchor_player": "MIN",
-    "decimal": 4.992,
-    "price": 399,
-    "model_prob": 0.242,
-    "implied_prob": 0.1687,
-    "value": 0.2081,
-    "rooting_conflict": false,
-    "flagged_legs": 1,
-    "boostable": true,
-    "boosted_price": 798,
-    "boosted_value": 1.1741
-   },
+   "ticket": null,
    "alternative": null,
-   "note": null
+   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +402 at DK: Rhamondre Stevenson under 14.5 rush attempts + DeMario Douglas over 30.5 receiving yards + MIN moneyline."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 8,
-  "used": 1826,
-  "remaining": 18174
+  "used": 1834,
+  "remaining": 18166
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-09T04:08:07+00:00",
-  "status_generated_utc": "2026-12-09T04:08:08+00:00",
+  "odds_pulled_utc": "2026-12-09T13:38:26+00:00",
+  "status_generated_utc": "2026-12-09T13:38:27+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-09T04:08:06+00:00",
+  "nflverse_fetched_utc": "2026-12-09T13:38:26+00:00",
   "last_completed_week": 13
  },
  "notes": [
@@ -1480,11 +1416,6 @@
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores"
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-09T13:37+00:00",
-   "arizona": "Wed Dec 9 6:37 AM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-09T22:37+00:00",
    "arizona": "Wed Dec 9 3:37 PM MST",
@@ -1504,6 +1435,11 @@
    "utc": "2026-12-10T22:37+00:00",
    "arizona": "Thu Dec 10 3:37 PM MST",
    "why": "daily run"
+  },
+  {
+   "utc": "2026-12-11T00:00+00:00",
+   "arizona": "Thu Dec 10 5:00 PM MST",
+   "why": "after inactives for MIN@NE"
   }
  ],
  "schedule": {

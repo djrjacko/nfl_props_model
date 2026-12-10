@@ -1,6 +1,6 @@
 """Tests for src/backtest_weather.py, the back-test of rain, snow and wind against team run rate, pass attempts and
-receiving yards and against the model's projections for a player, and of the line for the game card's wind flag.
-Two made-up seasons with planted rain and snow effects, made-up gamebook lines and temporary files; no network.
+receiving yards and against the model's projections for a player, of the gust level of the game card's wind flag
+and of the two rules its rain flag could go by. Two made-up seasons with planted rain and snow effects, made-up gamebook lines and temporary files; no network.
 
     python -m unittest discover -s tests -v
 """
@@ -36,9 +36,9 @@ TEAMS = [f"T{number:02d}" for number in range(12)]
 KINDS = {"calm": (60, 6, 12, 5, 0.00, 0.0, "Sunny Temp: 60° F, Humidity: 40%, Wind: S 7 mph"),
          "rain": (50, 8, 18, 80, 0.05, 0.0, "Rain Temp: 50° F, Humidity: 90%, Wind: NE 9 mph"),
          "windy": (45, 19, 28, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 21 mph"),
-         "breezy": (45, 14, 24, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 17 mph"),  # the source's wind reads low
+         "gusty": (45, 12, 38, 10, 0.00, 0.0, "Cloudy Temp: 45° F, Humidity: 50%, Wind: W 17 mph"),  # the steady wind reads low
          "storm": (38, 21, 36, 90, 0.10, 0.0, "Rain Temp: 38° F, Humidity: 95%, Wind: N 23 mph"),
-         "snow": (28, 13, 20, 70, 0.03, 0.3, "Light Snow Temp: 28° F, Humidity: 85%, Wind: NW 10 mph")}  # just under the card's line
+         "snow": (28, 9, 20, 70, 0.03, 0.3, "Light Snow Temp: 28° F, Humidity: 85%, Wind: NW 10 mph")}
 CHANCES = [0.50, 0.22, 0.08, 0.05, 0.07, 0.08]  # how often an open-air game is each kind
 RAIN_YARDS, SNOW_YARDS = -30.0, -40.0  # what rain and snow are made to cost a team's receiving yards
 SEASONS = (2025, 2026)  # the earlier one's archive has no chance of rain, like the real 2022 and 2023
@@ -178,9 +178,9 @@ class GameWeatherTests(unittest.TestCase):
         return {group for group in bw.WEATHER_GROUPS if found[group]}
 
     def test_each_open_air_game_is_put_in_the_groups_its_weather_belongs_to(self):
-        expected = {"calm": set(), "roof": set(), "rain": {"book_rain", "src_rain", "flag_rain"},
-                    "windy": {"book_windy", "windy", "flag_wind"}, "breezy": {"book_windy", "flag_wind"},
-                    "storm": {"book_rain", "book_windy", "src_rain", "windy", "flag_wind", "flag_rain"},
+        expected = {"calm": set(), "roof": set(), "rain": {"book_rain", "src_rain", "flag_rain", "chance_rain"},
+                    "windy": {"book_windy", "windy", "flag_wind"}, "gusty": {"book_windy", "flag_wind"},
+                    "storm": {"book_rain", "book_windy", "src_rain", "windy", "flag_wind", "flag_rain", "chance_rain"},
                     "snow": {"book_snow", "src_snow", "flag_snow"}}
         table = WEATHERS[2026].assign(kind=WEATHERS[2026]["game_id"].map(KIND))
         self.assertEqual(set(table["kind"]), set(expected))  # the made-up season has every kind
@@ -190,7 +190,7 @@ class GameWeatherTests(unittest.TestCase):
     def test_a_season_whose_archive_has_no_chance_has_no_rain_or_snow_flags(self):
         earlier = WEATHERS[2025]
         self.assertTrue(earlier.loc[earlier["open_air"], "precip_chance"].isna().all())
-        self.assertFalse(earlier[["flag_rain", "flag_snow", "chance_on_file"]].any().any())
+        self.assertFalse(earlier[["flag_snow", "chance_rain", "chance_on_file"]].any().any())
         self.assertGreater(int(earlier["flag_wind"].sum()), 0)  # the wind flag needs no chance
         self.assertGreater(int(earlier["src_rain"].sum()), 0)
         self.assertEqual(bw.flag_seasons(WEATHER), [2026])
@@ -203,24 +203,26 @@ class GameWeatherTests(unittest.TestCase):
         self.assertEqual((row["temp_f"], row["wind_mph"], row["gust_mph"], row["precip_chance"], row["precip_in"]),
                          (card["temp_f"], card["wind_mph"], card["gust_mph"], card["precip_chance"], card["precip_in"]))
         self.assertEqual((row["wind_mph"], row["gust_mph"], row["precip_chance"], row["precip_in"]), (21, 36, 90, 0.4))  # four hours of 0.10
-        self.assertEqual(fw.flags(card), ["wind of 14 mph or more", "rain likely"])  # the flag groups are the card's own flags
+        self.assertEqual(fw.flags(card), ["wind above 15 mph", "rain likely"])  # the flag groups are the card's own flags
         self.assertEqual((bool(row["flag_wind"]), bool(row["flag_rain"]), bool(row["flag_snow"])), (True, True, False))
         self.assertEqual((row["book_said"], row["book_temp"], row["book_wind"], row["season"], row["stadium_id"]),
                          ("Rain", 38.0, 23.0, 2026, game["stadium_id"]))
 
     def test_the_lines_are_drawn_where_the_card_draws_them(self):
         dry = "Cloudy Temp: 50° F, Humidity: 50%, Wind: W 15 mph"
-        self.assertEqual(self.groups(self.one(13.4, 44.0, 49, 0.0, 0.0, dry)), set())  # 13 is under the card's 14, whatever the gusts
-        self.assertEqual(self.groups(self.one(13.6, 20.0, 49, 0.0, 0.0, dry)), {"flag_wind"})  # the card's line: a steady 14 or more
-        self.assertEqual(self.groups(self.one(15.4, 20.0, 49, 0.0, 0.0, dry)), {"flag_wind"})  # 15 is not above 15, by the source or the gamebook
+        self.assertEqual(self.groups(self.one(15.4, 34.4, 49, 0.0, 0.0, dry)), set())  # 15 is not above 15, and 34 is not 35
+        self.assertEqual(self.groups(self.one(15.4, 34.6, 49, 0.0, 0.0, dry)), {"flag_wind"})  # gusts of 35 raise the flag on their own
+        self.assertEqual(self.groups(self.one(14.4, 20.0, 49, 0.0, 0.0, dry)), set())  # the steady 14 the card held for a day marks nothing now
         self.assertEqual(self.groups(self.one(15.6, 20.0, 49, 0.0, 0.0, dry.replace("15", "16"))), {"windy", "flag_wind", "book_windy"})
-        self.assertEqual(self.groups(self.one(5, 10, 49, 0.0, 0.0, dry.replace("15", "16"))), {"book_windy"})  # the gamebook's line has not moved
-        self.assertEqual((bw.BOOK_WINDY_MPH, fw.WIND_FLAG_MPH), (15, 14))
-        self.assertEqual(self.groups(self.one(5, 10, 50, 0.0025, 0.0, dry)), {"src_rain", "flag_rain"})  # 0.0025 an hour is 0.01 over the game
+        self.assertEqual(self.groups(self.one(5, 10, 49, 0.0, 0.0, dry.replace("15", "16"))), {"book_windy"})  # the gamebook's own line
+        self.assertEqual((bw.BOOK_WINDY_MPH, fw.WINDY_MPH, fw.GUST_FLAG_MPH), (15, 15, 35))  # "windy" by the source is above the card's 15 too
+        self.assertEqual(self.groups(self.one(5, 10, 50, 0.0025, 0.0, dry)), {"src_rain", "flag_rain", "chance_rain"})  # 0.0025 an hour is 0.01
+        self.assertEqual(self.groups(self.one(5, 10, 49, 0.0025, 0.0, dry)), {"src_rain"})  # the amount without the chance raises no flag
+        self.assertEqual(self.groups(self.one(5, 10, 50, 0.001, 0.0, dry)), {"flag_rain", "chance_rain"})  # and the chance without the amount does
         self.assertEqual(self.groups(self.one(5, 10, 49, 0.001, 0.0, dry)), set())  # 0.004 over the game: the card would show 0.00
         self.assertEqual(self.groups(self.one(5, 10, 0, 0.0, 0.0, "Drizzle Temp: 50° F, Humidity: 90%, Wind: W 3 mph")), {"book_rain"})
         self.assertEqual(self.groups(self.one(5, 10, 80, 0.02, 0.025, dry)), {"src_snow", "flag_snow"})  # 0.1 inches of snow over the game
-        self.assertEqual(self.groups(self.one(5, 10, None, 0.02, 0.0, dry)), {"src_rain"})  # no chance on file: an amount, and no flag
+        self.assertEqual(self.groups(self.one(5, 10, None, 0.02, 0.0, dry)), {"src_rain"})  # no chance on file: an amount alone, and no flag
 
     def test_a_gamebook_wind_far_above_the_sources_gusts_is_a_misprint(self):
         misprint = self.one(4, 9, 5, 0.0, 0.0, "Cloudy Temp: 52° F, Humidity: 95%, Wind: N 44 mph")
@@ -249,10 +251,12 @@ class GameWeatherTests(unittest.TestCase):
         self.assertTrue((bw.calm(WEATHER) == (WEATHER["game_id"].map(KIND) == "calm")).all())
         dry = "Cloudy Temp: 50° F, Humidity: 50%, Wind: W 12 mph"
         self.assertEqual(bw.calm(self.table(12, 30, 10, 0.0, 0.0, dry)).tolist(), [True])
-        self.assertEqual(bw.calm(self.table(12, 44, 10, 0.0, 0.0, dry)).tolist(), [True])  # gusts alone are weather by none of the measures
-        self.assertEqual(bw.calm(self.table(14, 20, 10, 0.0, 0.0, dry)).tolist(), [False])  # the card's wind flag alone is weather
-        self.assertEqual(bw.calm(self.table(12, 30, 60, 0.0, 0.0, dry)).tolist(), [False])  # and so is its rain flag alone
+        self.assertEqual(bw.calm(self.table(14, 30, 10, 0.0, 0.0, dry)).tolist(), [True])  # a steady 14 mph is weather by none of the measures
+        self.assertEqual(bw.calm(self.table(12, 36, 10, 0.0, 0.0, dry)).tolist(), [False])  # the card's gust flag alone is weather
+        self.assertEqual(bw.calm(self.table(12, 30, 60, 0.0, 0.0, dry)).tolist(), [False])  # and so is a likely chance of rain alone
+        self.assertEqual(bw.calm(self.table(12, 30, 10, 0.01, 0.0, dry)).tolist(), [False])  # and an amount of rain alone, whichever the card goes by
         self.assertEqual(bw.calm(self.table(12, 30, 10, 0.0, 0.0, dry.replace("Cloudy", "Drizzle"))).tolist(), [False])  # or the gamebook alone
+        self.assertIn("chance_rain", bw.WEATHER_GROUPS)
 
 
 class TeamRowTests(unittest.TestCase):
@@ -572,8 +576,8 @@ class ShiftTests(unittest.TestCase):
         self.assertAlmostEqual(self.within["rec_yds"][bw.YARDSTICK].shift, raw.shift, places=8)
         self.assertIsNone(self.within["rec_yds"][bw.YARDSTICK].luck)
         # as the seasons were made, the gamebook's fit and the source's mark the same games and are one fit. With the
-        # breezy games' gamebooks taken down to 15 or less they part, and the yardstick is still the gamebook's
-        apart = ROWS.assign(book_windy=ROWS["book_windy"] & (ROWS["game_id"].map(KIND) != "breezy"))
+        # gusty games' gamebooks taken down to 15 or less they part, and the yardstick is still the gamebook's
+        apart = ROWS.assign(book_windy=ROWS["book_windy"] & (ROWS["game_id"].map(KIND) != "gusty"))
         book, source = (bw.effects(apart, ["rec_yds"], [terms], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, resamples=0)[0]["rec_yds"]["roofed"].shift
                         for terms in (BOOK, ["src_rain", "src_snow", "flag_wind"]))
         self.assertGreater(abs(book - source), 0.01)
@@ -614,50 +618,53 @@ class ShiftTests(unittest.TestCase):
         self.assertTrue(any("check 2, within the stadium" in line for line in lines))
         self.assertEqual(bw.check_lines(None), [])
 
-    def test_the_cards_wind_flag_is_checked_in_two_halves_each_way_beside_the_gust_rule_it_replaced(self):
+    def test_the_cards_wind_flag_is_checked_in_two_halves_each_way_beside_the_steady_line_that_was_tried(self):
         names = [name for group in bw.FLAG_CHECKS for _, name in group]
         self.assertEqual(names, ["flag up, gamebook above 15 too", "flag up, gamebook 15 or less", "flag up, source above 15",
-                                 "flag up, source 15 or less", "gust rule: all it marked", "gust rule, gamebook above 15",
-                                 "gust rule, gamebook 15 or less"])
-        self.assertTrue(all(len(name) < 32 for name in names))  # every name fits its column
-        self.assertEqual(bw.OLD_GUST_MPH, 35)
+                                 "flag up, by its gusts alone", "14 mph line: all it marks", "14 mph line, gamebook above 15",
+                                 "14 mph line, gamebook 15 or less", "14 mph line, source above 15", "14 mph line, source 15 or less"])
+        self.assertTrue(all(len(name) <= 32 for name in names))  # every name fits its column, which is 32 wide
+        self.assertEqual(bw.TRIED_LINE_MPH, 14)
         kind = ROWS["game_id"].map(KIND)
         early = (kind == "calm") & (ROWS["week"] <= 3)
         count = {name: int(ROWS.loc[kind == name, "game_id"].nunique()) for name in KINDS}
-        gusted = int(ROWS.loc[early, "game_id"].nunique())
-        self.assertGreater(gusted, 4)
-        # the breezy games' gamebooks are taken down to 15 or less, so there the flag is up alone; and the calm games
-        # of the first three weeks are given gusts of 35, which the gust rule marks (from 35) and nothing else does
-        doctored = ROWS.assign(book_windy=ROWS["book_windy"] & (kind != "breezy"), gust_mph=ROWS["gust_mph"].where(~early, 35.0))
+        steady = int(ROWS.loc[early, "game_id"].nunique())
+        self.assertGreater(steady, 4)
+        # the gusty games' gamebooks are taken down to 15 or less, so there the flag is up alone; and the calm games of
+        # the first three weeks are given a steady 14 mph, which the steady line marks (from 14) and the card's flag,
+        # with their gusts of 12, does not
+        doctored = ROWS.assign(book_windy=ROWS["book_windy"] & (kind != "gusty"), wind_mph=ROWS["wind_mph"].where(~early, 14.0))
         checked = bw.checks(doctored, resamples=40)
         found = checked["flag"]["rec_yds"]
         self.assertEqual(list(checked["flag"]), list(bw.MAIN))
         self.assertEqual(list(found), names)
         blown = count["windy"] + count["storm"]  # the games the source has above 15: their gamebooks do too
         self.assertEqual([found[name].games for name in names],
-                         [blown, count["breezy"],  # the flag by the gamebook
-                          blown, count["breezy"],  # and by the source: the breezy games' 14 is not above 15
-                          blown + gusted, blown, gusted])  # the gust rule: the breezy games' gusts of 24 are under its 35
+                         [blown, count["gusty"],  # the flag by the gamebook
+                          blown, count["gusty"],  # and by what raised it: the gusty games' steady 12 is not above 15
+                          blown + steady, blown, steady,  # the steady line: the gusty games' 12 is under its 14
+                          blown, steady])  # and by the source: the doctored 14 is not above 15
         self.assertEqual(found[names[0]].games + found[names[1]].games, int(WEATHER["flag_wind"].sum()))  # a pair is every flagged game
-        old = doctored["windy"] | (doctored["gust_mph"] >= 35)
-        direct = bw.effects(doctored.assign(gust_rule=old, flag_high=doctored["flag_wind"] & doctored["windy"],
+        line = doctored["wind_mph"] >= 14
+        direct = bw.effects(doctored.assign(line_rule=line, flag_high=doctored["flag_wind"] & doctored["windy"],
                                             flag_low=doctored["flag_wind"] & ~doctored["windy"]), ["rec_yds"],
-                            [["src_rain", "src_snow", "gust_rule"], ["src_rain", "src_snow", "flag_high", "flag_low"]], bw.TEAM_LEVELS,
+                            [["src_rain", "src_snow", "line_rule"], ["src_rain", "src_snow", "flag_high", "flag_low"]], bw.TEAM_LEVELS,
                             bw.TEAM_NUMBERS, resamples=0)
-        self.assertAlmostEqual(found[names[4]].shift, direct[0]["rec_yds"]["gust_rule"].shift, places=8)  # each group with the source's rain and snow
+        self.assertAlmostEqual(found[names[4]].shift, direct[0]["rec_yds"]["line_rule"].shift, places=8)  # each group with the source's rain and snow
         self.assertAlmostEqual(found[names[2]].shift, direct[1]["rec_yds"]["flag_high"].shift, places=8)
         self.assertAlmostEqual(found[names[3]].shift, direct[1]["rec_yds"]["flag_low"].shift, places=8)
         lines = bw.check_lines(checked)
         start = next(place for place, line in enumerate(lines) if "check 3, the card's wind flag" in line)
-        self.assertIn("the source's wind above 15 mph, or a gust of 35 mph or more", lines[start + 1])
+        self.assertIn("the source's wind at kickoff of 14 mph or more, whatever the gusts", lines[start + 1])
         self.assertEqual(lines[start + 2], bw.TABLE_HEAD)
-        self.assertEqual([line[29:61].strip() for line in lines[start + 3:start + 10]], names)  # receiving yards first, a row for each
-        self.assertTrue(all(line.startswith("  receiving yards") for line in lines[start + 3:start + 10]))
+        self.assertEqual([line[29:61].strip() for line in lines[start + 3:start + 12]], names)  # receiving yards first, a row for each
+        self.assertTrue(all(line.startswith("  receiving yards") for line in lines[start + 3:start + 12]))
         whole = bw.checks(ROWS, resamples=10)  # as the seasons were made, neither rule is ever up without the gamebook
-        for name in (names[1], names[6]):
+        for name in (names[1], names[6], names[8]):
             self.assertEqual((whole["flag"]["rec_yds"][name].games, bw.verdict(whole["flag"]["rec_yds"][name])), (0, "too few games"), name)
-        # and there the two ways of halving part: the breezy games are above 15 in the gamebook and at 14 by the source
-        self.assertEqual([whole["flag"]["rec_yds"][name].games for name in names[:4]], [blown + count["breezy"], 0, blown, count["breezy"]])
+        # and there the two ways of halving the flag part: the gusty games are above 15 in the gamebook and raised by their gusts alone
+        self.assertEqual([whole["flag"]["rec_yds"][name].games for name in names[:4]], [blown + count["gusty"], 0, blown, count["gusty"]])
+        self.assertEqual([whole["flag"]["rec_yds"][name].games for name in names[4:]], [blown, blown, 0, blown, 0])  # the line misses the gusty games
         self.assertIn("too few games to measure", "\n".join(bw.check_lines(whole)))
 
 
@@ -670,81 +677,98 @@ class WindLevelTests(unittest.TestCase):
         table = pd.DataFrame(games, columns=["book_wind", "wind_mph", "gust_mph"]).astype(float)
         return table.assign(book_windy=table["book_wind"] > 15, windy=table["wind_mph"] > 15, season=2025)
 
-    def test_each_level_is_scored_by_the_games_the_flag_and_the_gamebook_both_mark(self):
+    def test_each_gust_level_is_scored_by_the_games_the_flag_and_the_gamebook_both_mark(self):
         table = bw.flag_table(self.outside(self.GAMES)).set_index("level")
-        self.assertEqual(list(table.index), list(bw.WIND_LEVELS))
-        self.assertEqual((min(bw.WIND_LEVELS), max(bw.WIND_LEVELS)), (10, 20))
-        # at 14 the flag marks games 1, 2, 5 and 6: two of the gamebook's four, and two that are not
-        self.assertEqual(table.loc[14, ["flagged", "both", "false", "missed"]].tolist(), [4, 2, 2, 2])
-        self.assertAlmostEqual(table.loc[14, "match"], 2 * 2 / (4 + 4))
-        self.assertEqual(table.loc[13, ["flagged", "both", "false", "missed"]].tolist(), [5, 3, 2, 1])  # at or above: game 3's 13 counts at 13
-        self.assertEqual(table.loc[10, ["flagged", "both", "false", "missed"]].tolist(), [6, 3, 3, 1])
-        self.assertEqual(table.loc[19, ["flagged", "both", "false", "missed"]].tolist(), [0, 0, 0, 4])
-        self.assertEqual(table.loc[19, "match"], 0.0)
-
-    def test_the_best_level_is_the_best_match_and_the_lowest_of_equals(self):
-        table = bw.flag_table(self.outside(self.GAMES))
-        best = table["match"].max()
-        self.assertEqual(bw.best_level(table), int(table.loc[table["match"] == best, "level"].min()))
-        self.assertEqual(bw.best_level(table), 11)  # three of the gamebook's four with two false alarms, at 11, 12 and 13
-        self.assertEqual(table.set_index("level").loc[11:13, "match"].round(6).nunique(), 1)
-        self.assertLess(table.set_index("level").loc[10, "match"], best)  # at 10 the seventh game's 10 mph is one false alarm more
-        self.assertLess(table.set_index("level").loc[14, "match"], best)  # at 14 the third game's 13 mph is lost
-        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([(8, 6, 34), (7, 5, 12)]))))  # no gamebook wind above 15: nothing to match
-        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([]))))
-
-    def test_a_rule_with_gusts_in_it_is_scored_the_same_way(self):
-        table = bw.flag_table(self.outside(self.GAMES), bw.GUST_LEVELS, bw.with_gusts).set_index("level")
         self.assertEqual(list(table.index), list(bw.GUST_LEVELS))
+        self.assertEqual((min(bw.GUST_LEVELS), max(bw.GUST_LEVELS)), (20, 45))
         # at 33: the wind above 15 marks games 1 and 5; gusts of 33 or more add games 2 and 3
         self.assertEqual(table.loc[33, ["flagged", "both", "false", "missed"]].tolist(), [4, 3, 1, 1])
         self.assertAlmostEqual(table.loc[33, "match"], 2 * 3 / (4 + 4))
         self.assertEqual(table.loc[45, ["flagged", "both", "false", "missed"]].tolist(), [2, 1, 1, 3])  # the wind above 15 alone
         self.assertEqual(table.loc[24, ["flagged", "both", "false", "missed"]].tolist(), [5, 4, 1, 0])
+        self.assertEqual(table.loc[20, ["flagged", "both", "false", "missed"]].tolist(), [6, 4, 2, 0])  # at or above: game 7's 20 counts at 20
 
-    def test_the_made_up_seasons_put_the_line_at_14(self):
+    def test_the_best_level_is_the_best_match_and_the_lowest_of_equals(self):
+        table = bw.flag_table(self.outside(self.GAMES))
+        best = table["match"].max()
+        self.assertEqual(bw.best_level(table), int(table.loc[table["match"] == best, "level"].min()))
+        self.assertEqual(bw.best_level(table), 21)  # all four of the gamebook's with one false alarm, at every level from 21 to 24
+        self.assertEqual(table.set_index("level").loc[21:24, "match"].round(6).nunique(), 1)
+        self.assertLess(table.set_index("level").loc[20, "match"], best)  # at 20 the seventh game's gusts of 20 are one false alarm more
+        self.assertLess(table.set_index("level").loc[25, "match"], best)  # at 25 the fourth game's gusts of 24 are lost
+        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([(8, 6, 34), (7, 5, 12)]))))  # no gamebook wind above 15: nothing to match
+        self.assertIsNone(bw.best_level(bw.flag_table(self.outside([]))))
+
+    def test_a_steady_line_with_no_gusts_in_it_is_scored_the_same_way(self):
+        table = bw.flag_table(self.outside(self.GAMES), bw.WIND_LEVELS, bw.at_or_above).set_index("level")
+        self.assertEqual(list(table.index), list(bw.WIND_LEVELS))
+        self.assertEqual((min(bw.WIND_LEVELS), max(bw.WIND_LEVELS)), (10, 20))
+        # at 14 the line marks games 1, 2, 5 and 6: two of the gamebook's four, and two that are not
+        self.assertEqual(table.loc[14, ["flagged", "both", "false", "missed"]].tolist(), [4, 2, 2, 2])
+        self.assertAlmostEqual(table.loc[14, "match"], 2 * 2 / (4 + 4))
+        self.assertEqual(table.loc[13, ["flagged", "both", "false", "missed"]].tolist(), [5, 3, 2, 1])  # at or above: game 3's 13 counts at 13
+        self.assertEqual(table.loc[10, ["flagged", "both", "false", "missed"]].tolist(), [6, 3, 3, 1])
+        self.assertEqual(table.loc[19, ["flagged", "both", "false", "missed"]].tolist(), [0, 0, 0, 4])  # game 2's gusts of 36 mark nothing here
+        self.assertEqual(table.loc[19, "match"], 0.0)
+        self.assertEqual(bw.best_level(table.reset_index()), 11)  # three of the gamebook's four with two false alarms, at 11, 12 and 13
+
+    def test_the_made_up_seasons_put_the_level_where_their_gusts_are(self):
         earlier = WEATHERS[2025][WEATHERS[2025]["open_air"]]
         table = bw.flag_table(earlier).set_index("level")
         kinds = earlier["game_id"].map(KIND)
-        windy = int(kinds.isin(["windy", "breezy", "storm"]).sum())
-        self.assertEqual(table.loc[14, ["flagged", "both", "false", "missed"]].tolist(), [windy, windy, 0, 0])  # the breezy games read 14
-        self.assertEqual(table.loc[15, "missed"], int((kinds == "breezy").sum()))  # above 14 the flag loses them
-        self.assertEqual(table.loc[13, "false"], int((kinds == "snow").sum()))  # the snow games read 13, and their gamebooks 10
-        self.assertEqual(bw.best_level(table.reset_index()), 14)
+        windy, gusty = int(kinds.isin(["windy", "gusty", "storm"]).sum()), int((kinds == "gusty").sum())
+        self.assertEqual(table.loc[30, ["flagged", "both", "false", "missed"]].tolist(), [windy, windy, 0, 0])  # the gusty games gust to 38
+        self.assertEqual(table.loc[39, "missed"], gusty)  # above their gusts, the flag loses them
+        self.assertEqual(table.loc[20, "false"], int((kinds == "snow").sum()))  # the snow games gust to 20
+        self.assertEqual(bw.best_level(table.reset_index()), 21)
         self.assertEqual(int(earlier["flag_wind"].sum()), windy)  # the flag column is the card's own rule, at the level it holds
-        self.assertEqual(bw.best_level(bw.flag_table(earlier, bw.GUST_LEVELS, bw.with_gusts)), 21)  # a gust rule: over the snow games' 20
+        steady = bw.flag_table(earlier, bw.WIND_LEVELS, bw.at_or_above).set_index("level")
+        self.assertEqual(steady.loc[12, ["flagged", "both", "false", "missed"]].tolist(), [windy, windy, 0, 0])  # the gusty games' steady 12
+        self.assertEqual(steady.loc[14, ["flagged", "missed"]].tolist(), [windy - gusty, gusty])  # the line that was tried loses them
+        self.assertEqual(bw.best_level(steady.reset_index()), 10)  # nothing else here blows at 10 or more
 
     def test_a_game_one_of_the_two_has_no_wind_for_is_not_scored(self):
         games = self.outside([(20, 18, 30), (np.nan, 20, 40), (18, np.nan, np.nan), (6, 4, 10)])
         self.assertEqual(len(bw.marks(games)), 2)
-        self.assertEqual(bw.flag_table(games).set_index("level").loc[14, ["flagged", "both"]].tolist(), [1, 1])
+        self.assertEqual(bw.flag_table(games).set_index("level").loc[30, ["flagged", "both"]].tolist(), [1, 1])
+        self.assertEqual(bw.flag_table(games, bw.WIND_LEVELS, bw.at_or_above).set_index("level").loc[14, ["flagged", "both"]].tolist(), [1, 1])
 
     def test_the_spread_of_the_best_level_over_resampled_games(self):
         earlier = WEATHERS[2025][WEATHERS[2025]["open_air"]]
         low, high = bw.level_spread(earlier, resamples=200)
-        self.assertTrue(min(bw.WIND_LEVELS) <= low <= 14 <= high <= max(bw.WIND_LEVELS))
+        self.assertTrue(min(bw.GUST_LEVELS) <= low <= 21 <= high <= max(bw.GUST_LEVELS))
         self.assertEqual((low, high), bw.level_spread(earlier, resamples=200))  # the same seed, the same answer
         self.assertIsNone(bw.level_spread(self.outside([(8, 6, 34), (7, 5, 12)])))
-        gusts = bw.level_spread(earlier, bw.GUST_LEVELS, bw.with_gusts, resamples=50)
-        self.assertTrue(min(bw.GUST_LEVELS) <= gusts[0] <= gusts[1] <= max(bw.GUST_LEVELS))
+        line = bw.level_spread(earlier, bw.WIND_LEVELS, bw.at_or_above, resamples=50)
+        self.assertTrue(min(bw.WIND_LEVELS) <= line[0] <= line[1] <= max(bw.WIND_LEVELS))
 
     def test_the_report_says_whether_the_card_holds_the_level_found(self):
-        text = "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50))
-        for part in ("3. THE LINE FOR THE CARD'S WIND FLAG", "found on 2025:", "the best match is at 14 mph or more",
-                     "checked on 2026, which the level was not found on", "fetch_weather.WIND_FLAG_MPH is 14: it holds the level found here",
-                     "a rule with gusts in it (wind above 15 mph, or a gust at or above a level) matches best at a gust of 21 mph"):
+        with mock.patch.object(fw, "GUST_FLAG_MPH", 21):
+            text = "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50))
+        for part in ("3. THE GUST LEVEL FOR THE CARD'S WIND FLAG", "found on 2025:", "the best match is at a gust of 21 mph or more",
+                     "checked on 2026, which the level was not found on", "fetch_weather.GUST_FLAG_MPH is 21: it holds the level found here",
+                     "a steady line with no gusts in it, for comparison", "the steady line matches best at 10 mph or more",
+                     "match 1.000 against the gust rule's 1.000", "check 3 sets the"):
             with self.subTest(part=part):
                 self.assertIn(part, text)
-        rows = [line for line in text.splitlines() if line.split()[0].isdigit()]
-        self.assertEqual([int(line.split()[0]) for line in rows], list(bw.WIND_LEVELS))
-        self.assertTrue(next(line for line in rows if line.split()[0] == "14").endswith("0%   1.000   <- best"))  # no false alarm at 14
-        self.assertTrue(next(line for line in rows if line.split()[0] == "16").endswith("the gamebook's own line, above 15 mph"))
+        rows = [line for line in text.splitlines() if line.split() and line.split()[0].isdigit()]
+        self.assertEqual([int(line.split()[0]) for line in rows], [*bw.GUST_LEVELS, *bw.WIND_LEVELS])  # the gust levels, then the steady lines
+        gusts, steady = rows[:len(bw.GUST_LEVELS)], rows[len(bw.GUST_LEVELS):]
+        self.assertTrue(next(line for line in gusts if line.split()[0] == "21").endswith("0%   1.000   <- best"))  # no false alarm at 21
         snowy = int((WEATHERS[2025]["game_id"].map(KIND) == "snow").sum())
-        self.assertEqual(next(line for line in rows if line.split()[0] == "13").split()[3], str(snowy))  # its false alarms
+        self.assertEqual(next(line for line in gusts if line.split()[0] == "20").split()[3], str(snowy))  # its false alarms
+        self.assertTrue(next(line for line in steady if line.split()[0] == "10").endswith("0%   1.000   <- best"))
+        self.assertTrue(next(line for line in steady if line.split()[0] == "14").endswith("the line the card held for part of 2026-12-09"))
+        self.assertTrue(next(line for line in steady if line.split()[0] == "16").endswith("the gamebook's own line, above 15 mph"))
         this = WEATHERS[2026][WEATHERS[2026]["open_air"]]
-        self.assertIn(f"the flag marks {int(this['flag_wind'].sum())}, {int((this['flag_wind'] & this['book_windy']).sum())} of them right", text)
-        with mock.patch.object(fw, "WIND_FLAG_MPH", 16):
-            self.assertIn("fetch_weather.WIND_FLAG_MPH is 16: CHANGE IT to 14", "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50)))
+        tried = this["wind_mph"] >= 14
+        self.assertIn(f"the flag marks {int(this['flag_wind'].sum())}, {int((this['flag_wind'] & this['book_windy']).sum())} of them right "
+                      f"(the steady 14 mph line: {int(tried.sum())}, {int((tried & this['book_windy']).sum())} right)", text)
+        self.assertLess(int(tried.sum()), int(this["flag_wind"].sum()))  # the line misses this season's gusty games
+        self.assertIn("fetch_weather.GUST_FLAG_MPH is 35: CHANGE IT to 21", "\n".join(bw.wind_lines(WEATHER, 2026, resamples=50)))
+        # four games in which the line that was tried is also the best one: at 13 and under, the third game is a false alarm
+        both = self.outside([(20, 14, 30), (18, 14, 22), (6, 13, 10), (6, 4, 10)]).assign(open_air=True)
+        self.assertIn("<- best, the line the card held for part of 2026-12-09", "\n".join(bw.wind_lines(both, 2026, resamples=20)))
         alone = "\n".join(bw.wind_lines(WEATHERS[2026], 2026, resamples=50))  # no earlier season on this machine
         self.assertIn("python src/backtest_weather.py --download", alone)
         self.assertNotIn("CHANGE IT", alone)
@@ -774,7 +798,7 @@ class VerdictTests(unittest.TestCase):
         line = bw.table_line("run rate", bw.RAIN_BOOK, bw.Found(0.025, 0.005, 0.043, 0.001, 62), 100.0, "pts")
         self.assertEqual(line.split(), ["run", "rate", "rain:", "gamebook", "62", "+2.5", "pts", "+0.5", "to", "+4.3", "0.1%", "FIRM"])
         self.assertEqual(len(bw.TABLE_HEAD.split("firm?")[0]), len(line.split("FIRM")[0]))  # the columns line up
-        self.assertTrue(all(len(name) < 32 for name in (*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE)))  # every name fits its column
+        self.assertTrue(all(len(name) <= 32 for name in (*bw.ORDER, bw.BOOK_SLOPE, bw.SOURCE_SLOPE, *bw.RAIN_ROWS)))  # every name fits its column
 
     def test_a_row_of_the_models_table_sets_the_weather_against_roofed_games_and_against_open_air_games(self):
         self.assertEqual(bw.vs_roofed(bw.RAIN_BOOK), "rain: gamebook, against roofed")
@@ -1234,20 +1258,21 @@ class ModelSideTests(unittest.TestCase):
         within = bw.shifts(ROWS, [measure for measure, *_ in bw.MEASURES], bw.TEAM_LEVELS, bw.TEAM_NUMBERS, [2026], resamples=60)
         against = bw.against_model(self.misses, self.players, [2026], resamples=60)
         lines = bw.report(WEATHER, ROWS, within, against, 2026, "Wed Dec 9 1:23 AM MST", left_out=1, missing=[2022, 2023, 2024],
-                          checked=bw.checks(ROWS, resamples=20), resamples=40)
+                          checked=bw.checks(ROWS, resamples=20), resamples=40, rain=bw.rain_rules(self.players, [2026], resamples=40))
         text = "\n".join(lines)
         for head in ("WEATHER BACK-TEST | seasons 2025-2026 (2026 through week 14) | 168 games at a team's own stadium, playoffs included:",
-                     "1. HOW MANY GAMES HAD WEATHER", "2. THE SOURCE AGAINST THE GAMEBOOK", "3. THE LINE FOR THE CARD'S WIND FLAG",
+                     "1. HOW MANY GAMES HAD WEATHER", "2. THE SOURCE AGAINST THE GAMEBOOK", "3. THE GUST LEVEL FOR THE CARD'S WIND FLAG",
                      "4. WHAT TEAMS DID, PLAIN AVERAGES", "5. WITHIN EACH TEAM", "check 1, season by season", "check 2, within the stadium",
-                     "check 3, the card's wind flag", "6. AGAINST THE MODEL", "7. THE SHORT VERSION",
-                     "the card's wind flag: the source's wind at kickoff of 14 mph or more",
+                     "check 3, the card's wind flag", "6. AGAINST THE MODEL", "7. THE CARD'S RAIN FLAG: BY THE CHANCE OR BY THE AMOUNT",
+                     "8. THE SHORT VERSION",
+                     "the card's wind flag: wind at kickoff above 15 mph, or a gust of 35 mph or more during the game",
                      "left out: 1 open-air game the source has no weather for yet",
                      "last pulled Wed Dec 9 1:23 AM MST",
                      "not on this machine: the play-by-play of 2022-2024. Fetch it with: python src/backtest_weather.py --download",
                      "the chance of rain or snow is in the source's archive for 2026, so the rain and snow flags are counted and checked there only"):
             with self.subTest(head=head):
                 self.assertIn(head, text)
-        short = text.split("7. THE SHORT VERSION")[1]
+        short = text.split("8. THE SHORT VERSION")[1]
         self.assertRegex(short, r"receiving yards\n    rain  by the gamebook:    -\d+\.\d \(-\d+\.\d to -\d+\.\d\), \d+ games, FIRM")
         self.assertRegex(short, r"    snow  by the gamebook:    -\d+\.\d \(-\d+\.\d to -\d+\.\d\), \d+ games, FIRM")
         self.assertRegex(short, r"    wind  by the gamebook:    [-+]\d+\.\d \(-\d+\.\d to \+\d+\.\d\), \d+ games, not firm")
@@ -1258,7 +1283,7 @@ class ModelSideTests(unittest.TestCase):
         self.assertRegex(short, r"rush attempts, a player \(2026\)\n    rain  by the gamebook:    \d+ games; " + both.replace("-", r"\+"))
         self.assertRegex(short, r"    snow  by the gamebook:    1 game, too few to measure\n")  # a player's snow: one game from week 5 on
         self.assertEqual(short.count("the roof itself, roofed games against open-air games without weather:"), len(bw.MODEL_MISSES))
-        model = text.split("6. AGAINST THE MODEL")[1].split("7. THE SHORT VERSION")[0]
+        model = text.split("6. AGAINST THE MODEL")[1].split("7. THE CARD'S RAIN FLAG")[0]
         self.assertTrue(model.index("receiving yards, a player:") < model.index("receptions, a player:") < model.index("rush attempts, a player:")
                         < model.index("team run rate:"))  # the three that were asked about, then the teams
         self.assertEqual(model.count(bw.MODEL_HEAD[1]), len(bw.MODEL_MISSES))
@@ -1270,6 +1295,362 @@ class ModelSideTests(unittest.TestCase):
         self.assertEqual(counts[:2], ["2025", str(int(earlier["open_air"].sum()))])
         self.assertEqual(counts[3:6], [str(int(earlier[column].sum())) for column in ("book_windy", "book_rain", "book_snow")])
         self.assertEqual(counts[-2:], ["-", "-"])  # no chance on file that season: its rain and snow flags are not counted
+
+
+class RainRuleTests(unittest.TestCase):
+    """The two rules the card's rain flag could go by, set against each other on the model's misses for a player. Rain
+    costs every made-up player 6 receiving yards and 0.7 catches and gives him 2 more carries, in the games whose
+    gamebook names it. One rule is made to mark those games and the other a set that says nothing about rain."""
+
+    #          position, projected targets, projected carries
+    ROSTER = (("WR", 8.0, 0.0), ("WR", 6.0, 0.0), ("WR", 4.0, 0.0), ("TE", 5.0, 0.0), ("RB", 4.0, 14.0), ("RB", 3.0, 8.0))
+    PLANTED = (("miss_rec_yds", -6.0, 2.5), ("miss_rec", -0.7, 0.3), ("miss_rush_att", 2.0, 1.2))  # the miss, what rain does to it, the room
+    NOW = SEASONS[-1]  # the season whose chance of rain is on file
+    FIRM = bw.Found(-6.0, -9.0, -3.0, 0.01, 20)
+    LUCKY = bw.Found(-6.0, -12.5, 0.5, 0.01, 20)  # leaning: luck does not match it, but its interval has zero in it
+    CLEAR = bw.Found(-6.0, -9.0, -3.0, 0.2, 20)  # leaning the other way round
+    LOOSE = bw.Found(-2.0, -8.0, 4.0, 0.5, 20)
+
+    @staticmethod
+    def every_other(marked: pd.Series) -> pd.Series:
+        return marked & (marked.cumsum() % 2 == 1)
+
+    @classmethod
+    def world(cls, rains_by: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """The weather of the made-up seasons, and the players' misses in it. In the season whose chance is on file the
+        rule named by `rains_by` marks the games it rained in, and the other rule marks half of those and half of the
+        open-air games with no rain or snow: a set that says nothing about rain. With "both", each marks the rain."""
+        weather = WEATHER.copy()
+        now, rained = weather["season"] == cls.NOW, weather["book_rain"].astype(bool)
+        other = cls.every_other(rained & now) | cls.every_other(weather["open_air"] & ~rained & ~weather["src_snow"] & now)
+        if rains_by != "both":
+            mine, others = ("src_rain", "chance_rain") if rains_by == "amount" else ("chance_rain", "src_rain")
+            weather.loc[now, mine], weather.loc[now, others] = rained[now], other[now]
+        rng = np.random.default_rng(11)
+        played = pd.DataFrame([
+            {"season": game.season, "week": game.week, "game_id": game.game_id, "position": position, "raw_targets": targets,
+             "raw_rush_att": carries, "p_rec_yds": 8.0 * targets, "a_rec_yds": 8.0 * targets + (-6.0 if game.book_rain else 0.0) + rng.normal(0, 4),
+             "p_rec": 0.65 * targets, "a_rec": 0.65 * targets + (-0.7 if game.book_rain else 0.0) + rng.normal(0, 0.4),
+             "p_rush_att": carries, "a_rush_att": carries + (2.0 if game.book_rain else 0.0) + rng.normal(0, 1.5)}
+            for game in weather.itertuples() for position, targets, carries in cls.ROSTER])
+
+        def backtest(t, first_week):
+            return played[(played["season"] == t.season) & (played["week"] >= first_week)].drop(columns="season")
+
+        with mock.patch.object(bw.model, "backtest", backtest):
+            players = pd.concat([bw.player_misses(MADE[season].tables, weather[weather["season"] == season]) for season in SEASONS],
+                                ignore_index=True)
+        return weather, players
+
+    @classmethod
+    def setUpClass(cls):
+        cls.worlds = {rains_by: cls.world(rains_by) for rains_by in ("amount", "chance", "both")}
+        cls.found = {rains_by: bw.rain_rules(players, [cls.NOW], resamples=300) for rains_by, (_, players) in cls.worlds.items()}
+
+    def direct(self, table: pd.DataFrame, column: str, terms: list[str]) -> dict[str, float]:
+        """Each term's shift in a plain least-squares fit of `column` on each season's own level, roofed and `terms`."""
+        table = table.dropna(subset=[column])
+        x = np.column_stack([pd.get_dummies(table["season"], dtype=float), table[["roofed", *terms]].astype(float)])
+        return dict(zip(["roofed", *terms], np.linalg.lstsq(x, table[column].to_numpy(dtype=float), rcond=None)[0][-len(terms) - 1:]))
+
+    def scored(self, plain: bw.Found, roofed: bw.Found, book: bw.Found | None = FIRM) -> int:
+        found = {"a rule": plain, bw.vs_roofed("a rule"): roofed, **({} if book is None else {bw.RAIN_BOOK: book})}
+        return bw.score(found, "a rule")
+
+    def test_the_chance_rule_is_the_cards_chance_and_its_word(self):
+        plain = {"temp_f": 50, "wind_mph": 5, "gust_mph": 9, "wind_avg_mph": 5, "precip_in": 0.0, "snow_in": 0.0}
+        for chance, word, marked in ((50, "rain", True), (100, "rain", True), (49, "rain", False), (None, "rain", False),
+                                     (90, "snow", False), (90, "rain or snow", False)):
+            with self.subTest(chance=chance, word=word):
+                forecast = {**plain, "precip_chance": chance, "precip": word}
+                self.assertEqual(bw.rain_by_chance(forecast), marked)
+                wet = fw.wet_flag(forecast)
+                self.assertEqual(bool(wet and "snow" not in wet), marked)  # and it is what the card's own flag says of the forecast
+        self.assertEqual((fw.LIKELY_CHANCE, bw.WET_INCHES, bw.SNOW_INCHES), (50, 0.01, 0.1))
+        self.assertEqual(bw.RAIN_RULES, (("chance", "chance_rain", "rain by the chance"), ("amount", "src_rain", "rain by the amount")))
+
+    def test_which_rule_the_cards_rain_flag_goes_by_is_found_by_asking_it(self):
+        self.assertEqual(bw.rain_flag_held(), "chance")  # the rule the card holds
+
+        def by_amount(forecast):
+            return "rain forecast" if forecast["precip_in"] >= 0.01 else None
+
+        for stand_in, held in ((by_amount, "amount"), (lambda forecast: None, "another rule"), (lambda forecast: "rain likely", "another rule")):
+            with mock.patch.object(fw, "wet_flag", stand_in):
+                self.assertEqual(bw.rain_flag_held(), held)
+
+        def said() -> str:  # the count section's line on it
+            return next(line for line in bw.count_lines(WEATHER, [2026]) if line.startswith("  the card's rain flag goes by "))
+
+        self.assertEqual(said(), "  the card's rain flag goes by the chance (section 7 sets the chance and the amount side by side)")
+        for held, words in (("amount", "the amount"), ("another rule", "another rule")):
+            with mock.patch.object(bw, "rain_flag_held", return_value=held):  # it says what it finds, not what it was written with
+                self.assertEqual(said(), f"  the card's rain flag goes by {words} (section 7 sets the chance and the amount side by side)")
+
+    def test_a_rule_scores_two_when_firm_against_both_baselines_and_one_when_leaning_or_better_against_both(self):
+        self.assertEqual([bw.verdict(one) for one in (self.FIRM, self.LUCKY, self.CLEAR, self.LOOSE)], ["FIRM", "leaning", "leaning", "not firm"])
+        for plain, roofed, points in ((self.FIRM, self.FIRM, 2), (self.FIRM, self.LUCKY, 1), (self.CLEAR, self.FIRM, 1), (self.LUCKY, self.CLEAR, 1),
+                                      (self.FIRM, self.LOOSE, 0), (self.LOOSE, self.FIRM, 0), (self.LOOSE, self.LOOSE, 0)):
+            with self.subTest(plain=plain, roofed=roofed):
+                self.assertEqual(self.scored(plain, roofed), points)
+        self.assertEqual(bw.SCORES, {2: "FIRM against both", 1: "leaning or better against both", 0: "neither"})
+
+    def test_a_rule_scores_nothing_on_too_few_games_or_when_it_points_the_other_way_from_the_gamebooks_rain(self):
+        few = self.FIRM._replace(games=bw.MIN_GAMES - 1)
+        self.assertEqual((self.scored(few, self.FIRM), self.scored(self.FIRM, few)), (0, 0))
+        self.assertEqual(bw.score({bw.RAIN_BOOK: self.FIRM, "a rule": self.FIRM}, "a rule"), 0)  # no row against roofed games
+        self.assertEqual(bw.score({bw.RAIN_BOOK: self.FIRM}, "a rule"), 0)  # and no row at all
+        up = bw.Found(6.0, 3.0, 9.0, 0.01, 20)
+        self.assertEqual(bw.verdict(up), "FIRM")
+        self.assertEqual(self.scored(up, up), 0)  # firm, and the wrong way: the gamebook's rain cost yards
+        self.assertEqual(self.scored(up, up, book=up), 2)  # the same shifts where the gamebook's rain added carries
+        self.assertEqual(self.scored(self.FIRM, self.FIRM, book=up), 0)
+        self.assertEqual((self.scored(self.FIRM, up), self.scored(up, self.FIRM)), (0, 0))  # one of the two the wrong way is enough, firm or not
+        self.assertEqual(self.scored(self.FIRM, bw.Found(0.5, -3.0, 4.0, 0.8, 20)), 0)
+        self.assertEqual(self.scored(self.FIRM, self.FIRM, book=None), 2)  # no gamebook rain to go by: nothing is ruled out
+        self.assertEqual(self.scored(self.FIRM, self.FIRM, book=bw.NOTHING), 2)
+        yardstick = self.FIRM._replace(luck=None)  # no swaps were run for it, so it is not FIRM or leaning
+        self.assertEqual((bw.verdict(yardstick), self.scored(yardstick, yardstick)), ("not zero", 0))
+
+    def test_a_rule_is_firmer_when_it_scores_higher_on_one_stat_and_lower_on_none(self):
+        def scores(*pairs: tuple[int, int]) -> dict:
+            return {f"stat {number}": {"chance": chance, "amount": amount} for number, (chance, amount) in enumerate(pairs)}
+
+        for pairs, answer in ((((0, 1), (2, 2), (0, 0)), "amount"), (((1, 2), (0, 2), (1, 2)), "amount"), (((1, 0), (2, 2), (0, 0)), "chance"),
+                              (((2, 1), (2, 0), (1, 0)), "chance"), (((0, 0), (0, 0), (0, 0)), "neither"), (((2, 2), (1, 1), (0, 0)), "neither"),
+                              (((0, 1), (1, 0), (0, 0)), "mixed"), (((2, 0), (0, 2), (2, 0)), "mixed"), ((), "neither")):
+            with self.subTest(pairs=pairs):
+                self.assertEqual(bw.firmer(scores(*pairs)), answer)
+
+    def test_the_made_up_rules_mark_what_they_are_meant_to(self):
+        for rains_by, mine, others in (("amount", "src_rain", "chance_rain"), ("chance", "chance_rain", "src_rain")):
+            weather, players = self.worlds[rains_by]
+            now = weather[(weather["season"] == self.NOW) & (weather["week"] >= bw.FIRST_WEEK)]
+            rained, other = now["book_rain"].astype(bool), now[others].astype(bool)
+            with self.subTest(rains_by=rains_by):
+                self.assertTrue((now[mine].astype(bool) == rained).all())  # this rule marks the rain
+                self.assertGreaterEqual(int((other & rained).sum()), bw.MIN_GAMES)  # the other marks enough of it to be measured,
+                self.assertGreaterEqual(int((rained & ~other).sum()), bw.MIN_GAMES)  # misses enough of it,
+                self.assertGreaterEqual(int((other & ~rained).sum()), bw.MIN_GAMES)  # and marks enough games it did not rain in
+                self.assertLessEqual(abs(int((other & rained).sum()) - int((rained & ~other).sum())), 1)  # half of each, so it says nothing
+                self.assertFalse((other & ~now["open_air"]).any())
+                earlier = weather[weather["season"] != self.NOW]
+                self.assertTrue((earlier["src_rain"] == WEATHER.loc[earlier.index, "src_rain"]).all() and not earlier["chance_rain"].any())
+                self.assertEqual(set(players["season"]), set(SEASONS))
+        weather, _ = self.worlds["both"]
+        self.assertTrue(weather.equals(WEATHER))
+        now = weather[weather["season"] == self.NOW]
+        self.assertTrue((now["src_rain"] == now["chance_rain"]).all() and (now["src_rain"] == now["book_rain"]).all())
+
+    def test_the_rule_that_marks_the_rain_comes_out_firmer(self):
+        for rains_by, loser in (("amount", "chance"), ("chance", "amount")):
+            found = self.found[rains_by]
+            names = {rule: name for rule, _, name in bw.RAIN_RULES}
+            self.assertEqual((found["seasons"], found["earlier"], found["firmer"]), ([self.NOW], [SEASONS[0]], rains_by))
+            self.assertEqual(list(found["misses"]), [column for column, *_ in bw.PLAYER_ROLES])
+            for column, planted, room in self.PLANTED:
+                part = found["misses"][column]
+                with self.subTest(rains_by=rains_by, column=column):
+                    self.assertEqual(part["scores"], {rains_by: 2, loser: 0})
+                    for name in (names[rains_by], bw.vs_roofed(names[rains_by]), bw.RAIN_BOOK, bw.vs_roofed(bw.RAIN_BOOK)):
+                        self.assertLess(abs(part["found"][name].shift - planted), room, name)
+                        self.assertEqual(bw.verdict(part["found"][name]), "FIRM", name)
+                    for name in (names[loser], bw.vs_roofed(names[loser])):  # half the rain is in its games and half outside them
+                        self.assertLess(abs(part["found"][name].shift), room, name)
+                    self.assertEqual(part["scores"], {rule: bw.score(part["found"], name) for rule, name in names.items()})
+        self.assertEqual(bw.firmer({column: part["scores"] for column, part in self.found["amount"]["misses"].items()}), "amount")
+
+    def test_two_rules_that_mark_the_same_games_score_the_same(self):
+        found = self.found["both"]
+        self.assertEqual(found["firmer"], "neither")
+        for column, planted, room in self.PLANTED:
+            part = found["misses"][column]
+            with self.subTest(column=column):
+                self.assertEqual(part["scores"], {"chance": 2, "amount": 2})
+                self.assertAlmostEqual(part["found"][bw.RAIN_CHANCE].shift, part["found"][bw.RAIN_AMOUNT].shift, places=8)
+                self.assertLess(abs(part["found"][bw.RAIN_BOTH].shift - planted), room)
+                for name in (bw.AMOUNT_ALONE, bw.CHANCE_ALONE):  # nothing is marked by one rule alone
+                    self.assertEqual((part["found"][name].games, bw.verdict(part["found"][name])), (0, "too few games"))
+
+    def test_each_row_is_the_fit_it_is_said_to_be(self):
+        _, players = self.worlds["amount"]
+        found = self.found["amount"]
+        recent, older = players[players["season"] == self.NOW], players[players["season"] != self.NOW]
+        chance, amount = recent["chance_rain"].astype(bool), recent["src_rain"].astype(bool)
+        split = recent.assign(rain_both=chance & amount, rain_amount=amount & ~chance, rain_chance=chance & ~amount)
+        fits = ((["book_rain", "book_snow", "book_windy"], {"book_rain": bw.RAIN_BOOK}),
+                (["chance_rain", "flag_snow", "flag_wind"], {"chance_rain": bw.RAIN_CHANCE}),  # the two rules differ in the rain term alone
+                (["src_rain", "flag_snow", "flag_wind"], {"src_rain": bw.RAIN_AMOUNT}),
+                (["rain_both", "rain_amount", "rain_chance", "flag_snow", "flag_wind"],
+                 {"rain_both": bw.RAIN_BOTH, "rain_amount": bw.AMOUNT_ALONE, "rain_chance": bw.CHANCE_ALONE}))
+        self.assertEqual([(list(fit.terms), dict(zip(fit.terms, fit.names))) for fit in bw.RAIN_FITS],
+                         [(terms, {term: names.get(term) for term in terms}) for terms, names in fits])
+        self.assertEqual((bw.EARLIER_FIT.terms, bw.EARLIER_FIT.names), (("src_rain", "src_snow", "flag_wind"), (bw.RAIN_AMOUNT, None, None)))
+        for column, planted, room in self.PLANTED:
+            part = found["misses"][column]
+            measured = split.dropna(subset=[column])
+            with self.subTest(column=column):
+                self.assertEqual((part["rows"], part["games"]), (len(measured), measured["game_id"].nunique()))
+                self.assertEqual(set(part["found"]), {*bw.RAIN_ROWS, *(bw.vs_roofed(name) for name in bw.RAIN_ROWS)})
+                for terms, names in fits:
+                    answer = self.direct(split, column, terms)
+                    for term, name in names.items():
+                        self.assertAlmostEqual(part["found"][name].shift, answer[term], places=8, msg=name)
+                        self.assertAlmostEqual(part["found"][bw.vs_roofed(name)].shift, answer[term] - answer["roofed"], places=8, msg=name)
+                        self.assertEqual(part["found"][name].games, int(measured.loc[measured[term].astype(bool), "game_id"].nunique()), name)
+                # the games split three ways: the rain is in the games both rules mark and in the ones the amount alone marks
+                for name, there in ((bw.RAIN_BOTH, planted), (bw.AMOUNT_ALONE, planted), (bw.CHANCE_ALONE, 0.0)):
+                    self.assertLess(abs(part["found"][name].shift - there), 1.5 * room, name)
+                before = self.direct(older, column, ["src_rain", "src_snow", "flag_wind"])  # the amount rule where no chance is on file
+                self.assertEqual(set(part["earlier"]), {bw.RAIN_AMOUNT, bw.vs_roofed(bw.RAIN_AMOUNT)})
+                self.assertAlmostEqual(part["earlier"][bw.RAIN_AMOUNT].shift, before["src_rain"], places=8)
+                self.assertAlmostEqual(part["earlier"][bw.vs_roofed(bw.RAIN_AMOUNT)].shift, before["src_rain"] - before["roofed"], places=8)
+                self.assertLess(abs(part["earlier"][bw.RAIN_AMOUNT].shift - planted), room)
+                self.assertEqual(bw.verdict(part["earlier"][bw.RAIN_AMOUNT]), "FIRM")
+
+    def test_while_the_card_goes_by_the_chance_its_own_row_against_the_model_is_the_chance_rules_row(self):
+        _, players = self.worlds["both"]
+        against = bw.against_model(players.iloc[:0], players, [self.NOW], resamples=20)
+        rules = bw.rain_rules(players, [self.NOW], resamples=20)
+        for column, *_ in bw.PLAYER_ROLES:
+            card, rule = against[column]["found"][bw.RAIN_FLAG], rules["misses"][column]["found"][bw.RAIN_CHANCE]
+            self.assertAlmostEqual(card.shift, rule.shift, places=8)
+            self.assertEqual(card.games, rule.games)
+
+    def test_with_nobody_to_measure_or_no_season_with_the_chance_there_is_nothing(self):
+        _, players = self.worlds["amount"]
+        self.assertIsNone(bw.rain_rules(None, [self.NOW]))
+        self.assertIsNone(bw.rain_rules(players.iloc[:0], [self.NOW]))
+        self.assertIsNone(bw.rain_rules(players, []))  # no season has the chance on file
+        self.assertIsNone(bw.rain_rules(players[players["season"] != self.NOW], [self.NOW]))  # the players are of other seasons
+        alone = bw.rain_rules(players[players["season"] == self.NOW], [self.NOW], resamples=20)  # no earlier season with players
+        self.assertEqual(alone["earlier"], [])
+        self.assertTrue(all(part["earlier"] is None for part in alone["misses"].values()))
+        self.assertFalse(any("which has no chance on file" in line or "which have no chance on file" in line
+                             for line in bw.rain_lines(alone, self.worlds["amount"][0])))
+
+    def test_a_stat_nobody_has_the_role_for_is_left_out_of_the_comparison(self):
+        weather, players = self.worlds["amount"]
+        receivers = players[players["position"] != "RB"]
+        found = bw.rain_rules(receivers, [self.NOW], resamples=300)
+        self.assertIsNone(found["misses"]["miss_rush_att"])
+        self.assertEqual(found["firmer"], "amount")  # on the two that were measured
+        lines = bw.rain_lines(found, weather)
+        self.assertIn("  rush attempts, a player: nobody has the role for it in those seasons", lines)
+        scores = [line for line in lines if "; by the amount " in line]
+        self.assertEqual([line.split("  by the chance")[0].strip() for line in scores], ["receiving yards, a player", "receptions, a player"])
+        short = bw.short_lines({measure: {} for measure in bw.MAIN}, {}, found)
+        block = short[short.index(f"  the card's rain flag, by the chance or by the amount (section 7, {self.NOW}):"):]
+        self.assertEqual([line for line in block if line.endswith("a player")], ["  receiving yards, a player", "  receptions, a player"])
+
+    def test_each_rules_games_are_counted_against_the_gamebooks_rain(self):
+        weather, _ = self.worlds["chance"]
+        outside = weather[weather["open_air"] & (weather["season"] == self.NOW)]
+        truth, chance, amount = (set(outside.loc[outside[column].astype(bool), "game_id"]) for column in ("book_rain", "chance_rain", "src_rain"))
+        match = bw.rain_match(weather, [self.NOW])
+        self.assertEqual((match["games"], match["named"]), (len(outside), len(truth)))
+        self.assertEqual(match["rules"]["chance"], {"flagged": len(truth), "both": len(truth), "false": 0, "missed": 0, "match": 1.0})
+        both = len(amount & truth)
+        self.assertEqual(match["rules"]["amount"], {"flagged": len(amount), "both": both, "false": len(amount) - both, "missed": len(truth) - both,
+                                                    "match": 2 * both / (len(amount) + len(truth))})
+        self.assertTrue(0 < both < len(truth) and len(amount) > both)  # it marks some of the rain, misses some and has false alarms
+        self.assertEqual((match["both"], match["amount"], match["chance"]), (len(chance & amount), len(amount - chance), len(chance - amount)))
+        self.assertEqual(match["named_in"], {"both": len(chance & amount & truth), "amount": len((amount - chance) & truth),
+                                             "chance": len((chance - amount) & truth)})
+        self.assertEqual(match["named_in"], {"both": match["both"], "amount": 0, "chance": match["chance"]})  # here the chance marks the rain
+        self.assertEqual(sum(match["named_in"].values()), match["named"])  # and no rain game is missed by both
+        self.assertEqual(match["both"] + match["chance"], len(truth))
+        self.assertEqual(list(match["rules"]), ["chance", "amount"])
+        earlier = bw.rain_match(weather, [SEASONS[0]])  # a season with no chance on file: the amount rule alone marks anything
+        self.assertEqual((earlier["rules"]["chance"]["flagged"], earlier["rules"]["chance"]["match"], earlier["both"], earlier["chance"]), (0, 0.0, 0, 0))
+        self.assertEqual(earlier["named_in"], {"both": 0, "amount": earlier["rules"]["amount"]["both"], "chance": 0})
+        self.assertEqual(earlier["rules"]["amount"]["flagged"], earlier["amount"])
+        nothing = bw.rain_match(weather, [1999])
+        self.assertEqual((nothing["games"], nothing["named"], nothing["rules"]["amount"]["match"]), (0, 0, 0.0))
+
+    def test_the_section_prints_both_rules_the_split_the_scores_and_the_result(self):
+        weather, players = self.worlds["amount"]
+        found = self.found["amount"]
+        lines = bw.rain_lines(found, weather)
+        match = bw.rain_match(weather, [self.NOW])
+        self.assertEqual(lines[0], "7. THE CARD'S RAIN FLAG: BY THE CHANCE OR BY THE AMOUNT")
+        for line in (f"  (seasons {self.NOW}: the ones whose chance of rain is on file, so both rules are read on the same games)",
+                     "  by the chance: the chance of rain or snow reached 50% in one of the game's hours, and the forecast's amounts were rain",
+                     "  by the amount: the forecast had at least 0.01 inches of water over the game, and under 0.1 inches of snow",
+                     f"  against the gamebook, every week: {match['games']} open-air games, {match['named']} whose gamebook names rain",
+                     f"  {'by the amount':<16}{match['named']:>9}{match['named']:>6}{0:>14}{0:>8}{'0%':>19}{1.0:>8.3f}",
+                     f"  both rules mark {match['both']} games (the gamebook names rain in {match['both']}), the amount alone {match['amount']} "
+                     f"({match['amount']}), the chance alone {match['chance']} (0)",
+                     f"  the amount rule on {SEASONS[0]}, which has no chance on file (fitted with the source's snow and the card's wind flag):",
+                     "    receiving yards, a player  by the chance 0 (neither); by the amount 2 (FIRM against both)",
+                     "    receptions, a player       by the chance 0 (neither); by the amount 2 (FIRM against both)",
+                     "    rush attempts, a player    by the chance 0 (neither); by the amount 2 (FIRM against both)",
+                     "  result: the amount rule is firmer", "  fetch_weather's rain flag goes by the chance: CHANGE IT to the amount"):
+            with self.subTest(line=line):
+                self.assertIn(line, lines)
+        chance = match["rules"]["chance"]
+        self.assertIn(f"  {'by the chance':<16}{chance['flagged']:>9}{chance['both']:>6}{chance['false']:>14}{chance['missed']:>8}"
+                      f"{format(chance['false'] / chance['flagged'], '.0%'):>19}{chance['match']:>8.3f}", lines)
+        self.assertEqual(sum(line == bw.MODEL_HEAD[1] for line in lines), 2)  # the two rules' table, and the earlier seasons'
+        for _, label, *_ in bw.MODEL_MISSES[:3]:
+            rows = [line for line in lines if line.startswith(f"  {label:<27}")]
+            self.assertEqual([line[29:61].strip() for line in rows], [*bw.RAIN_ROWS, bw.RAIN_AMOUNT], label)  # the six rows, then the earlier seasons'
+            self.assertTrue(all(" FIRM " in line and line.rstrip().endswith("FIRM") for line in (rows[0], rows[2], rows[-1])), label)
+        yards = found["misses"]["miss_rec_yds"]["found"]
+        self.assertIn(bw.pair_line("receiving yards, a player", bw.RAIN_AMOUNT, yards, 1.0, ""), lines)
+        self.assertIn("written into this file before the numbers were run", "\n".join(lines))
+        self.assertTrue("\n".join(lines).isascii())
+        self.assertLess(max(len(line) for line in lines), 200)
+        self.assertEqual(lines[-1], "")
+        self.assertEqual(bw.rain_lines(None, weather), [
+            "7. THE CARD'S RAIN FLAG: BY THE CHANCE OR BY THE AMOUNT",
+            "  not measured: this needs a season that has both its player files and the chance of rain in the source's archive", ""])
+        same = bw.rain_lines(self.found["both"], self.worlds["both"][0])
+        self.assertEqual(sum("too few games to measure" in line for line in same), 6)  # the two "alone" rows of each of the three
+        self.assertEqual(same[-3:], ["  result: neither rule is firmer: the two score the same on all three",
+                                     "  fetch_weather's rain flag goes by the chance: nothing here says to change it", ""])
+
+    def test_the_result_says_whether_the_card_holds_the_firmer_rule(self):
+        told = {"amount": "CHANGE IT to the amount", "chance": "it holds the firmer rule", "neither": "nothing here says to change it",
+                "mixed": "nothing here says to change it"}
+        results = {"amount": "the amount rule is firmer", "chance": "the chance rule is firmer",
+                   "neither": "neither rule is firmer: the two score the same on all three",
+                   "mixed": "mixed: each rule scores higher on a different one of the three"}
+        self.assertEqual(bw.RESULTS, results)
+        for found, tail in told.items():
+            self.assertEqual(bw.rain_verdict({"firmer": found}), [f"  result: {results[found]}", f"  fetch_weather's rain flag goes by the chance: {tail}"])
+        with mock.patch.object(bw, "rain_flag_held", return_value="amount"):  # the card after a switch to the amount
+            self.assertEqual([bw.rain_verdict({"firmer": found})[1].split(": ")[1] for found in told],
+                             ["it holds the firmer rule", "CHANGE IT to the chance", "nothing here says to change it", "nothing here says to change it"])
+            self.assertTrue(bw.rain_verdict({"firmer": "amount"})[1].startswith("  fetch_weather's rain flag goes by the amount: "))
+        with mock.patch.object(bw, "rain_flag_held", return_value="another rule"):
+            self.assertEqual([bw.rain_verdict({"firmer": found})[1] for found in ("amount", "neither")],
+                             ["  fetch_weather's rain flag goes by another rule: CHANGE IT to the amount",
+                              "  fetch_weather's rain flag goes by another rule: nothing here says to change it"])
+
+    def test_the_short_version_carries_each_rule_and_the_result(self):
+        found = self.found["chance"]
+        short = bw.short_lines({measure: {} for measure in bw.MAIN}, {}, found)
+        start = short.index(f"  the card's rain flag, by the chance or by the amount (section 7, {self.NOW}):")
+        block = short[start:start + 12]
+        self.assertEqual([block[1], block[4], block[7]], ["  receiving yards, a player", "  receptions, a player", "  rush attempts, a player"])
+        yards = found["misses"]["miss_rec_yds"]["found"]
+        for line, name in ((block[2], bw.RAIN_CHANCE), (block[3], bw.RAIN_AMOUNT)):
+            plain, roofed = yards[name], yards[bw.vs_roofed(name)]
+            rule = "chance" if name == bw.RAIN_CHANCE else "amount"
+            self.assertEqual(line, f"    {'by the ' + rule + ':':<20}{plain.games} games; against roofed games {bw.signed(roofed.shift)} ({bw.span(roofed)}), "
+                                   f"{bw.verdict(roofed)}; against open air without it {bw.signed(plain.shift)} ({bw.span(plain)}), {bw.verdict(plain)}")
+        self.assertTrue(block[2].endswith("FIRM") and "FIRM; against open air" in block[2])
+        self.assertEqual(block[10:], ["  result: the chance rule is firmer", "  fetch_weather's rain flag goes by the chance: it holds the firmer rule"])
+        self.assertEqual(short[start + 12], "")  # then how to read it
+        self.assertFalse(any("the card's rain flag, by the chance" in line for line in bw.short_lines({measure: {} for measure in bw.MAIN}, {})))
+        few = {"seasons": [self.NOW], "firmer": "neither", "misses": {
+            "miss_rec_yds": {"found": {bw.RAIN_CHANCE: self.FIRM._replace(games=3), bw.vs_roofed(bw.RAIN_CHANCE): self.FIRM._replace(games=3),
+                                       bw.RAIN_AMOUNT: self.LOOSE, bw.vs_roofed(bw.RAIN_AMOUNT): self.LOOSE}}, "miss_rec": None, "miss_rush_att": None}}
+        short = bw.short_lines({measure: {} for measure in bw.MAIN}, {}, few)
+        self.assertIn("    by the chance:      3 games, too few to measure", short)
+        self.assertIn("    by the amount:      20 games; against roofed games -2.0 (-8.0 to +4.0), not firm; against open air without it "
+                      "-2.0 (-8.0 to +4.0), not firm", short)
 
 
 class MainTests(unittest.TestCase):
@@ -1324,11 +1705,30 @@ class MainTests(unittest.TestCase):
         gather.assert_called_once_with(2026, True)
         lines = said.splitlines()
         self.assertTrue(lines[0].startswith("WEATHER BACK-TEST | seasons 2025-2026 (2026 through week 14) | 168 games"))
-        for part in ("last pulled Wed Dec 9 1:23 AM MST", "3. THE LINE FOR THE CARD'S WIND FLAG", "check 2, within the stadium",
-                     "check 3, the card's wind flag", "7. THE SHORT VERSION", "not on this machine: the play-by-play of 2022-2024",
+        for part in ("last pulled Wed Dec 9 1:23 AM MST", "3. THE GUST LEVEL FOR THE CARD'S WIND FLAG", "check 2, within the stadium",
+                     "check 3, the card's wind flag", "8. THE SHORT VERSION", "not on this machine: the play-by-play of 2022-2024",
+                     "7. THE CARD'S RAIN FLAG: BY THE CHANCE OR BY THE AMOUNT\n  not measured: this needs a season that has both its player files",
                      "receiving yards, a player: not measured", "rush attempts, a player: not measured"):
             with self.subTest(part=part):
                 self.assertIn(part, said)
+
+
+    def test_a_run_with_player_files_sets_the_two_rain_rules_side_by_side(self):
+        weather, players = RainRuleTests.world("amount")
+        with mock.patch.object(bw.model, "project_team", lambda t, team, kick, fav: {"run_rate": 0.43, "plays": 62.0, "runs": 26.66}):
+            misses = pd.concat([bw.team_misses(MADE[season].tables, ROWS[ROWS["season"] == season]) for season in SEASONS], ignore_index=True)
+        gather = mock.Mock(return_value=bw.Gathered(weather, ROWS, misses, players, "2026-12-09T08:23:00+00:00", 0))
+        rules = mock.Mock(side_effect=bw.rain_rules)
+        code, said = self.run_main([], gather=gather, effects=self.quick(bw.effects, 6), level_spread=self.quick(bw.level_spread, 4), rain_rules=rules)
+        self.assertEqual(code, 0)
+        gather.assert_called_once_with(2026, False)
+        (given, seasons), _ = rules.call_args
+        self.assertTrue(given is players and seasons == [2026])  # the players, on the seasons whose chance of rain is on file
+        section = said.split("7. THE CARD'S RAIN FLAG: BY THE CHANCE OR BY THE AMOUNT")[1].split("8. THE SHORT VERSION")[0]
+        self.assertIn("  (seasons 2026: the ones whose chance of rain is on file, so both rules are read on the same games)", section)
+        self.assertIn("  the amount rule on 2025, which has no chance on file", section)
+        self.assertEqual(said.count("  result: the amount rule is firmer"), 2)  # in its section and in the short version
+        self.assertEqual(said.count("  fetch_weather's rain flag goes by the chance: CHANGE IT to the amount"), 2)
 
 
 class NoPricingTests(unittest.TestCase):
@@ -1338,11 +1738,12 @@ class NoPricingTests(unittest.TestCase):
         self.assertFalse("import backtest_weather" in (ROOT / "src" / "fetch_weather.py").read_text(encoding="utf-8"))  # it only names it
         self.assertFalse("backtest_weather" in WORKFLOW)  # it is run by hand, never by a board run
 
-    def test_the_wind_flags_line_reaches_the_card_only_through_the_flag(self):
+    def test_the_gust_level_and_the_rain_rule_reach_the_card_only_through_the_flag(self):
         for name in ("model.py", "fetch_odds.py", "grade.py", "recalibrate.py", "pregame.py"):
             source = (ROOT / "src" / name).read_text(encoding="utf-8")
-            self.assertFalse("fetch_weather" in source or "WIND_FLAG" in source, name)  # nothing that prices reads the weather
-        self.assertNotIn("WIND_FLAG", (ROOT / "src" / "board.py").read_text(encoding="utf-8"))  # the board takes the flag's words as they come
+            self.assertFalse(any(word in source for word in ("fetch_weather", "GUST_FLAG", "wet_flag", "wind_flag")), name)  # nothing that prices reads the weather
+        board = (ROOT / "src" / "board.py").read_text(encoding="utf-8")  # the board takes the flag's words as they come
+        self.assertFalse(any(word in board for word in ("GUST_FLAG", "WINDY_MPH", "LIKELY_CHANCE", "wet_flag", "wind_flag")))
 
     def test_the_back_test_writes_only_the_past_weather_and_the_files_it_was_told_to_download(self):
         source = (ROOT / "src" / "backtest_weather.py").read_text(encoding="utf-8")

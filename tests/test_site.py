@@ -504,7 +504,7 @@ class BrowserTests(unittest.TestCase):
                     "blowout": False, "away_record": "8-5", "home_record": "9-4", "stadium": stadium, "roof": roof, "temp": None, "wind": None,
                     "injuries": [], "moneylines": {}, **more}
 
-        storm = self.weather("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind of 14 mph or more, snow likely", temp_f=28,
+        storm = self.weather("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind above 15 mph, snow likely", temp_f=28,
                              wind_mph=18, gust_mph=31, wind_avg_mph=17, precip_chance=70, precip_in=0.1, snow_in=1.2, precip="snow")
         calm = self.weather("outdoors", "37°F · wind 4 mph · rain 4%", temp_f=37, wind_mph=4, gust_mph=8, wind_avg_mph=4, precip_chance=4,
                             precip_in=0.0, snow_in=0.0, precip="rain")
@@ -528,8 +528,8 @@ class BrowserTests(unittest.TestCase):
     def test_a_game_card_shows_the_forecast_for_kickoff_and_flags_wind_rain_or_snow(self):
         self.show_weather_board()
         self.assertEqual(self.venue_lines("KC", "BUF"), ["Highmark Stadium · outdoors · 28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in",
-                                                         "Weather: wind of 14 mph or more, snow likely"])  # the forecast, not the schedule's 30°F
-        self.assertEqual(self.page.locator("#KC-BUF .g-head .bd.w").all_inner_texts(), ["Weather: wind of 14 mph or more, snow likely"])
+                                                         "Weather: wind above 15 mph, snow likely"])  # the forecast, not the schedule's 30°F
+        self.assertEqual(self.page.locator("#KC-BUF .g-head .bd.w").all_inner_texts(), ["Weather: wind above 15 mph, snow likely"])
         self.assertEqual(self.venue_lines("MIN", "NE"), ["Gillette Stadium · outdoors · 37°F · wind 4 mph · rain 4%"])
         self.assertEqual(self.venue_lines("TEN", "DET"), ["Ford Field · dome"])
         self.assertEqual(self.venue_lines("PHI", "ARI"), ["State Farm Stadium · retractable roof"])
@@ -539,14 +539,14 @@ class BrowserTests(unittest.TestCase):
     def test_the_flag_is_seen_without_opening_the_card_and_nothing_scrolls_sideways(self):
         doctored = self.weather_board()
         doctored["slate"][0]["weather"].update(line="-3°F · wind 15 mph (gusts 47) · rain or snow 100%, 0.35 in", wind_mph=15, gust_mph=47,
-                                               flag="wind of 14 mph or more, rain or snow likely")  # the longest a card can get
+                                               flag="gusts of 35 mph or more, rain or snow likely")  # the longest a card can get
         doctored["slate"][0]["blowout"] = True
         self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
         self.open()
         self.page.locator("#KC-BUF .g-head").click()  # shut the card: the first kickoff starts open
         self.assertNotIn("open", (self.page.locator("#KC-BUF").get_attribute("class") or "").split())
         self.assertTrue(self.page.locator("#KC-BUF .bd.w").is_visible())
-        self.assertEqual(self.page.locator("#KC-BUF .bd.w").all_inner_texts(), ["Weather: wind of 14 mph or more, rain or snow likely"])
+        self.assertEqual(self.page.locator("#KC-BUF .bd.w").all_inner_texts(), ["Weather: gusts of 35 mph or more, rain or snow likely"])
         self.assertIn("blowout rule on", self.venue_lines("KC", "BUF")[0])
         self.assertLessEqual(self.page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
         box = self.page.locator("#KC-BUF .bd.w").bounding_box()

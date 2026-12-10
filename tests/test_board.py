@@ -1370,7 +1370,7 @@ class WeatherTests(unittest.TestCase):
         outside, dome, retractable, abroad = (game["weather"] for game in self.carded(self.pulled()))
         self.assertEqual({key: outside[key] for key in self.FORECAST}, self.FORECAST)
         self.assertEqual((outside["roof"], outside["line"], outside["flag"]),
-                         ("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind of 14 mph or more, snow likely"))
+                         ("outdoors", "28°F · wind 18 mph (gusts 31) · snow 70%, 1.2 in", "wind above 15 mph, snow likely"))
         self.assertEqual((dome["roof"], dome["line"], dome["flag"], dome["temp_f"]), ("dome", None, None, None))
         self.assertEqual((retractable["roof"], retractable["line"], retractable["flag"]), ("retractable roof", "retractable roof", None))
         self.assertEqual((abroad["roof"], abroad["line"], abroad["note"]), ("not known", None, "neutral site"))
@@ -1418,7 +1418,7 @@ class WeatherTests(unittest.TestCase):
         text.encode("ascii")  # raises if anything would not paste cleanly into Notepad
         lines = text.splitlines()
         game = next(place for place, line in enumerate(lines) if line.startswith("  AAA@BBB"))
-        self.assertEqual(lines[game + 1], "           weather: 28F, wind 18 mph (gusts 31), snow 70%, 1.2 in  WEATHER FLAG: wind of 14 mph or more, snow likely")
+        self.assertEqual(lines[game + 1], "           weather: 28F, wind 18 mph (gusts 31), snow 70%, 1.2 in  WEATHER FLAG: wind above 15 mph, snow likely")
         self.assertTrue(lines[game + 2].startswith("  CCC@DDD"))  # the dome has no weather line
         self.assertEqual(lines[game + 4], "           weather: retractable roof")
         self.assertEqual(sum("weather:" in line for line in lines), 2)
@@ -1436,7 +1436,7 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(rows[0], {"run_utc": made["generated_utc"], "run_arizona": "test time", "game_id": "2026_13_AAA_BBB", "game": "AAA@BBB",
                                    "kickoff_utc": KICK, "stadium": "Bee Field", "roof": "outdoors",
                                    "pulled_utc": (NOW - timedelta(minutes=4)).isoformat(timespec="seconds"), **self.FORECAST,
-                                   "flag": "wind of 14 mph or more, snow likely", "note": None})
+                                   "flag": "wind above 15 mph, snow likely", "note": None})
         self.assertEqual([(row["roof"], row["temp_f"], row["note"]) for row in rows[1:]],
                          [("dome", None, None), ("retractable roof", None, None), ("not known", None, "neutral site")])
         with tempfile.TemporaryDirectory() as folder:
@@ -1448,11 +1448,38 @@ class WeatherTests(unittest.TestCase):
                 self.assertEqual(list(written.columns), board.WEATHER_LOG_FIELDS)
                 self.assertEqual(len(written), 8)
                 self.assertEqual((written.loc[0, "temp_f"], written.loc[0, "wind_mph"], written.loc[0, "precip"], written.loc[0, "flag"]),
-                                 (28, 18, "snow", "wind of 14 mph or more, snow likely"))
+                                 (28, 18, "snow", "wind above 15 mph, snow likely"))
                 self.assertTrue(pd.isna(written.loc[1, "temp_f"]) and pd.isna(written.loc[1, "flag"]))
                 with mock.patch.object(board, "append_rows", side_effect=PermissionError("locked")):
                     self.assertEqual(board.log_weather(made), "::warning::The weather log could not be written for this run: PermissionError: locked")
         self.assertEqual(board.weather_rows(make_board([])), [])  # a board built before the weather was added
+
+    def test_the_log_keeps_each_runs_numbers_and_how_far_ahead_they_were_pulled_whatever_the_flag_says(self):
+        """What a later look at the forecasts needs: the same game logged by a run two and a half days out and by the
+        run just before kickoff, each with the forecast's own numbers and the time it was pulled, flag or no flag."""
+        calm = {"temp_f": 38, "wind_mph": 4, "gust_mph": 10, "wind_avg_mph": 5, "precip_chance": 4, "precip_in": 0.0, "snow_in": 0.0,
+                "precip": "rain"}
+        close = {**calm, "wind_mph": 12, "gust_mph": 24, "precip_chance": 45, "precip_in": 0.03}  # it changed, and still raises no flag
+        kick, rows = datetime.fromisoformat(KICK), []
+        for ahead, forecast in ((timedelta(hours=59), calm), (timedelta(minutes=40), close)):
+            when, games = kick - ahead, self.games()[:1]
+            pull = self.pulled(pulled_utc=(when - timedelta(minutes=1)).isoformat(timespec="seconds"))
+            pull["games"][0]["forecast"] = dict(forecast)
+            with mock.patch.object(board.nfl, "load", return_value=self.VENUES):
+                board.add_card_details(games, None, 2026, pull, when)
+            rows += board.weather_rows({**self.board_with(games), "generated_utc": when.isoformat(timespec="seconds")})
+        self.assertEqual([(row["game_id"], row["kickoff_utc"], row["flag"]) for row in rows], [("2026_13_AAA_BBB", KICK, None)] * 2)
+        self.assertEqual([{field: row[field] for field in calm} for row in rows], [calm, close])  # each run's own numbers, not the first run's
+        ahead = [kick - datetime.fromisoformat(row["pulled_utc"]) for row in rows]
+        self.assertEqual(ahead, [timedelta(hours=59, minutes=1), timedelta(minutes=41)])  # how far ahead each was pulled can be read off the row
+        self.assertTrue({"run_utc", "kickoff_utc", "pulled_utc", "temp_f", "wind_mph", "gust_mph", "wind_avg_mph", "precip_chance", "precip_in",
+                         "snow_in"} <= set(board.WEATHER_LOG_FIELDS))
+        source = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
+        self.assertEqual(source.count("log_weather(board)"), 1)
+        self.assertIn("    tracked = track(board, result) + [log_weather(board)]\n", source)  # in main(), under no condition
+        workflow = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
+        self.assertLess(workflow.index('python src/fetch_weather.py --hours "$HOURS"'), workflow.index('python src/board.py --hours "$HOURS"'))
+        self.assertIn("git add docs logs", workflow)  # and every run commits the log with the board
 
     def test_the_weather_log_is_public_and_written_after_the_board_itself(self):
         self.assertEqual(board.WEATHER_LOG.parent, board.PICKS_LOG.parent)  # a forecast is not a book's price
@@ -1478,18 +1505,16 @@ class WeatherTests(unittest.TestCase):
                     mock.patch.object(board.fetch_weather, "load", return_value=forecast):
                 return board.build(36.0)[0]
 
-        line, gusts = self.pulled(), self.pulled()
-        line["games"][0]["forecast"].update(wind_mph=14, gust_mph=20)  # a steady wind right at the flag's line
-        gusts["games"][0]["forecast"].update(wind_mph=13, gust_mph=41)  # one just under it: the gusts raise no flag
-        calm, storm, at_line, gusty = built(None), built(self.pulled()), built(line), built(gusts)
-        self.assertEqual(storm["slate"][0]["weather"]["flag"], "wind of 14 mph or more, snow likely")
-        self.assertEqual(at_line["slate"][0]["weather"]["flag"], "wind of 14 mph or more, snow likely")
-        self.assertEqual(gusty["slate"][0]["weather"]["flag"], "snow likely")
+        gusts = self.pulled()
+        gusts["games"][0]["forecast"].update(wind_mph=9, gust_mph=41)  # a steady wind under the line and gusts over theirs
+        calm, storm, gusty = built(None), built(self.pulled()), built(gusts)
+        self.assertEqual(storm["slate"][0]["weather"]["flag"], "wind above 15 mph, snow likely")
+        self.assertEqual(gusty["slate"][0]["weather"]["flag"], "gusts of 35 mph or more, snow likely")
         self.assertIsNone(calm["slate"][0]["weather"]["flag"])
         self.assertTrue(storm["legs"] and storm["sgps"]["two_leg"])  # there is something for the weather to have changed
-        for flagged in (storm, at_line, gusty):
+        for flagged in (storm, gusty):
             for part in ("legs", "skips", "gated", "sgps", "game_sgps", "boosts", "summary"):
-                with self.subTest(part=part, wind=flagged["slate"][0]["weather"]["wind_mph"]):
+                with self.subTest(part=part, flag=flagged["slate"][0]["weather"]["flag"]):
                     self.assertEqual(flagged[part], calm[part])
             self.assertEqual([{k: v for k, v in g.items() if k != "weather"} for g in flagged["slate"]],
                              [{k: v for k, v in g.items() if k != "weather"} for g in calm["slate"]])

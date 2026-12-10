@@ -1,86 +1,188 @@
 {
- "generated_utc": "2026-12-10T04:08:15+00:00",
- "generated_arizona": "Wed Dec 9 9:08 PM MST",
- "previous_utc": "2026-12-09T22:38:17+00:00",
- "previous_arizona": "Wed Dec 9 3:38 PM MST",
- "headline": "3 added, 3 price moved, 1 tier changed since Wed Dec 9 3:38 PM MST.",
+ "generated_utc": "2026-12-10T13:38:25+00:00",
+ "generated_arizona": "Thu Dec 10 6:38 AM MST",
+ "previous_utc": "2026-12-10T04:08:15+00:00",
+ "previous_arizona": "Wed Dec 9 9:08 PM MST",
+ "headline": "3 added, 5 removed, 4 line moved, 4 price moved, 1 tier changed since Wed Dec 9 9:08 PM MST.",
  "added": [
   {
-   "id": "00-0040154|player_reception_yds|over",
-   "text": "Added: Tai Felton over 13.5 receiving yards (FD -113), A tier, because the edge is now 12.8%.",
+   "id": "00-0040154|player_receptions|over",
+   "text": "Added: Tai Felton over 1.5 receptions (FD +140), B tier, because the edge is now 13.2%.",
    "game": "MIN@NE",
    "player": "Tai Felton",
-   "bet": "over 13.5 receiving yards",
+   "bet": "over 1.5 receptions",
+   "old": null,
+   "new": "FD +140",
+   "why": "the edge is now 13.2%"
+  },
+  {
+   "id": "00-0040556|player_rush_attempts|over",
+   "text": "Added: Corey Kiner over 5.5 rush attempts (DK -125), B tier, because the edge is now 7.8%.",
+   "game": "MIN@NE",
+   "player": "Corey Kiner",
+   "bet": "over 5.5 rush attempts",
+   "old": null,
+   "new": "DK -125",
+   "why": "the edge is now 7.8%"
+  },
+  {
+   "id": "00-0037525|player_rush_yds|under",
+   "text": "Added: Jordan Mason under 50.5 rush yards (FD -113), B tier, because the edge is now 5.3%.",
+   "game": "MIN@NE",
+   "player": "Jordan Mason",
+   "bet": "under 50.5 rush yards",
    "old": null,
    "new": "FD -113",
-   "why": "the edge is now 12.8%"
+   "why": "the edge is now 5.3%"
+  }
+ ],
+ "removed": [
+  {
+   "id": "00-0038621|player_receptions|under",
+   "text": "Removed: DeMario Douglas under 3.5 receptions (FD -160), line moved 3.5 to 2.5 and the edge is now 3.8%.",
+   "game": "MIN@NE",
+   "player": "DeMario Douglas",
+   "bet": "under 3.5 receptions",
+   "old": "FD -160",
+   "new": null,
+   "why": "line moved 3.5 to 2.5 and the edge is now 3.8%"
+  },
+  {
+   "id": "00-0040556|player_rush_yds|over",
+   "text": "Removed: Corey Kiner over 19.5 rush yards (DK -109), the edge fell from 7.5% to 3.6%.",
+   "game": "MIN@NE",
+   "player": "Corey Kiner",
+   "bet": "over 19.5 rush yards",
+   "old": "DK -109",
+   "new": null,
+   "why": "the edge fell from 7.5% to 3.6%"
+  },
+  {
+   "id": "00-0035229|player_receptions|under",
+   "text": "Removed: T.J. Hockenson under 4.5 receptions (FD -122), the edge fell from 6.6% to 3.1%.",
+   "game": "MIN@NE",
+   "player": "T.J. Hockenson",
+   "bet": "under 4.5 receptions",
+   "old": "FD -122",
+   "new": null,
+   "why": "the edge fell from 6.6% to 3.1%"
   },
   {
    "id": "00-0033555|player_receptions|under",
-   "text": "Added: Mack Hollins under 3.5 receptions (DK -158), B tier, because the edge is now 6.0%.",
+   "text": "Removed: Mack Hollins under 3.5 receptions (DK -158), line moved 3.5 to 2.5 and the edge is now 4.3%.",
    "game": "MIN@NE",
    "player": "Mack Hollins",
    "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "DK -158",
-   "why": "the edge is now 6.0%"
+   "old": "DK -158",
+   "new": null,
+   "why": "line moved 3.5 to 2.5 and the edge is now 4.3%"
   },
   {
    "id": "00-0040154|player_anytime_td|yes",
-   "text": "Added: Tai Felton anytime TD (DK +850), B tier, because the edge is now 5.4%.",
+   "text": "Removed: Tai Felton anytime TD (DK +850), the edge fell from 5.4% to 4.5%.",
    "game": "MIN@NE",
    "player": "Tai Felton",
    "bet": "anytime TD",
-   "old": null,
-   "new": "DK +850",
-   "why": "the edge is now 5.4%"
+   "old": "DK +850",
+   "new": null,
+   "why": "the edge fell from 5.4% to 4.5%"
   }
  ],
- "removed": [],
- "line_moved": [],
+ "line_moved": [
+  {
+   "id": "00-0040154|player_reception_yds|over",
+   "text": "Line moved: Tai Felton receiving yards 13.5 to 9.5 (DK); still over, edge 15.9%.",
+   "game": "MIN@NE",
+   "player": "Tai Felton",
+   "bet": "over 9.5 receiving yards",
+   "old": "13.5",
+   "new": "9.5",
+   "why": null
+  },
+  {
+   "id": "00-0033090|player_reception_yds|over",
+   "text": "Line moved: Hunter Henry receiving yards 22.5 to 20.5 (FD); still over, edge 6.7%.",
+   "game": "MIN@NE",
+   "player": "Hunter Henry",
+   "bet": "over 20.5 receiving yards",
+   "old": "22.5",
+   "new": "20.5",
+   "why": null
+  },
+  {
+   "id": "00-0038621|player_reception_yds|over",
+   "text": "Line moved: DeMario Douglas receiving yards 28.5 to 24.5 (FD); still over, edge 11.2%.",
+   "game": "MIN@NE",
+   "player": "DeMario Douglas",
+   "bet": "over 24.5 receiving yards",
+   "old": "28.5",
+   "new": "24.5",
+   "why": null
+  },
+  {
+   "id": "00-0035229|player_reception_yds|under",
+   "text": "Line moved: T.J. Hockenson receiving yards 45.5 to 43.5 (DK); still under, edge 8.7%.",
+   "game": "MIN@NE",
+   "player": "T.J. Hockenson",
+   "bet": "under 43.5 receiving yards",
+   "old": "45.5",
+   "new": "43.5",
+   "why": null
+  }
+ ],
  "price_moved": [
   {
-   "id": "00-0036322|player_receptions|under",
-   "text": "Price moved: Justin Jefferson under 7.5 receptions was FD -148, now DK -144; edge 5.7%.",
+   "id": "00-0038994|player_receptions|under",
+   "text": "Price moved: Jordan Addison under 3.5 receptions was DK -140, now FD -140; edge 7.3%.",
    "game": "MIN@NE",
-   "player": "Justin Jefferson",
-   "bet": "under 7.5 receptions",
-   "old": "FD -148",
-   "new": "DK -144",
+   "player": "Jordan Addison",
+   "bet": "under 3.5 receptions",
+   "old": "DK -140",
+   "new": "FD -140",
    "why": null
   },
   {
    "id": "00-0037525|player_anytime_td|yes",
-   "text": "Price moved: Jordan Mason anytime TD was FD +190, now DK +180; edge 5.5%.",
+   "text": "Price moved: Jordan Mason anytime TD was DK +180, now FD +185; edge 5.7%.",
    "game": "MIN@NE",
    "player": "Jordan Mason",
    "bet": "anytime TD",
-   "old": "FD +190",
-   "new": "DK +180",
+   "old": "DK +180",
+   "new": "FD +185",
    "why": null
   },
   {
-   "id": "00-0040556|player_rush_yds|over",
-   "text": "Price moved: Corey Kiner over 19.5 rush yards was FD -114, now DK -109; edge 7.5%.",
+   "id": "00-0036322|player_receptions|under",
+   "text": "Price moved: Justin Jefferson under 7.5 receptions was DK -144, now FD -148; edge 5.6%.",
    "game": "MIN@NE",
-   "player": "Corey Kiner",
-   "bet": "over 19.5 rush yards",
-   "old": "FD -114",
-   "new": "DK -109",
+   "player": "Justin Jefferson",
+   "bet": "under 7.5 receptions",
+   "old": "DK -144",
+   "new": "FD -148",
+   "why": null
+  },
+  {
+   "id": "00-0033090|player_receptions|under",
+   "text": "Price moved: Hunter Henry under 2.5 receptions was DK +127, now DK +109; edge 7.2%.",
+   "game": "MIN@NE",
+   "player": "Hunter Henry",
+   "bet": "under 2.5 receptions",
+   "old": "DK +127",
+   "new": "DK +109",
    "why": null
   }
  ],
  "status_changed": [],
  "tier_changed": [
   {
-   "id": "00-0037525|player_rush_attempts|under",
-   "text": "Tier changed: Jordan Mason under 12.5 rush attempts went from A to B (edge 9.0% to 6.5%).",
+   "id": "00-0035229|player_reception_yds|under",
+   "text": "Tier changed: T.J. Hockenson under 43.5 receiving yards went from A to B (new flag: books differ: DK 43.5, FD 39.5).",
    "game": "MIN@NE",
-   "player": "Jordan Mason",
-   "bet": "under 12.5 rush attempts",
+   "player": "T.J. Hockenson",
+   "bet": "under 43.5 receiving yards",
    "old": "A",
    "new": "B",
-   "why": "edge 9.0% to 6.5%"
+   "why": "new flag: books differ: DK 43.5, FD 39.5"
   }
  ],
  "kicked_off": 0

@@ -1,172 +1,38 @@
 NFL PROP BOARD
-Updated Thu Dec 10 5:01 PM MST | Odds API credits: 8 this run, 1,874 used, 18,126 left
+Updated Thu Dec 10 9:08 PM MST | Odds API credits: 0 this run, 1,874 used, 18,126 left
 Window: games kicking off in the next 60 hours | calibration on
 
-  MIN@NE   Thu Dec 10 6:15 PM MST   NE +4.5, total 39.5
-           weather: 37F, wind 6 mph, rain 1%
-  Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
-14 legs: 4 overs, 9 unders, 1 TD
+0 legs: 0 overs, 0 unders, 0 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD
   or a team moneyline, then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    Every 2-leg ticket in the +150 to +250 range shares its anchor leg with the other boost's
-    ticket, so none is offered.
+    No 2-leg anchored same-script ticket can be built from this board's legs. A ticket has to
+    start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
-    DK about +375: model 26% against 18% implied, expected +22% a unit staked [MIN@NE: MIN ahead]
-      - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
-      - DeMario Douglas over 25.5 receiving yards (-116)  (flagged)
-      - MIN moneyline (-249)  [anchor: the book's own odds, no model edge]
-      with the boost about +750
+    No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to
+    start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +261: model 41% against 25% implied, expected +47% a unit staked [MIN@NE: NE ahead]
-    - Tai Felton over 6.5 receiving yards (-109)
-    - Corey Kiner over 5.5 rush attempts (-113)  [anchor]  (flagged)
-  FD about +479: model 22% against 16% implied, expected +26% a unit staked [MIN@NE: NE ahead]
-    - Tai Felton over 6.5 receiving yards (-106)
-    - NE moneyline (+198)  [anchor: the book's own odds, no model edge]
-  FD about +465: model 21% against 15% implied, expected +18% a unit staked [MIN@NE: MIN ahead]
-    - DeMario Douglas over 26.5 receiving yards (-113)  (flagged)
-    - Jordan Mason anytime TD (+200)  [anchor]  (flagged)
-  DK about +428: model 22% against 15% implied, expected +17% a unit staked [MIN@NE: MIN ahead]
-    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
-    - Jordan Mason anytime TD (+190)  [anchor]  (flagged)
+  none: no anchor leg shares a game script with enough other legs at the same book
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +576: model 24% against 12% implied, expected +63% a unit staked [MIN@NE: NE ahead]
-    - Tai Felton over 6.5 receiving yards (-109)
-    - Jordan Mason under 12.5 rush attempts (-115)
-    - Corey Kiner over 5.5 rush attempts (-113)  [anchor]  (flagged)
-  DK about +602: model 23% against 12% implied, expected +58% a unit staked [MIN@NE: NE ahead]
-    - Tai Felton over 6.5 receiving yards (-109)
-    - Corey Kiner over 5.5 rush attempts (-113)  [anchor]  (flagged)
-    - Aaron Jones under 9.5 rush attempts (-106)
-  DK about +883: model 13% against 8% implied, expected +31% a unit staked [MIN@NE: MIN ahead]
-    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
-    - DeMario Douglas over 25.5 receiving yards (-116)  (flagged)
-    - Jordan Mason anytime TD (+190)  [anchor]  (flagged)
-  DK about +912: model 12% against 8% implied, expected +23% a unit staked [MIN@NE: MIN ahead]
-    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
-    - Jordan Mason anytime TD (+190)  [anchor]  (flagged)
-    - T.J. Hockenson under 39.5 receiving yards (-109)
+  none: no anchor leg shares a game script with enough other legs at the same book
 
-A TIER (edge 8% or more, no flags): 2
-  1. Tai Felton (MIN WR, MIN@NE) over 6.5 receiving yards  FD -106
-     model 67.7% | book 48.5% | edge +19.1% | rules as written 81.6%
-     A typical game is about 17 yards against 6.5: 9% of about 35 team targets (8% this season,
-     12% over his last 3) at 7.8 a target (his 6.7 blended with the 9.4 NE allow). Volume moved
-     50% of the way to the market: 1.9 catches to 1.5 (the book's line says 1.1).
-  2. Jordan Mason (MIN RB, MIN@NE) under 12.5 rush attempts  DK -115
-     model 59.2% | book 50.4% | edge +8.8% | rules as written 53.1%
-     Projects 11.9 carries against 12.5: MIN run about 27 times and he has taken 45% of them
-     over his last 3 games.
+A TIER (edge 8% or more, no flags): 0
 
-B TIER (edge 5% to 8%, or any flag): 12
-  1. Tai Felton (MIN WR, MIN@NE) over 0.5 receptions  DK -178
-     model 80.3% | book 60.5% | edge +19.9% | rules as written 89.9%
-     Projects 1.9 catches against 0.5: 9% of about 35 team targets (8% this season, 12% over his
-     last 3), at a 57% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-  2. Rhamondre Stevenson (NE RB, MIN@NE) under 3.5 receptions  DK -158
-     model 70.4% | book 57.8% | edge +12.5% | rules as written 50.5%
-     Projects 2.7 catches against 3.5: 14% of about 25 team targets (13% this season, 18% over
-     his last 3), at a 81% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 59% to 84%
-     flag: role change: A.J. Brown is out but played in 1 of the last 3 games
-  3. Rhamondre Stevenson (NE RB, MIN@NE) under 14.5 rush attempts  DK -122
-     model 62.5% | book 51.8% | edge +10.7% | rules as written 55.9%
-     Projects 13.3 carries against 14.5: NE run about 27 times and he has taken 52% of them over
-     his last 3 games.
-     flag: snap share moved 59% to 84%
-  4. Corey Kiner (NE RB, MIN@NE) over 5.5 rush attempts  DK -113
-     model 60.2% | book 50.1% | edge +10.1% | rules as written 65.0%
-     Projects 7.2 carries against 5.5: NE run about 27 times and he has taken 25% of them over
-     his last 3 games.
-     flag: part-time role (24% of snaps)
-  5. DeMario Douglas (NE WR, MIN@NE) over 25.5 receiving yards  DK -116
-     model 60.0% | book 50.8% | edge +9.2% | rules as written 72.2%
-     A typical game is about 33 yards against 25.5: 19% of about 25 team targets (18% this
-     season, 21% over his last 3) at 8.4 a target (his 8.8 blended with the 7.8 MIN allow).
-     Volume moved 50% of the way to the market: 2.9 catches to 2.9 (the book's line says 3.0).
-     flag: role change: A.J. Brown is out but played in 1 of the last 3 games
-  6. Aaron Jones (MIN RB, MIN@NE) under 9.5 rush attempts  DK -106
-     model 55.4% | book 48.5% | edge +6.9% | rules as written 52.3%
-     Projects 9.5 carries against 9.5: MIN run about 27 times and he has taken 35% of them over
-     his last 3 games.
-  7. Jordan Addison (MIN WR, MIN@NE) under 3.5 receptions  DK -142
-     model 61.9% | book 55.3% | edge +6.6% | rules as written 67.3%
-     Projects 3.2 catches against 3.5: 17% of about 35 team targets (19% this season, 15% over
-     his last 3), at a 57% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 97% to 41%
-  8. Hunter Henry (NE TE, MIN@NE) under 2.5 receptions  FD +104
-     model 52.4% | book 45.8% | edge +6.6% | rules as written 49.4%
-     Projects 2.7 catches against 2.5: 14% of about 25 team targets (14% this season, 13% over
-     his last 3), at a 81% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: A.J. Brown is out but played in 1 of the last 3 games
-  9. Jordan Mason (MIN RB, MIN@NE) anytime TD  FD +200
-     model 35.5% | book 29.1% | edge +6.4% | rules as written 31.0%
-     The formula gives 38% to score: 22% of MIN's red-zone chances (his own 16% over 40 red-zone
-     plays, pulled toward the 29% an RB1 usually gets) and 23% of their touches, with MIN priced
-     for 2.4 touchdowns. Moved 25% of the way to the books' 29%: 36%. Volume moved 50% of the
-     way to the market: 11.9 carries to 12.5 (the book's line says 13.1).
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
-  10. Justin Jefferson (MIN WR, MIN@NE) under 7.5 receptions  DK -141
-     model 61.4% | book 55.1% | edge +6.3% | rules as written 29.3%
-     Projects 6.9 catches against 7.5: 36% of about 35 team targets (33% this season, 42% over
-     his last 3), at a 64% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  11. T.J. Hockenson (MIN TE, MIN@NE) under 39.5 receiving yards  DK -109
-     model 54.7% | book 49.4% | edge +5.3% | rules as written 55.0%
-     A typical game is about 36 yards against 39.5: 18% of about 35 team targets (19% this
-     season, 14% over his last 3) at 7.3 a target (his 8.2 blended with the 5.8 NE allow).
-  12. DeMario Douglas (NE WR, MIN@NE) under 2.5 receptions  FD +116
-     model 48.3% | book 43.3% | edge +5.0% | rules as written 32.8%
-     Projects 2.9 catches against 2.5: 19% of about 25 team targets (18% this season, 21% over
-     his last 3), at a 65% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: A.J. Brown is out but played in 1 of the last 3 games
+B TIER (edge 5% to 8%, or any flag): 0
 
-SKIPS: 3
-  [popular] Justin Jefferson anytime TD (FD +115): Model gives 35% to score, the price implies
-  41% after vig.
-  [popular] Jordan Mason over 50.5 rush yards (FD -113): Model gives the over 46%, the price
-  implies 50% after vig: a typical game is about 47.7 against a line of 50.5.
-  [popular] Rhamondre Stevenson anytime TD (FD +100): Model gives 40% to score, the price
-  implies 44% after vig.
+SKIPS: 0
 
 WHAT CHANGED
-  2 added, 2 removed, 1 line moved, 1 price moved, 1 tier changed since Thu Dec 10 3:38 PM MST.
-  Removed: Hunter Henry over 21.5 receiving yards (DK -108), line moved 21.5 to 22.5 and the
-  edge is now 4.2%.
-  Removed: Corey Kiner over 18.5 rush yards (DK -113), line moved 18.5 to 19.5 and the edge is
-  now 3.5%.
-  Added: Tai Felton over 0.5 receptions (DK -178), B tier, because the edge is now 19.9%.
-  Added: DeMario Douglas under 2.5 receptions (FD +116), B tier, because the edge is now 5.0%.
-  Line moved: DeMario Douglas receiving yards 24.5 to 25.5 (DK); still over, edge 9.2%.
-  Price moved: Jordan Mason anytime TD was DK +195, now FD +200; edge 6.4%.
-  Tier changed: Tai Felton over 6.5 receiving yards went from B to A (flag cleared: book
-  disagrees on his volume).
+  Nothing changed since Thu Dec 10 5:01 PM MST. 14 earlier legs dropped off because the game kicked off.
 
 NOTES
-  - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
-  a quarterback scores
-  - 20 posted props were not priced because the player's role is too small to trust (under 6
-  carries or 3 targets a game, or under 35% of snaps for a touchdown)
-  - 2 legs on this board carry the flag "calibration flips the literal lean": the calibrated
-  model and the rules as written point opposite ways, so they sit in B tier and are left out of
-  every ticket.
-  - Inactives for MIN@NE are not used: no source of the official list is trusted yet (ESPN's
-  game-day roster named players who then played), so nobody is marked out from a list and
-  questionable players keep their flag.
+  - No games with posted odds kick off in the next 60 hours.

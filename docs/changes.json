@@ -1,134 +1,74 @@
 {
- "generated_utc": "2026-12-10T22:38:16+00:00",
- "generated_arizona": "Thu Dec 10 3:38 PM MST",
- "previous_utc": "2026-12-10T13:38:25+00:00",
- "previous_arizona": "Thu Dec 10 6:38 AM MST",
- "headline": "1 added, 2 removed, 3 line moved, 6 price moved, 2 tier changed since Thu Dec 10 6:38 AM MST.",
+ "generated_utc": "2026-12-11T00:01:38+00:00",
+ "generated_arizona": "Thu Dec 10 5:01 PM MST",
+ "previous_utc": "2026-12-10T22:38:16+00:00",
+ "previous_arizona": "Thu Dec 10 3:38 PM MST",
+ "headline": "2 added, 2 removed, 1 line moved, 1 price moved, 1 tier changed since Thu Dec 10 3:38 PM MST.",
  "added": [
   {
-   "id": "00-0040556|player_rush_yds|over",
-   "text": "Added: Corey Kiner over 18.5 rush yards (DK -113), B tier, because the edge is now 5.6%.",
+   "id": "00-0040154|player_receptions|over",
+   "text": "Added: Tai Felton over 0.5 receptions (DK -178), B tier, because the edge is now 19.9%.",
    "game": "MIN@NE",
-   "player": "Corey Kiner",
-   "bet": "over 18.5 rush yards",
+   "player": "Tai Felton",
+   "bet": "over 0.5 receptions",
    "old": null,
-   "new": "DK -113",
-   "why": "the edge is now 5.6%"
+   "new": "DK -178",
+   "why": "the edge is now 19.9%"
+  },
+  {
+   "id": "00-0038621|player_receptions|under",
+   "text": "Added: DeMario Douglas under 2.5 receptions (FD +116), B tier, because the edge is now 5.0%.",
+   "game": "MIN@NE",
+   "player": "DeMario Douglas",
+   "bet": "under 2.5 receptions",
+   "old": null,
+   "new": "FD +116",
+   "why": "the edge is now 5.0%"
   }
  ],
  "removed": [
   {
-   "id": "00-0040154|player_receptions|over",
-   "text": "Removed: Tai Felton over 1.5 receptions (FD +140), the model's edge grew to 20%, which is too large to trust.",
+   "id": "00-0033090|player_reception_yds|over",
+   "text": "Removed: Hunter Henry over 21.5 receiving yards (DK -108), line moved 21.5 to 22.5 and the edge is now 4.2%.",
    "game": "MIN@NE",
-   "player": "Tai Felton",
-   "bet": "over 1.5 receptions",
-   "old": "FD +140",
+   "player": "Hunter Henry",
+   "bet": "over 21.5 receiving yards",
+   "old": "DK -108",
    "new": null,
-   "why": "the model's edge grew to 20%, which is too large to trust"
+   "why": "line moved 21.5 to 22.5 and the edge is now 4.2%"
   },
   {
-   "id": "00-0037525|player_rush_yds|under",
-   "text": "Removed: Jordan Mason under 50.5 rush yards (FD -113), the edge fell from 5.3% to 4.3%.",
+   "id": "00-0040556|player_rush_yds|over",
+   "text": "Removed: Corey Kiner over 18.5 rush yards (DK -113), line moved 18.5 to 19.5 and the edge is now 3.5%.",
    "game": "MIN@NE",
-   "player": "Jordan Mason",
-   "bet": "under 50.5 rush yards",
-   "old": "FD -113",
+   "player": "Corey Kiner",
+   "bet": "over 18.5 rush yards",
+   "old": "DK -113",
    "new": null,
-   "why": "the edge fell from 5.3% to 4.3%"
+   "why": "line moved 18.5 to 19.5 and the edge is now 3.5%"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0035229|player_reception_yds|under",
-   "text": "Line moved: T.J. Hockenson receiving yards 43.5 to 39.5 (DK); still under, edge 5.2%.",
+   "id": "00-0038621|player_reception_yds|over",
+   "text": "Line moved: DeMario Douglas receiving yards 24.5 to 25.5 (DK); still over, edge 9.2%.",
    "game": "MIN@NE",
-   "player": "T.J. Hockenson",
-   "bet": "under 39.5 receiving yards",
-   "old": "43.5",
-   "new": "39.5",
-   "why": null
-  },
-  {
-   "id": "00-0040154|player_reception_yds|over",
-   "text": "Line moved: Tai Felton receiving yards 9.5 to 6.5 (FD); still over, edge 19.1%.",
-   "game": "MIN@NE",
-   "player": "Tai Felton",
-   "bet": "over 6.5 receiving yards",
-   "old": "9.5",
-   "new": "6.5",
-   "why": null
-  },
-  {
-   "id": "00-0033090|player_reception_yds|over",
-   "text": "Line moved: Hunter Henry receiving yards 20.5 to 21.5 (DK); still over, edge 6.1%.",
-   "game": "MIN@NE",
-   "player": "Hunter Henry",
-   "bet": "over 21.5 receiving yards",
-   "old": "20.5",
-   "new": "21.5",
+   "player": "DeMario Douglas",
+   "bet": "over 25.5 receiving yards",
+   "old": "24.5",
+   "new": "25.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0038994|player_receptions|under",
-   "text": "Price moved: Jordan Addison under 3.5 receptions was FD -140, now DK -142; edge 6.6%.",
-   "game": "MIN@NE",
-   "player": "Jordan Addison",
-   "bet": "under 3.5 receptions",
-   "old": "FD -140",
-   "new": "DK -142",
-   "why": null
-  },
-  {
    "id": "00-0037525|player_anytime_td|yes",
-   "text": "Price moved: Jordan Mason anytime TD was FD +185, now DK +195; edge 6.3%.",
+   "text": "Price moved: Jordan Mason anytime TD was DK +195, now FD +200; edge 6.4%.",
    "game": "MIN@NE",
    "player": "Jordan Mason",
    "bet": "anytime TD",
-   "old": "FD +185",
-   "new": "DK +195",
-   "why": null
-  },
-  {
-   "id": "00-0033090|player_receptions|under",
-   "text": "Price moved: Hunter Henry under 2.5 receptions was DK +109, now FD +104; edge 6.6%.",
-   "game": "MIN@NE",
-   "player": "Hunter Henry",
-   "bet": "under 2.5 receptions",
-   "old": "DK +109",
-   "new": "FD +104",
-   "why": null
-  },
-  {
-   "id": "00-0036322|player_receptions|under",
-   "text": "Price moved: Justin Jefferson under 7.5 receptions was FD -148, now DK -146; edge 5.5%.",
-   "game": "MIN@NE",
-   "player": "Justin Jefferson",
-   "bet": "under 7.5 receptions",
-   "old": "FD -148",
-   "new": "DK -146",
-   "why": null
-  },
-  {
-   "id": "00-0038621|player_reception_yds|over",
-   "text": "Price moved: DeMario Douglas over 24.5 receiving yards was FD -113, now DK -112; edge 10.7%.",
-   "game": "MIN@NE",
-   "player": "DeMario Douglas",
-   "bet": "over 24.5 receiving yards",
-   "old": "FD -113",
-   "new": "DK -112",
-   "why": null
-  },
-  {
-   "id": "00-0036875|player_receptions|under",
-   "text": "Price moved: Rhamondre Stevenson under 3.5 receptions was DK -137, now DK -164; edge 11.8%.",
-   "game": "MIN@NE",
-   "player": "Rhamondre Stevenson",
-   "bet": "under 3.5 receptions",
-   "old": "DK -137",
-   "new": "DK -164",
+   "old": "DK +195",
+   "new": "FD +200",
    "why": null
   }
  ],
@@ -136,23 +76,13 @@
  "tier_changed": [
   {
    "id": "00-0040154|player_reception_yds|over",
-   "text": "Tier changed: Tai Felton over 6.5 receiving yards went from A to B (new flag: book disagrees on his volume).",
+   "text": "Tier changed: Tai Felton over 6.5 receiving yards went from B to A (flag cleared: book disagrees on his volume).",
    "game": "MIN@NE",
    "player": "Tai Felton",
    "bet": "over 6.5 receiving yards",
-   "old": "A",
-   "new": "B",
-   "why": "new flag: book disagrees on his volume"
-  },
-  {
-   "id": "00-0037525|player_rush_attempts|under",
-   "text": "Tier changed: Jordan Mason under 12.5 rush attempts went from B to A (edge 6.6% to 8.8%).",
-   "game": "MIN@NE",
-   "player": "Jordan Mason",
-   "bet": "under 12.5 rush attempts",
    "old": "B",
    "new": "A",
-   "why": "edge 6.6% to 8.8%"
+   "why": "flag cleared: book disagrees on his volume"
   }
  ],
  "kicked_off": 0

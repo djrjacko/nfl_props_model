@@ -1,77 +1,67 @@
 {
- "generated_utc": "2026-12-13T20:05:05+00:00",
- "generated_arizona": "Sun Dec 13 1:05 PM MST",
- "previous_utc": "2026-12-13T19:47:01+00:00",
- "previous_arizona": "Sun Dec 13 12:47 PM MST",
- "headline": "1 added, 3 removed, 2 price moved since Sun Dec 13 12:47 PM MST.",
- "added": [
-  {
-   "id": "00-0039915|player_reception_yds|under",
-   "text": "Added: Ladd McConkey under 61.5 receiving yards (DK -110), B tier, because the edge is now 5.3%.",
-   "game": "LAC@LV",
-   "player": "Ladd McConkey",
-   "bet": "under 61.5 receiving yards",
-   "old": null,
-   "new": "DK -110",
-   "why": "the edge is now 5.3%"
-  }
- ],
+ "generated_utc": "2026-12-13T22:38:41+00:00",
+ "generated_arizona": "Sun Dec 13 3:38 PM MST",
+ "previous_utc": "2026-12-13T20:05:05+00:00",
+ "previous_arizona": "Sun Dec 13 1:05 PM MST",
+ "headline": "1 removed, 2 line moved, 2 price moved since Sun Dec 13 1:05 PM MST. 30 earlier legs dropped off because the game kicked off.",
+ "added": [],
  "removed": [
   {
-   "id": "00-0031236|player_anytime_td|yes",
-   "text": "Removed: Brandin Cooks anytime TD (FD +2000), the books no longer offer it.",
-   "game": "LA@SF",
-   "player": "Brandin Cooks",
-   "bet": "anytime TD",
-   "old": "FD +2000",
+   "id": "00-0038933|player_reception_yds|under",
+   "text": "Removed: Dalton Kincaid under 37.5 receiving yards (DK -111), line moved 37.5 to 36.5 and the edge is now 4.4%.",
+   "game": "BUF@GB",
+   "player": "Dalton Kincaid",
+   "bet": "under 37.5 receiving yards",
+   "old": "DK -111",
    "new": null,
-   "why": "the books no longer offer it"
-  },
-  {
-   "id": "00-0030279|player_reception_yds|over",
-   "text": "Removed: Keenan Allen over 30.5 receiving yards (DK -110), line moved 30.5 to 31.5 and the edge is now 4.2%.",
-   "game": "LA@SF",
-   "player": "Keenan Allen",
-   "bet": "over 30.5 receiving yards",
-   "old": "DK -110",
-   "new": null,
-   "why": "line moved 30.5 to 31.5 and the edge is now 4.2%"
-  },
-  {
-   "id": "00-0040666|player_anytime_td|yes",
-   "text": "Removed: Omarion Hampton anytime TD (DK +110), the edge fell from 5.1% to 3.8%.",
-   "game": "LAC@LV",
-   "player": "Omarion Hampton",
-   "bet": "anytime TD",
-   "old": "DK +110",
-   "new": null,
-   "why": "the edge fell from 5.1% to 3.8%"
+   "why": "line moved 37.5 to 36.5 and the edge is now 4.4%"
   }
  ],
- "line_moved": [],
- "price_moved": [
+ "line_moved": [
   {
-   "id": "00-0031408|player_reception_yds|under",
-   "text": "Price moved: Mike Evans under 55.5 receiving yards was FD -113, now DK -110; edge 7.9%.",
-   "game": "LA@SF",
-   "player": "Mike Evans",
-   "bet": "under 55.5 receiving yards",
-   "old": "FD -113",
-   "new": "DK -110",
+   "id": "00-0035537|player_receptions|over",
+   "text": "Line moved: Ty Johnson receptions 2.5 to 1.5 (DK); still over, edge 9.5%.",
+   "game": "BUF@GB",
+   "player": "Ty Johnson",
+   "bet": "over 1.5 receptions",
+   "old": "2.5",
+   "new": "1.5",
    "why": null
   },
   {
-   "id": "00-0040122|player_receptions|under",
-   "text": "Price moved: Ashton Jeanty under 3.5 receptions was DK -127, now FD -136; edge 6.9%.",
-   "game": "LAC@LV",
-   "player": "Ashton Jeanty",
-   "bet": "under 3.5 receptions",
-   "old": "DK -127",
-   "new": "FD -136",
+   "id": "00-0035700|player_rush_yds|under",
+   "text": "Line moved: Josh Jacobs rush yards 55.5 to 54.5 (DK); still under, edge 15.5%.",
+   "game": "BUF@GB",
+   "player": "Josh Jacobs",
+   "bet": "under 54.5 rush yards",
+   "old": "55.5",
+   "new": "54.5",
+   "why": null
+  }
+ ],
+ "price_moved": [
+  {
+   "id": "00-0039901|player_reception_yds|over",
+   "text": "Price moved: Keon Coleman over 14.5 receiving yards was DK -110, now FD -113; edge 10.3%.",
+   "game": "BUF@GB",
+   "player": "Keon Coleman",
+   "bet": "over 14.5 receiving yards",
+   "old": "DK -110",
+   "new": "FD -113",
+   "why": null
+  },
+  {
+   "id": "00-0037248|player_rush_attempts|under",
+   "text": "Price moved: James Cook under 20.5 rush attempts was DK +100, now DK -110; edge 9.6%.",
+   "game": "BUF@GB",
+   "player": "James Cook",
+   "bet": "under 20.5 rush attempts",
+   "old": "DK +100",
+   "new": "DK -110",
    "why": null
   }
  ],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 0
+ "kicked_off": 30
 }

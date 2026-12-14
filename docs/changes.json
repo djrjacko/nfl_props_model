@@ -1,67 +1,118 @@
 {
- "generated_utc": "2026-12-13T22:38:41+00:00",
- "generated_arizona": "Sun Dec 13 3:38 PM MST",
- "previous_utc": "2026-12-13T20:05:05+00:00",
- "previous_arizona": "Sun Dec 13 1:05 PM MST",
- "headline": "1 removed, 2 line moved, 2 price moved since Sun Dec 13 1:05 PM MST. 30 earlier legs dropped off because the game kicked off.",
+ "generated_utc": "2026-12-14T00:02:03+00:00",
+ "generated_arizona": "Sun Dec 13 5:02 PM MST",
+ "previous_utc": "2026-12-13T22:38:41+00:00",
+ "previous_arizona": "Sun Dec 13 3:38 PM MST",
+ "headline": "3 removed, 2 line moved, 3 price moved, 2 tier changed since Sun Dec 13 3:38 PM MST.",
  "added": [],
  "removed": [
   {
-   "id": "00-0038933|player_reception_yds|under",
-   "text": "Removed: Dalton Kincaid under 37.5 receiving yards (DK -111), line moved 37.5 to 36.5 and the edge is now 4.4%.",
+   "id": "00-0038124|player_reception_yds|under",
+   "text": "Removed: Christian Watson under 73.5 receiving yards (DK -114), the model's edge grew to 21%, which is too large to trust.",
    "game": "BUF@GB",
-   "player": "Dalton Kincaid",
-   "bet": "under 37.5 receiving yards",
-   "old": "DK -111",
+   "player": "Christian Watson",
+   "bet": "under 73.5 receiving yards",
+   "old": "DK -114",
    "new": null,
-   "why": "line moved 37.5 to 36.5 and the edge is now 4.4%"
+   "why": "the model's edge grew to 21%, which is too large to trust"
+  },
+  {
+   "id": "00-0035700|player_anytime_td|yes",
+   "text": "Removed: Josh Jacobs anytime TD (DK -140), the edge fell from 5.7% to 4.9%.",
+   "game": "BUF@GB",
+   "player": "Josh Jacobs",
+   "bet": "anytime TD",
+   "old": "DK -140",
+   "new": null,
+   "why": "the edge fell from 5.7% to 4.9%"
+  },
+  {
+   "id": "00-0038996|player_reception_yds|under",
+   "text": "Removed: Tucker Kraft under 32.5 receiving yards (FD -113), the edge fell from 5.1% to 4.9%.",
+   "game": "BUF@GB",
+   "player": "Tucker Kraft",
+   "bet": "under 32.5 receiving yards",
+   "old": "FD -113",
+   "new": null,
+   "why": "the edge fell from 5.1% to 4.9%"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0035537|player_receptions|over",
-   "text": "Line moved: Ty Johnson receptions 2.5 to 1.5 (DK); still over, edge 9.5%.",
+   "id": "00-0034827|player_reception_yds|under",
+   "text": "Line moved: DJ Moore receiving yards 51.5 to 52.5 (DK); still under, edge 9.2%.",
    "game": "BUF@GB",
-   "player": "Ty Johnson",
-   "bet": "over 1.5 receptions",
-   "old": "2.5",
-   "new": "1.5",
+   "player": "DJ Moore",
+   "bet": "under 52.5 receiving yards",
+   "old": "51.5",
+   "new": "52.5",
    "why": null
   },
   {
    "id": "00-0035700|player_rush_yds|under",
-   "text": "Line moved: Josh Jacobs rush yards 55.5 to 54.5 (DK); still under, edge 15.5%.",
+   "text": "Line moved: Josh Jacobs rush yards 54.5 to 53.5 (DK); still under, edge 13.7%.",
    "game": "BUF@GB",
    "player": "Josh Jacobs",
-   "bet": "under 54.5 rush yards",
-   "old": "55.5",
-   "new": "54.5",
+   "bet": "under 53.5 rush yards",
+   "old": "54.5",
+   "new": "53.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0039901|player_reception_yds|over",
-   "text": "Price moved: Keon Coleman over 14.5 receiving yards was DK -110, now FD -113; edge 10.3%.",
+   "id": "00-0039901|player_receptions|over",
+   "text": "Price moved: Keon Coleman over 1.5 receptions was DK +102, now DK -102; edge 12.7%.",
    "game": "BUF@GB",
    "player": "Keon Coleman",
-   "bet": "over 14.5 receiving yards",
-   "old": "DK -110",
+   "bet": "over 1.5 receptions",
+   "old": "DK +102",
+   "new": "DK -102",
+   "why": null
+  },
+  {
+   "id": "00-0040667|player_reception_yds|under",
+   "text": "Price moved: Matthew Golden under 73.5 receiving yards was DK -114, now FD -113; edge 13.0%.",
+   "game": "BUF@GB",
+   "player": "Matthew Golden",
+   "bet": "under 73.5 receiving yards",
+   "old": "DK -114",
    "new": "FD -113",
    "why": null
   },
   {
-   "id": "00-0037248|player_rush_attempts|under",
-   "text": "Price moved: James Cook under 20.5 rush attempts was DK +100, now DK -110; edge 9.6%.",
+   "id": "00-0038996|player_receptions|under",
+   "text": "Price moved: Tucker Kraft under 3.5 receptions was FD -138, now DK -134; edge 17.1%.",
    "game": "BUF@GB",
-   "player": "James Cook",
-   "bet": "under 20.5 rush attempts",
-   "old": "DK +100",
-   "new": "DK -110",
+   "player": "Tucker Kraft",
+   "bet": "under 3.5 receptions",
+   "old": "FD -138",
+   "new": "DK -134",
    "why": null
   }
  ],
  "status_changed": [],
- "tier_changed": [],
- "kicked_off": 30
+ "tier_changed": [
+  {
+   "id": "00-0037248|player_anytime_td|yes",
+   "text": "Tier changed: James Cook anytime TD went from A to B (edge 9.3% to 7.2%).",
+   "game": "BUF@GB",
+   "player": "James Cook",
+   "bet": "anytime TD",
+   "old": "A",
+   "new": "B",
+   "why": "edge 9.3% to 7.2%"
+  },
+  {
+   "id": "00-0040667|player_reception_yds|under",
+   "text": "Tier changed: Matthew Golden under 73.5 receiving yards went from B to A (flag cleared: books differ: DK 73.5, FD 70.5).",
+   "game": "BUF@GB",
+   "player": "Matthew Golden",
+   "bet": "under 73.5 receiving yards",
+   "old": "B",
+   "new": "A",
+   "why": "flag cleared: books differ: DK 73.5, FD 70.5"
+  }
+ ],
+ "kicked_off": 0
 }

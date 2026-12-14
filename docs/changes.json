@@ -1,73 +1,124 @@
 {
- "generated_utc": "2026-12-14T13:38:16+00:00",
- "generated_arizona": "Mon Dec 14 6:38 AM MST",
- "previous_utc": "2026-12-14T04:08:01+00:00",
- "previous_arizona": "Sun Dec 13 9:08 PM MST",
- "headline": "2 added, 1 line moved, 3 price moved, 1 tier changed since Sun Dec 13 9:08 PM MST.",
+ "generated_utc": "2026-12-14T22:38:18+00:00",
+ "generated_arizona": "Mon Dec 14 3:38 PM MST",
+ "previous_utc": "2026-12-14T13:38:16+00:00",
+ "previous_arizona": "Mon Dec 14 6:38 AM MST",
+ "headline": "3 added, 1 removed, 2 line moved, 5 price moved, 1 tier changed since Mon Dec 14 6:38 AM MST.",
  "added": [
   {
-   "id": "00-0037228|player_rush_attempts|under",
-   "text": "Added: Jaylen Warren under 15.5 rush attempts (DK -126), B tier, because the edge is now 5.5%.",
+   "id": "00-0040618|player_reception_yds|over",
+   "text": "Added: Max Hurleman over 6.5 receiving yards (FD -113), B tier, because the edge is now 19.3%.",
    "game": "PIT@JAX",
-   "player": "Jaylen Warren",
-   "bet": "under 15.5 rush attempts",
+   "player": "Max Hurleman",
+   "bet": "over 6.5 receiving yards",
    "old": null,
-   "new": "DK -126",
-   "why": "the edge is now 5.5%"
+   "new": "FD -113",
+   "why": "the edge is now 19.3%"
+  },
+  {
+   "id": "00-0034960|player_receptions|under",
+   "text": "Added: Jakobi Meyers under 4.5 receptions (FD +124), B tier, because the edge is now 7.3%.",
+   "game": "PIT@JAX",
+   "player": "Jakobi Meyers",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "FD +124",
+   "why": "the edge is now 7.3%"
+  },
+  {
+   "id": "00-0040719|player_rush_attempts|under",
+   "text": "Added: Bhayshul Tuten under 13.5 rush attempts (DK -103), B tier, because the edge is now 5.4%.",
+   "game": "PIT@JAX",
+   "player": "Bhayshul Tuten",
+   "bet": "under 13.5 rush attempts",
+   "old": null,
+   "new": "DK -103",
+   "why": "the edge is now 5.4%"
+  }
+ ],
+ "removed": [
+  {
+   "id": "00-0041100|player_reception_yds|under",
+   "text": "Removed: Josh Cameron under 37.5 receiving yards (DK -111), line moved 37.5 to 35.5 and the edge is now 4.5%.",
+   "game": "PIT@JAX",
+   "player": "Josh Cameron",
+   "bet": "under 37.5 receiving yards",
+   "old": "DK -111",
+   "new": null,
+   "why": "line moved 37.5 to 35.5 and the edge is now 4.5%"
+  }
+ ],
+ "line_moved": [
+  {
+   "id": "00-0041100|player_receptions|under",
+   "text": "Line moved: Josh Cameron receptions 3.5 to 2.5 (FD); still under, edge 15.4%.",
+   "game": "PIT@JAX",
+   "player": "Josh Cameron",
+   "bet": "under 2.5 receptions",
+   "old": "3.5",
+   "new": "2.5",
+   "why": null
   },
   {
    "id": "00-0039893|player_reception_yds|over",
-   "text": "Added: Brian Thomas Jr. over 15.5 receiving yards (DK -110), B tier, because the edge is now 5.3%.",
+   "text": "Line moved: Brian Thomas Jr. receiving yards 15.5 to 14.5 (DK); still over, edge 5.3%.",
    "game": "PIT@JAX",
    "player": "Brian Thomas Jr.",
-   "bet": "over 15.5 receiving yards",
-   "old": null,
-   "new": "DK -110",
-   "why": "the edge is now 5.3%"
-  }
- ],
- "removed": [],
- "line_moved": [
-  {
-   "id": "00-0037228|player_rush_yds|over",
-   "text": "Line moved: Jaylen Warren rush yards 52.5 to 54.5 (DK); still over, edge 8.0%.",
-   "game": "PIT@JAX",
-   "player": "Jaylen Warren",
-   "bet": "over 54.5 rush yards",
-   "old": "52.5",
-   "new": "54.5",
+   "bet": "over 14.5 receiving yards",
+   "old": "15.5",
+   "new": "14.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0041100|player_reception_yds|under",
-   "text": "Price moved: Josh Cameron under 37.5 receiving yards was FD -113, now DK -111; edge 6.5%.",
-   "game": "PIT@JAX",
-   "player": "Josh Cameron",
-   "bet": "under 37.5 receiving yards",
-   "old": "FD -113",
-   "new": "DK -111",
-   "why": null
-  },
-  {
    "id": "00-0040719|player_anytime_td|yes",
-   "text": "Price moved: Bhayshul Tuten anytime TD was FD +140, now DK +135; edge 8.3%.",
+   "text": "Price moved: Bhayshul Tuten anytime TD was DK +135, now DK +120; edge 5.6%.",
    "game": "PIT@JAX",
    "player": "Bhayshul Tuten",
    "bet": "anytime TD",
-   "old": "FD +140",
-   "new": "DK +135",
+   "old": "DK +135",
+   "new": "DK +120",
+   "why": null
+  },
+  {
+   "id": "00-0037228|player_rush_attempts|under",
+   "text": "Price moved: Jaylen Warren under 15.5 rush attempts was DK -126, now DK -105; edge 9.5%.",
+   "game": "PIT@JAX",
+   "player": "Jaylen Warren",
+   "bet": "under 15.5 rush attempts",
+   "old": "DK -126",
+   "new": "DK -105",
    "why": null
   },
   {
    "id": "00-0032104|player_anytime_td|yes",
-   "text": "Price moved: Ameer Abdullah anytime TD was DK +500, now FD +500; edge 10.3%.",
+   "text": "Price moved: Ameer Abdullah anytime TD was FD +500, now FD +700; edge 12.1%.",
    "game": "PIT@JAX",
    "player": "Ameer Abdullah",
    "bet": "anytime TD",
-   "old": "DK +500",
-   "new": "FD +500",
+   "old": "FD +500",
+   "new": "FD +700",
+   "why": null
+  },
+  {
+   "id": "00-0037228|player_rush_yds|over",
+   "text": "Price moved: Jaylen Warren over 54.5 rush yards was DK -112, now FD -113; edge 9.8%.",
+   "game": "PIT@JAX",
+   "player": "Jaylen Warren",
+   "bet": "over 54.5 rush yards",
+   "old": "DK -112",
+   "new": "FD -113",
+   "why": null
+  },
+  {
+   "id": "00-0037228|player_receptions|under",
+   "text": "Price moved: Jaylen Warren under 2.5 receptions was FD -114, now DK -110; edge 9.8%.",
+   "game": "PIT@JAX",
+   "player": "Jaylen Warren",
+   "bet": "under 2.5 receptions",
+   "old": "FD -114",
+   "new": "DK -110",
    "why": null
   }
  ],
@@ -75,13 +126,13 @@
  "tier_changed": [
   {
    "id": "00-0037228|player_rush_yds|over",
-   "text": "Tier changed: Jaylen Warren over 54.5 rush yards went from A to B (edge 9.9% to 8.0%).",
+   "text": "Tier changed: Jaylen Warren over 54.5 rush yards went from B to A (edge 8.0% to 9.8%).",
    "game": "PIT@JAX",
    "player": "Jaylen Warren",
    "bet": "over 54.5 rush yards",
-   "old": "A",
-   "new": "B",
-   "why": "edge 9.9% to 8.0%"
+   "old": "B",
+   "new": "A",
+   "why": "edge 8.0% to 9.8%"
   }
  ],
  "kicked_off": 0

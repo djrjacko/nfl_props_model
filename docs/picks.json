@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-14T13:38:16+00:00",
- "generated_arizona": "Mon Dec 14 6:38 AM MST",
+ "generated_utc": "2026-12-14T22:38:18+00:00",
+ "generated_arizona": "Mon Dec 14 3:38 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "JAX": {
      "DK": {
-      "price": -285,
-      "fair": 0.712
+      "price": -256,
+      "fair": 0.6903
      },
      "FD": {
-      "price": -290,
-      "fair": 0.7136
+      "price": -275,
+      "fair": 0.7044
      }
     },
     "PIT": {
      "DK": {
-      "price": 234,
-      "fair": 0.288
+      "price": 210,
+      "fair": 0.3097
      },
      "FD": {
-      "price": 235,
-      "fair": 0.2864
+      "price": 225,
+      "fair": 0.2956
      }
     }
    },
@@ -35,15 +35,15 @@
    "away": "PIT",
    "home": "JAX",
    "kickoff_utc": "2026-12-15T01:15+00:00",
-   "home_spread": -6.25,
+   "home_spread": -5.5,
    "total": 37.5,
    "fav": {
-    "JAX": 6.25,
-    "PIT": -6.25
+    "JAX": 5.5,
+    "PIT": -5.5
    },
    "implied_points": {
-    "JAX": 21.875,
-    "PIT": 15.625
+    "JAX": 21.5,
+    "PIT": 16.0
    },
    "blowout": false,
    "favorite": "JAX",
@@ -98,31 +98,74 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": null,
-    "flag": null,
-    "pulled_utc": null,
-    "temp_f": null,
-    "wind_mph": null,
-    "gust_mph": null,
-    "wind_avg_mph": null,
-    "precip_chance": null,
-    "precip_in": null,
-    "snow_in": null,
-    "precip": null,
-    "note": "no forecast: HTTP 429: Daily API request limit exceeded. Please try again tomorrow."
+    "line": "67\u00b0F \u00b7 wind 5 mph (gusts 22) \u00b7 rain 78%, 0.09 in",
+    "flag": "rain likely",
+    "pulled_utc": "2026-12-14T22:38:18+00:00",
+    "temp_f": 67,
+    "wind_mph": 5,
+    "gust_mph": 22,
+    "wind_avg_mph": 6,
+    "precip_chance": 78,
+    "precip_in": 0.09,
+    "snow_in": 0.0,
+    "precip": "rain",
+    "note": null
    }
   }
  ],
  "summary": {
-  "legs": 10,
-  "overs": 3,
-  "unders": 5,
+  "legs": 12,
+  "overs": 4,
+  "unders": 6,
   "tds": 2,
   "under_share": 0.5,
-  "line": "10 legs: 3 overs, 5 unders, 2 TDs",
+  "line": "12 legs: 4 overs, 6 unders, 2 TDs",
   "warning": null
  },
  "legs": [
+  {
+   "id": "00-0037228|player_rush_yds|over",
+   "game": "PIT@JAX",
+   "game_id": "2026_14_PIT_JAX",
+   "kickoff_utc": "2026-12-15T01:15+00:00",
+   "player": "Jaylen Warren",
+   "player_id": "00-0037228",
+   "position": "RB",
+   "team": "PIT",
+   "opponent": "JAX",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
+   "side": "over",
+   "line": 54.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 55.5,
+     "over": -112.0,
+     "under": -112.0
+    },
+    "FD": {
+     "line": 54.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 62.84,
+   "model_prob": 0.5979,
+   "implied_prob": 0.5,
+   "edge": 0.0979,
+   "literal_prob": 0.6739,
+   "literal_agrees": true,
+   "tier": "A",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "PIT@JAX: PIT ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "A typical game is about 63 yards against 54.5: 15.7 carries at 4.4 a carry (his 4.8 blended with the 3.7 JAX allow). Volume moved 50% of the way to the market: 15.0 carries to 15.7 (the book's line says 16.4). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
   {
    "id": "00-0041489|player_reception_yds|over",
    "game": "PIT@JAX",
@@ -142,8 +185,8 @@
    "books": {
     "DK": {
      "line": 19.5,
-     "over": -114.0,
-     "under": -110.0
+     "over": -116.0,
+     "under": -108.0
     },
     "FD": {
      "line": 19.5,
@@ -152,10 +195,10 @@
     }
    },
    "projection": 25.95,
-   "model_prob": 0.5949,
+   "model_prob": 0.5948,
    "implied_prob": 0.5,
-   "edge": 0.0949,
-   "literal_prob": 0.6352,
+   "edge": 0.0948,
+   "literal_prob": 0.6337,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -164,7 +207,53 @@
    "status": "active",
    "correlation_group": "PIT@JAX: JAX ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 26 yards against 19.5: 15% of about 27 team targets (15% this season, 14% over his last 3) at 7.7 a target (his 7.1 blended with the 8.6 JAX allow). Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point underdogs it is set at 46%."
+   "reasoning": "A typical game is about 26 yards against 19.5: 15% of about 27 team targets (15% this season, 14% over his last 3) at 7.7 a target (his 7.1 blended with the 8.6 JAX allow). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0040618|player_reception_yds|over",
+   "game": "PIT@JAX",
+   "game_id": "2026_14_PIT_JAX",
+   "kickoff_utc": "2026-12-15T01:15+00:00",
+   "player": "Max Hurleman",
+   "player_id": "00-0040618",
+   "position": "WR",
+   "team": "PIT",
+   "opponent": "JAX",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 6.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 7.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 6.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 18.2,
+   "model_prob": 0.6931,
+   "implied_prob": 0.5,
+   "edge": 0.1931,
+   "literal_prob": 0.7866,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "part-time role (22% of snaps)",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "PIT@JAX: JAX ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 18 yards against 6.5: 12% of about 27 team targets (12% this season, 11% over his last 3) at 8.9 a target (his 9.2 blended with the 8.6 JAX allow). Volume moved 50% of the way to the market: 2.1 catches to 1.6 (the book's line says 1.1). Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
   },
   {
    "id": "00-0041100|player_receptions|under",
@@ -179,31 +268,32 @@
    "market": "receptions",
    "market_key": "player_receptions",
    "side": "under",
-   "line": 3.5,
-   "book": "DK",
-   "price": -156,
+   "line": 2.5,
+   "book": "FD",
+   "price": 128,
    "books": {
     "DK": {
      "line": 3.5,
-     "over": 122.0,
-     "under": -156.0
+     "over": 134.0,
+     "under": -172.0
     },
     "FD": {
-     "line": 3.5,
-     "over": 130.0,
-     "under": -174.0
+     "line": 2.5,
+     "over": -172.0,
+     "under": 128.0
     }
    },
-   "projection": 2.48,
-   "model_prob": 0.7493,
-   "implied_prob": 0.575,
-   "edge": 0.1744,
-   "literal_prob": 0.4927,
+   "projection": 2.49,
+   "model_prob": 0.5633,
+   "implied_prob": 0.4095,
+   "edge": 0.1537,
+   "literal_prob": 0.2819,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
     "calibration flips the literal lean",
     "on hold: receptions unders went 5-14 in A tier through week 13",
+    "books differ: DK 3.5, FD 2.5",
     "snap share moved 54% to 94%",
     "role change: Parker Washington is out but played in 1 of the last 3 games",
     "role change: Brenton Strange missed the last 1 and may return"
@@ -213,7 +303,7 @@
    "status": "active",
    "correlation_group": "PIT@JAX: JAX ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.5 catches against 3.5: 12% of about 36 team targets (10% this season, 17% over his last 3), at a 61% catch rate."
+   "reasoning": "Projects 2.5 catches against 2.5: 12% of about 36 team targets (10% this season, 17% over his last 3), at a 61% catch rate."
   },
   {
    "id": "00-0035640|player_receptions|under",
@@ -230,24 +320,24 @@
    "side": "under",
    "line": 3.5,
    "book": "FD",
-   "price": -130,
+   "price": -132,
    "books": {
     "DK": {
      "line": 3.5,
-     "over": 107.0,
-     "under": -137.0
+     "over": 112.0,
+     "under": -143.0
     },
     "FD": {
      "line": 3.5,
-     "over": -102.0,
-     "under": -130.0
+     "over": 100.0,
+     "under": -132.0
     }
    },
-   "projection": 2.95,
-   "model_prob": 0.6576,
-   "implied_prob": 0.5282,
-   "edge": 0.1294,
-   "literal_prob": 0.6414,
+   "projection": 2.94,
+   "model_prob": 0.6597,
+   "implied_prob": 0.5323,
+   "edge": 0.1275,
+   "literal_prob": 0.6442,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -259,7 +349,7 @@
    "status": "active",
    "correlation_group": "PIT@JAX: PIT ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.0 catches against 3.5: 22% of about 27 team targets (22% this season, 21% over his last 3), at a 53% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point underdogs it is set at 46%."
+   "reasoning": "Projects 2.9 catches against 3.5: 22% of about 27 team targets (22% this season, 21% over his last 3), at a 53% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
   },
   {
    "id": "00-0032104|player_anytime_td|yes",
@@ -276,26 +366,26 @@
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": 500,
+   "price": 700,
    "books": {
     "DK": {
      "line": null,
-     "yes": 475.0
+     "yes": 650.0
     },
     "FD": {
      "line": null,
-     "yes": 500.0
+     "yes": 700.0
     }
    },
-   "projection": 0.31,
-   "model_prob": 0.2361,
-   "implied_prob": 0.1327,
-   "edge": 0.1034,
-   "literal_prob": 0.1953,
+   "projection": 0.3,
+   "model_prob": 0.223,
+   "implied_prob": 0.1016,
+   "edge": 0.1214,
+   "literal_prob": 0.1904,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "unproven TD price range (+200 to +500): the model has not beaten the book there",
+    "longshot TD: longer than +500",
     "role change: Bhayshul Tuten missed the last 2 and may return"
    ],
    "tags": [],
@@ -303,7 +393,7 @@
    "status": "active",
    "correlation_group": "PIT@JAX: JAX ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 27% to score: 9% of JAX's red-zone chances and 17% of their touches, with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 13%: 24%."
+   "reasoning": "The formula gives 26% to score: 9% of JAX's red-zone chances and 17% of their touches, with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 10%: 22%."
   },
   {
    "id": "00-0037228|player_receptions|under",
@@ -319,13 +409,13 @@
    "market_key": "player_receptions",
    "side": "under",
    "line": 2.5,
-   "book": "FD",
-   "price": -114,
+   "book": "DK",
+   "price": -110,
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -111.0,
-     "under": -115.0
+     "over": -116.0,
+     "under": -110.0
     },
     "FD": {
      "line": 2.5,
@@ -334,10 +424,10 @@
     }
    },
    "projection": 2.37,
-   "model_prob": 0.59,
-   "implied_prob": 0.5,
-   "edge": 0.09,
-   "literal_prob": 0.6583,
+   "model_prob": 0.592,
+   "implied_prob": 0.4938,
+   "edge": 0.0982,
+   "literal_prob": 0.6606,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -348,142 +438,7 @@
    "status": "active",
    "correlation_group": "PIT@JAX: PIT ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.4 catches against 2.5: 12% of about 27 team targets (13% this season, 10% over his last 3), at a 74% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point underdogs it is set at 46%."
-  },
-  {
-   "id": "00-0040719|player_anytime_td|yes",
-   "game": "PIT@JAX",
-   "game_id": "2026_14_PIT_JAX",
-   "kickoff_utc": "2026-12-15T01:15+00:00",
-   "player": "Bhayshul Tuten",
-   "player_id": "00-0040719",
-   "position": "RB",
-   "team": "JAX",
-   "opponent": "PIT",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 135,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 135.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 130.0
-    }
-   },
-   "projection": 0.59,
-   "model_prob": 0.4173,
-   "implied_prob": 0.3338,
-   "edge": 0.0835,
-   "literal_prob": 0.5103,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
-    "did not play in JAX's last 2 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "PIT@JAX: JAX ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 44% to score: 30% of JAX's red-zone chances and 29% of their touches, with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 34%: 42%. Volume moved 50% of the way to the market: 13.8 carries to 13.9 (the book's line says 14.1)."
-  },
-  {
-   "id": "00-0037228|player_rush_yds|over",
-   "game": "PIT@JAX",
-   "game_id": "2026_14_PIT_JAX",
-   "kickoff_utc": "2026-12-15T01:15+00:00",
-   "player": "Jaylen Warren",
-   "player_id": "00-0037228",
-   "position": "RB",
-   "team": "PIT",
-   "opponent": "JAX",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "over",
-   "line": 54.5,
-   "book": "DK",
-   "price": -112,
-   "books": {
-    "DK": {
-     "line": 54.5,
-     "over": -112.0,
-     "under": -112.0
-    },
-    "FD": {
-     "line": 54.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 61.21,
-   "model_prob": 0.5798,
-   "implied_prob": 0.5,
-   "edge": 0.0798,
-   "literal_prob": 0.6706,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "PIT@JAX: PIT ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "A typical game is about 61 yards against 54.5: 15.3 carries at 4.4 a carry (his 4.8 blended with the 3.7 JAX allow). Volume moved 50% of the way to the market: 14.9 carries to 15.3 (the book's line says 15.8). Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point underdogs it is set at 46%."
-  },
-  {
-   "id": "00-0041100|player_reception_yds|under",
-   "game": "PIT@JAX",
-   "game_id": "2026_14_PIT_JAX",
-   "kickoff_utc": "2026-12-15T01:15+00:00",
-   "player": "Josh Cameron",
-   "player_id": "00-0041100",
-   "position": "WR",
-   "team": "JAX",
-   "opponent": "PIT",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 37.5,
-   "book": "DK",
-   "price": -111,
-   "books": {
-    "DK": {
-     "line": 37.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 37.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 32.71,
-   "model_prob": 0.5632,
-   "implied_prob": 0.4979,
-   "edge": 0.0653,
-   "literal_prob": 0.3818,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "snap share moved 54% to 94%",
-    "role change: Parker Washington is out but played in 1 of the last 3 games",
-    "role change: Brenton Strange missed the last 1 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "PIT@JAX: JAX ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 33 yards against 37.5: 12% of about 36 team targets (10% this season, 17% over his last 3) at 7.9 a target (his 8.4 blended with the 7.2 PIT allow). Volume moved 50% of the way to the market: 2.5 catches to 2.9 (the book's line says 3.3)."
+   "reasoning": "Projects 2.4 catches against 2.5: 12% of about 27 team targets (13% this season, 10% over his last 3), at a 74% catch rate. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
   },
   {
    "id": "00-0037228|player_rush_attempts|under",
@@ -500,19 +455,19 @@
    "side": "under",
    "line": 15.5,
    "book": "DK",
-   "price": -126,
+   "price": -105,
    "books": {
     "DK": {
      "line": 15.5,
-     "over": -101.0,
-     "under": -126.0
+     "over": -122.0,
+     "under": -105.0
     }
    },
-   "projection": 14.91,
-   "model_prob": 0.5814,
-   "implied_prob": 0.526,
-   "edge": 0.0555,
-   "literal_prob": 0.4613,
+   "projection": 14.97,
+   "model_prob": 0.5772,
+   "implied_prob": 0.4824,
+   "edge": 0.0948,
+   "literal_prob": 0.4536,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -523,7 +478,140 @@
    "status": "active",
    "correlation_group": "PIT@JAX: JAX ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 14.9 carries against 15.5: PIT run about 26 times and he has taken 62% of them over his last 3 games. Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point underdogs it is set at 46%."
+   "reasoning": "Projects 15.0 carries against 15.5: PIT run about 26 times and he has taken 62% of them over his last 3 games. Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point underdogs it is set at 46%."
+  },
+  {
+   "id": "00-0034960|player_receptions|under",
+   "game": "PIT@JAX",
+   "game_id": "2026_14_PIT_JAX",
+   "kickoff_utc": "2026-12-15T01:15+00:00",
+   "player": "Jakobi Meyers",
+   "player_id": "00-0034960",
+   "position": "WR",
+   "team": "JAX",
+   "opponent": "PIT",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 4.5,
+   "book": "FD",
+   "price": 124,
+   "books": {
+    "DK": {
+     "line": 4.5,
+     "over": -155.0,
+     "under": 121.0
+    },
+    "FD": {
+     "line": 4.5,
+     "over": -166.0,
+     "under": 124.0
+    }
+   },
+   "projection": 4.83,
+   "model_prob": 0.4902,
+   "implied_prob": 0.417,
+   "edge": 0.0732,
+   "literal_prob": 0.1469,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "role change: Parker Washington is out but played in 1 of the last 3 games",
+    "role change: Brenton Strange missed the last 1 and may return"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "PIT@JAX: JAX ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 4.8 catches against 4.5: 24% of about 36 team targets (21% this season, 32% over his last 3), at a 63% catch rate."
+  },
+  {
+   "id": "00-0040719|player_anytime_td|yes",
+   "game": "PIT@JAX",
+   "game_id": "2026_14_PIT_JAX",
+   "kickoff_utc": "2026-12-15T01:15+00:00",
+   "player": "Bhayshul Tuten",
+   "player_id": "00-0040719",
+   "position": "RB",
+   "team": "JAX",
+   "opponent": "PIT",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 120,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 120.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 120.0
+    }
+   },
+   "projection": 0.57,
+   "model_prob": 0.4165,
+   "implied_prob": 0.3606,
+   "edge": 0.0559,
+   "literal_prob": 0.5004,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
+    "did not play in JAX's last 2 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "PIT@JAX: JAX ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 43% to score: 30% of JAX's red-zone chances and 29% of their touches, with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 37%: 42%. Volume moved 50% of the way to the market: 13.7 carries to 14.1 (the book's line says 14.5); 2.2 catches to 2.0 (the book's line says 1.9)."
+  },
+  {
+   "id": "00-0040719|player_rush_attempts|under",
+   "game": "PIT@JAX",
+   "game_id": "2026_14_PIT_JAX",
+   "kickoff_utc": "2026-12-15T01:15+00:00",
+   "player": "Bhayshul Tuten",
+   "player_id": "00-0040719",
+   "position": "RB",
+   "team": "JAX",
+   "opponent": "PIT",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 13.5,
+   "book": "DK",
+   "price": -103,
+   "books": {
+    "DK": {
+     "line": 13.5,
+     "over": -124.0,
+     "under": -103.0
+    }
+   },
+   "projection": 13.7,
+   "model_prob": 0.5324,
+   "implied_prob": 0.4782,
+   "edge": 0.0541,
+   "literal_prob": 0.4043,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
+    "did not play in JAX's last 2 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "PIT@JAX: PIT ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 13.7 carries against 13.5: JAX run about 25 times and he has taken 59% of them over his last 3 games."
   },
   {
    "id": "00-0039893|player_reception_yds|over",
@@ -538,14 +626,14 @@
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "over",
-   "line": 15.5,
+   "line": 14.5,
    "book": "DK",
-   "price": -110,
+   "price": -116,
    "books": {
     "DK": {
-     "line": 15.5,
-     "over": -110.0,
-     "under": -115.0
+     "line": 14.5,
+     "over": -116.0,
+     "under": -108.0
     },
     "FD": {
      "line": 15.5,
@@ -553,11 +641,11 @@
      "under": -113.0
     }
    },
-   "projection": 18.31,
-   "model_prob": 0.5481,
-   "implied_prob": 0.4948,
-   "edge": 0.0534,
-   "literal_prob": 0.5417,
+   "projection": 18.09,
+   "model_prob": 0.5617,
+   "implied_prob": 0.5084,
+   "edge": 0.0532,
+   "literal_prob": 0.561,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -569,27 +657,27 @@
    "status": "active",
    "correlation_group": "PIT@JAX: PIT ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 18 yards against 15.5: 8% of about 36 team targets (9% this season, 7% over his last 3) at 6.8 a target (his 6.5 blended with the 7.2 PIT allow)."
+   "reasoning": "A typical game is about 18 yards against 14.5: 8% of about 36 team targets (9% this season, 7% over his last 3) at 6.8 a target (his 6.5 blended with the 7.2 PIT allow)."
   }
  ],
  "skips": [
   {
-   "id": "00-0034960|player_receptions|under",
+   "id": "00-0040618|player_receptions|over",
    "game": "PIT@JAX",
-   "player": "Jakobi Meyers",
-   "team": "JAX",
+   "player": "Max Hurleman",
+   "team": "PIT",
    "position": "WR",
    "market": "receptions",
    "side": "over",
-   "line": 4.5,
+   "line": 0.5,
    "book": "FD",
-   "price": -138,
-   "projection": 4.81,
-   "model_prob": 0.5071,
-   "implied_prob": 0.5419,
-   "edge": -0.0348,
-   "kind": "popular",
-   "reason": "Model gives the over 51%, the price implies 54% after vig: a typical game is about 4.8 against a line of 4.5."
+   "price": -188,
+   "projection": 2.08,
+   "model_prob": 0.8376,
+   "implied_prob": 0.6104,
+   "edge": 0.2272,
+   "kind": "not trusted",
+   "reason": "Model edge of 23% is too large to trust; the book probably knows something the model does not. on hold: receptions overs went 14-23 through week 13; part-time role (22% of snaps)."
   }
  ],
  "gated": [],
@@ -602,43 +690,43 @@
     "book": "FD",
     "legs": [
      {
-      "id": "00-0041489|player_reception_yds|over",
-      "player": "Germie Bernard",
-      "team": "PIT",
-      "bet": "over 19.5 receiving yards",
-      "price": -113,
-      "model_prob": 0.5949,
-      "edge": 0.0949,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
       "id": "00-0032104|player_anytime_td|yes",
       "player": "Ameer Abdullah",
       "team": "JAX",
       "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.2361,
-      "edge": 0.1034,
+      "price": 700,
+      "model_prob": 0.223,
+      "edge": 0.1214,
       "tier": "B",
       "flagged": true,
-      "anchor": true,
+      "anchor": false,
       "moneyline": false
+     },
+     {
+      "id": "PIT@JAX|moneyline|JAX",
+      "player": "JAX",
+      "team": "JAX",
+      "bet": "moneyline",
+      "price": -275,
+      "model_prob": 0.7044,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
      }
     ],
     "leg_ids": [
      "00-0032104|player_anytime_td|yes",
-     "00-0041489|player_reception_yds|over"
+     "PIT@JAX|moneyline|JAX"
     ],
-    "anchor": "00-0032104|player_anytime_td|yes",
-    "anchor_player": "Ameer Abdullah",
-    "decimal": 11.31,
-    "price": 1031,
-    "model_prob": 0.1405,
-    "implied_prob": 0.0664,
-    "value": 0.5885,
+    "anchor": "PIT@JAX|moneyline|JAX",
+    "anchor_player": "JAX",
+    "decimal": 10.909,
+    "price": 991,
+    "model_prob": 0.1571,
+    "implied_prob": 0.0716,
+    "value": 0.7136,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": false
@@ -650,43 +738,43 @@
     "book": "DK",
     "legs": [
      {
-      "id": "00-0041489|player_reception_yds|over",
-      "player": "Germie Bernard",
-      "team": "PIT",
-      "bet": "over 19.5 receiving yards",
-      "price": -114,
-      "model_prob": 0.5949,
-      "edge": 0.0907,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
       "id": "00-0032104|player_anytime_td|yes",
       "player": "Ameer Abdullah",
       "team": "JAX",
       "bet": "anytime TD",
-      "price": 475,
-      "model_prob": 0.2361,
-      "edge": 0.0997,
+      "price": 650,
+      "model_prob": 0.223,
+      "edge": 0.1172,
       "tier": "B",
       "flagged": true,
-      "anchor": true,
+      "anchor": false,
       "moneyline": false
+     },
+     {
+      "id": "PIT@JAX|moneyline|JAX",
+      "player": "JAX",
+      "team": "JAX",
+      "bet": "moneyline",
+      "price": -256,
+      "model_prob": 0.6903,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
      }
     ],
     "leg_ids": [
      "00-0032104|player_anytime_td|yes",
-     "00-0041489|player_reception_yds|over"
+     "PIT@JAX|moneyline|JAX"
     ],
-    "anchor": "00-0032104|player_anytime_td|yes",
-    "anchor_player": "Ameer Abdullah",
-    "decimal": 10.794,
-    "price": 979,
-    "model_prob": 0.1405,
-    "implied_prob": 0.0688,
-    "value": 0.5161,
+    "anchor": "PIT@JAX|moneyline|JAX",
+    "anchor_player": "JAX",
+    "decimal": 10.43,
+    "price": 943,
+    "model_prob": 0.1539,
+    "implied_prob": 0.073,
+    "value": 0.6055,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": false
@@ -701,11 +789,11 @@
       "id": "00-0037228|player_rush_yds|over",
       "player": "Jaylen Warren",
       "team": "PIT",
-      "bet": "over 54.5 rush yards",
+      "bet": "over 55.5 rush yards",
       "price": -112,
-      "model_prob": 0.5798,
-      "edge": 0.0798,
-      "tier": "B",
+      "model_prob": 0.5858,
+      "edge": 0.0858,
+      "tier": "A",
       "flagged": false,
       "anchor": true,
       "moneyline": false
@@ -714,10 +802,10 @@
       "id": "00-0039893|player_reception_yds|over",
       "player": "Brian Thomas Jr.",
       "team": "JAX",
-      "bet": "over 15.5 receiving yards",
-      "price": -110,
-      "model_prob": 0.5481,
-      "edge": 0.0534,
+      "bet": "over 14.5 receiving yards",
+      "price": -116,
+      "model_prob": 0.5617,
+      "edge": 0.0532,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -730,11 +818,11 @@
     ],
     "anchor": "00-0037228|player_rush_yds|over",
     "anchor_player": "Jaylen Warren",
-    "decimal": 3.614,
-    "price": 261,
-    "model_prob": 0.3178,
-    "implied_prob": 0.2474,
-    "value": 0.1484,
+    "decimal": 3.525,
+    "price": 252,
+    "model_prob": 0.329,
+    "implied_prob": 0.2542,
+    "value": 0.1598,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -743,17 +831,17 @@
     "size": 2,
     "group": "PIT@JAX: PIT ahead",
     "game": "PIT@JAX",
-    "book": "DK",
+    "book": "FD",
     "legs": [
      {
       "id": "00-0037228|player_rush_yds|over",
       "player": "Jaylen Warren",
       "team": "PIT",
       "bet": "over 54.5 rush yards",
-      "price": -112,
-      "model_prob": 0.5798,
-      "edge": 0.0798,
-      "tier": "B",
+      "price": -113,
+      "model_prob": 0.5979,
+      "edge": 0.0979,
+      "tier": "A",
       "flagged": false,
       "anchor": true,
       "moneyline": false
@@ -763,8 +851,8 @@
       "player": "PIT",
       "team": "PIT",
       "bet": "moneyline",
-      "price": 234,
-      "model_prob": 0.288,
+      "price": 225,
+      "model_prob": 0.2956,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -778,11 +866,11 @@
     ],
     "anchor": "00-0037228|player_rush_yds|over",
     "anchor_player": "Jaylen Warren",
-    "decimal": 6.322,
-    "price": 532,
-    "model_prob": 0.167,
-    "implied_prob": 0.144,
-    "value": 0.0557,
+    "decimal": 6.126,
+    "price": 513,
+    "model_prob": 0.1767,
+    "implied_prob": 0.1478,
+    "value": 0.0827,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boostable": true
@@ -801,8 +889,8 @@
       "team": "PIT",
       "bet": "over 19.5 receiving yards",
       "price": -113,
-      "model_prob": 0.5949,
-      "edge": 0.0949,
+      "model_prob": 0.5948,
+      "edge": 0.0948,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -813,71 +901,9 @@
       "player": "Ameer Abdullah",
       "team": "JAX",
       "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.2361,
-      "edge": 0.1034,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0040719|player_anytime_td|yes",
-      "player": "Bhayshul Tuten",
-      "team": "JAX",
-      "bet": "anytime TD",
-      "price": 130,
-      "model_prob": 0.4173,
-      "edge": 0.0712,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0032104|player_anytime_td|yes",
-     "00-0040719|player_anytime_td|yes",
-     "00-0041489|player_reception_yds|over"
-    ],
-    "anchor": "00-0040719|player_anytime_td|yes",
-    "anchor_player": "Bhayshul Tuten",
-    "decimal": 26.012,
-    "price": 2501,
-    "model_prob": 0.0586,
-    "implied_prob": 0.023,
-    "value": 0.5246,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": false
-   },
-   {
-    "size": 3,
-    "group": "PIT@JAX: JAX ahead",
-    "game": "PIT@JAX",
-    "book": "FD",
-    "legs": [
-     {
-      "id": "00-0041489|player_reception_yds|over",
-      "player": "Germie Bernard",
-      "team": "PIT",
-      "bet": "over 19.5 receiving yards",
-      "price": -113,
-      "model_prob": 0.5949,
-      "edge": 0.0949,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0032104|player_anytime_td|yes",
-      "player": "Ameer Abdullah",
-      "team": "JAX",
-      "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.2361,
-      "edge": 0.1034,
+      "price": 700,
+      "model_prob": 0.223,
+      "edge": 0.1214,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -888,8 +914,8 @@
       "player": "JAX",
       "team": "JAX",
       "bet": "moneyline",
-      "price": -290,
-      "model_prob": 0.7136,
+      "price": -275,
+      "model_prob": 0.7044,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -904,11 +930,73 @@
     ],
     "anchor": "PIT@JAX|moneyline|JAX",
     "anchor_player": "JAX",
-    "decimal": 15.21,
-    "price": 1421,
-    "model_prob": 0.1002,
-    "implied_prob": 0.0473,
-    "value": 0.5245,
+    "decimal": 20.563,
+    "price": 1956,
+    "model_prob": 0.0934,
+    "implied_prob": 0.0358,
+    "value": 0.9213,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": false
+   },
+   {
+    "size": 3,
+    "group": "PIT@JAX: JAX ahead",
+    "game": "PIT@JAX",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0041489|player_reception_yds|over",
+      "player": "Germie Bernard",
+      "team": "PIT",
+      "bet": "over 19.5 receiving yards",
+      "price": -116,
+      "model_prob": 0.5948,
+      "edge": 0.0864,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "00-0032104|player_anytime_td|yes",
+      "player": "Ameer Abdullah",
+      "team": "JAX",
+      "bet": "anytime TD",
+      "price": 650,
+      "model_prob": 0.223,
+      "edge": 0.1172,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "PIT@JAX|moneyline|JAX",
+      "player": "JAX",
+      "team": "JAX",
+      "bet": "moneyline",
+      "price": -256,
+      "model_prob": 0.6903,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0032104|player_anytime_td|yes",
+     "00-0041489|player_reception_yds|over",
+     "PIT@JAX|moneyline|JAX"
+    ],
+    "anchor": "PIT@JAX|moneyline|JAX",
+    "anchor_player": "JAX",
+    "decimal": 19.421,
+    "price": 1842,
+    "model_prob": 0.0916,
+    "implied_prob": 0.0371,
+    "value": 0.7782,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": false
@@ -923,11 +1011,11 @@
       "id": "00-0037228|player_rush_yds|over",
       "player": "Jaylen Warren",
       "team": "PIT",
-      "bet": "over 54.5 rush yards",
+      "bet": "over 55.5 rush yards",
       "price": -112,
-      "model_prob": 0.5798,
-      "edge": 0.0798,
-      "tier": "B",
+      "model_prob": 0.5858,
+      "edge": 0.0858,
+      "tier": "A",
       "flagged": false,
       "anchor": true,
       "moneyline": false
@@ -936,10 +1024,10 @@
       "id": "00-0039893|player_reception_yds|over",
       "player": "Brian Thomas Jr.",
       "team": "JAX",
-      "bet": "over 15.5 receiving yards",
-      "price": -110,
-      "model_prob": 0.5481,
-      "edge": 0.0534,
+      "bet": "over 14.5 receiving yards",
+      "price": -116,
+      "model_prob": 0.5617,
+      "edge": 0.0532,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -950,8 +1038,8 @@
       "player": "PIT",
       "team": "PIT",
       "bet": "moneyline",
-      "price": 234,
-      "model_prob": 0.288,
+      "price": 210,
+      "model_prob": 0.3097,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -966,11 +1054,11 @@
     ],
     "anchor": "00-0037228|player_rush_yds|over",
     "anchor_player": "Jaylen Warren",
-    "decimal": 12.07,
-    "price": 1107,
-    "model_prob": 0.0915,
-    "implied_prob": 0.0713,
-    "value": 0.1046,
+    "decimal": 10.926,
+    "price": 993,
+    "model_prob": 0.1019,
+    "implied_prob": 0.0787,
+    "value": 0.1134,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -987,43 +1075,43 @@
      "book": "FD",
      "legs": [
       {
-       "id": "00-0041489|player_reception_yds|over",
-       "player": "Germie Bernard",
-       "team": "PIT",
-       "bet": "over 19.5 receiving yards",
-       "price": -113,
-       "model_prob": 0.5949,
-       "edge": 0.0949,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
        "id": "00-0032104|player_anytime_td|yes",
        "player": "Ameer Abdullah",
        "team": "JAX",
        "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.2361,
-       "edge": 0.1034,
+       "price": 700,
+       "model_prob": 0.223,
+       "edge": 0.1214,
        "tier": "B",
        "flagged": true,
-       "anchor": true,
+       "anchor": false,
        "moneyline": false
+      },
+      {
+       "id": "PIT@JAX|moneyline|JAX",
+       "player": "JAX",
+       "team": "JAX",
+       "bet": "moneyline",
+       "price": -275,
+       "model_prob": 0.7044,
+       "edge": 0.0,
+       "tier": null,
+       "flagged": false,
+       "anchor": true,
+       "moneyline": true
       }
      ],
      "leg_ids": [
       "00-0032104|player_anytime_td|yes",
-      "00-0041489|player_reception_yds|over"
+      "PIT@JAX|moneyline|JAX"
      ],
-     "anchor": "00-0032104|player_anytime_td|yes",
-     "anchor_player": "Ameer Abdullah",
-     "decimal": 11.31,
-     "price": 1031,
-     "model_prob": 0.1405,
-     "implied_prob": 0.0664,
-     "value": 0.5885,
+     "anchor": "PIT@JAX|moneyline|JAX",
+     "anchor_player": "JAX",
+     "decimal": 10.909,
+     "price": 991,
+     "model_prob": 0.1571,
+     "implied_prob": 0.0716,
+     "value": 0.7136,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": false
@@ -1035,43 +1123,43 @@
      "book": "DK",
      "legs": [
       {
-       "id": "00-0041489|player_reception_yds|over",
-       "player": "Germie Bernard",
-       "team": "PIT",
-       "bet": "over 19.5 receiving yards",
-       "price": -114,
-       "model_prob": 0.5949,
-       "edge": 0.0907,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
        "id": "00-0032104|player_anytime_td|yes",
        "player": "Ameer Abdullah",
        "team": "JAX",
        "bet": "anytime TD",
-       "price": 475,
-       "model_prob": 0.2361,
-       "edge": 0.0997,
+       "price": 650,
+       "model_prob": 0.223,
+       "edge": 0.1172,
        "tier": "B",
        "flagged": true,
-       "anchor": true,
+       "anchor": false,
        "moneyline": false
+      },
+      {
+       "id": "PIT@JAX|moneyline|JAX",
+       "player": "JAX",
+       "team": "JAX",
+       "bet": "moneyline",
+       "price": -256,
+       "model_prob": 0.6903,
+       "edge": 0.0,
+       "tier": null,
+       "flagged": false,
+       "anchor": true,
+       "moneyline": true
       }
      ],
      "leg_ids": [
       "00-0032104|player_anytime_td|yes",
-      "00-0041489|player_reception_yds|over"
+      "PIT@JAX|moneyline|JAX"
      ],
-     "anchor": "00-0032104|player_anytime_td|yes",
-     "anchor_player": "Ameer Abdullah",
-     "decimal": 10.794,
-     "price": 979,
-     "model_prob": 0.1405,
-     "implied_prob": 0.0688,
-     "value": 0.5161,
+     "anchor": "PIT@JAX|moneyline|JAX",
+     "anchor_player": "JAX",
+     "decimal": 10.43,
+     "price": 943,
+     "model_prob": 0.1539,
+     "implied_prob": 0.073,
+     "value": 0.6055,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": false
@@ -1090,8 +1178,8 @@
        "team": "PIT",
        "bet": "over 19.5 receiving yards",
        "price": -113,
-       "model_prob": 0.5949,
-       "edge": 0.0949,
+       "model_prob": 0.5948,
+       "edge": 0.0948,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -1102,71 +1190,9 @@
        "player": "Ameer Abdullah",
        "team": "JAX",
        "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.2361,
-       "edge": 0.1034,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0040719|player_anytime_td|yes",
-       "player": "Bhayshul Tuten",
-       "team": "JAX",
-       "bet": "anytime TD",
-       "price": 130,
-       "model_prob": 0.4173,
-       "edge": 0.0712,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0032104|player_anytime_td|yes",
-      "00-0040719|player_anytime_td|yes",
-      "00-0041489|player_reception_yds|over"
-     ],
-     "anchor": "00-0040719|player_anytime_td|yes",
-     "anchor_player": "Bhayshul Tuten",
-     "decimal": 26.012,
-     "price": 2501,
-     "model_prob": 0.0586,
-     "implied_prob": 0.023,
-     "value": 0.5246,
-     "rooting_conflict": false,
-     "flagged_legs": 2,
-     "boostable": false
-    },
-    {
-     "size": 3,
-     "group": "PIT@JAX: JAX ahead",
-     "game": "PIT@JAX",
-     "book": "FD",
-     "legs": [
-      {
-       "id": "00-0041489|player_reception_yds|over",
-       "player": "Germie Bernard",
-       "team": "PIT",
-       "bet": "over 19.5 receiving yards",
-       "price": -113,
-       "model_prob": 0.5949,
-       "edge": 0.0949,
-       "tier": "A",
-       "flagged": false,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0032104|player_anytime_td|yes",
-       "player": "Ameer Abdullah",
-       "team": "JAX",
-       "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.2361,
-       "edge": 0.1034,
+       "price": 700,
+       "model_prob": 0.223,
+       "edge": 0.1214,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1177,8 +1203,8 @@
        "player": "JAX",
        "team": "JAX",
        "bet": "moneyline",
-       "price": -290,
-       "model_prob": 0.7136,
+       "price": -275,
+       "model_prob": 0.7044,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1193,11 +1219,73 @@
      ],
      "anchor": "PIT@JAX|moneyline|JAX",
      "anchor_player": "JAX",
-     "decimal": 15.21,
-     "price": 1421,
-     "model_prob": 0.1002,
-     "implied_prob": 0.0473,
-     "value": 0.5245,
+     "decimal": 20.563,
+     "price": 1956,
+     "model_prob": 0.0934,
+     "implied_prob": 0.0358,
+     "value": 0.9213,
+     "rooting_conflict": false,
+     "flagged_legs": 1,
+     "boostable": false
+    },
+    {
+     "size": 3,
+     "group": "PIT@JAX: JAX ahead",
+     "game": "PIT@JAX",
+     "book": "DK",
+     "legs": [
+      {
+       "id": "00-0041489|player_reception_yds|over",
+       "player": "Germie Bernard",
+       "team": "PIT",
+       "bet": "over 19.5 receiving yards",
+       "price": -116,
+       "model_prob": 0.5948,
+       "edge": 0.0864,
+       "tier": "A",
+       "flagged": false,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "00-0032104|player_anytime_td|yes",
+       "player": "Ameer Abdullah",
+       "team": "JAX",
+       "bet": "anytime TD",
+       "price": 650,
+       "model_prob": 0.223,
+       "edge": 0.1172,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "PIT@JAX|moneyline|JAX",
+       "player": "JAX",
+       "team": "JAX",
+       "bet": "moneyline",
+       "price": -256,
+       "model_prob": 0.6903,
+       "edge": 0.0,
+       "tier": null,
+       "flagged": false,
+       "anchor": true,
+       "moneyline": true
+      }
+     ],
+     "leg_ids": [
+      "00-0032104|player_anytime_td|yes",
+      "00-0041489|player_reception_yds|over",
+      "PIT@JAX|moneyline|JAX"
+     ],
+     "anchor": "PIT@JAX|moneyline|JAX",
+     "anchor_player": "JAX",
+     "decimal": 19.421,
+     "price": 1842,
+     "model_prob": 0.0916,
+     "implied_prob": 0.0371,
+     "value": 0.7782,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": false
@@ -1226,8 +1314,8 @@
       "team": "PIT",
       "bet": "over 19.5 receiving yards",
       "price": -113,
-      "model_prob": 0.5949,
-      "edge": 0.0949,
+      "model_prob": 0.5948,
+      "edge": 0.0948,
       "tier": "A",
       "flagged": false,
       "anchor": false,
@@ -1238,8 +1326,8 @@
       "player": "JAX",
       "team": "JAX",
       "bet": "moneyline",
-      "price": -290,
-      "model_prob": 0.7136,
+      "price": -275,
+      "model_prob": 0.7044,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1253,16 +1341,16 @@
     ],
     "anchor": "PIT@JAX|moneyline|JAX",
     "anchor_player": "JAX",
-    "decimal": 2.535,
-    "price": 153,
-    "model_prob": 0.4245,
-    "implied_prob": 0.3568,
-    "value": 0.0761,
+    "decimal": 2.57,
+    "price": 157,
+    "model_prob": 0.419,
+    "implied_prob": 0.3522,
+    "value": 0.0769,
     "rooting_conflict": false,
     "flagged_legs": 0,
     "boostable": true,
-    "boosted_price": 230,
-    "boosted_value": 0.4019
+    "boosted_price": 235,
+    "boosted_value": 0.4057
    },
    "alternative": null,
    "note": null
@@ -1276,37 +1364,31 @@
    "pick": "best expected value",
    "ticket": null,
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +483 at FD: Germie Bernard over 19.5 receiving yards + Bhayshul Tuten anytime TD + JAX moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten the book at those prices."
+   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +470 at DK: Germie Bernard over 19.5 receiving yards + Bhayshul Tuten anytime TD + JAX moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten the book at those prices."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 8,
-  "used": 2557,
-  "remaining": 17443
+  "used": 2565,
+  "remaining": 17435
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-14T13:38:09+00:00",
-  "status_generated_utc": "2026-12-14T13:38:10+00:00",
+  "odds_pulled_utc": "2026-12-14T22:38:15+00:00",
+  "status_generated_utc": "2026-12-14T22:38:16+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-14T13:38:09+00:00",
+  "nflverse_fetched_utc": "2026-12-14T22:38:14+00:00",
   "last_completed_week": 14
  },
  "notes": [
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "21 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "24 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "PIT@JAX: J.K. Dobbins has no games with JAX this season, so he is not priced",
   "PIT@JAX: Riley Nowakowski has no games with PIT this season, so he is not priced",
   "PIT@JAX: Travis Hunter has no games with JAX this season, so he is not priced",
-  "3 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket.",
-  "No weather forecast for 1 open-air game on this board: no forecast: HTTP 429: Daily API request limit exceeded. Please try again tomorrow.."
+  "3 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-14T22:37+00:00",
-   "arizona": "Mon Dec 14 3:37 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-15T00:00+00:00",
    "arizona": "Mon Dec 14 5:00 PM MST",
@@ -1325,6 +1407,11 @@
   {
    "utc": "2026-12-15T22:37+00:00",
    "arizona": "Tue Dec 15 3:37 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-16T04:07+00:00",
+   "arizona": "Tue Dec 15 9:07 PM MST",
    "why": "daily run"
   }
  ],

@@ -1,22 +1,24 @@
 NFL PROP BOARD
-Updated Mon Dec 14 6:38 AM MST | Odds API credits: 8 this run, 2,557 used, 17,443 left
+Updated Mon Dec 14 3:38 PM MST | Odds API credits: 8 this run, 2,565 used, 17,435 left
 Window: games kicking off in the next 60 hours | calibration on
 
-  PIT@JAX  Mon Dec 14 6:15 PM MST   JAX -6.25, total 37.5
+  PIT@JAX  Mon Dec 14 6:15 PM MST   JAX -5.5, total 37.5
+           weather: 67F, wind 5 mph (gusts 22), rain 78%, 0.09 in  WEATHER FLAG: rain likely
+  Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
-10 legs: 3 overs, 5 unders, 2 TDs
+12 legs: 4 overs, 6 unders, 2 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD
   or a team moneyline, then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    FD about +153: model 42% against 36% implied, expected +8% a unit staked [PIT@JAX: JAX ahead]
+    FD about +157: model 42% against 35% implied, expected +8% a unit staked [PIT@JAX: JAX ahead]
       - Germie Bernard over 19.5 receiving yards (-113)
-      - JAX moneyline (-290)  [anchor: the book's own odds, no model edge]
-      with the boost about +230
+      - JAX moneyline (-275)  [anchor: the book's own odds, no model edge]
+      with the boost about +235
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
     No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +483 at FD: Germie Bernard over 19.5 receiving yards + Bhayshul Tuten anytime TD + JAX
+    +470 at DK: Germie Bernard over 19.5 receiving yards + Bhayshul Tuten anytime TD + JAX
     moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered
     for a boost: the model has not beaten the book at those prices.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
@@ -25,125 +27,149 @@ BOOSTS
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  FD about +1031: model 14% against 7% implied, expected +59% a unit staked [PIT@JAX: JAX ahead]
-    - Germie Bernard over 19.5 receiving yards (-113)
-    - Ameer Abdullah anytime TD (+500)  [anchor]  (flagged)
-  DK about +979: model 14% against 7% implied, expected +52% a unit staked [PIT@JAX: JAX ahead]
-    - Germie Bernard over 19.5 receiving yards (-114)
-    - Ameer Abdullah anytime TD (+475)  [anchor]  (flagged)
-  DK about +261: model 32% against 25% implied, expected +15% a unit staked [PIT@JAX: PIT ahead]
-    - Jaylen Warren over 54.5 rush yards (-112)  [anchor]
-    - Brian Thomas Jr. over 15.5 receiving yards (-110)  (flagged)
-  DK about +532: model 17% against 14% implied, expected +6% a unit staked [PIT@JAX: PIT ahead]
-    - Jaylen Warren over 54.5 rush yards (-112)  [anchor]
-    - PIT moneyline (+234)  [the book's own odds, no model edge]
+  FD about +991: model 16% against 7% implied, expected +71% a unit staked [PIT@JAX: JAX ahead]
+    - Ameer Abdullah anytime TD (+700)  (flagged)
+    - JAX moneyline (-275)  [anchor: the book's own odds, no model edge]
+  DK about +943: model 15% against 7% implied, expected +61% a unit staked [PIT@JAX: JAX ahead]
+    - Ameer Abdullah anytime TD (+650)  (flagged)
+    - JAX moneyline (-256)  [anchor: the book's own odds, no model edge]
+  DK about +252: model 33% against 25% implied, expected +16% a unit staked [PIT@JAX: PIT ahead]
+    - Jaylen Warren over 55.5 rush yards (-112)  [anchor]
+    - Brian Thomas Jr. over 14.5 receiving yards (-116)  (flagged)
+  FD about +513: model 18% against 15% implied, expected +8% a unit staked [PIT@JAX: PIT ahead]
+    - Jaylen Warren over 54.5 rush yards (-113)  [anchor]
+    - PIT moneyline (+225)  [the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  FD about +2501: model 6% against 2% implied, expected +52% a unit staked [PIT@JAX: JAX ahead]
+  FD about +1956: model 9% against 4% implied, expected +92% a unit staked [PIT@JAX: JAX ahead]
     - Germie Bernard over 19.5 receiving yards (-113)
-    - Ameer Abdullah anytime TD (+500)  (flagged)
-    - Bhayshul Tuten anytime TD (+130)  [anchor]  (flagged)
-  FD about +1421: model 10% against 5% implied, expected +52% a unit staked [PIT@JAX: JAX ahead]
-    - Germie Bernard over 19.5 receiving yards (-113)
-    - Ameer Abdullah anytime TD (+500)  (flagged)
-    - JAX moneyline (-290)  [anchor: the book's own odds, no model edge]
-  DK about +1107: model 9% against 7% implied, expected +10% a unit staked [PIT@JAX: PIT ahead]
-    - Jaylen Warren over 54.5 rush yards (-112)  [anchor]
-    - Brian Thomas Jr. over 15.5 receiving yards (-110)  (flagged)
-    - PIT moneyline (+234)  [the book's own odds, no model edge]
+    - Ameer Abdullah anytime TD (+700)  (flagged)
+    - JAX moneyline (-275)  [anchor: the book's own odds, no model edge]
+  DK about +1842: model 9% against 4% implied, expected +78% a unit staked [PIT@JAX: JAX ahead]
+    - Germie Bernard over 19.5 receiving yards (-116)
+    - Ameer Abdullah anytime TD (+650)  (flagged)
+    - JAX moneyline (-256)  [anchor: the book's own odds, no model edge]
+  DK about +993: model 10% against 8% implied, expected +11% a unit staked [PIT@JAX: PIT ahead]
+    - Jaylen Warren over 55.5 rush yards (-112)  [anchor]
+    - Brian Thomas Jr. over 14.5 receiving yards (-116)  (flagged)
+    - PIT moneyline (+210)  [the book's own odds, no model edge]
 
-A TIER (edge 8% or more, no flags): 1
-  1. Germie Bernard (PIT WR, PIT@JAX) over 19.5 receiving yards  FD -113
-     model 59.5% | book 50.0% | edge +9.5% | rules as written 63.5%
+A TIER (edge 8% or more, no flags): 2
+  1. Jaylen Warren (PIT RB, PIT@JAX) over 54.5 rush yards  FD -113
+     model 59.8% | book 50.0% | edge +9.8% | rules as written 67.4%
+     A typical game is about 63 yards against 54.5: 15.7 carries at 4.4 a carry (his 4.8 blended
+     with the 3.7 JAX allow). Volume moved 50% of the way to the market: 15.0 carries to 15.7
+     (the book's line says 16.4). Their run rate was 47% over five games as 1.7-point underdogs
+     on average; as 5.5-point underdogs it is set at 46%.
+  2. Germie Bernard (PIT WR, PIT@JAX) over 19.5 receiving yards  FD -113
+     model 59.5% | book 50.0% | edge +9.5% | rules as written 63.4%
      A typical game is about 26 yards against 19.5: 15% of about 27 team targets (15% this
      season, 14% over his last 3) at 7.7 a target (his 7.1 blended with the 8.6 JAX allow).
-     Their run rate was 47% over five games as 1.7-point underdogs on average; as 6.25-point
+     Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point
      underdogs it is set at 46%.
 
-B TIER (edge 5% to 8%, or any flag): 9
-  1. Josh Cameron (JAX WR, PIT@JAX) under 3.5 receptions  DK -156
-     model 74.9% | book 57.5% | edge +17.4% | rules as written 49.3%
-     Projects 2.5 catches against 3.5: 12% of about 36 team targets (10% this season, 17% over
+B TIER (edge 5% to 8%, or any flag): 10
+  1. Max Hurleman (PIT WR, PIT@JAX) over 6.5 receiving yards  FD -113
+     model 69.3% | book 50.0% | edge +19.3% | rules as written 78.7%
+     A typical game is about 18 yards against 6.5: 12% of about 27 team targets (12% this
+     season, 11% over his last 3) at 8.9 a target (his 9.2 blended with the 8.6 JAX allow).
+     Volume moved 50% of the way to the market: 2.1 catches to 1.6 (the book's line says 1.1).
+     Their run rate was 47% over five games as 1.7-point underdogs on average; as 5.5-point
+     underdogs it is set at 46%.
+     flag: part-time role (22% of snaps)
+     flag: book disagrees on his volume
+  2. Josh Cameron (JAX WR, PIT@JAX) under 2.5 receptions  FD +128
+     model 56.3% | book 40.9% | edge +15.4% | rules as written 28.2%
+     Projects 2.5 catches against 2.5: 12% of about 36 team targets (10% this season, 17% over
      his last 3), at a 61% catch rate.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
+     flag: books differ: DK 3.5, FD 2.5
      flag: snap share moved 54% to 94%
      flag: role change: Parker Washington is out but played in 1 of the last 3 games
      flag: role change: Brenton Strange missed the last 1 and may return
-  2. DK Metcalf (PIT WR, PIT@JAX) under 3.5 receptions  FD -130
-     model 65.8% | book 52.8% | edge +12.9% | rules as written 64.1%
-     Projects 3.0 catches against 3.5: 22% of about 27 team targets (22% this season, 21% over
+  3. DK Metcalf (PIT WR, PIT@JAX) under 3.5 receptions  FD -132
+     model 66.0% | book 53.2% | edge +12.8% | rules as written 64.4%
+     Projects 2.9 catches against 3.5: 22% of about 27 team targets (22% this season, 21% over
      his last 3), at a 53% catch rate. Their run rate was 47% over five games as 1.7-point
-     underdogs on average; as 6.25-point underdogs it is set at 46%.
+     underdogs on average; as 5.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: snap share moved 70% to 92%
-  3. Ameer Abdullah (JAX RB, PIT@JAX) anytime TD  FD +500
-     model 23.6% | book 13.3% | edge +10.3% | rules as written 19.5%
-     The formula gives 27% to score: 9% of JAX's red-zone chances and 17% of their touches, with
-     JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 13%: 24%.
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
+  4. Ameer Abdullah (JAX RB, PIT@JAX) anytime TD  FD +700
+     model 22.3% | book 10.2% | edge +12.1% | rules as written 19.0%
+     The formula gives 26% to score: 9% of JAX's red-zone chances and 17% of their touches, with
+     JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 10%: 22%.
+     flag: longshot TD: longer than +500
      flag: role change: Bhayshul Tuten missed the last 2 and may return
-  4. Jaylen Warren (PIT RB, PIT@JAX) under 2.5 receptions  FD -114
-     model 59.0% | book 50.0% | edge +9.0% | rules as written 65.8%
+  5. Jaylen Warren (PIT RB, PIT@JAX) under 2.5 receptions  DK -110
+     model 59.2% | book 49.4% | edge +9.8% | rules as written 66.1%
      Projects 2.4 catches against 2.5: 12% of about 27 team targets (13% this season, 10% over
      his last 3), at a 74% catch rate. Their run rate was 47% over five games as 1.7-point
-     underdogs on average; as 6.25-point underdogs it is set at 46%.
+     underdogs on average; as 5.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  5. Bhayshul Tuten (JAX RB, PIT@JAX) anytime TD  DK +135
-     model 41.7% | book 33.4% | edge +8.3% | rules as written 51.0% | QUESTIONABLE
-     The formula gives 44% to score: 30% of JAX's red-zone chances and 29% of their touches,
-     with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 34%: 42%. Volume
-     moved 50% of the way to the market: 13.8 carries to 13.9 (the book's line says 14.1).
+  6. Jaylen Warren (PIT RB, PIT@JAX) under 15.5 rush attempts  DK -105
+     model 57.7% | book 48.2% | edge +9.5% | rules as written 45.4%
+     Projects 15.0 carries against 15.5: PIT run about 26 times and he has taken 62% of them
+     over his last 3 games. Their run rate was 47% over five games as 1.7-point underdogs on
+     average; as 5.5-point underdogs it is set at 46%.
+     flag: calibration flips the literal lean
+  7. Jakobi Meyers (JAX WR, PIT@JAX) under 4.5 receptions  FD +124
+     model 49.0% | book 41.7% | edge +7.3% | rules as written 14.7%
+     Projects 4.8 catches against 4.5: 24% of about 36 team targets (21% this season, 32% over
+     his last 3), at a 63% catch rate.
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+     flag: role change: Parker Washington is out but played in 1 of the last 3 games
+     flag: role change: Brenton Strange missed the last 1 and may return
+  8. Bhayshul Tuten (JAX RB, PIT@JAX) anytime TD  DK +120
+     model 41.6% | book 36.1% | edge +5.6% | rules as written 50.0% | QUESTIONABLE
+     The formula gives 43% to score: 30% of JAX's red-zone chances and 29% of their touches,
+     with JAX priced for 2.3 touchdowns. Moved 25% of the way to the books' 37%: 42%. Volume
+     moved 50% of the way to the market: 13.7 carries to 14.1 (the book's line says 14.5); 2.2
+     catches to 2.0 (the book's line says 1.9).
      flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
      limited Sun, limited Mon)
      flag: did not play in JAX's last 2 games
-  6. Jaylen Warren (PIT RB, PIT@JAX) over 54.5 rush yards  DK -112
-     model 58.0% | book 50.0% | edge +8.0% | rules as written 67.1%
-     A typical game is about 61 yards against 54.5: 15.3 carries at 4.4 a carry (his 4.8 blended
-     with the 3.7 JAX allow). Volume moved 50% of the way to the market: 14.9 carries to 15.3
-     (the book's line says 15.8). Their run rate was 47% over five games as 1.7-point underdogs
-     on average; as 6.25-point underdogs it is set at 46%.
-  7. Josh Cameron (JAX WR, PIT@JAX) under 37.5 receiving yards  DK -111
-     model 56.3% | book 49.8% | edge +6.5% | rules as written 38.2%
-     A typical game is about 33 yards against 37.5: 12% of about 36 team targets (10% this
-     season, 17% over his last 3) at 7.9 a target (his 8.4 blended with the 7.2 PIT allow).
-     Volume moved 50% of the way to the market: 2.5 catches to 2.9 (the book's line says 3.3).
+  9. Bhayshul Tuten (JAX RB, PIT@JAX) under 13.5 rush attempts  DK -103
+     model 53.2% | book 47.8% | edge +5.4% | rules as written 40.4% | QUESTIONABLE
+     Projects 13.7 carries against 13.5: JAX run about 25 times and he has taken 59% of them
+     over his last 3 games.
      flag: calibration flips the literal lean
-     flag: snap share moved 54% to 94%
-     flag: role change: Parker Washington is out but played in 1 of the last 3 games
-     flag: role change: Brenton Strange missed the last 1 and may return
-  8. Jaylen Warren (PIT RB, PIT@JAX) under 15.5 rush attempts  DK -126
-     model 58.1% | book 52.6% | edge +5.5% | rules as written 46.1%
-     Projects 14.9 carries against 15.5: PIT run about 26 times and he has taken 62% of them
-     over his last 3 games. Their run rate was 47% over five games as 1.7-point underdogs on
-     average; as 6.25-point underdogs it is set at 46%.
-     flag: calibration flips the literal lean
-  9. Brian Thomas Jr. (JAX WR, PIT@JAX) over 15.5 receiving yards  DK -110
-     model 54.8% | book 49.5% | edge +5.3% | rules as written 54.2%
-     A typical game is about 18 yards against 15.5: 8% of about 36 team targets (9% this season,
+     flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
+     limited Sun, limited Mon)
+     flag: did not play in JAX's last 2 games
+  10. Brian Thomas Jr. (JAX WR, PIT@JAX) over 14.5 receiving yards  DK -116
+     model 56.2% | book 50.8% | edge +5.3% | rules as written 56.1%
+     A typical game is about 18 yards against 14.5: 8% of about 36 team targets (9% this season,
      7% over his last 3) at 6.8 a target (his 6.5 blended with the 7.2 PIT allow).
      flag: role change: Parker Washington is out but played in 1 of the last 3 games
      flag: role change: Brenton Strange missed the last 1 and may return
 
 SKIPS: 1
-  [popular] Jakobi Meyers over 4.5 receptions (FD -138): Model gives the over 51%, the price
-  implies 54% after vig: a typical game is about 4.8 against a line of 4.5.
+  [not trusted] Max Hurleman over 0.5 receptions (FD -188): Model edge of 23% is too large to
+  trust; the book probably knows something the model does not. on hold: receptions overs went
+  14-23 through week 13; part-time role (22% of snaps).
 
 WHAT CHANGED
-  2 added, 1 line moved, 3 price moved, 1 tier changed since Sun Dec 13 9:08 PM MST.
-  Added: Jaylen Warren under 15.5 rush attempts (DK -126), B tier, because the edge is now 5.5%.
-  Added: Brian Thomas Jr. over 15.5 receiving yards (DK -110), B tier, because the edge is now
-  5.3%.
-  Line moved: Jaylen Warren rush yards 52.5 to 54.5 (DK); still over, edge 8.0%.
-  Price moved: Josh Cameron under 37.5 receiving yards was FD -113, now DK -111; edge 6.5%.
-  Price moved: Bhayshul Tuten anytime TD was FD +140, now DK +135; edge 8.3%.
-  Price moved: Ameer Abdullah anytime TD was DK +500, now FD +500; edge 10.3%.
-  Tier changed: Jaylen Warren over 54.5 rush yards went from A to B (edge 9.9% to 8.0%).
+  3 added, 1 removed, 2 line moved, 5 price moved, 1 tier changed since Mon Dec 14 6:38 AM MST.
+  Removed: Josh Cameron under 37.5 receiving yards (DK -111), line moved 37.5 to 35.5 and the
+  edge is now 4.5%.
+  Added: Max Hurleman over 6.5 receiving yards (FD -113), B tier, because the edge is now 19.3%.
+  Added: Jakobi Meyers under 4.5 receptions (FD +124), B tier, because the edge is now 7.3%.
+  Added: Bhayshul Tuten under 13.5 rush attempts (DK -103), B tier, because the edge is now
+  5.4%.
+  Line moved: Josh Cameron receptions 3.5 to 2.5 (FD); still under, edge 15.4%.
+  Line moved: Brian Thomas Jr. receiving yards 15.5 to 14.5 (DK); still over, edge 5.3%.
+  Price moved: Bhayshul Tuten anytime TD was DK +135, now DK +120; edge 5.6%.
+  Price moved: Jaylen Warren under 15.5 rush attempts was DK -126, now DK -105; edge 9.5%.
+  Price moved: Ameer Abdullah anytime TD was FD +500, now FD +700; edge 12.1%.
+  Price moved: Jaylen Warren over 54.5 rush yards was DK -112, now FD -113; edge 9.8%.
+  Price moved: Jaylen Warren under 2.5 receptions was FD -114, now DK -110; edge 9.8%.
+  Tier changed: Jaylen Warren over 54.5 rush yards went from B to A (edge 8.0% to 9.8%).
 
 NOTES
   - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
-  - 21 posted props were not priced because the player's role is too small to trust (under 6
+  - 24 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - PIT@JAX: J.K. Dobbins has no games with JAX this season, so he is not priced
   - PIT@JAX: Riley Nowakowski has no games with PIT this season, so he is not priced
@@ -151,5 +177,3 @@ NOTES
   - 3 legs on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.
-  - No weather forecast for 1 open-air game on this board: no forecast: HTTP 429: Daily API
-  request limit exceeded. Please try again tomorrow..

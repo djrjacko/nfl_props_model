@@ -1,153 +1,93 @@
 {
- "generated_utc": "2026-12-15T22:38:30+00:00",
- "generated_arizona": "Tue Dec 15 3:38 PM MST",
- "previous_utc": "2026-12-15T13:38:36+00:00",
- "previous_arizona": "Tue Dec 15 6:38 AM MST",
- "headline": "4 added, 3 line moved, 7 price moved since Tue Dec 15 6:38 AM MST.",
- "added": [
+ "generated_utc": "2026-12-16T04:08:20+00:00",
+ "generated_arizona": "Tue Dec 15 9:08 PM MST",
+ "previous_utc": "2026-12-15T22:38:30+00:00",
+ "previous_arizona": "Tue Dec 15 3:38 PM MST",
+ "headline": "3 removed, 2 line moved, 3 price moved since Tue Dec 15 3:38 PM MST.",
+ "added": [],
+ "removed": [
   {
-   "id": "00-0031408|player_receptions|under",
-   "text": "Added: Mike Evans under 3.5 receptions (DK +122), B tier, because the edge is now 14.9%.",
+   "id": "00-0033280|player_anytime_td|yes",
+   "text": "Removed: Christian McCaffrey anytime TD (DK -255), the edge fell from 5.9% to 3.9%.",
    "game": "SF@LAC",
-   "player": "Mike Evans",
+   "player": "Christian McCaffrey",
+   "bet": "anytime TD",
+   "old": "DK -255",
+   "new": null,
+   "why": "the edge fell from 5.9% to 3.9%"
+  },
+  {
+   "id": "00-0033280|player_receptions|under",
+   "text": "Removed: Christian McCaffrey under 3.5 receptions (DK +116), the edge fell from 5.7% to 4.8%.",
+   "game": "SF@LAC",
+   "player": "Christian McCaffrey",
    "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "DK +122",
-   "why": "the edge is now 14.9%"
-  },
-  {
-   "id": "00-0040727|player_receptions|under",
-   "text": "Added: Tre Harris under 2.5 receptions (DK +137), B tier, because the edge is now 8.4%.",
-   "game": "SF@LAC",
-   "player": "Tre Harris",
-   "bet": "under 2.5 receptions",
-   "old": null,
-   "new": "DK +137",
-   "why": "the edge is now 8.4%"
-  },
-  {
-   "id": "00-0038544|player_receptions|under",
-   "text": "Added: Quentin Johnston under 2.5 receptions (DK -140), B tier, because the edge is now 7.0%.",
-   "game": "SF@LAC",
-   "player": "Quentin Johnston",
-   "bet": "under 2.5 receptions",
-   "old": null,
-   "new": "DK -140",
-   "why": "the edge is now 7.0%"
+   "old": "DK +116",
+   "new": null,
+   "why": "the edge fell from 5.7% to 4.8%"
   },
   {
    "id": "00-0030279|player_receptions|under",
-   "text": "Added: Keenan Allen under 3.5 receptions (DK -170), B tier, because the edge is now 5.4%.",
+   "text": "Removed: Keenan Allen under 3.5 receptions (DK -170), line moved 3.5 to 2.5 and the edge is now 4.3%.",
    "game": "SF@LAC",
    "player": "Keenan Allen",
    "bet": "under 3.5 receptions",
-   "old": null,
-   "new": "DK -170",
-   "why": "the edge is now 5.4%"
+   "old": "DK -170",
+   "new": null,
+   "why": "line moved 3.5 to 2.5 and the edge is now 4.3%"
   }
  ],
- "removed": [],
  "line_moved": [
   {
-   "id": "00-0035719|player_reception_yds|over|alt",
-   "text": "Line moved: Deebo Samuel Sr. receiving yards (alt line) 29.5 to 36.5 (DK); still over, edge 5.1%.",
-   "game": "SF@LAC",
-   "player": "Deebo Samuel Sr.",
-   "bet": "over 36.5 receiving yards (alt line)",
-   "old": "29.5",
-   "new": "36.5",
-   "why": null
-  },
-  {
-   "id": "00-0040666|player_rush_attempts|under",
-   "text": "Line moved: Omarion Hampton rush attempts 15.5 to 16.5 (DK); still under, edge 6.3%.",
-   "game": "SF@LAC",
-   "player": "Omarion Hampton",
-   "bet": "under 16.5 rush attempts",
-   "old": "15.5",
-   "new": "16.5",
-   "why": null
-  },
-  {
    "id": "00-0039915|player_reception_yds|under",
-   "text": "Line moved: Ladd McConkey receiving yards 58.5 to 63.5 (DK); still under, edge 14.6%.",
+   "text": "Line moved: Ladd McConkey receiving yards 63.5 to 62.5 (FD); still under, edge 13.7%.",
    "game": "SF@LAC",
    "player": "Ladd McConkey",
-   "bet": "under 63.5 receiving yards",
-   "old": "58.5",
-   "new": "63.5",
+   "bet": "under 62.5 receiving yards",
+   "old": "63.5",
+   "new": "62.5",
+   "why": null
+  },
+  {
+   "id": "00-0040727|player_receptions|under",
+   "text": "Line moved: Tre Harris receptions 2.5 to 3.5 (FD); still under, edge 6.3%.",
+   "game": "SF@LAC",
+   "player": "Tre Harris",
+   "bet": "under 3.5 receptions",
+   "old": "2.5",
+   "new": "3.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0035719|player_anytime_td|yes",
-   "text": "Price moved: Deebo Samuel Sr. anytime TD was FD +210, now DK +205; edge 6.9%.",
+   "id": "00-0038544|player_receptions|under",
+   "text": "Price moved: Quentin Johnston under 2.5 receptions was DK -140, now FD -154; edge 5.4%.",
    "game": "SF@LAC",
-   "player": "Deebo Samuel Sr.",
-   "bet": "anytime TD",
-   "old": "FD +210",
-   "new": "DK +205",
-   "why": null
-  },
-  {
-   "id": "00-0033280|player_rush_attempts|under",
-   "text": "Price moved: Christian McCaffrey under 14.5 rush attempts was DK +104, now DK -102; edge 8.7%.",
-   "game": "SF@LAC",
-   "player": "Christian McCaffrey",
-   "bet": "under 14.5 rush attempts",
-   "old": "DK +104",
-   "new": "DK -102",
-   "why": null
-  },
-  {
-   "id": "00-0033885|player_receptions|under",
-   "text": "Price moved: David Njoku under 2.5 receptions was DK +109, now FD +104; edge 15.8%.",
-   "game": "SF@LAC",
-   "player": "David Njoku",
+   "player": "Quentin Johnston",
    "bet": "under 2.5 receptions",
-   "old": "DK +109",
-   "new": "FD +104",
-   "why": null
-  },
-  {
-   "id": "00-0033280|player_anytime_td|yes",
-   "text": "Price moved: Christian McCaffrey anytime TD was FD -280, now DK -255; edge 5.9%.",
-   "game": "SF@LAC",
-   "player": "Christian McCaffrey",
-   "bet": "anytime TD",
-   "old": "FD -280",
-   "new": "DK -255",
-   "why": null
-  },
-  {
-   "id": "00-0040172|player_anytime_td|yes",
-   "text": "Price moved: Jordan Watkins anytime TD was FD +1000, now DK +950; edge 5.5%.",
-   "game": "SF@LAC",
-   "player": "Jordan Watkins",
-   "bet": "anytime TD",
-   "old": "FD +1000",
-   "new": "DK +950",
-   "why": null
-  },
-  {
-   "id": "00-0031236|player_anytime_td|yes",
-   "text": "Price moved: Brandin Cooks anytime TD was FD +1000, now FD +1100; edge 6.1%.",
-   "game": "SF@LAC",
-   "player": "Brandin Cooks",
-   "bet": "anytime TD",
-   "old": "FD +1000",
-   "new": "FD +1100",
+   "old": "DK -140",
+   "new": "FD -154",
    "why": null
   },
   {
    "id": "00-0030279|player_reception_yds|over|alt",
-   "text": "Price moved: Keenan Allen over 29.5 receiving yards (alt line) was FD -114, now FD +102; edge 9.3%.",
+   "text": "Price moved: Keenan Allen over 29.5 receiving yards (alt line) was FD +102, now FD -114; edge 5.9%.",
    "game": "SF@LAC",
    "player": "Keenan Allen",
    "bet": "over 29.5 receiving yards (alt line)",
-   "old": "FD -114",
-   "new": "FD +102",
+   "old": "FD +102",
+   "new": "FD -114",
+   "why": null
+  },
+  {
+   "id": "00-0040666|player_anytime_td|yes",
+   "text": "Price moved: Omarion Hampton anytime TD was DK +130, now DK +115; edge 5.3%.",
+   "game": "SF@LAC",
+   "player": "Omarion Hampton",
+   "bet": "anytime TD",
+   "old": "DK +130",
+   "new": "DK +115",
    "why": null
   }
  ],

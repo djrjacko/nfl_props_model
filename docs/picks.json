@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-16T04:08:20+00:00",
- "generated_arizona": "Tue Dec 15 9:08 PM MST",
+ "generated_utc": "2026-12-16T13:38:21+00:00",
+ "generated_arizona": "Wed Dec 16 6:38 AM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -186,12 +186,12 @@
   }
  ],
  "summary": {
-  "legs": 14,
+  "legs": 12,
   "overs": 2,
-  "unders": 8,
-  "tds": 4,
-  "under_share": 0.571,
-  "line": "14 legs: 2 overs, 8 unders, 4 TDs",
+  "unders": 7,
+  "tds": 3,
+  "under_share": 0.583,
+  "line": "12 legs: 2 overs, 7 unders, 3 TDs",
   "warning": null
  },
  "legs": [
@@ -209,13 +209,13 @@
    "market_key": "player_receptions",
    "side": "under",
    "line": 2.5,
-   "book": "FD",
-   "price": 104,
+   "book": "DK",
+   "price": 107,
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -130.0,
-     "under": 102.0
+     "over": -137.0,
+     "under": 107.0
     },
     "FD": {
      "line": 2.5,
@@ -225,14 +225,14 @@
    },
    "projection": 2.26,
    "model_prob": 0.6162,
-   "implied_prob": 0.4581,
-   "edge": 0.1581,
+   "implied_prob": 0.4553,
+   "edge": 0.161,
    "literal_prob": 0.5833,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
     "on hold: receptions unders went 5-14 in A tier through week 13",
-    "questionable (Shoulder; practice: limited Mon, limited Tue)",
+    "questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)",
     "role change: Tre Harris missed the last 1 and may return"
    ],
    "tags": [],
@@ -261,7 +261,7 @@
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -155.0,
+     "over": -154.0,
      "under": 121.0
     },
     "FD": {
@@ -272,14 +272,14 @@
    },
    "projection": 3.38,
    "model_prob": 0.5746,
-   "implied_prob": 0.4267,
-   "edge": 0.1478,
+   "implied_prob": 0.4274,
+   "edge": 0.1472,
    "literal_prob": 0.6587,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
     "on hold: receptions unders went 5-14 in A tier through week 13",
-    "questionable (Achilles; practice: dnp Mon, limited Tue)"
+    "questionable (Achilles; practice: dnp Mon, limited Tue, dnp Wed)"
    ],
    "tags": [],
    "rooting_conflict": false,
@@ -346,14 +346,14 @@
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "under",
-   "line": 62.5,
-   "book": "FD",
-   "price": -114,
+   "line": 63.5,
+   "book": "DK",
+   "price": -113,
    "books": {
     "DK": {
-     "line": 62.5,
-     "over": -110.0,
-     "under": -114.0
+     "line": 63.5,
+     "over": -111.0,
+     "under": -113.0
     },
     "FD": {
      "line": 62.5,
@@ -361,15 +361,14 @@
      "under": -114.0
     }
    },
-   "projection": 49.23,
-   "model_prob": 0.6367,
-   "implied_prob": 0.5,
-   "edge": 0.1367,
-   "literal_prob": 0.4913,
-   "literal_agrees": false,
+   "projection": 49.76,
+   "model_prob": 0.6403,
+   "implied_prob": 0.5021,
+   "edge": 0.1382,
+   "literal_prob": 0.5012,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean",
     "role change: Tre Harris missed the last 1 and may return",
     "book disagrees on his volume"
    ],
@@ -378,7 +377,7 @@
    "status": "active",
    "correlation_group": "SF@LAC: LAC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 49 yards against 62.5: 22% of about 26 team targets (19% this season, 28% over his last 3) at 8.6 a target (his 9.3 blended with the 7.5 SF allow). Volume moved 50% of the way to the market: 3.4 catches to 4.2 (the book's line says 5.1). Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point underdogs it is set at 46%."
+   "reasoning": "A typical game is about 50 yards against 63.5: 22% of about 26 team targets (19% this season, 28% over his last 3) at 8.6 a target (his 9.3 blended with the 7.5 SF allow). Volume moved 50% of the way to the market: 3.4 catches to 4.3 (the book's line says 5.2). Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point underdogs it is set at 46%."
   },
   {
    "id": "00-0033280|player_rush_attempts|under",
@@ -421,6 +420,53 @@
    "reasoning": "Projects 14.2 carries against 14.5: SF run about 30 times and he has taken 51% of them over his last 3 games. Their run rate was 47% over five games as 3.9-point favourites on average; as 10.5-point favourites it is set at 49%."
   },
   {
+   "id": "00-0038544|player_receptions|under",
+   "game": "SF@LAC",
+   "game_id": "2026_15_SF_LAC",
+   "kickoff_utc": "2026-12-18T01:15+00:00",
+   "player": "Quentin Johnston",
+   "player_id": "00-0038544",
+   "position": "WR",
+   "team": "LAC",
+   "opponent": "SF",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": -139,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": 109.0,
+     "under": -139.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": 116.0,
+     "under": -154.0
+    }
+   },
+   "projection": 2.24,
+   "model_prob": 0.6207,
+   "implied_prob": 0.5486,
+   "edge": 0.0721,
+   "literal_prob": 0.4133,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "role change: Tre Harris missed the last 1 and may return"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@LAC: LAC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.2 catches against 2.5: 17% of about 26 team targets (14% this season, 22% over his last 3), at a 53% catch rate. Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point underdogs it is set at 46%."
+  },
+  {
    "id": "00-0035719|player_anytime_td|yes",
    "game": "SF@LAC",
    "game_id": "2026_15_SF_LAC",
@@ -447,15 +493,15 @@
     }
    },
    "projection": 0.46,
-   "model_prob": 0.3468,
-   "implied_prob": 0.2779,
-   "edge": 0.069,
+   "model_prob": 0.3471,
+   "implied_prob": 0.2802,
+   "edge": 0.0669,
    "literal_prob": 0.2903,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
     "unproven TD price range (+200 to +500): the model has not beaten the book there",
-    "questionable (Shoulder; practice: limited Mon, limited Tue)"
+    "questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)"
    ],
    "tags": [],
    "rooting_conflict": false,
@@ -463,6 +509,52 @@
    "correlation_group": "SF@LAC: SF ahead",
    "correlation_role": "td",
    "reasoning": "The formula gives 37% to score: 10% of SF's red-zone chances (his own 9% over 42 red-zone plays, pulled toward the 10% a WR2 usually gets) and 14% of their touches, with SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 28%: 35%. Volume moved 50% of the way to the market: 3.7 catches to 3.8 (the book's line says 3.8)."
+  },
+  {
+   "id": "00-0035719|player_reception_yds|over|alt",
+   "game": "SF@LAC",
+   "game_id": "2026_15_SF_LAC",
+   "kickoff_utc": "2026-12-18T01:15+00:00",
+   "player": "Deebo Samuel Sr.",
+   "player_id": "00-0035719",
+   "position": "WR",
+   "team": "SF",
+   "opponent": "LAC",
+   "market": "receiving yards (alt line)",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 36.5,
+   "book": "DK",
+   "price": -110,
+   "books": {
+    "DK": {
+     "line": 36.5,
+     "over": -110.0,
+     "under": -114.0
+    },
+    "FD": {
+     "line": 37.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 41.62,
+   "model_prob": 0.5592,
+   "implied_prob": 0.4958,
+   "edge": 0.0634,
+   "literal_prob": 0.758,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)",
+    "blowout: lower alt line in place of the main line"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "SF@LAC: LAC ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line is not used. Alt line 36.5 at -110: model 56% against 50% implied. The first-half version is the other option if your book has it."
   },
   {
    "id": "00-0040727|player_receptions|under",
@@ -483,8 +575,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -147.0,
-     "under": 115.0
+     "over": -152.0,
+     "under": 119.0
     },
     "FD": {
      "line": 3.5,
@@ -501,7 +593,7 @@
    "tier": "B",
    "flags": [
     "on hold: receptions unders went 5-14 in A tier through week 13",
-    "questionable (Back; practice: limited Mon, limited Tue)",
+    "questionable (Back; practice: limited Mon, limited Tue, limited Wed)",
     "books differ: DK 2.5, FD 3.5",
     "did not play in LAC's last 1 game"
    ],
@@ -531,7 +623,7 @@
    "books": {
     "DK": {
      "line": null,
-     "yes": 950.0
+     "yes": 1100.0
     },
     "FD": {
      "line": null,
@@ -539,9 +631,9 @@
     }
    },
    "projection": 0.16,
-   "model_prob": 0.1323,
+   "model_prob": 0.1311,
    "implied_prob": 0.0708,
-   "edge": 0.0616,
+   "edge": 0.0604,
    "literal_prob": 0.099,
    "literal_agrees": true,
    "tier": "B",
@@ -554,53 +646,7 @@
    "status": "active",
    "correlation_group": "SF@LAC: SF ahead",
    "correlation_role": "td",
-   "reasoning": "The formula gives 15% to score: 3% of SF's red-zone chances and 4% of their touches, with SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 8%: 13%."
-  },
-  {
-   "id": "00-0035719|player_reception_yds|over|alt",
-   "game": "SF@LAC",
-   "game_id": "2026_15_SF_LAC",
-   "kickoff_utc": "2026-12-18T01:15+00:00",
-   "player": "Deebo Samuel Sr.",
-   "player_id": "00-0035719",
-   "position": "WR",
-   "team": "SF",
-   "opponent": "LAC",
-   "market": "receiving yards (alt line)",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 36.5,
-   "book": "DK",
-   "price": -111,
-   "books": {
-    "DK": {
-     "line": 36.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 37.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 41.62,
-   "model_prob": 0.5592,
-   "implied_prob": 0.4979,
-   "edge": 0.0613,
-   "literal_prob": 0.758,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "questionable (Shoulder; practice: limited Mon, limited Tue)",
-    "blowout: lower alt line in place of the main line"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "SF@LAC: LAC ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line is not used. Alt line 36.5 at -111: model 56% against 50% implied. The first-half version is the other option if your book has it."
+   "reasoning": "The formula gives 15% to score: 3% of SF's red-zone chances and 4% of their touches, with SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 7%: 13%."
   },
   {
    "id": "00-0030279|player_reception_yds|over|alt",
@@ -648,47 +694,6 @@
    "reasoning": "Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line is not used. Alt line 29.5 at -114: model 56% against 50% implied. The first-half version is the other option if your book has it."
   },
   {
-   "id": "00-0040666|player_rush_attempts|under",
-   "game": "SF@LAC",
-   "game_id": "2026_15_SF_LAC",
-   "kickoff_utc": "2026-12-18T01:15+00:00",
-   "player": "Omarion Hampton",
-   "player_id": "00-0040666",
-   "position": "RB",
-   "team": "LAC",
-   "opponent": "SF",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "under",
-   "line": 16.5,
-   "book": "DK",
-   "price": -128,
-   "books": {
-    "DK": {
-     "line": 16.5,
-     "over": 100.0,
-     "under": -128.0
-    }
-   },
-   "projection": 15.81,
-   "model_prob": 0.585,
-   "implied_prob": 0.5289,
-   "edge": 0.056,
-   "literal_prob": 0.453,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "role change: Kimani Vidal is doubtful but played in 1 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@LAC: SF ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 15.8 carries against 16.5: LAC run about 26 times and he has taken 66% of them over his last 3 games. Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point underdogs it is set at 46%."
-  },
-  {
    "id": "00-0040172|player_anytime_td|yes",
    "game": "SF@LAC",
    "game_id": "2026_15_SF_LAC",
@@ -702,7 +707,7 @@
    "market_key": "player_anytime_td",
    "side": "yes",
    "line": null,
-   "book": "DK",
+   "book": "FD",
    "price": 950,
    "books": {
     "DK": {
@@ -715,9 +720,9 @@
     }
    },
    "projection": 0.17,
-   "model_prob": 0.1361,
-   "implied_prob": 0.0807,
-   "edge": 0.0554,
+   "model_prob": 0.1362,
+   "implied_prob": 0.0809,
+   "edge": 0.0553,
    "literal_prob": 0.1309,
    "literal_agrees": true,
    "tier": "B",
@@ -731,96 +736,6 @@
    "correlation_group": "SF@LAC: SF ahead",
    "correlation_role": "td",
    "reasoning": "The formula gives 15% to score: 4% of SF's red-zone chances and 4% of their touches, with SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 8%: 14%."
-  },
-  {
-   "id": "00-0038544|player_receptions|under",
-   "game": "SF@LAC",
-   "game_id": "2026_15_SF_LAC",
-   "kickoff_utc": "2026-12-18T01:15+00:00",
-   "player": "Quentin Johnston",
-   "player_id": "00-0038544",
-   "position": "WR",
-   "team": "LAC",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "FD",
-   "price": -154,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": 123.0,
-     "under": -158.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": 116.0,
-     "under": -154.0
-    }
-   },
-   "projection": 2.24,
-   "model_prob": 0.6207,
-   "implied_prob": 0.567,
-   "edge": 0.0537,
-   "literal_prob": 0.4133,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "role change: Tre Harris missed the last 1 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@LAC: LAC ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.2 catches against 2.5: 17% of about 26 team targets (14% this season, 22% over his last 3), at a 53% catch rate. Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point underdogs it is set at 46%."
-  },
-  {
-   "id": "00-0040666|player_anytime_td|yes",
-   "game": "SF@LAC",
-   "game_id": "2026_15_SF_LAC",
-   "kickoff_utc": "2026-12-18T01:15+00:00",
-   "player": "Omarion Hampton",
-   "player_id": "00-0040666",
-   "position": "RB",
-   "team": "LAC",
-   "opponent": "SF",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 115,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 115.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 110.0
-    }
-   },
-   "projection": 0.62,
-   "model_prob": 0.4474,
-   "implied_prob": 0.3942,
-   "edge": 0.0533,
-   "literal_prob": 0.5647,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Kimani Vidal is doubtful but played in 1 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@LAC: LAC ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 46% to score: 36% of LAC's red-zone chances (his own 41% over 41 red-zone plays, pulled toward the 30% an RB1 usually gets) and 37% of their touches, with LAC priced for 2.0 touchdowns. Moved 25% of the way to the books' 40%: 45%. Volume moved 50% of the way to the market: 15.8 carries to 16.3 (the book's line says 16.7); 1.2 catches to 1.4 (the book's line says 1.7)."
   }
  ],
  "skips": [
@@ -836,11 +751,29 @@
    "book": "DK",
    "price": 100,
    "projection": 0.42,
-   "model_prob": 0.3637,
-   "implied_prob": 0.4237,
-   "edge": -0.06,
+   "model_prob": 0.3642,
+   "implied_prob": 0.4273,
+   "edge": -0.0631,
    "kind": "popular",
-   "reason": "Model gives 36% to score, the price implies 42% after vig."
+   "reason": "Model gives 36% to score, the price implies 43% after vig."
+  },
+  {
+   "id": "00-0040666|player_rush_attempts|under",
+   "game": "SF@LAC",
+   "player": "Omarion Hampton",
+   "team": "LAC",
+   "position": "RB",
+   "market": "rush attempts",
+   "side": "over",
+   "line": 15.5,
+   "book": "DK",
+   "price": -121,
+   "projection": 15.81,
+   "model_prob": 0.4772,
+   "implied_prob": 0.5167,
+   "edge": -0.0394,
+   "kind": "popular",
+   "reason": "Model gives the over 48%, the price implies 52% after vig: a typical game is about 15.8 against a line of 15.5."
   },
   {
    "id": "00-0033280|player_rush_yds|under",
@@ -870,11 +803,11 @@
    "side": "under",
    "line": 56.5,
    "book": "DK",
-   "price": -111,
-   "projection": 48.73,
-   "model_prob": 0.5816,
-   "implied_prob": 0.4979,
-   "edge": 0.0837,
+   "price": -112,
+   "projection": 48.71,
+   "model_prob": 0.5818,
+   "implied_prob": 0.5,
+   "edge": 0.0818,
    "kind": "blowout",
    "reason": "Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
@@ -905,14 +838,14 @@
    "market": "receptions",
    "side": "under",
    "line": 4.5,
-   "book": "FD",
-   "price": 112,
+   "book": "DK",
+   "price": 120,
    "projection": 3.4,
    "model_prob": 0.7318,
-   "implied_prob": 0.4415,
-   "edge": 0.2903,
+   "implied_prob": 0.4291,
+   "edge": 0.3027,
    "kind": "not trusted",
-   "reason": "Model edge of 29% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13; role change: Tre Harris missed the last 1 and may return."
+   "reason": "Model edge of 30% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13; role change: Tre Harris missed the last 1 and may return."
   }
  ],
  "gated": [],
@@ -929,57 +862,9 @@
       "player": "Deebo Samuel Sr.",
       "team": "SF",
       "bet": "over 36.5 receiving yards (alt line)",
-      "price": -111,
+      "price": -110,
       "model_prob": 0.5592,
-      "edge": 0.0613,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0040666|player_anytime_td|yes",
-      "player": "Omarion Hampton",
-      "team": "LAC",
-      "bet": "anytime TD",
-      "price": 115,
-      "model_prob": 0.4474,
-      "edge": 0.0533,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0035719|player_reception_yds|over|alt",
-     "00-0040666|player_anytime_td|yes"
-    ],
-    "anchor": "00-0040666|player_anytime_td|yes",
-    "anchor_player": "Omarion Hampton",
-    "decimal": 4.087,
-    "price": 309,
-    "model_prob": 0.2502,
-    "implied_prob": 0.1963,
-    "value": 0.0225,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": true
-   },
-   {
-    "size": 2,
-    "group": "SF@LAC: LAC ahead",
-    "game": "SF@LAC",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0035719|player_reception_yds|over|alt",
-      "player": "Deebo Samuel Sr.",
-      "team": "SF",
-      "bet": "over 36.5 receiving yards (alt line)",
-      "price": -111,
-      "model_prob": 0.5592,
-      "edge": 0.0613,
+      "edge": 0.0634,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1005,11 +890,11 @@
     ],
     "anchor": "SF@LAC|moneyline|LAC",
     "anchor_player": "LAC",
-    "decimal": 10.873,
-    "price": 987,
+    "decimal": 10.92,
+    "price": 992,
     "model_prob": 0.0939,
-    "implied_prob": 0.0836,
-    "value": 0.0209,
+    "implied_prob": 0.0832,
+    "value": 0.0253,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1026,8 +911,8 @@
       "team": "SF",
       "bet": "anytime TD",
       "price": 205,
-      "model_prob": 0.3468,
-      "edge": 0.069,
+      "model_prob": 0.3471,
+      "edge": 0.0669,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1055,12 +940,60 @@
     "anchor_player": "SF",
     "decimal": 3.519,
     "price": 252,
-    "model_prob": 0.2886,
-    "implied_prob": 0.2312,
-    "value": 0.0156,
+    "model_prob": 0.2888,
+    "implied_prob": 0.2332,
+    "value": 0.0164,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": false
+   },
+   {
+    "size": 2,
+    "group": "SF@LAC: LAC ahead",
+    "game": "SF@LAC",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0030279|player_reception_yds|over|alt",
+      "player": "Keenan Allen",
+      "team": "SF",
+      "bet": "over 29.5 receiving yards (alt line)",
+      "price": -114,
+      "model_prob": 0.5592,
+      "edge": 0.0592,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "SF@LAC|moneyline|LAC",
+      "player": "LAC",
+      "team": "LAC",
+      "bet": "moneyline",
+      "price": 540,
+      "model_prob": 0.1501,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0030279|player_reception_yds|over|alt",
+     "SF@LAC|moneyline|LAC"
+    ],
+    "anchor": "SF@LAC|moneyline|LAC",
+    "anchor_player": "LAC",
+    "decimal": 12.014,
+    "price": 1101,
+    "model_prob": 0.0839,
+    "implied_prob": 0.0751,
+    "value": 0.0084,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": true
    },
    {
     "size": 2,
@@ -1074,8 +1007,8 @@
       "team": "SF",
       "bet": "anytime TD",
       "price": 195,
-      "model_prob": 0.3468,
-      "edge": 0.059,
+      "model_prob": 0.3471,
+      "edge": 0.0593,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1103,78 +1036,15 @@
     "anchor_player": "SF",
     "decimal": 3.333,
     "price": 233,
-    "model_prob": 0.2947,
+    "model_prob": 0.295,
     "implied_prob": 0.2446,
-    "value": -0.0176,
+    "value": -0.0167,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
    }
   ],
-  "three_leg": [
-   {
-    "size": 3,
-    "group": "SF@LAC: LAC ahead",
-    "game": "SF@LAC",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0035719|player_reception_yds|over|alt",
-      "player": "Deebo Samuel Sr.",
-      "team": "SF",
-      "bet": "over 36.5 receiving yards (alt line)",
-      "price": -111,
-      "model_prob": 0.5592,
-      "edge": 0.0613,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0040666|player_anytime_td|yes",
-      "player": "Omarion Hampton",
-      "team": "LAC",
-      "bet": "anytime TD",
-      "price": 115,
-      "model_prob": 0.4474,
-      "edge": 0.0533,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     },
-     {
-      "id": "SF@LAC|moneyline|LAC",
-      "player": "LAC",
-      "team": "LAC",
-      "bet": "moneyline",
-      "price": 472,
-      "model_prob": 0.1679,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": false,
-      "moneyline": true
-     }
-    ],
-    "leg_ids": [
-     "00-0035719|player_reception_yds|over|alt",
-     "00-0040666|player_anytime_td|yes",
-     "SF@LAC|moneyline|LAC"
-    ],
-    "anchor": "00-0040666|player_anytime_td|yes",
-    "anchor_player": "Omarion Hampton",
-    "decimal": 23.377,
-    "price": 2238,
-    "model_prob": 0.042,
-    "implied_prob": 0.033,
-    "value": -0.018,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": true
-   }
-  ]
+  "three_leg": []
  },
  "game_sgps": {
   "SF@LAC": {
@@ -1190,57 +1060,9 @@
        "player": "Deebo Samuel Sr.",
        "team": "SF",
        "bet": "over 36.5 receiving yards (alt line)",
-       "price": -111,
+       "price": -110,
        "model_prob": 0.5592,
-       "edge": 0.0613,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0040666|player_anytime_td|yes",
-       "player": "Omarion Hampton",
-       "team": "LAC",
-       "bet": "anytime TD",
-       "price": 115,
-       "model_prob": 0.4474,
-       "edge": 0.0533,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0035719|player_reception_yds|over|alt",
-      "00-0040666|player_anytime_td|yes"
-     ],
-     "anchor": "00-0040666|player_anytime_td|yes",
-     "anchor_player": "Omarion Hampton",
-     "decimal": 4.087,
-     "price": 309,
-     "model_prob": 0.2502,
-     "implied_prob": 0.1963,
-     "value": 0.0225,
-     "rooting_conflict": false,
-     "flagged_legs": 2,
-     "boostable": true
-    },
-    {
-     "size": 2,
-     "group": "SF@LAC: LAC ahead",
-     "game": "SF@LAC",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0035719|player_reception_yds|over|alt",
-       "player": "Deebo Samuel Sr.",
-       "team": "SF",
-       "bet": "over 36.5 receiving yards (alt line)",
-       "price": -111,
-       "model_prob": 0.5592,
-       "edge": 0.0613,
+       "edge": 0.0634,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1266,80 +1088,65 @@
      ],
      "anchor": "SF@LAC|moneyline|LAC",
      "anchor_player": "LAC",
-     "decimal": 10.873,
-     "price": 987,
+     "decimal": 10.92,
+     "price": 992,
      "model_prob": 0.0939,
-     "implied_prob": 0.0836,
-     "value": 0.0209,
+     "implied_prob": 0.0832,
+     "value": 0.0253,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
-    }
-   ],
-   "three_leg": [
+    },
     {
-     "size": 3,
-     "group": "SF@LAC: LAC ahead",
+     "size": 2,
+     "group": "SF@LAC: SF ahead",
      "game": "SF@LAC",
      "book": "DK",
      "legs": [
       {
-       "id": "00-0035719|player_reception_yds|over|alt",
+       "id": "00-0035719|player_anytime_td|yes",
        "player": "Deebo Samuel Sr.",
        "team": "SF",
-       "bet": "over 36.5 receiving yards (alt line)",
-       "price": -111,
-       "model_prob": 0.5592,
-       "edge": 0.0613,
+       "bet": "anytime TD",
+       "price": 205,
+       "model_prob": 0.3471,
+       "edge": 0.0669,
        "tier": "B",
        "flagged": true,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "00-0040666|player_anytime_td|yes",
-       "player": "Omarion Hampton",
-       "team": "LAC",
-       "bet": "anytime TD",
-       "price": 115,
-       "model_prob": 0.4474,
-       "edge": 0.0533,
-       "tier": "B",
-       "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      },
-      {
-       "id": "SF@LAC|moneyline|LAC",
-       "player": "LAC",
-       "team": "LAC",
+       "id": "SF@LAC|moneyline|SF",
+       "player": "SF",
+       "team": "SF",
        "bet": "moneyline",
-       "price": 472,
-       "model_prob": 0.1679,
+       "price": -650,
+       "model_prob": 0.8321,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
-       "anchor": false,
+       "anchor": true,
        "moneyline": true
       }
      ],
      "leg_ids": [
-      "00-0035719|player_reception_yds|over|alt",
-      "00-0040666|player_anytime_td|yes",
-      "SF@LAC|moneyline|LAC"
+      "00-0035719|player_anytime_td|yes",
+      "SF@LAC|moneyline|SF"
      ],
-     "anchor": "00-0040666|player_anytime_td|yes",
-     "anchor_player": "Omarion Hampton",
-     "decimal": 23.377,
-     "price": 2238,
-     "model_prob": 0.042,
-     "implied_prob": 0.033,
-     "value": -0.018,
+     "anchor": "SF@LAC|moneyline|SF",
+     "anchor_player": "SF",
+     "decimal": 3.519,
+     "price": 252,
+     "model_prob": 0.2888,
+     "implied_prob": 0.2332,
+     "value": 0.0164,
      "rooting_conflict": false,
-     "flagged_legs": 2,
-     "boostable": true
+     "flagged_legs": 1,
+     "boostable": false
     }
-   ]
+   ],
+   "three_leg": []
   }
  },
  "inactives": [],
@@ -1363,8 +1170,8 @@
       "team": "SF",
       "bet": "anytime TD",
       "price": 195,
-      "model_prob": 0.3468,
-      "edge": 0.059,
+      "model_prob": 0.3471,
+      "edge": 0.0593,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1392,14 +1199,14 @@
     "anchor_player": "SF",
     "decimal": 3.333,
     "price": 233,
-    "model_prob": 0.2947,
+    "model_prob": 0.295,
     "implied_prob": 0.2446,
-    "value": -0.0176,
+    "value": -0.0167,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true,
     "boosted_price": 350,
-    "boosted_value": 0.326
+    "boosted_value": 0.3274
    },
    "alternative": null,
    "note": null
@@ -1413,38 +1220,32 @@
    "pick": "best expected value",
    "ticket": null,
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +2238 at DK: Deebo Samuel Sr. over 36.5 receiving yards (alt line) + Omarion Hampton anytime TD + LAC moneyline."
+   "note": "No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 10,
-  "used": 2603,
-  "remaining": 17397
+  "used": 2613,
+  "remaining": 17387
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-16T04:08:16+00:00",
-  "status_generated_utc": "2026-12-16T04:08:17+00:00",
+  "odds_pulled_utc": "2026-12-16T13:38:18+00:00",
+  "status_generated_utc": "2026-12-16T13:38:19+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-16T04:08:15+00:00",
+  "nflverse_fetched_utc": "2026-12-16T13:38:18+00:00",
   "last_completed_week": 14
  },
  "notes": [
-  "12 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "13 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
   "SF@LAC: Alec Ingold has no games with LAC this season, so he is not priced",
   "SF@LAC: Jaleel McLaughlin has no games with LAC this season, so he is not priced",
   "SF@LAC: James Jordan matches no player on either team",
   "SF@LAC: Kyle Juszczyk has no games with SF this season, so he is not priced",
-  "SF@LAC: Theo Wease Jr. matches no player on either team",
-  "4 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-16T13:37+00:00",
-   "arizona": "Wed Dec 16 6:37 AM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-16T22:37+00:00",
    "arizona": "Wed Dec 16 3:37 PM MST",
@@ -1464,6 +1265,11 @@
    "utc": "2026-12-17T22:37+00:00",
    "arizona": "Thu Dec 17 3:37 PM MST",
    "why": "daily run"
+  },
+  {
+   "utc": "2026-12-18T00:00+00:00",
+   "arizona": "Thu Dec 17 5:00 PM MST",
+   "why": "after inactives for SF@LAC"
   }
  ],
  "schedule": {

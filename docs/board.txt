@@ -1,80 +1,75 @@
 NFL PROP BOARD
-Updated Tue Dec 15 9:08 PM MST | Odds API credits: 10 this run, 2,603 used, 17,397 left
+Updated Wed Dec 16 6:38 AM MST | Odds API credits: 10 this run, 2,613 used, 17,387 left
 Window: games kicking off in the next 60 hours | calibration on
 
   SF@LAC   Thu Dec 17 6:15 PM MST   LAC +10.5, total 50.5  BLOWOUT RULE ON
 
-14 legs: 2 overs, 8 unders, 4 TDs
+12 legs: 2 overs, 7 unders, 3 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD
   or a team moneyline, then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    FD about +233: model 29% against 24% implied, expected -2% a unit staked [SF@LAC: SF ahead]
+    FD about +233: model 30% against 24% implied, expected -2% a unit staked [SF@LAC: SF ahead]
       - Deebo Samuel Sr. anytime TD (+195)  (flagged)
       - SF moneyline (-770)  [anchor: the book's own odds, no model edge]
       with the boost about +350
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
-    No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +2238 at DK: Deebo Samuel Sr. over 36.5 receiving yards (alt line) + Omarion Hampton anytime
-    TD + LAC moneyline.
+    No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to
+    start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +309: model 25% against 20% implied, expected +2% a unit staked [SF@LAC: LAC ahead]
-    - Deebo Samuel Sr. over 36.5 receiving yards (alt line) (-111)  (flagged)
-    - Omarion Hampton anytime TD (+115)  [anchor]  (flagged)
-  DK about +987: model 9% against 8% implied, expected +2% a unit staked [SF@LAC: LAC ahead]
-    - Deebo Samuel Sr. over 36.5 receiving yards (alt line) (-111)  (flagged)
+  DK about +992: model 9% against 8% implied, expected +3% a unit staked [SF@LAC: LAC ahead]
+    - Deebo Samuel Sr. over 36.5 receiving yards (alt line) (-110)  (flagged)
     - LAC moneyline (+472)  [anchor: the book's own odds, no model edge]
   DK about +252: model 29% against 23% implied, expected +2% a unit staked [SF@LAC: SF ahead]
     - Deebo Samuel Sr. anytime TD (+205)  (flagged)
     - SF moneyline (-650)  [anchor: the book's own odds, no model edge]
-  FD about +233: model 29% against 24% implied, expected -2% a unit staked [SF@LAC: SF ahead]
+  FD about +1101: model 8% against 8% implied, expected +1% a unit staked [SF@LAC: LAC ahead]
+    - Keenan Allen over 29.5 receiving yards (alt line) (-114)  (flagged)
+    - LAC moneyline (+540)  [anchor: the book's own odds, no model edge]
+  FD about +233: model 30% against 24% implied, expected -2% a unit staked [SF@LAC: SF ahead]
     - Deebo Samuel Sr. anytime TD (+195)  (flagged)
     - SF moneyline (-770)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +2238: model 4% against 3% implied, expected -2% a unit staked [SF@LAC: LAC ahead]
-    - Deebo Samuel Sr. over 36.5 receiving yards (alt line) (-111)  (flagged)
-    - Omarion Hampton anytime TD (+115)  [anchor]  (flagged)
-    - LAC moneyline (+472)  [the book's own odds, no model edge]
+  none: no anchor leg shares a game script with enough other legs at the same book
 
 A TIER (edge 8% or more, no flags): 0
 
-B TIER (edge 5% to 8%, or any flag): 14
-  1. David Njoku (LAC TE, SF@LAC) under 2.5 receptions  FD +104
-     model 61.6% | book 45.8% | edge +15.8% | rules as written 58.3% | QUESTIONABLE
+B TIER (edge 5% to 8%, or any flag): 12
+  1. David Njoku (LAC TE, SF@LAC) under 2.5 receptions  DK +107
+     model 61.6% | book 45.5% | edge +16.1% | rules as written 58.3% | QUESTIONABLE
      Projects 2.3 catches against 2.5: 13% of about 26 team targets (13% this season, 13% over
      his last 3), at a 69% catch rate. Their run rate was 48% over five games as 3.1-point
      underdogs on average; as 10.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: questionable (Shoulder; practice: limited Mon, limited Tue)
+     flag: questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)
      flag: role change: Tre Harris missed the last 1 and may return
   2. Mike Evans (SF WR, SF@LAC) under 3.5 receptions  DK +121
-     model 57.5% | book 42.7% | edge +14.8% | rules as written 65.9% | QUESTIONABLE
+     model 57.5% | book 42.7% | edge +14.7% | rules as written 65.9% | QUESTIONABLE
      Projects 3.4 catches against 3.5: 20% of about 29 team targets (22% this season, 16% over
      his last 3), at a 63% catch rate. Their run rate was 47% over five games as 3.9-point
      favourites on average; as 10.5-point favourites it is set at 49%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: questionable (Achilles; practice: dnp Mon, limited Tue)
+     flag: questionable (Achilles; practice: dnp Mon, limited Tue, dnp Wed)
   3. George Kittle (SF TE, SF@LAC) under 4.5 receptions  DK -141
      model 69.5% | book 55.1% | edge +14.3% | rules as written 76.2%
      Projects 3.6 catches against 4.5: 20% of about 29 team targets (22% this season, 17% over
      his last 3), at a 68% catch rate. Their run rate was 47% over five games as 3.9-point
      favourites on average; as 10.5-point favourites it is set at 49%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  4. Ladd McConkey (LAC WR, SF@LAC) under 62.5 receiving yards  FD -114
-     model 63.7% | book 50.0% | edge +13.7% | rules as written 49.1%
-     A typical game is about 49 yards against 62.5: 22% of about 26 team targets (19% this
+  4. Ladd McConkey (LAC WR, SF@LAC) under 63.5 receiving yards  DK -113
+     model 64.0% | book 50.2% | edge +13.8% | rules as written 50.1%
+     A typical game is about 50 yards against 63.5: 22% of about 26 team targets (19% this
      season, 28% over his last 3) at 8.6 a target (his 9.3 blended with the 7.5 SF allow).
-     Volume moved 50% of the way to the market: 3.4 catches to 4.2 (the book's line says 5.1).
+     Volume moved 50% of the way to the market: 3.4 catches to 4.3 (the book's line says 5.2).
      Their run rate was 48% over five games as 3.1-point underdogs on average; as 10.5-point
      underdogs it is set at 46%.
-     flag: calibration flips the literal lean
      flag: role change: Tre Harris missed the last 1 and may return
      flag: book disagrees on his volume
   5. Christian McCaffrey (SF RB, SF@LAC) under 14.5 rush attempts  DK -106
@@ -83,104 +78,88 @@ B TIER (edge 5% to 8%, or any flag): 14
      his last 3 games. Their run rate was 47% over five games as 3.9-point favourites on
      average; as 10.5-point favourites it is set at 49%.
      flag: calibration flips the literal lean
-  6. Deebo Samuel Sr. (SF WR, SF@LAC) anytime TD  DK +205
-     model 34.7% | book 27.8% | edge +6.9% | rules as written 29.0% | QUESTIONABLE
-     The formula gives 37% to score: 10% of SF's red-zone chances (his own 9% over 42 red-zone
-     plays, pulled toward the 10% a WR2 usually gets) and 14% of their touches, with SF priced
-     for 3.9 touchdowns. Moved 25% of the way to the books' 28%: 35%. Volume moved 50% of the
-     way to the market: 3.7 catches to 3.8 (the book's line says 3.8).
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
-     flag: questionable (Shoulder; practice: limited Mon, limited Tue)
-  7. Tre Harris (LAC WR, SF@LAC) under 3.5 receptions  FD -192
-     model 67.7% | book 61.4% | edge +6.3% | rules as written 68.8% | QUESTIONABLE
-     Projects 2.9 catches against 3.5: 18% of about 26 team targets (18% this season, 16% over
-     his last 3), at a 66% catch rate. Their run rate was 48% over five games as 3.1-point
-     underdogs on average; as 10.5-point underdogs it is set at 46%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: questionable (Back; practice: limited Mon, limited Tue)
-     flag: books differ: DK 2.5, FD 3.5
-     flag: did not play in LAC's last 1 game
-  8. Brandin Cooks (SF WR, SF@LAC) anytime TD  FD +1100
-     model 13.2% | book 7.1% | edge +6.2% | rules as written 9.9%
-     The formula gives 15% to score: 3% of SF's red-zone chances and 4% of their touches, with
-     SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 8%: 13%.
-     flag: longshot TD: longer than +500
-     flag: did not play in SF's last 5 games
-  9. Deebo Samuel Sr. (SF WR, SF@LAC) over 36.5 receiving yards (alt line)  DK -111
-     model 55.9% | book 49.8% | edge +6.1% | rules as written 75.8% | QUESTIONABLE
-     Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line
-     is not used. Alt line 36.5 at -111: model 56% against 50% implied. The first-half version
-     is the other option if your book has it.
-     flag: questionable (Shoulder; practice: limited Mon, limited Tue)
-     flag: blowout: lower alt line in place of the main line
-  10. Keenan Allen (SF WR, SF@LAC) over 29.5 receiving yards (alt line)  FD -114
-     model 55.9% | book 50.0% | edge +5.9% | rules as written 59.1%
-     Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line
-     is not used. Alt line 29.5 at -114: model 56% against 50% implied. The first-half version
-     is the other option if your book has it.
-     flag: blowout: lower alt line in place of the main line
-  11. Omarion Hampton (LAC RB, SF@LAC) under 16.5 rush attempts  DK -128
-     model 58.5% | book 52.9% | edge +5.6% | rules as written 45.3%
-     Projects 15.8 carries against 16.5: LAC run about 26 times and he has taken 66% of them
-     over his last 3 games. Their run rate was 48% over five games as 3.1-point underdogs on
-     average; as 10.5-point underdogs it is set at 46%.
-     flag: calibration flips the literal lean
-     flag: role change: Kimani Vidal is doubtful but played in 1 of the last 3 games
-  12. Jordan Watkins (SF WR, SF@LAC) anytime TD  DK +950
-     model 13.6% | book 8.1% | edge +5.5% | rules as written 13.1%
-     The formula gives 15% to score: 4% of SF's red-zone chances and 4% of their touches, with
-     SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 8%: 14%.
-     flag: longshot TD: longer than +500
-     flag: snap share moved 55% to 21%
-  13. Quentin Johnston (LAC WR, SF@LAC) under 2.5 receptions  FD -154
-     model 62.1% | book 56.7% | edge +5.4% | rules as written 41.3%
+  6. Quentin Johnston (LAC WR, SF@LAC) under 2.5 receptions  DK -139
+     model 62.1% | book 54.9% | edge +7.2% | rules as written 41.3%
      Projects 2.2 catches against 2.5: 17% of about 26 team targets (14% this season, 22% over
      his last 3), at a 53% catch rate. Their run rate was 48% over five games as 3.1-point
      underdogs on average; as 10.5-point underdogs it is set at 46%.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: role change: Tre Harris missed the last 1 and may return
-  14. Omarion Hampton (LAC RB, SF@LAC) anytime TD  DK +115
-     model 44.7% | book 39.4% | edge +5.3% | rules as written 56.5%
-     The formula gives 46% to score: 36% of LAC's red-zone chances (his own 41% over 41 red-zone
-     plays, pulled toward the 30% an RB1 usually gets) and 37% of their touches, with LAC priced
-     for 2.0 touchdowns. Moved 25% of the way to the books' 40%: 45%. Volume moved 50% of the
-     way to the market: 15.8 carries to 16.3 (the book's line says 16.7); 1.2 catches to 1.4
-     (the book's line says 1.7).
-     flag: role change: Kimani Vidal is doubtful but played in 1 of the last 3 games
+  7. Deebo Samuel Sr. (SF WR, SF@LAC) anytime TD  DK +205
+     model 34.7% | book 28.0% | edge +6.7% | rules as written 29.0% | QUESTIONABLE
+     The formula gives 37% to score: 10% of SF's red-zone chances (his own 9% over 42 red-zone
+     plays, pulled toward the 10% a WR2 usually gets) and 14% of their touches, with SF priced
+     for 3.9 touchdowns. Moved 25% of the way to the books' 28%: 35%. Volume moved 50% of the
+     way to the market: 3.7 catches to 3.8 (the book's line says 3.8).
+     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
+     flag: questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)
+  8. Deebo Samuel Sr. (SF WR, SF@LAC) over 36.5 receiving yards (alt line)  DK -110
+     model 55.9% | book 49.6% | edge +6.3% | rules as written 75.8% | QUESTIONABLE
+     Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line
+     is not used. Alt line 36.5 at -110: model 56% against 50% implied. The first-half version
+     is the other option if your book has it.
+     flag: questionable (Shoulder; practice: limited Mon, limited Tue, limited Wed)
+     flag: blowout: lower alt line in place of the main line
+  9. Tre Harris (LAC WR, SF@LAC) under 3.5 receptions  FD -192
+     model 67.7% | book 61.4% | edge +6.3% | rules as written 68.8% | QUESTIONABLE
+     Projects 2.9 catches against 3.5: 18% of about 26 team targets (18% this season, 16% over
+     his last 3), at a 66% catch rate. Their run rate was 48% over five games as 3.1-point
+     underdogs on average; as 10.5-point underdogs it is set at 46%.
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+     flag: questionable (Back; practice: limited Mon, limited Tue, limited Wed)
+     flag: books differ: DK 2.5, FD 3.5
+     flag: did not play in LAC's last 1 game
+  10. Brandin Cooks (SF WR, SF@LAC) anytime TD  FD +1100
+     model 13.1% | book 7.1% | edge +6.0% | rules as written 9.9%
+     The formula gives 15% to score: 3% of SF's red-zone chances and 4% of their touches, with
+     SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 7%: 13%.
+     flag: longshot TD: longer than +500
+     flag: did not play in SF's last 5 games
+  11. Keenan Allen (SF WR, SF@LAC) over 29.5 receiving yards (alt line)  FD -114
+     model 55.9% | book 50.0% | edge +5.9% | rules as written 59.1%
+     Blowout rule: SF are favoured by 10.5, so starters may sit late and the main yardage line
+     is not used. Alt line 29.5 at -114: model 56% against 50% implied. The first-half version
+     is the other option if your book has it.
+     flag: blowout: lower alt line in place of the main line
+  12. Jordan Watkins (SF WR, SF@LAC) anytime TD  FD +950
+     model 13.6% | book 8.1% | edge +5.5% | rules as written 13.1%
+     The formula gives 15% to score: 4% of SF's red-zone chances and 4% of their touches, with
+     SF priced for 3.9 touchdowns. Moved 25% of the way to the books' 8%: 14%.
+     flag: longshot TD: longer than +500
+     flag: snap share moved 55% to 21%
 
-SKIPS: 5
-  [popular] George Kittle anytime TD (DK +100): Model gives 36% to score, the price implies 42%
+SKIPS: 6
+  [popular] George Kittle anytime TD (DK +100): Model gives 36% to score, the price implies 43%
   after vig.
+  [popular] Omarion Hampton over 15.5 rush attempts (DK -121): Model gives the over 48%, the
+  price implies 52% after vig: a typical game is about 15.8 against a line of 15.5.
   [blowout] Christian McCaffrey under 64.5 rush yards (DK -110): Blowout rule: SF are favoured
   by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
-  [blowout] Mike Evans under 56.5 receiving yards (DK -111): Blowout rule: SF are favoured by
+  [blowout] Mike Evans under 56.5 receiving yards (DK -112): Blowout rule: SF are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
   [blowout] George Kittle under 54.5 receiving yards (DK -112): Blowout rule: SF are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
-  [not trusted] Ladd McConkey under 4.5 receptions (FD +112): Model edge of 29% is too large to
+  [not trusted] Ladd McConkey under 4.5 receptions (DK +120): Model edge of 30% is too large to
   trust; the book probably knows something the model does not. calibration flips the literal
   lean; on hold: receptions unders went 5-14 in A tier through week 13; role change: Tre Harris
   missed the last 1 and may return.
 
 WHAT CHANGED
-  3 removed, 2 line moved, 3 price moved since Tue Dec 15 3:38 PM MST.
-  Removed: Christian McCaffrey anytime TD (DK -255), the edge fell from 5.9% to 3.9%.
-  Removed: Christian McCaffrey under 3.5 receptions (DK +116), the edge fell from 5.7% to 4.8%.
-  Removed: Keenan Allen under 3.5 receptions (DK -170), line moved 3.5 to 2.5 and the edge is
-  now 4.3%.
-  Line moved: Ladd McConkey receiving yards 63.5 to 62.5 (FD); still under, edge 13.7%.
-  Line moved: Tre Harris receptions 2.5 to 3.5 (FD); still under, edge 6.3%.
-  Price moved: Quentin Johnston under 2.5 receptions was DK -140, now FD -154; edge 5.4%.
-  Price moved: Keenan Allen over 29.5 receiving yards (alt line) was FD +102, now FD -114; edge
-  5.9%.
-  Price moved: Omarion Hampton anytime TD was DK +130, now DK +115; edge 5.3%.
+  2 removed, 1 line moved, 3 price moved since Tue Dec 15 9:08 PM MST.
+  Removed: Omarion Hampton under 16.5 rush attempts (DK -128), line moved 16.5 to 15.5 and the
+  edge is now 3.9%.
+  Removed: Omarion Hampton anytime TD (DK +115), the edge fell from 5.3% to 4.9%.
+  Line moved: Ladd McConkey receiving yards 62.5 to 63.5 (DK); still under, edge 13.8%.
+  Price moved: David Njoku under 2.5 receptions was FD +104, now DK +107; edge 16.1%.
+  Price moved: Jordan Watkins anytime TD was DK +950, now FD +950; edge 5.5%.
+  Price moved: Quentin Johnston under 2.5 receptions was FD -154, now DK -139; edge 7.2%.
 
 NOTES
-  - 12 posted props were not priced because the player's role is too small to trust (under 6
+  - 13 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
@@ -188,7 +167,6 @@ NOTES
   - SF@LAC: Jaleel McLaughlin has no games with LAC this season, so he is not priced
   - SF@LAC: James Jordan matches no player on either team
   - SF@LAC: Kyle Juszczyk has no games with SF this season, so he is not priced
-  - SF@LAC: Theo Wease Jr. matches no player on either team
-  - 4 legs on this board carry the flag "calibration flips the literal lean": the calibrated
+  - 2 legs on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.

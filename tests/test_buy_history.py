@@ -382,7 +382,7 @@ class StoreTests(Folders):
         with mock.patch("time.time", return_value=1_800_000_000.0):  # a gzip file carries the time it was made unless told not to
             buy_history.write_record(second, {"data": SF_LA})
         self.assertEqual(first.read_bytes(), second.read_bytes())
-        self.assertEqual([path.name for path in self.store.iterdir()], ["a.json.gz", "b.json.gz"])  # no half-written file left
+        self.assertEqual(sorted(path.name for path in self.store.iterdir()), ["a.json.gz", "b.json.gz"])  # no half-written file left
 
     def test_props_reads_every_season_in_the_store(self):
         buy_history.write_record(self.store / "2025" / "ev1.att.json.gz", {

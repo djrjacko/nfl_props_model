@@ -1348,6 +1348,82 @@ by the rules above, and keeps the graded rows in `logs/shadow_graded.csv`. It wr
 units and ROI. A game counts only when that last run priced both ways, so both are judged on the same
 games.
 
+### Grading a list of your own picks
+
+`src/grade_reads.py` grades picks that are not in this repository, such as reads of the board kept in
+notes, by the rules above, and sets the result beside the model's A tier. It reads the list, grades it and
+prints. It writes nothing, fetches nothing and never calls The Odds API, and no board run uses it.
+
+```
+python src/grade_reads.py reads/week15.txt          # a file of picks, one a line
+Get-Clipboard | python src/grade_reads.py           # the list you just copied (PowerShell)
+python src/grade_reads.py                           # paste the list, press Enter, then Ctrl+Z and Enter
+python src/grade_reads.py reads/dec.txt --week 15   # the week for picks whose game names none
+```
+
+One pick a line, six parts in this order, with commas between them. Tabs, semicolons and the bars of a
+table work too, and bullets, numbering and bold marks are ignored:
+
+```
+player, market, side, line, price, game
+Bijan Robinson, rush attempts, under, 18.5, -115, ATL@NO
+Puka Nacua, receiving yards, over, 84.5, -110, LA@SF week 14
+Amon-Ra St. Brown, anytime TD, yes, , +105, DET@CHI
+```
+
+- **Market:** one of the board's five (rush attempts, rush yards, receptions, receiving yards, anytime
+  TD), by the board's name, a book's ("Rushing Yds", "Total Receptions", "Anytime Touchdown Scorer"),
+  "carries" or the API's key. An alt line is the same market at its own line.
+- **Side and line:** over or under and the number, as two parts or as one ("under 18.5"). A touchdown is
+  "yes" with no line, and the side, the line or both can be left out.
+- **Price:** American odds: -115, +105, even.
+- **Game:** the two teams, the away team first with an @, as the board writes it. Abbreviations, full
+  names and nicknames are read ("Vikings at Patriots"). The week or the date can follow ("week 14",
+  "12/6"); it is needed only when the two teams meet twice and the @ does not settle which game.
+- **A line that says only "Week 15"** sets the week for the picks under it, and `--week` sets it for the
+  whole list. A heading line is skipped, and so is anything after a `# `.
+- **Two players with one name in the same game** are told apart by the team after the name:
+  "Josh Allen (BUF)".
+
+**Which way in.** A list pasted into the running script and a list in a file keep every character. A pipe
+in Windows PowerShell (the `Get-Clipboard` line) can send a `?` in place of a character that is not plain
+typing, which is what the curly apostrophe, the long dash and the real minus sign of a notes app are. A
+name still matches without its apostrophe. A price or a game with a `?` in it is listed as not read, with
+that as the reason, and never guessed.
+
+**The rules are the grader's own**, called through `grade.py`'s functions: overs and unders against the
+line with equal a push, any rushing, receiving or return touchdown for an anytime TD, a void when the
+player took no snap on offense or special teams, and one unit a pick at the price written with it. A void
+is left out of the record and a push counts as a pick that got its stake back, as on the History tab. A
+game whose final score, stats or snap counts are not in yet is listed as waiting.
+
+**Nothing is guessed.** A row that cannot be read, a game that cannot be told from another, a week the two
+teams do not meet in, or a name that matches no one in that game is listed under the record with the
+reason, and left out of it. A near miss on a name is offered ("the closest there: Chase Brown") and never
+taken.
+
+**What it prints.** Each pick with the stat, the result and the units. Then the record (picks, won-lost,
+hit rate, the breakeven at those picks' average price, units and ROI) in three lines: the reads, the
+model's A tier on the same games, and the model's A tier on every game of the same weeks. The A tier is
+the official record's: the A tier legs on the last board before each kickoff, from `logs/graded.csv`.
+Under that the reads are split by where that last board had them: an A tier leg on the same side
+(whatever its line and price were there), a B tier leg, the other side of a leg, a bet the board listed
+as a skip, nothing listed for that player and market, or a game the model's record does not have. Each
+pick's row ends with the same in a word: A, B, other side, skip, `-` for nothing listed, `?` for a game
+the record does not have. A read is graded at the line and price written with it, so a read and the leg
+it matches can finish differently.
+
+**Before running it:** `python src/fetch_nflverse.py` for fresh box scores, and `git pull` for the model's
+latest graded games. The last two lines it prints say how far each goes.
+
+**Keeping the lists out of this repository.** This repository is public. A `reads/` folder here is in
+`.gitignore`, so a list saved there is never committed, and a list piped or pasted in is not saved
+anywhere.
+
+**Checked on 2026-12-17:** all 1,096 rows of `logs/graded.csv` (every leg and skip of weeks 12 to 14),
+written out as picks and run through it, came back with the player, stat, result and profit the board's
+grader gave them.
+
 ### The monthly refit
 
 ```

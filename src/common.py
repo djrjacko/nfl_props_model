@@ -41,6 +41,10 @@ DEFAULT_CONFIG = {
     # on the league's team pass volume; every other market stays as it is. Built on 2026-12-07 and off until the owner
     # turns it on. While it is off, every board run prices it in the shadow and logs the legs it would have listed.
     "passing_fix": False,
+    # Eight more books are named in every props call for the record only (see src/fetch_odds.py): their lines are
+    # kept in the private repository and never reach the board, which is priced on DraftKings and FanDuel as before.
+    # false goes back to naming those two alone.
+    "log_books": True,
     # What the outside scheduler is set to do. Nothing here starts anything: the jobs live at the scheduler.
     # These lines describe them, so the board can list the next runs and the pregame check can say when it
     # will act. Change them when the jobs change.

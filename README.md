@@ -15,7 +15,7 @@ run is started with: 60 for every automatic run):
 | Step | Script | What it does |
 |---|---|---|
 | 1 | `src/fetch_nflverse.py` | Downloads nflverse files: weekly player stats, play by play, snap counts, depth charts, injuries, the schedule and the player id table. Stops if a column the model needs has disappeared. |
-| 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. |
+| 2 | `src/fetch_odds.py --pull` | The Odds API: spreads, totals and moneylines, then props for each game (rush attempts, rush yards, receptions, receiving yards, anytime TD) from DraftKings and FanDuel only. Games with a spread of 10 or more also get alt yardage lines. Logs every credit spent. Each props call also names eight more books at no extra cost; their lines go to the private record and never to the board (see "The private price logs"). |
 | 3 | `src/fetch_status.py` | ESPN's public JSON for who is out, doubtful, questionable or inactive and who the starting QB is, with nflverse as the fallback. From 90 minutes before kickoff it also logs ESPN's game-day inactives list, which is not used (see The official inactives). |
 | 4 | `src/fetch_weather.py` | Open-Meteo's forecast for the kickoff of each open-air game: temperature, wind, gusts and the chance and amount of rain or snow. One free call, no key. If it fails, the board is built without weather. Nothing is priced with it (see The weather). |
 | 5 | `src/board.py` | Runs `src/model.py` and writes the board files. The model prices the slate twice: once for the board, and once with the passing fix on for the shadow log, which is never shown (see "The passing fix"). It also logs the tickets the board suggests and, in the private price logs, where the book that first listed each leg has it priced now (see Grading). |
@@ -254,7 +254,9 @@ The raw responses stay in `data/odds/history/td/`, uncommitted like the rest of 
 book when a price is new or has moved, with the book's chance once the vig is off, the formula's own
 chance, the chance the leg was priced at and his snap share. So later weeks need no purchase, and the
 last row before kickoff is the closing price. The bought games are in that log too, written by `--to-log`
-in the same form, which is how the nightly grader sees them (see "The private price logs").
+in the same form, which is how the nightly grader sees them (see "The private price logs"). For about
+half of them the formula's chance and the snap share in those rows saw the game itself (see "A slip this
+turned up" under "Ten books, two seasons"); the back-test below does not read those two columns.
 
 ```
 python src/backfill_td.py --weeks 12                   # dry run: the games, what is cached, the most it can cost
@@ -669,6 +671,156 @@ yards under falls off the board (he ran for 83 yards). Henry, Judkins and Jeanty
 benched-volume flag. One B tier leg rises to A (Xavier Hutchinson's anytime TD), and eight B tier unders
 fall below the 5% edge.
 
+### Ten books, two seasons: the closing lines bought on 2026-12-17
+
+On 2026-12-17 the month's spare Odds API credits bought closing lines for all five markets the board
+prices (rush attempts, rush yards, receptions, receiving yards and anytime TD), for last season's weeks 5
+to 18 (208 games) and this season's weeks 5 to 9 (72 games). It cost 13,969 credits and left 3,319, above
+the 3,000 held back for the live runs. Every call named ten books, which costs what two do, 10 credits a
+market a game: DraftKings, FanDuel, BetMGM, Caesars, BetRivers, Fanatics, theScore Bet, Courtside, Circa
+Sports and BetOnline.ag. The lines are from the snapshot about ten minutes before each kickoff. They are
+kept in the private repository (`history/`, see "The private price logs"). The two-book purchases of
+2026-11-30 were copied in beside them, so rush attempts, receptions and touchdowns run to week 12 of this
+season.
+
+```
+python src/buy_history.py --season 2025 --weeks 5-18 --markets attempts         # dry run: the games, what is bought, the most it can cost
+python src/buy_history.py --season 2025 --weeks 5-18 --markets attempts --buy   # buy what is missing, never below --reserve (3,000 credits)
+python src/private_logs.py --push                                               # send the bought files to the private repository
+python src/backtest_history.py                                                  # every table below, from the bought lines
+python src/backtest_history.py --only live                                      # which books the live pulls find, from the board runs' record
+```
+
+**Which books post what.** The share of the bought games in which each book had the market up in that
+snapshot, last season then this season (the 72 games bought with ten books):
+
+| Book | Rush attempts | Rush yards | Receptions | Receiving yards | Anytime TD |
+|---|---|---|---|---|---|
+| DraftKings | 99% / 100% | 99% / 100% | 99% / 100% | 99% / 100% | 100% / 100% |
+| FanDuel | 98% / none | 98% / 100% | 98% / 100% | 98% / 100% | 99% / 100% |
+| BetMGM | 93% / 88% | 93% / 99% | 93% / 99% | 93% / 99% | 90% / 99% |
+| Caesars | none / none | 99% / none | 99% / none | 99% / none | 100% / 99% |
+| BetRivers | 98% / none | 99% / 100% | 99% / 100% | 98% / 100% | 97% / 100% |
+| Fanatics | 77% / 99% | 81% / 100% | 81% / 100% | 80% / 100% | 100% / 100% |
+| theScore Bet | 98% / 100% | 98% / 100% | 98% / 100% | 98% / 100% | none / none |
+| Courtside | none / none | none / none | none / none | none / none | none / 100% |
+| Circa Sports | none / none | none / none | none / none | none / none | none / none |
+| BetOnline.ag | 98% / 100% | 99% / 100% | 99% / 100% | 98% / 100% | 100% / 100% |
+
+FanDuel had a rush attempts line in 98% of last season's games and in none of this season's, so this
+season the board prices rush attempts at DraftKings alone. This season Fanatics listed one player a game
+in the four line markets, against 3 to 12 last season. The table is what The Odds API's archive
+returned, which is not always what a book had up: Caesars shows no line markets this season, and a live
+call on 2026-12-17 did return its receptions lines.
+
+**The back-test.** `src/backtest_history.py` prices every bought game with today's model and switches,
+from only the games that kicked off before it. It shows the model DraftKings' and FanDuel's lines and no
+others, takes the legs the board would have listed, and grades them as the nightly grader does: one unit
+at the listed price, a push returned, a player who did not play left out. As a check on the method, 71
+legs of week 12 were listed at the same line by the back-test and by the live board at the time. The two
+chances agree to the third decimal for rush attempts and receptions, differ by up to 0.04 for touchdowns
+(the blend toward the book came later), and all 71 grade the same.
+
+What it leaves out:
+
+- **These are closing lines.** The board's last look is usually an hour or more before kickoff, and the
+  closing line is the hardest one to beat.
+- **No injury report, depth chart or inactives for past weeks.** Every player is treated as active. On
+  the live board a flag holds a leg at B tier, so some A tier legs here would have been B there.
+- **No alt lines**, and the schedule's closing spread and total stand in for the books' game lines.
+- **Today's fitted numbers.** They were fitted on this season's weeks 5 to 11, so this season's rows have
+  seen some of the answers. Last season is the clean test.
+- **The receptions hold is left out of the tier**, so the table shows what receptions legs would have
+  done.
+
+Won-lost and return by market, side and tier. The last column's range is where the return lands 19 times
+in 20 when the games are drawn again 10,000 times; a range that holds zero is not a firm edge.
+
+| Market and side | 2025, A tier | 2025, B tier | 2026, A tier | 2026, B tier | Both seasons, A tier |
+|---|---|---|---|---|---|
+| Rush attempts over | 5-10, −34.1% | 19-19, −4.1% | 3-12, −61.8% | 10-23, −41.8% | 8-22, −47.9% (−80.1% to −12.7%) |
+| Rush attempts under | 36-25, +11.8% | 70-66, −1.9% | 19-18, −3.1% | 30-34, −11.5% | 55-43, +6.2% (−12.7% to +24.9%) |
+| Rush yards over | 7-10, −22.0% | 34-38, −10.6% | 0-4, −100.0% | 14-13, −2.1% | 7-14, −36.8% (−81.0% to +3.4%) |
+| Rush yards under | 17-14, +4.0% | 82-79, −3.7% | 7-8, −11.8% | 36-26, +9.8% | 24-22, −1.2% (−27.7% to +25.1%) |
+| Receptions over | 16-22, −20.0% | 39-83, −38.7% | 20-28, −23.1% | 59-64, −6.5% | 36-50, −21.7% (−40.5% to −1.7%) |
+| Receptions under | 120-91, +5.0% | 289-255, −0.0% | 56-34, +14.8% | 160-139, −0.2% | 176-125, +7.9% (−2.5% to +18.6%) |
+| Receiving yards over | 18-26, −22.5% | 71-93, −18.1% | 12-7, +19.8% | 37-55, −23.7% | 30-33, −9.7% (−36.8% to +18.8%) |
+| Receiving yards under | 29-25, +1.7% | 223-196, +0.7% | 7-13, −33.9% | 76-66, +1.3% | 36-38, −7.9% (−29.6% to +13.7%) |
+| Anytime TD | 16-20, −9.8% | 84-157, −4.9% | 15-6, +31.3% | 33-82, −5.7% | 31-26, +5.3% (−20.1% to +30.7%) |
+| Every over | 46-68, −23.1% | 163-233, −21.7% | 35-51, −23.9% | 120-155, −16.0% | 81-119, −23.5% (−39.6% to −7.2%) |
+| Every under | 202-155, +5.6% | 664-596, −0.4% | 89-73, +2.2% | 302-265, −0.0% | 291-228, +4.5% (−4.0% to +13.2%) |
+| Every market | 264-243, −2.0% | 911-986, −5.5% | 139-130, −3.9% | 455-502, −5.3% | 403-373, −2.6% (−10.2% to +4.9%) |
+
+2025 is weeks 5 to 18 (204 games with a leg). 2026 is weeks 5 to 12 (111 games); its yards rows stop at
+week 9, where the ten-book purchase stops. The yardstick is every line the two books posted for a player
+the model could project, each side bet blind at the posted price:
+
+| Bet blind | 2025 | 2026 |
+|---|---|---|
+| Every over | 4,520-5,330, −12.7% (−15.7% to −9.7%) | 2,296-2,708, −12.4% (−16.5% to −8.4%) |
+| Every under | 5,330-4,520, +1.2% (−1.8% to +4.1%) | 2,708-2,296, +0.6% (−3.5% to +4.6%) |
+| Every anytime TD | 1,499-7,384, −19.6% (−26.6% to −12.1%) | 824-4,059, −19.5% (−30.1% to −8.4%) |
+
+What it says:
+
+- **Nothing is firmly ahead of the closing line.** A tier lost 2.6% over 776 legs and B tier lost 5.4%
+  over 2,854. B tier's range (−9.3% to −1.4%) is clear of zero on the losing side.
+- **Overs lose, and the model's overs lose more than overs bet blind.** A tier overs returned −23.5% and
+  B tier −19.4%, against −12.6% for every over at the posted price. Where the model liked an over and the
+  closing line did not, the closing line was right.
+- **Unders about break even, as they do bet blind.** A tier unders returned +4.5% against +1.0% for
+  every under bet blind, and the range holds zero. B tier unders returned −0.3%.
+- **Rush attempts unders, the leg this purchase was for, are not firm.** A tier went 36-25 (+11.8%) last
+  season and 19-18 (−3.1%) this season, 55-43 (+6.2%) together. Drawing the games again puts that
+  between −12.7% and +24.9% 19 times in 20, and at or below zero 26% of the time. Last season alone is
+  ahead, between −12.4% and +36.1%, at or below zero 18% of the time. Three things count against
+  reading more into it. B tier lost in both seasons (100-100, −5.0%). A bigger edge did not win more:
+  unders the model gave 12 to 20% went 83-82 and those over 20% went 69-72. And half of last season's A
+  tier legs were priced at FanDuel (18-13, DraftKings 18-12), which has no rush attempts line this
+  season.
+- **Receptions unders in A tier were the steadiest leg**: 120-91 last season and 56-34 this season, +7.9%
+  together (−2.5% to +18.6%). They are on hold on the live board (see "Receptions on hold"). Receptions
+  overs lost in both tiers of both seasons.
+- **Anytime TD in A tier** went 15-6 this season and 16-20 last season.
+
+No price, rule or switch was changed for any of it.
+
+**A line apart from the other books.** For each player and market that at least three of the ten books
+had up in the same snapshot, a book is an outlier when its line is a point or more from the median of
+the others'. The bet is the side the others imply, at the outlier's own line and price: the under when
+its line is the higher one, the over when it is the lower.
+
+| | Bets | Landed on the others' side | The prices needed | Return | 19 times in 20 |
+|---|---|---|---|---|---|
+| One book alone, 2025 | 861 | 59.9% | 61.7% | −2.9% | −8.5% to +2.4% |
+| One book alone, 2026 | 349 | 64.5% | 58.8% | +10.1% | +2.4% to +18.0% |
+| One book alone, both seasons | 1,210 | 61.2% | 60.8% | +0.8% | −3.7% to +5.2% |
+| of those, its line the higher one (the under) | 674 | 66.3% | 62.3% | +6.8% | +0.8% to +12.7% |
+| of those, its line the lower one (the over) | 536 | 54.9% | 58.9% | −6.7% | −13.4% to −0.0% |
+| Every book that is apart, both seasons | 19,669 | 53.0% | 54.9% | −3.4% | −4.4% to −2.4% |
+
+The result lands on the others' side more often than not, and the outlier's price already charges for
+it: together the lone outliers about break even. This season's count on its own looked like an edge and
+last season's does not repeat it. The one cut that ends ahead is the under at a lone high line, +3.6%
+last season (−2.9% to +10.0%) and +17.4% this season. It is one of several cuts looked at, and 837 of
+the 1,210 lone outliers were at BetMGM, Fanatics or theScore Bet, which the board does not price. Where
+DraftKings or FanDuel was the lone book, the under went 61-41 (+5.9%, −12.3% to +22.6%) and the over
+80-57 (+1.6%). The lone lines were live ones, updated a median of 0.4 minutes before the snapshot. On the
+yards markets a point is a small gap, so nearly every player has some book that far away, and that is
+why "every book that is apart" is so large.
+
+**A slip this turned up.** The Odds API lists a kickoff two to five minutes later than the schedule
+does for about half the games. The model counts a game as history once its kickoff is before the time
+being priced, so pricing a finished game at the API's time counts that game's own box score. The live
+board cannot do this, because the game has not been played, and the TD and volume back-tests price at the
+schedule's kickoff. But `backfill_td.py --to-log` priced the bought games at the API's time when it
+wrote them into the private TD log. For 50 of those 115 games the formula's chance and the snap share in
+that log had seen the game: 2,144 of 4,911 rows differ, the chance by 0.017 on average and the snap
+share by 0.06. The History tab's "TD favourites" card reads those rows for its second line, which stands
+at 181 of 372 scored and would be 178 of 368 with the slip out. The rows have not been rewritten: that
+changes a card on the site, and it waits for the owner's word. `backtest_history.py` prices at the
+schedule's kickoff, and a test holds it there.
+
 ### What is still unverified
 
 - The blowout rule has only run in a unit test with a made-up alt line.
@@ -681,6 +833,12 @@ fall below the 5% edge.
   once the vig is taken off evenly, and the 40% the model says (see "Touchdowns against the books"). If
   that holds, an edge on a favourite's touchdown is measured against a book number that is too low. The
   first 31 favourites after it was noticed did not follow it (9 scored), and the History tab keeps count.
+- The TD favourites card's second line counts 50 bought games whose rows in the private TD log were priced
+  with the game's own box score in view (see "A slip this turned up" above): 181 of 372 scored as it
+  stands, 178 of 368 without the slip. Not yet rewritten.
+- The ten-book record of the live pulls (`private_logs/books/`) had its first real run after this was
+  written. Until then it had only run in tests and in one live call for one market, which cost the same
+  1 credit with ten books named as with two and gave the same two-book answer.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
 - Team volume: the model's team plays, run rate and targets barely track what teams then do (see
@@ -1645,6 +1803,14 @@ A run costs 3 credits for the game lines (spreads, totals, moneylines) plus 5 to
 window, and nothing when no game is in the window. A check is free. With the two jobs above a week has 21
 daily runs and 6 to 10 runs after inactives, and costs roughly 750 to 1,000 Odds API credits.
 
+Since 2026-12-17 each game's props call names ten books, not two (see "The private price logs"). The Odds
+API counts up to ten named books as one group, so the price is the same: a first call with ten named cost
+1 credit for one market, as it did with two. A call is billed for the markets that came back at any named
+book, so it costs a credit more only when one of the eight extra books has a market up that neither
+DraftKings nor FanDuel has. In the 449 props calls logged before the change, the two had every market
+asked for in all but one. A pull that is billed more than the markets that came back says so in the run's
+log and names two books for the rest of that run.
+
 ### The calls the scheduler sends
 
 Both jobs use GitHub's "create a workflow dispatch event" call. For the board:
@@ -1705,6 +1871,9 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
   fix"). While it is `false`, every board run also prices the slate with it on and logs the receiving
   yards legs that version would list, unseen, for the History tab's comparison. Built on 2026-12-07 and
   left off.
+- `log_books` `true` (the default, also when the line is left out) makes every props call of a board run
+  name ten books and keep the whole answer in the private repository (see "The private price logs"). The
+  board is priced on DraftKings and FanDuel alone either way. `false` goes back to naming the two.
 - `require_anchor` `true` (the default) makes every same-game ticket and boost start from an anchor leg: an
   RB rush attempts or rush yards over, an anytime TD, or a team moneyline. `false` turns the rule off and
   moneylines are no longer used.
@@ -1743,6 +1912,20 @@ makes from the closing log: `closing_graded.csv`, each graded leg's closing pric
   a new pair with `ssh-keygen -t ed25519`, add the `.pub` file there as a deploy key with write access,
   and put the private file's contents in the `PRIVATE_LOGS_KEY` secret here.
 
+Two folders there hold The Odds API's answers as they came, gzipped, not logs the board writes:
+
+- **`history/`** the closing lines bought with `src/buy_history.py`: one file for each game and purchase,
+  ten books named in each, and the earlier two-book purchases copied in beside them (see "Ten books, two
+  seasons").
+- **`books/`** since 2026-12-17, every props answer a board run gets, with all ten named books' lines:
+  one file for each game and pull. The eight extra books are DraftKings' and FanDuel's company on the
+  record only. `fetch_odds.py` passes on the two board books' part of each answer and nothing else, so
+  the cache the model reads, and with it every price and leg on the board, is what it was with two books
+  named. `python src/backtest_history.py --only live` counts which books had which markets up at each
+  game's last pull. A week has about 150 props pulls; at the size of the bought files (about 5 KB for a
+  game's five markets, more with alt lines) the folder should grow by 1 to 2 MB a week. That is an
+  estimate until the first week is in.
+
 The board's own picks, skips and graded results stay in `logs/` here: the grader and the site need them.
 So do the tickets log and the graded tickets: they are the board's own suggestions at the prices it
 showed.
@@ -1759,8 +1942,9 @@ file: the first run that logs live closing prices came after the move.
   back-test also reads the play-by-play, snap counts and weekly player stats of 2022 to 2025, fetched
   once by hand into `data/nflverse/past/`
 - [The Odds API](https://the-odds-api.com) for lines; raw responses are cached in `data/odds/` and not
-  committed, because its terms do not allow republishing the data as files. The logs of its prices
-  are kept in a private repository for the same reason (see "The private price logs")
+  committed, because its terms do not allow republishing the data as files. The logs of its prices, the
+  bought closing lines and the ten-book record are kept in a private repository for the same reason (see
+  "The private price logs")
 - ESPN's public JSON endpoints for player status; they are unofficial and may change without notice
 - [Open-Meteo](https://open-meteo.com/) for the forecast on the game cards and the past weather in the
   weather back-test, free for non-commercial use and licensed CC BY 4.0:

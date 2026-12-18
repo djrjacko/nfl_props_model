@@ -13,7 +13,11 @@ Credit rules (the-odds-api.com/liveapi/guides/v4, read 2026-11-24):
     /events              free
     /odds                markets asked for x bookmaker groups  -> spreads, totals, moneyline = 3
     /events/{id}/odds    markets returned  x bookmaker groups  -> up to 5 per game, 7 with alt lines
-Up to 10 bookmakers count as one group; only DraftKings and FanDuel are requested.
+Up to 10 bookmakers count as one group. The board is priced on DraftKings and
+FanDuel alone. Since 2026-12-17 every props call also names eight more books for
+the record (LOG_BOOKS below): the whole answer is kept in the private folder,
+private_logs/books/, and only the two board books' part of it goes on to the
+cache the model reads. The game lines call still names the two.
 
 What real responses look like (first pull, GB@LA, 2026-11-24):
     * Over/Under markets carry both sides for each player: name is "Over" or
@@ -27,13 +31,16 @@ What real responses look like (first pull, GB@LA, 2026-11-24):
 The key comes from the ODDS_API_KEY environment variable (the GitHub Actions
 secret) or from .env in the project folder. It is never printed, logged or
 cached. Raw responses are cached in data/odds/, which is gitignored because the
-API's terms do not allow republishing its data as downloadable files.
+API's terms do not allow republishing its data as downloadable files. The ten
+books' answers are kept in the private repository for the same reason.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
+import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -43,11 +50,22 @@ from typing import Any
 import pandas as pd
 import requests
 
-from common import ROOT, TEAM_ABBR, az, odds_api_key, utc_now
+from common import PRIVATE_LOGS, ROOT, TEAM_ABBR, az, load_config, odds_api_key, utc_now
 
 API = "https://api.the-odds-api.com/v4"
 SPORT = "americanfootball_nfl"
 BOOKMAKERS = ("draftkings", "fanduel")
+# Eight more books that are named for the record only: the board is priced on BOOKMAKERS and nothing else. The Odds
+# API counts up to ten named bookmakers as one region, so ten cost what two do (its guide, read 2026-12-17: "Every
+# group of 10 bookmakers is the equivalent of 1 region"). src/buy_history.py names all ten in every purchase, and
+# every props call of a pull names them too (pull() and log_books() below): the response is kept whole in the
+# private folder, and only the two board books' part of it goes on to the cache the model reads. A call is billed
+# for the markets that came back at any named book, so it costs a credit more than before only when one of the eight
+# has a market up that neither board book has. config.json's "log_books": false goes back to naming two.
+LOG_BOOKS = ("betmgm", "williamhill_us", "betrivers", "fanatics", "espnbet", "courtside", "circasports", "betonlineag")
+BOOK_TITLES = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "williamhill_us": "Caesars",
+               "betrivers": "BetRivers", "fanatics": "Fanatics", "espnbet": "theScore Bet", "courtside": "Courtside",
+               "circasports": "Circa Sports", "betonlineag": "BetOnline.ag"}
 # h2h is the moneyline. It is never a pick on its own: the board only uses it to anchor a same-game ticket.
 GAME_MARKETS = ("spreads", "totals", "h2h")
 PROP_MARKETS = (
@@ -71,6 +89,7 @@ EVENTS_FILE = CACHE_DIR / "events.json"
 GAME_LINES_FILE = CACHE_DIR / "game_lines.json"
 LAST_PULL_FILE = CACHE_DIR / "last_pull.json"
 CREDIT_LOG = ROOT / "logs" / "odds_credits.csv"
+BOOKS_LOG = PRIVATE_LOGS / "books"  # every pull's props as they came, all ten books: <season>/<event id>/<time>.json.gz
 LOG_FIELDS = ["time_utc", "time_arizona", "call", "event_id", "matchup", "markets_asked", "markets_returned",
               "cost", "used", "remaining"]
 
@@ -188,6 +207,52 @@ def _fresh(path: Path, max_age_min: float) -> dict | None:
     record = json.loads(path.read_text(encoding="utf-8"))
     age = utc_now() - datetime.fromisoformat(record["fetched_utc"])
     return record if age <= timedelta(minutes=max_age_min) else None
+
+
+def write_packed(path: Path, record: dict) -> None:
+    """One response, gzipped, for the private folder. The same record always makes the same bytes, and a file is
+    never left half written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    with open(part, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as packed:
+        packed.write(json.dumps(record, separators=(",", ":")).encode("utf-8"))
+    part.replace(path)
+
+
+def read_packed(path: Path) -> dict:
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def season_of(commence_time: str) -> int:
+    """The season a kickoff belongs to: January's and February's games end the season that started the year before."""
+    moment = datetime.fromisoformat(commence_time.replace("Z", "+00:00"))
+    return moment.year if moment.month >= 3 else moment.year - 1
+
+
+def board_books_only(data: dict) -> dict:
+    """A props response as a call naming only BOOKMAKERS would have given it: the other books taken out, and
+    everything else, the order of the books included, as it came."""
+    return {**data, "bookmakers": [book for book in data.get("bookmakers", []) if book.get("key") in BOOKMAKERS]}
+
+
+def log_books(event: dict, record: dict) -> str:
+    """Keep one pull of one game, every named book's lines as they came, in the private folder (BOOKS_LOG). Returns
+    what happened in a few words. Nothing is priced from it, so it never raises: a problem here must not stop a pull."""
+    try:
+        if not (PRIVATE_LOGS / ".git").exists():
+            return "not kept: private_logs/ is not a checkout of the private repository"
+        stamp = datetime.fromisoformat(record["fetched_utc"]).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        write_packed(BOOKS_LOG / str(season_of(event["commence_time"])) / event["id"] / f"{stamp}.json.gz", record)
+        others = sum(1 for book in record["data"].get("bookmakers", []) if book.get("key") not in BOOKMAKERS)
+        return f"kept for the record, with {others} more book{'s' if others != 1 else ''}"
+    except Exception as problem:  # noqa: BLE001 - whatever went wrong, the pull itself stands
+        return f"not kept: {type(problem).__name__}: {problem}"
+
+
+def _warn(message: str) -> None:
+    """A line GitHub shows as a warning on the run's page; a plain line anywhere else."""
+    print(f"::warning::{message}" if os.environ.get("GITHUB_ACTIONS") == "true" else f"  warning: {message}")
 
 
 def _log(call: str, credits: dict, event: dict | None = None, asked: int = 0, returned: int = 0) -> None:
@@ -325,7 +390,10 @@ def _consensus_home_spread(game_line_events: list[dict]) -> dict[str, float]:
     return lines.groupby("event_id")["home_spread"].mean().to_dict()
 
 
-def pull(key: str, source: str, hours: float, max_age_min: float, use_alts: bool) -> int:
+def pull(key: str, source: str, hours: float, max_age_min: float, use_alts: bool, log_more: bool | None = None) -> int:
+    """Pull the game lines and every game's props. `log_more` names LOG_BOOKS in the props calls as well, for the
+    private record only (config.json's "log_books" when not given)."""
+    log_more = load_config().get("log_books") is not False if log_more is None else log_more
     events, credits, window = list_events(key, hours)
     _header("ODDS API PULL", source, window)
     _save(EVENTS_FILE, f"/sports/{SPORT}/events", window["params"], credits, events)
@@ -380,13 +448,32 @@ def pull(key: str, source: str, hours: float, max_age_min: float, use_alts: bool
         else:
             params = {"bookmakers": ",".join(BOOKMAKERS), "markets": ",".join(markets), "oddsFormat": "american",
                       "dateFormat": "iso"}
-            data, credits = api_get(f"/sports/{SPORT}/events/{event['id']}/odds", params, key)
-            prop_record = _save(path, f"/sports/{SPORT}/events/{event['id']}/odds", params, credits, data)
+            endpoint, kept = f"/sports/{SPORT}/events/{event['id']}/odds", ""
+            if log_more:
+                # the same call with eight more books named: the whole answer goes to the private folder, and the
+                # cache below gets the two board books' part of it, which is all the model ever reads
+                everyone = {**params, "bookmakers": ",".join(BOOKMAKERS + LOG_BOOKS)}
+                try:
+                    data, credits = api_get(endpoint, everyone, key)
+                except OddsApiError as problem:
+                    _warn(f"The props could not be pulled with ten books named ({problem}), so the rest of this run names the board's two.")
+                    log_more = False
+                    data, credits = api_get(endpoint, params, key)
+                else:
+                    kept = log_books(event, {"fetched_utc": utc_now().isoformat(timespec="seconds"), "endpoint": endpoint,
+                                             "params": everyone, "credits": credits, "data": data})
+            else:
+                data, credits = api_get(endpoint, params, key)
             returned = {m["key"] for b in data.get("bookmakers", []) for m in b.get("markets", [])}
+            prop_record = _save(path, endpoint, params, credits, board_books_only(data))
             _log("props", credits, event, asked=len(markets), returned=len(returned))
             cost = credits.get("cost") or 0
             spent += cost
-            cost_note = f"{cost} credits"
+            cost_note = f"{cost} credits" + (f"; {kept}" if kept else "")
+            if log_more and cost > len(returned):
+                _warn(f"{_matchup(event)}: the props call cost {cost} credits for {len(returned)} markets with ten books named, "
+                      "so the rest of this run names the board's two.")
+                log_more = False
             time.sleep(0.4)  # stay well inside the rate limit
         table = pd.DataFrame(_prop_rows(prop_record), columns=PROP_COLUMNS)
         returned_markets = sorted(table["market"].unique())

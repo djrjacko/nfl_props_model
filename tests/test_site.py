@@ -49,8 +49,8 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
     for its stats, tf for the "TD favourites" block and tp for one of its periods, sw for the "live against shadow"
     block and sv for one of its rows, cl for the closing line block and cv for one of its legs, gt for the suggested
-    tickets block, gl for one of its lists and gr for one graded ticket; until the grader has written the file there
-    is nothing to check them against."""
+    tickets block, gl for one of its lists and gr for one graded ticket, oh for the "every over on hold" block and ov
+    for one of its rows; until the grader has written the file there is nothing to check them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
@@ -76,6 +76,8 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
         held.update(cl=[closing] if closing else [], cv=closing.get("legs", []))
         graded_tickets = record.get("tickets") or {}
         held.update(gt=[graded_tickets] if graded_tickets else [], gl=graded_tickets.get("lists", []), gr=graded_tickets.get("rows", []))
+        overs_hold = record.get("overs_hold") or {}
+        held.update(oh=[overs_hold] if overs_hold else [], ov=overs_hold.get("rows", []))
     return held
 
 
@@ -417,6 +419,35 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("Run the board now", rerun)
         self.assertIn("NEXT RUNS", rerun.upper())
         self.assertEqual(self.page.locator("#rerun").get_attribute("hidden"), None)
+
+    HOLD_SENTENCE = "Every over on this board is on hold, so tickets start from a TD or a moneyline."
+
+    def test_the_tickets_tab_says_when_every_over_on_the_board_is_on_hold(self):
+        overs = [leg for leg in self.picks["legs"] if leg["side"] == "over"]
+        if not overs:
+            self.skipTest("no over on the current board")
+        held = json.loads(json.dumps(self.picks))  # the published board with every over on hold, as boards are from Dec 19
+        for leg in held["legs"]:
+            if leg["side"] == "over" and not any(flag.startswith("on hold") for flag in leg["flags"]):
+                leg["flags"].append("on hold: a made-up reason")
+        free = json.loads(json.dumps(held))  # and with the hold lifted from one of them
+        lifted = next(leg for leg in free["legs"] if leg["side"] == "over")
+        lifted["flags"] = [flag for flag in lifted["flags"] if not flag.startswith("on hold")]
+        for board, said in ((held, True), (free, False)):
+            with self.subTest(every_over_held=said):
+                self.page.unroute("**/picks.json*")
+                self.page.goto("about:blank")  # no request of the last board is left in flight when its body changes
+                body = json.dumps(board)  # made here: a handler that takes a second argument is handed the request in it
+                self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=body))
+                self.open("#tickets")
+                rule = self.page.locator("#tickets .meta").first.inner_text()
+                self.assertTrue(rule.startswith("Anchor rule: every ticket starts from an RB rush over, an anytime TD or a moneyline"), rule)
+                self.assertEqual(self.HOLD_SENTENCE in rule, said, rule)
+        off = {**held, "anchor_rule": False}  # with the anchor rule off the sentence has nothing to explain
+        self.page.unroute("**/picks.json*")
+        self.page.route("**/picks.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(off)))
+        self.open("#tickets")
+        self.assertEqual(self.page.locator("#tickets .meta").first.inner_text(), "Anchor rule off: a ticket can be any legs that share a game script.")
 
     def test_a_cleared_player_shows_his_note_and_no_questionable_badge(self):
         if not self.picks["legs"]:
@@ -767,6 +798,61 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#h-shadow .meta"), "A made-up note. Counted on the 14 graded games priced both ways since Tue Dec 8.")
         self.page.click("#history [data-win='7']")  # it is counted since the shadow began, so the period toggle leaves it alone
         self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-shadow .tbl", 5)], expected)
+
+    # ---- every over on hold: the A tier before and since
+
+    HOLD_ROWS = ["A tier before", "Its overs, on hold now", "Its unders and TDs", "A tier since", "Overs since, on hold"]
+
+    def test_history_dates_the_overs_hold_and_counts_the_a_tier_before_and_since(self):
+        block = self.record().get("overs_hold")
+        if not block:
+            self.skipTest("docs/record.json has no overs hold block yet")
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-hold .who"), "Every over on hold from Sat Dec 19")
+        self.assertIn("went on hold with the boards of Sat Dec 19, 2026", self.page.inner_text("#h-hold .meta"))
+        rows = self.table("#h-hold .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], self.HOLD_ROWS)
+        for row, counted in zip(rows, block["rows"]):
+            with self.subTest(row=counted["key"]):
+                self.assertEqual(int(row[1][0]), counted["n"])
+                if not counted["n"]:
+                    self.assertEqual([cell[0] for cell in row[2:]], ["–", "–", "–"])
+                    continue
+                self.assertEqual(row[2][0], f"{counted['w']}-{counted['l']}" + (f"-{counted['p']}" if counted["p"] else ""))
+                self.assertEqual(row[3][0], ("+" if counted["profit"] >= 0 else "−") + self.fixed(abs(counted["profit"]), 2) + "u")
+                self.assertEqual(row[4][0], ("+" if counted["roi"] >= 0 else "") + self.fixed(counted["roi"] * 100, 1) + "%")
+        # the card sits right under the table of every market and side in each tier, which is where the A tier is read
+        order = self.page.evaluate("() => [...document.querySelectorAll('#history > .card[id]')].map(card => card.id)")
+        self.assertEqual(order[order.index("h-tiers") + 1], "h-hold")
+
+    def test_the_overs_hold_table_counts_a_made_up_record_exactly_whatever_the_period(self):
+        made_up = {"from_utc": "2026-12-19T05:00:00+00:00", "title": "A made-up title", "note": "A made-up note.",
+                   "rows": [{"key": "a_before", "label": "A tier before", "n": 92, "w": 46, "l": 45, "p": 1, "voids": 2, "profit": -3.1449, "roi": -0.0342},
+                            {"key": "a_before_overs", "label": "Its overs, on hold now", "n": 31, "w": 15, "l": 16, "p": 0, "voids": 0, "profit": -2.5, "roi": -0.0806},
+                            {"key": "a_before_rest", "label": "Its unders and TDs", "n": 61, "w": 31, "l": 29, "p": 1, "voids": 2, "profit": -0.6449, "roi": -0.0106},
+                            {"key": "a_since", "label": "A tier since", "n": 9, "w": 6, "l": 3, "p": 0, "voids": 0, "profit": 2.45, "roi": 0.2722},
+                            {"key": "overs_since", "label": "Overs since, on hold", "n": 0, "w": 0, "l": 0, "p": 0, "voids": 0, "profit": 0.0, "roi": None}]}
+        doctored = {**self.record(), "overs_hold": made_up}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        self.open_history()
+        expected = [["A tier before", "92", "46-45-1", "−3.14u", "-3.4%"], ["Its overs, on hold now", "31", "15-16", "−2.50u", "-8.1%"],
+                    ["Its unders and TDs", "61", "31-29-1", "−0.64u", "-1.1%"], ["A tier since", "9", "6-3", "+2.45u", "+27.2%"],
+                    ["Overs since, on hold", "0", "–", "–", "–"]]
+        rows = self.table("#h-hold .tbl", 5)
+        self.assertEqual([[cell[0] for cell in row] for row in rows], expected)
+        for row, colour in zip(rows, ("bad", "bad", "bad", "good", None)):
+            for cell in (row[3], row[4]):
+                self.assertEqual({"good", "bad"} & set(cell[1].split()), {colour} if colour else set())
+        self.assertEqual((self.page.inner_text("#h-hold .who"), self.page.inner_text("#h-hold .meta")), ("A made-up title", "A made-up note."))
+        self.page.click("#history [data-win='7']")  # it is counted by the board each leg was graded on, so the period toggle leaves it alone
+        self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-hold .tbl", 5)], expected)
+
+    def test_a_record_from_before_the_hold_was_dated_shows_no_card_and_breaks_nothing(self):
+        older = {key: value for key, value in self.record().items() if key != "overs_hold"}  # a record the grader wrote before 2026-12-19
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(older)))
+        self.open_history()
+        self.assertEqual(self.page.locator("#h-hold").count(), 0)
+        self.assertEqual(self.page.locator("#h-tiers").count(), 1)  # the rest of the tab is drawn as before
 
     # ---- the closing line and the suggested tickets
 

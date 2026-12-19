@@ -5,6 +5,7 @@ anytime TD prices). No network: The Odds API is a stand-in, the player-games are
 """
 from __future__ import annotations
 
+import csv
 import io
 import json
 import sys
@@ -18,10 +19,12 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 import backfill_td  # noqa: E402
 import backfill_volume  # noqa: E402
+import backtest_history  # noqa: E402
 import backtest_td  # noqa: E402
 import board  # noqa: E402
 import model  # noqa: E402
@@ -310,6 +313,246 @@ class BuyTests(Folders):
         self.assertIn("WAS@NYG", shown)
         self.assertEqual(set(backfill_volume.history_props()["market"]), {"player_receptions"})  # and the volume back-test never sees TD files
         self.assertEqual(set(backfill_volume.cached_records()), {("WAS", "NYG", "2026-11-13")})
+
+
+FIXTURE = ROOT / "tests" / "fixtures" / "gb_la"
+LA_WAS = "2026_09_LA_WAS"  # the Rams' week 9 game in the fixture; the schedule has its kickoff at 18:00 UTC on 2026-11-08
+ON_TIME, LATER = "2026-11-08T18:00:00Z", "2026-11-08T18:05:00Z"  # the schedule's kickoff, and the one The Odds API would list
+SNAPSHOT = "2026-11-08T17:50:36Z"
+RAMS = {"Kyren Williams": -150, "Puka Nacua": -105, "Blake Corum": 190, "Tyler Higbee": 320, "Colby Parkinson": 380, "Tutu Atwell": 450,
+        "Konata Mumpfield": 700, "Davis Allen": 800, "Matthew Stafford": 1400, "Los Angeles Rams D/ST": 650,
+        **{f"Filler {number}": 300 for number in range(8)}}
+
+
+def rams_at_washington(kick: str) -> dict:
+    return td_event("evla", "Los Angeles Rams", "Washington Commanders", kick,
+                    {"draftkings": RAMS, "fanduel": {**RAMS, "Kyren Williams": -140, "Blake Corum": 200}})
+
+
+def csv_lines(rows: list[dict]) -> str:
+    """Rows as the log holds them: the header, then each row the way the CSV writer spells it."""
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=board.TD_LOG_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+class LogFixture(Folders):
+    """The bought games as TD log rows, on the GB@LA fixture's tables: no network, no bought prices, no real log."""
+
+    @classmethod
+    def setUpClass(cls):
+        frames = {name: pd.read_parquet(FIXTURE / f"{name}.parquet") for name in ("pbp", "player_week", "snaps", "games", "players")}
+        cls.tables = model.build_tables(pbp=frames["pbp"], player_week=frames["player_week"], snaps=frames["snaps"], games=frames["games"],
+                                        players=frames["players"], season=int((FIXTURE / "season.txt").read_text().strip()))
+
+    def bought(self, kick: str = LATER, name: str = "evla.json") -> None:
+        self.write(self.td, name, rams_at_washington(kick), snapshot_utc=SNAPSHOT)
+
+    def as_the_slip_wrote_them(self) -> list[dict]:
+        """The same game's rows priced at the later kickoff, on today's roster: what --to-log wrote until 2026-12-18."""
+        table = backfill_td.history_props()
+        lines = pd.DataFrame([{**dict.fromkeys(backfill_td.odds.GAME_LINE_COLUMNS), "event_id": "evla", "commence_time": LATER, "away": "LA",
+                               "home": "WAS", "book": "schedule", "home_spread": 4.5, "total": 48.5}], columns=backfill_td.odds.GAME_LINE_COLUMNS)
+        priced = model.price_slate(self.tables, table[backfill_td.odds.PROP_COLUMNS], lines, None)
+        return [{"run_utc": "2026-11-08T17:50:36+00:00", "run_arizona": "Sun Nov 8 10:50 AM MST", **line} for line in priced["td_lines"]]
+
+
+class LogRowsTests(LogFixture):
+    def test_a_bought_game_is_priced_at_the_schedule_s_kickoff_never_the_later_one_the_odds_api_lists(self):
+        self.bought(LATER)
+        seen, real = {}, model.price_slate
+
+        def spy(t, props, lines, status, **more):
+            seen.update(props=props, lines=lines, status=status)
+            return real(t, props, lines, status, **more)
+
+        with mock.patch.object(backfill_td.model, "price_slate", spy):
+            rows = backfill_td.log_rows(self.tables)
+        kick = pd.Timestamp(ON_TIME).isoformat()
+        self.assertEqual(seen["lines"]["commence_time"].tolist(), [kick])
+        self.assertEqual(set(seen["props"]["commence_time"]), {kick})
+        self.assertEqual(list(seen["props"].columns), backfill_td.odds.PROP_COLUMNS)
+        self.assertEqual((seen["lines"]["home_spread"].iloc[0], seen["lines"]["total"].iloc[0]), (4.5, 48.5))  # the schedule's, the board's way up
+        self.assertIsNone(seen["status"])
+        self.assertTrue(rows)
+        self.assertEqual({row["game_id"] for row in rows}, {LA_WAS})
+        self.assertEqual({row["kickoff_utc"] for row in rows}, {"2026-11-08T18:00+00:00"})
+        self.assertEqual({(row["run_utc"], row["run_arizona"]) for row in rows}, {("2026-11-08T17:50:36+00:00", "Sun Nov 8 10:50 AM MST")})
+        self.assertEqual(set(rows[0]), set(board.TD_LOG_FIELDS))
+        self.assertEqual({row["book"] for row in rows}, {"DK", "FD"})
+
+    def test_the_game_s_own_box_score_is_not_among_the_games_before_it(self):
+        self.bought(LATER)
+        late = backfill_td.log_rows(self.tables)
+        self.bought(ON_TIME)
+        on_time = backfill_td.log_rows(self.tables)
+        self.assertEqual(late, on_time)  # the time The Odds API lists changes nothing
+        slipped = self.as_the_slip_wrote_them()
+        key = lambda row: (row["player_id"], row["book"])  # noqa: E731
+        now, then = {key(row): row for row in late}, {key(row): row for row in slipped}
+        moved = [k for k in now.keys() & then.keys() if (now[k]["own_prob"], now[k]["snap_share"]) != (then[k]["own_prob"], then[k]["snap_share"])]
+        self.assertTrue(moved)  # priced five minutes later, the game itself had moved his chance and his snap share
+        back = next(row for row in late if row["player"] == "Kyren Williams" and row["book"] == "DK")
+        before = self.tables.player_before(back["player_id"], pd.Timestamp(ON_TIME))
+        self.assertNotIn(LA_WAS, set(before["game_id"]))
+        self.assertIn(LA_WAS, set(self.tables.player_before(back["player_id"], pd.Timestamp(LATER))["game_id"]))
+        self.assertEqual((back["price"], back["position"], back["team"]), (-150, "RB", "LA"))
+
+    def test_a_played_game_is_priced_on_the_roster_going_into_it_not_today_s(self):
+        self.bought(LATER)
+        today = self.tables.players
+        back = "00-0037840"  # Kyren Williams, who ran for the Rams that day
+        moved = today.assign(latest_team=today["latest_team"].where(today["gsis_id"] != back, "SEA"),
+                             status=today["status"].where(today["gsis_id"] != "00-0039075", "RET"))  # and Puka Nacua has since retired
+        seen, real = {}, model.price_slate
+
+        def spy(t, props, lines, status, **more):
+            seen["roster"] = t.players
+            return real(t, props, lines, status, **more)
+
+        with mock.patch.object(self.tables, "players", moved), mock.patch.object(backfill_td.model, "price_slate", spy):
+            rows = backfill_td.log_rows(self.tables)
+            self.assertIs(self.tables.players, moved)  # the model's own table is put back
+        going_in = backtest_history.roster_before(self.tables, pd.Timestamp(ON_TIME), LA_WAS)
+        pd.testing.assert_frame_equal(seen["roster"].reset_index(drop=True), going_in.reset_index(drop=True))
+        self.assertEqual(rows, backfill_td.log_rows(self.tables))  # what today's table says about him changes nothing
+        self.assertEqual({row["team"] for row in rows if row["player_id"] == back}, {"LA"})
+        self.assertIn("Puka Nacua", {row["player"] for row in rows})
+        with mock.patch.object(self.tables, "players", moved), mock.patch.object(backfill_td.model, "price_slate", side_effect=RuntimeError("no")), \
+                self.assertRaises(RuntimeError):
+            backfill_td.log_rows(self.tables)
+        self.assertIs(self.tables.players, today)  # put back when pricing fails, too
+
+    def test_a_game_still_to_be_played_is_priced_on_today_s_roster(self):
+        self.bought(LATER)
+        seen = {}
+
+        def spy(t, props, lines, status, **more):
+            seen["roster"] = t.players
+            return {"td_lines": []}
+
+        unplayed = self.tables.player_games[self.tables.player_games["game_id"] != LA_WAS]
+        with mock.patch.object(self.tables, "player_games", unplayed), mock.patch.object(backfill_td.model, "price_slate", spy), \
+                mock.patch.object(backfill_td.backtest_history, "roster_before", side_effect=AssertionError("no game to go into yet")):
+            self.assertEqual(backfill_td.log_rows(self.tables), [])
+            self.assertIs(seen["roster"], self.tables.players)
+
+    def test_a_game_in_skip_or_without_a_closing_spread_and_total_is_left_out(self):
+        self.bought(LATER)
+        self.assertEqual(backfill_td.log_rows(self.tables, {LA_WAS}), [])
+        games = self.tables.games.copy()
+        games.loc[games["game_id"] == LA_WAS, "total_line"] = float("nan")
+        with mock.patch.object(self.tables, "games", games):
+            self.assertEqual(backfill_td.log_rows(self.tables), [])
+
+    def test_the_tables_are_loaded_with_the_board_s_own_switches(self):
+        with mock.patch.object(backfill_td, "load_config", return_value={"passing_fix": True}), \
+                mock.patch.object(backfill_td.model, "load_settings") as settings, mock.patch.object(backfill_td.model, "load_recalibration") as refit, \
+                mock.patch.object(backfill_td.model, "load_tables", return_value="the tables"):
+            self.assertEqual(backfill_td.board_tables(), "the tables")
+        settings.assert_called_once_with({"passing_fix": True})
+        refit.assert_called_once_with({"passing_fix": True})
+
+
+def log_row(game_id: str, run_utc: str, player_id: str, book: str = "DK", **more) -> dict:
+    return {**dict.fromkeys(board.TD_LOG_FIELDS, ""), "game_id": game_id, "run_utc": run_utc, "player_id": player_id, "book": book,
+            "price": "150", "own_prob": "0.3", **{key: str(value) for key, value in more.items()}}
+
+
+class SwapRowsTests(unittest.TestCase):
+    BOUGHT, BOARD_RUN = "2026-11-08T17:50:36+00:00", "2026-11-08T16:45:02+00:00"
+    OLD = [log_row("g1", BOUGHT, "a"), log_row("g1", BOUGHT, "a", "FD"), log_row("g2", "2026-11-09T01:05:00+00:00", "x"),
+           log_row("g1", BOUGHT, "b"), log_row("g1", BOARD_RUN, "a", price=140), log_row("g3", "2026-12-03T13:38:00+00:00", "y")]
+
+    def test_a_game_s_bought_rows_are_swapped_where_the_first_stood_and_nothing_else_moves(self):
+        new = [log_row("g1", self.BOUGHT, "a", own_prob=0.25), log_row("g1", self.BOUGHT, "a", "FD"), log_row("g1", self.BOUGHT, "c")]
+        out, counts = backfill_td.swap_rows(self.OLD, new)
+        self.assertEqual(out, [new[0], new[1], new[2], self.OLD[2], self.OLD[4], self.OLD[5]])
+        self.assertEqual(counts, {"games": 1, "rows_out": 3, "rows_in": 3, "same": 1, "changed": 1, "added": 1, "dropped": 1})
+        self.assertIs(out[3], self.OLD[2])  # the other games' rows, and the board run's row for this game, are the very same rows
+        self.assertIs(out[4], self.OLD[4])
+
+    def test_new_rows_are_spelled_the_way_the_log_spells_them(self):
+        fresh = {"game_id": "g1", "run_utc": self.BOUGHT, "player_id": "a", "book": "DK", "price": 150, "own_prob": 0.3, "snap_share": None}
+        out, counts = backfill_td.swap_rows(self.OLD[:1], [fresh])
+        self.assertEqual(out, [log_row("g1", self.BOUGHT, "a")])  # 150 -> "150", None -> "", a missing column -> ""
+        self.assertEqual((counts["same"], counts["changed"]), (1, 0))
+
+    def test_a_game_with_no_bought_rows_in_the_log_is_not_added(self):
+        new = [log_row("g9", self.BOUGHT, "z"), log_row("g3", self.BOUGHT, "y")]  # g3 is in the log, but only from a board run
+        out, counts = backfill_td.swap_rows(self.OLD, new)
+        self.assertEqual(out, self.OLD)
+        self.assertEqual(counts, {"games": 0, "rows_out": 0, "rows_in": 0, "same": 0, "changed": 0, "added": 0, "dropped": 0})
+
+    def test_doing_it_twice_changes_nothing_more(self):
+        new = [log_row("g1", self.BOUGHT, "a", own_prob=0.25), log_row("g1", self.BOUGHT, "c")]
+        once, _ = backfill_td.swap_rows(self.OLD, new)
+        twice, counts = backfill_td.swap_rows(once, new)
+        self.assertEqual(twice, once)
+        self.assertEqual(counts, {"games": 1, "rows_out": 2, "rows_in": 2, "same": 2, "changed": 0, "added": 0, "dropped": 0})
+
+
+class RewriteLogTests(LogFixture):
+    OTHER = [log_row("2026_13_DAL_DET", "2026-12-03T13:38:00+00:00", "00-9", player="Some, Other \"Back\"", price=-110),
+             log_row(LA_WAS, "2026-11-08T16:45:02+00:00", "00-0037840", player="Kyren Williams", price=-145)]
+
+    def run_main(self, argv: list[str]) -> str:
+        with mock.patch.object(backfill_td.private_logs, "sync", return_value="private logs: a test"), \
+                mock.patch.object(backfill_td, "board_tables", return_value=self.tables), redirect_stdout(io.StringIO()) as shown:
+            self.assertEqual(backfill_td.main(argv), 0)
+        return shown.getvalue()
+
+    def test_the_bought_rows_are_priced_again_and_every_other_line_of_the_file_is_untouched(self):
+        self.bought(LATER)
+        slipped = self.as_the_slip_wrote_them()
+        self.td_log.write_text(csv_lines(slipped[:5] + self.OTHER[:1] + slipped[5:] + self.OTHER[1:]), encoding="utf-8", newline="\n")
+        shown = self.run_main(["--rewrite-log"])
+        right = backfill_td.log_rows(self.tables)
+        self.assertNotEqual([backfill_td.spelled(row) for row in right], [backfill_td.spelled(row) for row in slipped])
+        self.assertEqual(self.td_log.read_text(encoding="utf-8"), csv_lines(right + self.OTHER))  # where the first bought row stood
+        self.assertIn(csv_lines(self.OTHER).split("\n", 1)[1], self.td_log.read_text(encoding="utf-8"))  # byte for byte, commas and quotes too
+        self.assertIn("private logs: a test", shown)
+        self.assertIn(f"1 bought games priced again at the schedule's kickoff: {len(slipped)} rows out, {len(right)} in", shown)
+        self.assertIn("2 rows from board runs left as they were.", shown)
+        self.assertIn("td_log.csv rewritten", shown)
+        self.assertIn("python src/private_logs.py --push", shown)
+        self.assertEqual([path.name for path in self.td_log.parent.iterdir() if path.name.endswith(".part")], [])
+
+    def test_a_second_run_writes_nothing(self):
+        self.bought(LATER)
+        self.td_log.write_text(csv_lines(self.as_the_slip_wrote_them() + self.OTHER), encoding="utf-8", newline="\n")
+        self.run_main(["--rewrite-log"])
+        first = self.td_log.read_bytes()
+        with mock.patch.object(backfill_td.os, "replace", side_effect=AssertionError("the log was written again")):
+            shown = self.run_main(["--rewrite-log"])
+        self.assertEqual(self.td_log.read_bytes(), first)
+        self.assertIn("Every row already stands as priced: nothing written.", shown)
+        self.assertIn("0 changed, 0 new, 0 gone", shown)
+
+    def test_a_game_the_board_runs_logged_gets_no_rows_from_a_purchase(self):
+        self.bought(LATER)
+        self.td_log.write_text(csv_lines(self.OTHER), encoding="utf-8", newline="\n")  # the Rams' game is there from a board run only
+        before = self.td_log.read_bytes()
+        shown = self.run_main(["--rewrite-log"])
+        self.assertEqual(self.td_log.read_bytes(), before)
+        self.assertIn("0 bought games priced again", shown)
+
+    def test_without_a_log_there_is_nothing_to_rewrite(self):
+        shown = self.run_main(["--rewrite-log"])
+        self.assertIn("is not there, so there is nothing to rewrite", shown)
+        self.assertFalse(self.td_log.exists())
+
+    def test_to_log_still_adds_a_bought_game_and_prices_it_at_the_schedule_s_kickoff(self):
+        self.bought(LATER)
+        self.td_log.write_text(csv_lines(self.OTHER[:1]), encoding="utf-8", newline="\n")
+        shown = self.run_main(["--to-log"])
+        right = backfill_td.log_rows(self.tables)
+        self.assertEqual(self.td_log.read_text(encoding="utf-8"), csv_lines(self.OTHER[:1] + right))
+        self.assertIn(f"{len(right):,} rows for 1 bought games added", shown)
+        self.assertIn("priced again", self.run_main(["--rewrite-log"]))
+        self.assertEqual(self.td_log.read_text(encoding="utf-8"), csv_lines(self.OTHER[:1] + right))  # and a rewrite then has nothing to change
 
 
 if __name__ == "__main__":

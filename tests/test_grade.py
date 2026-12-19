@@ -686,6 +686,103 @@ class TicketGradingTests(unittest.TestCase):
         self.assertEqual(grade.tickets_text(block), " | tickets: two leg 2-0 (+3.88u), three leg 0-1 (-1.00u), boost 1-0 (+3.57u)")
 
 
+class OversHoldTests(unittest.TestCase):
+    """Every over on hold from the boards of Sat Dec 19: the A tier's record on the boards before the hold and since."""
+
+    FRIDAY_NIGHT, SATURDAY_MORNING = "2026-12-19T04:07:04+00:00", "2026-12-19T13:37:04+00:00"  # 9:07 PM Dec 18 and 6:37 AM Dec 19 in Arizona
+    SATURDAY = {"game_id": "2026_15_AAA_BBB", "game": "AAA@BBB", "kickoff_utc": "2026-12-20T01:15+00:00"}
+    MISSED = {"game_id": "2026_15_CCC_DDD", "game": "CCC@DDD", "kickoff_utc": "2026-12-19T21:30+00:00"}  # only Friday night's board covered it
+    HOLD = "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"
+
+    @staticmethod
+    def box(away: str, home: str, week: int, stats: dict, played: set | None = None) -> dict:
+        return {"ready": True, "why": "", "away_score": 20, "home_score": 17, "season": 2026, "week": week, "away": away, "home": home,
+                "spread_line": -1.5, "total_line": 44.5, "stats": stats, "played": set(stats) if played is None else played}
+
+    def boxes(self) -> dict:
+        line = lambda **stat: {"carries": 0, "rushing_yards": 0, "receptions": 0, "receiving_yards": 0, "tds": 0, **stat}  # noqa: E731
+        return {**boxes(),
+                self.SATURDAY["game_id"]: self.box("AAA", "BBB", 15, {"00-1": line(carries=12), "00-2": line(receiving_yards=60), "00-3": line(tds=1),
+                                                                      "00-5": line(rushing_yards=90)}),
+                self.MISSED["game_id"]: self.box("CCC", "DDD", 15, {"00-6": line(receiving_yards=45)})}
+
+    def legs(self) -> pd.DataFrame:
+        monangai, amon = {"player": "Kyle Monangai", "player_id": "00-0040001"}, {"player": "Amon-Ra St. Brown", "player_id": "00-0036963"}
+        thanksgiving = [  # graded on a board from November: Monangai ran 8 times for 15 yards and scored twice, Amon-Ra caught 9 for 146
+            leg_row(RUNS[2], **monangai, market="rush attempts", side="over", line=8.5, price=-112),  # A tier over: loses
+            leg_row(RUNS[2], **amon, market="receiving yards", side="over", line=80.5, price=-110),  # A tier over: wins
+            leg_row(RUNS[2], **amon, market="receptions", side="under", line=9.5, price=100),  # A tier under: wins
+            leg_row(RUNS[2], **monangai, market="anytime TD", side="yes", line=None, price=150),  # A tier TD: wins
+            leg_row(RUNS[2], **monangai, market="rush yards", side="under", line=20.5, price=-110, tier="B")]  # B tier: in no row
+        saturday = [{**row, **self.SATURDAY} for row in (
+            leg_row(self.FRIDAY_NIGHT, player="Back", player_id="00-1", market="rush attempts", side="over", line=10.5, price=-120),  # A tier on Friday's board
+            leg_row(self.SATURDAY_MORNING, player="Back", player_id="00-1", market="rush attempts", side="over", line=10.5, price=-120, tier="B",
+                    flags=self.HOLD),  # and held on the board he is graded on: wins with 12 carries
+            leg_row(self.SATURDAY_MORNING, player="Catcher", player_id="00-2", market="receiving yards", side="under", line=50.5, price=-110),  # A: loses
+            leg_row(self.SATURDAY_MORNING, player="Scorer", player_id="00-3", market="anytime TD", side="yes", line=None, price=120),  # A: wins
+            leg_row(self.SATURDAY_MORNING, player="Scratch", player_id="00-4", market="receptions", side="over", line=3.5, price=-105, tier="B",
+                    flags="on hold: receptions overs went 14-23 through week 13"),  # a held over who did not play: a void
+            leg_row(self.FRIDAY_NIGHT, player="Dropped", player_id="00-5", market="rush yards", side="over", line=40.5, price=-110))]  # off the last board
+        missed = [{**leg_row(self.FRIDAY_NIGHT, player="Early", player_id="00-6", market="receiving yards", side="over", line=30.5, price=-110),
+                   **self.MISSED}]  # an A tier over on the only board his game had, which was made before the hold: wins with 45 yards
+        return frame(thanksgiving + saturday + missed)
+
+    def block(self) -> dict:
+        slates = frame([slate_row(run) for run in RUNS])
+        graded, waiting = grade.grade(self.legs(), frame([skip_row(RUNS[2])]), slates, self.boxes())
+        self.assertEqual(waiting, [])
+        return grade.overs_hold_record(graded)
+
+    def test_the_a_tier_is_counted_by_the_board_each_leg_is_graded_on(self):
+        block = self.block()
+        self.assertEqual([(row["key"], row["label"]) for row in block["rows"]],
+                         [("a_before", "A tier before"), ("a_before_overs", "Its overs, on hold now"), ("a_before_rest", "Its unders and TDs"),
+                          ("a_since", "A tier since"), ("overs_since", "Overs since, on hold")])
+        rows = {row["key"]: row for row in block["rows"]}
+        counts = {key: (row["n"], row["w"], row["l"], row["p"], row["voids"]) for key, row in rows.items()}
+        self.assertEqual(counts, {"a_before": (5, 4, 1, 0, 0),  # Thanksgiving's four A tier legs, and the over graded on Friday night's board
+                                  "a_before_overs": (3, 2, 1, 0, 0), "a_before_rest": (2, 2, 0, 0, 0),
+                                  "a_since": (2, 1, 1, 0, 0),  # the under and the touchdown: the held over is not in it
+                                  "overs_since": (1, 1, 0, 0, 1)})  # the held over that played, and the one that did not as a void
+        win = lambda price: 100 / -price if price < 0 else price / 100  # noqa: E731
+        for key, profit in (("a_before", -1 + win(-110) + 1.0 + 1.5 + win(-110)), ("a_before_overs", -1 + 2 * win(-110)), ("a_before_rest", 2.5),
+                            ("a_since", -1 + 1.2), ("overs_since", win(-120))):
+            self.assertAlmostEqual(rows[key]["profit"], profit, places=3, msg=key)
+            self.assertAlmostEqual(rows[key]["roi"], profit / rows[key]["n"], places=3, msg=key)
+        self.assertEqual(rows["a_before"]["n"], rows["a_before_overs"]["n"] + rows["a_before_rest"]["n"])  # the parts add up to the whole
+        self.assertAlmostEqual(rows["a_before"]["profit"], rows["a_before_overs"]["profit"] + rows["a_before_rest"]["profit"], places=3)
+
+    def test_the_block_says_when_and_what(self):
+        block = self.block()
+        self.assertEqual(block["from_utc"], grade.OVERS_HELD_UTC)
+        self.assertEqual(block["title"], "Every over on hold from Sat Dec 19")
+        for words in ("Rush attempts, rush yards and receiving yards overs", "Sat Dec 19, 2026", "receptions overs had been since Dec 7",
+                      "B tier at most and in no ticket", "the last board before its kickoff", "whatever the period above"):
+            self.assertIn(words, block["note"])
+
+    def test_the_moment_falls_between_friday_nights_board_and_saturday_mornings(self):
+        moment = pd.Timestamp(grade.OVERS_HELD_UTC)
+        self.assertLess(pd.Timestamp(self.FRIDAY_NIGHT), moment)  # the last board made without the hold
+        self.assertLess(moment, pd.Timestamp(self.SATURDAY_MORNING))  # the first made with it
+        self.assertEqual(common.az(moment.to_pydatetime()), "Fri Dec 18 10:00 PM MST")
+        held = {key for key in model.HELD if key[1] == "over"}  # and it is every over that is held
+        self.assertEqual(held, {(market, "over") for market, spec in model.MARKETS.items() if spec["kind"] != "td"})
+
+    def test_with_nothing_graded_the_block_is_there_and_empty(self):
+        waiting = boxes(ready=False, why="no snap counts yet")  # the one game is not ready, so no leg is graded
+        nothing, _ = grade.grade(frame([leg_row(RUNS[2])]), frame([skip_row(RUNS[2])]), frame([slate_row(RUNS[2])]), waiting)
+        self.assertEqual(len(nothing), 0)
+        block = grade.overs_hold_record(nothing)
+        self.assertEqual([row["key"] for row in block["rows"]], ["a_before", "a_before_overs", "a_before_rest", "a_since", "overs_since"])
+        for row in block["rows"]:
+            self.assertEqual((row["n"], row["w"], row["l"], row["p"], row["voids"], row["profit"], row["roi"]), (0, 0, 0, 0, 0, 0.0, None))
+        self.assertEqual(grade.overs_hold_text(block), " | A tier before every over went on hold 0-0 (its overs 0-0), since 0-0; overs on hold since 0-0")
+
+    def test_one_line_for_the_run_log(self):
+        self.assertEqual(grade.overs_hold_text(self.block()),
+                         " | A tier before every over went on hold 4-1 (its overs 2-1), since 1-1; overs on hold since 1-0")
+
+
 class WorkflowTests(unittest.TestCase):
     def test_the_grader_runs_in_the_nightly_board_run_and_cannot_stop_it(self):
         text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
@@ -828,6 +925,17 @@ class MainTests(unittest.TestCase):
         with contextlib.redirect_stdout(said):
             self.assertEqual(grade.main(), 0)
         return said.getvalue(), json.loads(self.record.read_text(encoding="utf-8"))
+
+    def test_the_record_dates_the_overs_hold_and_the_run_log_says_it(self):
+        said, record = self.night(self.legs)  # Monangai's A tier over lost on a November board; "Late" did not play
+        self.assertEqual(record["overs_hold"]["from_utc"], grade.OVERS_HELD_UTC)
+        rows = {row["key"]: (row["n"], row["w"], row["l"], row["voids"]) for row in record["overs_hold"]["rows"]}
+        self.assertEqual(rows, {"a_before": (1, 0, 1, 1), "a_before_overs": (1, 0, 1, 1), "a_before_rest": (0, 0, 0, 0),
+                                "a_since": (0, 0, 0, 0), "overs_since": (0, 0, 0, 0)})
+        self.assertIn(" | A tier before every over went on hold 0-1 (its overs 0-1), since 0-0; overs on hold since 0-0", said)
+        again, same = self.night(self.legs)
+        self.assertIn("record unchanged", again)  # the block is part of the record, so a night with nothing new rewrites nothing
+        self.assertEqual(same, record)
 
     def test_a_night_without_the_private_logs_keeps_the_closing_line_and_writes_nothing_private(self):
         frame([close_row(RUNS[2], line=9.5), close_row(RUNS[2], player_id="00-0000005")]).to_csv(self.private / "closing_log.csv", index=False)

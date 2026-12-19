@@ -35,15 +35,18 @@ Two rules decide which legs a ticket may use:
 
   - A leg the calibrated model and the rules as written disagree on (model.FLIP_FLAG) is never used. Nor is one
     whose volume the book disagrees with (model.VOLUME_FLAG), nor an anytime TD for a player with under 8% of his
-    team's touches and targets. Nor is a leg on hold (model.HELD; today receptions unders). And a ticket holding
-    an anytime TD priced outside the open price ranges (model.TD_OPEN; today everything from +200 up is closed) is
-    listed as a parlay but never offered for a boost.
+    team's touches and targets. Nor is a leg on hold (model.HELD; today receptions on both sides and the overs of
+    the other three markets, so every over). And a ticket holding an anytime TD priced outside the open price
+    ranges (model.TD_OPEN; today everything from +200 up is closed) is listed as a parlay but never offered for
+    a boost.
   - The anchor rule (config.json "require_anchor", on by default): every ticket starts from an anchor leg,
     which is a running back's rush attempts or rush yards over, an anytime TD, or a team moneyline, and
     the other legs come from the same game script. So no ticket is made of unders alone. The model has no
     view on who wins a game, so a moneyline is carried at the book's own probability with the vig removed
     and adds no edge of its own. With the rule off, moneylines are not used and any same-script legs can
-    be combined, as before.
+    be combined, as before. A leg on hold reaches no ticket, so while the rush overs are held (since
+    2026-12-18) a ticket starts from an anytime TD or a moneyline; anchor_rule() gives the rule in words as it
+    stands.
 """
 from __future__ import annotations
 
@@ -137,7 +140,6 @@ SKILL_POSITIONS = ("QB", "RB", "WR", "TE")
 LISTED = ("out", "doubtful", "inactive", "questionable")  # who a game card's injury strip names, in this order
 GAME_TICKETS = 2  # same-game tickets kept per size for each game's own Parlays section on the site
 ANCHOR_RUSH_MARKETS = ("player_rush_attempts", "player_rush_yds")  # only running backs are priced in these
-ANCHOR_RULE = "an RB rush attempts or rush yards over, an anytime TD or a team moneyline"
 
 
 # ---------------------------------------------------------------- small pieces
@@ -364,10 +366,21 @@ def summarise(legs: list[dict]) -> dict:
 # --------------------------------------------------------- same-game tickets
 
 
+def anchor_rule() -> str:
+    """What a ticket may start from, in words. A leg on hold reaches no ticket (ticket_worthy), so a rush over
+    that model.HELD holds is named as held, not as an anchor."""
+    label = lambda market: model.MARKETS[market]["label"]  # noqa: E731
+    free = [label(market) for market in ANCHOR_RUSH_MARKETS if not model.hold_flag(market, "over")]
+    held = [label(market) for market in ANCHOR_RUSH_MARKETS if model.hold_flag(market, "over")]
+    return ((f"an RB {' or '.join(free)} over, " if free else "") + "an anytime TD or a team moneyline"
+            + (f" (RB {' and '.join(held)} overs are on hold)" if held else ""))
+
+
 def is_anchor(leg: dict, price: int | None = None) -> bool:
     """A leg a ticket may be built on: a running back's rush attempts or rush yards over, an anytime TD priced
     +500 or shorter at the ticket's book (`price`; the leg's own best price when not given), or a team moneyline.
-    An under is never an anchor."""
+    An under is never an anchor. A rush over on hold is still an anchor by this test, but ticket_worthy() keeps
+    it out of every ticket before the anchors are looked for."""
     if leg.get("market_key") == MONEYLINE:
         return True
     if leg["side"] == "yes":
@@ -537,7 +550,7 @@ def allocate_boosts(tickets_by_size: dict[int, list[dict]], rules: list[dict], r
             entry["note"] = f"No {rule['legs']}-leg {kind} ticket on this slate can take a boost." + left_out
         else:
             entry["note"] = (f"No {rule['legs']}-leg {kind} ticket can be built from this board's legs."
-                             + (f" A ticket has to start from {ANCHOR_RULE}." if require_anchor else ""))
+                             + (f" A ticket has to start from {anchor_rule()}." if require_anchor else ""))
         out.append(entry)
     return sorted(out, key=lambda e: e["boost"])
 
@@ -807,7 +820,7 @@ def render_text(board: dict, changes: dict) -> str:
 
     anchored = board.get("anchor_rule", False)
     out += ["", "BOOSTS"]
-    out += wrap(f"Anchor rule on: every ticket starts from {ANCHOR_RULE}, then adds legs on the same game script."
+    out += wrap(f"Anchor rule on: every ticket starts from {anchor_rule()}, then adds legs on the same game script."
                 if anchored else "Anchor rule off: a ticket can be any legs that share a game script.", "  ")
     for boost in board["boosts"]:
         out.append(f"  {boost['name']} (${boost['max_stake']} max, {boost['legs']} legs, {boost['range']}, {boost['pick']})")

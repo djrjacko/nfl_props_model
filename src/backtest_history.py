@@ -30,8 +30,14 @@ What it cannot see, and what that does to the tiers:
   - no alt lines: a favourite of 10 or more's starters get no yards leg (the board would look for a lower alt line)
   - the model's fitted numbers are today's, fitted on 2026 weeks 5 to 11. For 2026 weeks 5 to 9 they have seen the
     answers. For 2025 they have not: that season is the clean test
-  - receptions are on hold on the live board, which makes every receptions leg B tier. Here the hold is left out of
-    the tier, so the table shows what the hold is costing or saving
+  - receptions on both sides, and since 2026-12-18 every other over, are on hold on the live board, which makes
+    each of those legs B tier. Here a hold is left out of the tier, so the table shows what the hold is costing or
+    saving
+
+UNDERS BY HALF OF A SEASON splits each season's unders into weeks 5 to 11 and weeks 12 to 18, by market and tier,
+and says how firm the change from one half to the next is. It was asked for on 2026-12-18: the live board's
+receptions unders had gone 6-14 in A tier and 64-71 in B tier since week 12, while this back-test had them as its
+steadiest leg.
 
 A leg is graded as the nightly grader grades it (grade.py): one unit at the listed price, a push returns the stake,
 a player who did not play is void and left out. "Every line, bet blind" is the yardstick: each side of every line
@@ -71,6 +77,8 @@ MIN_OTHERS = 2  # the other books needed to call their median a consensus
 RESAMPLES = 10000
 SEED = 20261217
 PARTS = ("books", "backtest", "outliers", "live")
+HALVES = ((5, 11), (12, 18))  # the weeks a season's back-test can cover, cut in two
+BY_WEEK = "player_receptions"  # the market whose unders are also listed week by week: the one the halves were asked about
 EDGE_BUCKETS = ((-1.0, 0.02, "under 2%"), (0.02, 0.05, "2 to 5%"), (0.05, 0.08, "5 to 8%"), (0.08, 0.12, "8 to 12%"),
                 (0.12, 0.20, "12 to 20%"), (0.20, 9.0, "20% and up (not trusted)"))
 
@@ -232,15 +240,37 @@ def interval(rows: pd.DataFrame, resamples: int = RESAMPLES, seed: int = SEED) -
     """How firm a return is: the games are drawn again with replacement `resamples` times (a game's legs stay
     together, because they share a game script) and the return is worked out each time. Returns the middle 95% of
     those returns and the share of them at or below zero. None with fewer than two games."""
+    returns = redrawn(rows, resamples, np.random.default_rng(seed))
+    if returns is None:
+        return None
+    return {"low": float(np.quantile(returns, 0.025)), "high": float(np.quantile(returns, 0.975)),
+            "at_or_below_zero": float((returns <= 0).mean()), "games": int(rows.loc[rows["result"] != "void", "game_id"].nunique())}
+
+
+def redrawn(rows: pd.DataFrame, resamples: int, rng: np.random.Generator) -> np.ndarray | None:
+    """The return of `rows` with its games drawn again with replacement, `resamples` times over. None with fewer than
+    two games, which cannot be redrawn."""
     counted = rows[rows["result"] != "void"] if len(rows) else rows
     if len(counted) == 0 or counted["game_id"].nunique() < 2:
         return None
     per = counted.groupby("game_id")["profit"].agg(["sum", "size"])
     profit, bets = per["sum"].to_numpy(), per["size"].to_numpy()
-    picks = np.random.default_rng(seed).integers(0, len(per), size=(resamples, len(per)))
-    returns = profit[picks].sum(axis=1) / bets[picks].sum(axis=1)
-    return {"low": float(np.quantile(returns, 0.025)), "high": float(np.quantile(returns, 0.975)),
-            "at_or_below_zero": float((returns <= 0).mean()), "games": int(len(per))}
+    picks = rng.integers(0, len(per), size=(resamples, len(per)))
+    return profit[picks].sum(axis=1) / bets[picks].sum(axis=1)
+
+
+def change(early: pd.DataFrame, late: pd.DataFrame, resamples: int = RESAMPLES, seed: int = SEED) -> dict | None:
+    """How firm a change in return from one set of games to a later set is. Each set's games are drawn again
+    (redrawn()) and the later return less the earlier one is worked out each time. Returns the change, the middle 95%
+    of the redrawn changes and the share of them at or above zero, which is how often the later games did no worse.
+    None when either set has fewer than two games."""
+    rng = np.random.default_rng(seed)
+    first, second = redrawn(early, resamples, rng), redrawn(late, resamples, rng)
+    if first is None or second is None:
+        return None
+    gaps = second - first
+    return {"change": record(late)["roi"] - record(early)["roi"], "low": float(np.quantile(gaps, 0.025)),
+            "high": float(np.quantile(gaps, 0.975)), "at_or_above_zero": float((gaps >= 0).mean())}
 
 
 def pct(value: float | None, signed: bool = False) -> str:
@@ -345,7 +375,7 @@ def books_report(bought: pd.DataFrame, live: bool = False) -> list[str]:
 
 def backtest_report(legs: pd.DataFrame, leans: pd.DataFrame, blind: pd.DataFrame, notes: list[str]) -> list[str]:
     out = ["", "THE WALK-FORWARD BACK-TEST | today's model on every bought game, each priced only from games before its kickoff",
-           "  tier: A is an edge of 8% or more and no flag, B an edge of 5% or more. The receptions hold is left out of the tier.",
+           "  tier: A is an edge of 8% or more and no flag, B an edge of 5% or more. A hold is left out of the tier.",
            "  needs: the hit rate the prices needed to break even. A void (did not play) is left out.",
            f"  19 times in 20: where the return lands when the games are drawn again {RESAMPLES:,} times. A range that holds zero is not a firm edge."]
     if legs.empty:
@@ -440,6 +470,53 @@ def attempts_unders_report(legs: pd.DataFrame, leans: pd.DataFrame, blind: pd.Da
         out.append(f"    {season}, A tier: {firm_text(part[part['tier'] == 'A'])}.")
     out.append(f"    every season, A tier: {firm_text(mine[mine['tier'] == 'A'])}.")
     return out
+
+
+def unders_by_half_report(legs: pd.DataFrame, blind: pd.DataFrame) -> list[str]:
+    """Each season's unders in two halves (HALVES), by market and tier, with how firm the change between them is."""
+    (a, b), (c, d) = HALVES
+    out = ["", f"UNDERS BY HALF OF A SEASON | weeks {a} to {b} against weeks {c} to {d}",
+           "  each under the model made a leg of, in the tier it has with every hold left out.",
+           "  change: the later half's return less the earlier half's. Its 19 times in 20 is where that change lands when each",
+           f"  half's games are drawn again {RESAMPLES:,} times: a range that holds zero is neither a firm drop nor a firm gain."]
+    unders = legs[legs["side"] == "under"] if len(legs) else legs
+    if unders.empty:
+        return out + ["", "  No under was a leg in the bought games."]
+    posted = blind[blind["side"] == "under"] if len(blind) else blind
+
+    def split(rows: pd.DataFrame, *label: str) -> list[list[str]]:
+        early, late = (rows[rows["week"].between(low, high)] for low, high in HALVES)
+        gap = change(early, late)
+        lines = [[*label, weeks_text(part["week"]) or "-", *record_cells(part), band_text(part)] for part in (early, late)]
+        said = ["-", "-"] if gap is None else [pct(gap["change"], signed=True), f"{pct(gap['low'], signed=True)} to {pct(gap['high'], signed=True)}"]
+        return lines + [[*label, "change", "", "", "", "", "", *said]]
+
+    seasons = [(str(season), part, posted[posted["season"] == season] if len(posted) else posted) for season, part in unders.groupby("season")]
+    if len(seasons) > 1:
+        seasons.append(("every season", unders, posted))
+    for title, part, seen in seasons:
+        out += ["", f"  {title.upper() if title == 'every season' else 'SEASON ' + title} | {part['game_id'].nunique()} games with an under leg"]
+        lines = []
+        for market in LINE_MARKETS:
+            for tier in ("A", "B"):
+                rows = part[(part["market"] == market) & (part["tier"] == tier)]
+                if len(rows):
+                    lines += split(rows, f"{LABEL[market]} under", tier)
+        for tier in ("A", "B"):
+            lines += split(part[part["tier"] == tier], "every under", tier)
+        out += show(["market and side", "tier", "weeks", *RECORD_HEAD, "19 times in 20"], lines, indent="    ")
+        out += ["", f"    the yardstick, every under the two books posted, bet blind ({title}):"]
+        lines = [line for market in LINE_MARKETS if len(seen) and (seen["market"] == market).any()
+                 for line in split(seen[seen["market"] == market], f"{LABEL[market]} under")]
+        out += show(["market and side", "weeks", *RECORD_HEAD, "19 times in 20"], lines + (split(seen, "every under") if len(seen) else []), indent="    ")
+    mine = unders[unders["market"] == BY_WEEK]
+    out += ["", f"  {LABEL[BY_WEEK]} unders week by week (A tier, B tier, and every {LABEL[BY_WEEK]} under posted, bet blind):"]
+    lines = []
+    for (season, week), rows in mine.groupby(["season", "week"]):
+        seen = posted[(posted["season"] == season) & (posted["week"] == week) & (posted["market"] == BY_WEEK)] if len(posted) else posted
+        cells = [cell for part in (rows[rows["tier"] == "A"], rows[rows["tier"] == "B"], seen) for cell in (record_cells(part)[1], record_cells(part)[5])]
+        lines.append([str(season), str(week), *cells])
+    return out + show(["season", "week", "A W-L", "A return", "B W-L", "B return", "blind W-L", "blind return"], lines)
 
 
 # ------------------------------------------------------------------- outliers
@@ -608,6 +685,7 @@ def main(argv: list[str] | None = None) -> int:
         if "backtest" in parts:
             out += backtest_report(found["legs"], found["leans"], found["blind"], found["notes"])
             out += attempts_unders_report(found["legs"], found["leans"], found["blind"])
+            out += unders_by_half_report(found["legs"], found["blind"])
         if "outliers" in parts:
             out += outliers_report(found["outliers"], found["compared"])
     if "live" in parts:

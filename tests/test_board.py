@@ -246,7 +246,8 @@ class TouchdownRangeTests(unittest.TestCase):
 
 
 class HoldTests(unittest.TestCase):
-    """A leg on hold (model.HELD: receptions unders) stays on the board and is graded, but joins no ticket or boost."""
+    """A leg on hold (model.HELD: receptions on both sides and every other over) stays on the board and is graded,
+    but joins no ticket or boost."""
 
     FLAG = "on hold: receptions unders went 5-14 in A tier through week 13"
 
@@ -269,6 +270,56 @@ class HoldTests(unittest.TestCase):
         self.assertTrue(tickets[2])  # the other two legs still make a ticket
         boosts = board.allocate_boosts(tickets, RULES)
         self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t and "catcher|receptions|under" in t["leg_ids"]])
+
+    OVERS = (("rush attempts", "player_rush_attempts", 14.5), ("rush yards", "player_rush_yds", 60.5),
+             ("receiving yards", "player_reception_yds", 48.5))
+
+    def held_over(self, name: str, label: str, key: str, line: float, **more) -> dict:
+        flag = model.hold_flag(key, "over")
+        self.assertTrue(flag and flag.startswith("on hold: "), key)
+        return leg(name, "over", price=-150, prob=0.9, market=label, line=line, tier="B", flags=[flag], **more)
+
+    def test_every_over_on_hold_stays_out_of_tickets_and_boosts(self):
+        for label, key, line in self.OVERS:
+            with self.subTest(market=label):
+                over = self.held_over("starter", label, key, line)
+                self.assertFalse(board.ticket_worthy(over))
+                self.assertTrue(board.ticket_worthy({**over, "flags": []}))  # the same leg once the hold is lifted
+                legs = [over, leg("scorer", "yes", price=120, prob=0.55), leg("other", "under", market="rush yards", price=-110, prob=0.62)]
+                for rule_on in (True, False):
+                    tickets = {size: board.ticket_candidates(legs, size, board.moneyline_legs(slate()), rule_on) for size in (2, 3)}
+                    self.assertTrue(tickets[2], (label, rule_on))  # the touchdown and the under still make tickets
+                    used = {leg_id for size in tickets for ticket in tickets[size] for leg_id in ticket["leg_ids"]}
+                    self.assertFalse([leg_id for leg_id in used if leg_id.startswith("starter|")], (label, rule_on))
+                    boosts = board.allocate_boosts(tickets, RULES, rule_on)
+                    self.assertFalse([b for b in boosts for t in (b["ticket"], b["alternative"]) if t
+                                      and any(leg_id.startswith("starter|") for leg_id in t["leg_ids"])])
+                free = [{**over, "flags": []}] + legs[1:]
+                lifted = {leg_id for size in (2, 3) for ticket in board.ticket_candidates(free, size, board.moneyline_legs(slate()), True)
+                          for leg_id in ticket["leg_ids"]}
+                self.assertTrue([leg_id for leg_id in lifted if leg_id.startswith("starter|")])  # and it comes back with the hold lifted
+
+    def test_with_the_rush_overs_on_hold_a_ticket_starts_from_a_touchdown_or_a_moneyline(self):
+        backs = [self.held_over("back", label, key, line) for label, key, line in self.OVERS[:2]]
+        for back in backs:
+            self.assertTrue(board.is_anchor(back))  # an anchor by its market and side: it is the hold that keeps it out
+        unders = [leg(name, "under", market="receiving yards", price=-110, prob=0.6) for name in ("a", "b", "c")]
+        self.assertEqual(board.ticket_candidates(backs[:1] + unders, 2), [])  # the held over anchors nothing, and unders alone make no ticket
+        self.assertTrue(board.ticket_candidates([{**backs[0], "flags": []}] + unders, 2))
+        with_lines = board.ticket_candidates(backs[:1] + unders, 2, board.moneyline_legs(slate()), True)
+        self.assertTrue(with_lines)
+        self.assertEqual({ticket["anchor"] for ticket in with_lines}, {"AAA@BBB|moneyline|BBB"})
+        scorer = leg("scorer", "yes", price=120, prob=0.55)
+        with_td = board.ticket_candidates(backs[:1] + unders + [scorer], 2)
+        self.assertTrue(with_td)
+        self.assertEqual({ticket["anchor"] for ticket in with_td}, {scorer["id"]})
+
+    def test_the_anchor_rule_is_worded_as_the_holds_stand(self):
+        self.assertEqual(board.anchor_rule(), "an anytime TD or a team moneyline (RB rush attempts and rush yards overs are on hold)")
+        with mock.patch.object(model, "HELD", {}):
+            self.assertEqual(board.anchor_rule(), "an RB rush attempts or rush yards over, an anytime TD or a team moneyline")
+        with mock.patch.object(model, "HELD", {("player_rush_attempts", "over"): "a reason"}):
+            self.assertEqual(board.anchor_rule(), "an RB rush yards over, an anytime TD or a team moneyline (RB rush attempts overs are on hold)")
 
     def test_a_held_leg_is_still_listed_and_logged_so_it_is_graded(self):
         legs = self.legs()
@@ -433,7 +484,10 @@ class BoostTests(unittest.TestCase):
         fifty, hundred = board.allocate_boosts(tickets, RULES, require_anchor=True)
         self.assertIsNone(fifty["ticket"])
         self.assertIn("No 2-leg anchored same-script ticket can be built", fifty["note"])
-        self.assertIn("an RB rush attempts or rush yards over, an anytime TD or a team moneyline", fifty["note"])
+        self.assertIn("A ticket has to start from an anytime TD or a team moneyline (RB rush attempts and rush yards overs are on hold).", fifty["note"])
+        with mock.patch.object(model, "HELD", {}):  # as the note read before the overs were held
+            fifty = board.allocate_boosts(tickets, RULES, require_anchor=True)[0]
+        self.assertIn("A ticket has to start from an RB rush attempts or rush yards over, an anytime TD or a team moneyline.", fifty["note"])
         self.assertIsNone(hundred["ticket"])
 
     def test_one_moneyline_cannot_anchor_both_boosts(self):
@@ -1572,7 +1626,11 @@ class TextTests(unittest.TestCase):
     def test_board_text_marks_the_anchor_and_says_which_rule_is_on(self):
         legs = [leg(str(i), "under", market="receiving yards") for i in range(4)]
         on = self.board_text(legs, rule_on=True)
-        self.assertIn("Anchor rule on: every ticket starts from an RB rush attempts or rush yards over", on)
+        self.assertIn("Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts\n"
+                      "  and rush yards overs are on hold), then adds legs on the same game script.", on)
+        with mock.patch.object(model, "HELD", {}):  # as it read before the overs were held
+            self.assertIn("Anchor rule on: every ticket starts from an RB rush attempts or rush yards over, an anytime TD\n"
+                          "  or a team moneyline, then adds legs on the same game script.", self.board_text(legs, rule_on=True))
         self.assertIn("- BBB moneyline (-200)  [anchor: the book's own odds, no model edge]", on)
         off = self.board_text(legs, rule_on=False)
         self.assertIn("Anchor rule off", off)

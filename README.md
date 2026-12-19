@@ -102,7 +102,10 @@ QB anytime touchdowns.
    longshot flag.
    **Legs on hold.** A market and side that is losing for a reason not yet fixed is held: its legs stay on
    the board and are still graded, but they are B tier at most (flag "on hold") and go into no same-game
-   ticket or boost. Receptions are held on both sides since 2026-12-07 (see "Receptions on hold").
+   ticket or boost. Receptions are held on both sides since 2026-12-07 (see "Receptions on hold"), and
+   rush attempts, rush yards and receiving yards overs since 2026-12-18, each flagged with its record in
+   the two-season back-test (see "Every over on hold"). So every over is held. An anytime TD is not an
+   over and is not held.
 7. **Injury gate.** A leg is dropped when the player or his starting QB is out, doubtful, inactive, or
    questionable with practice evidence this week that is all "did not practice". Questionable players are
    flagged. The official inactives are read but not used yet, because no source of the official list is
@@ -119,7 +122,9 @@ QB anytime touchdowns.
     legs come from the same game script, so no ticket is made of unders alone. The model has no view on who
     wins a game, so a moneyline is carried at the book's own probability with the vig removed: it adds no
     edge and is marked that way on the ticket. Set `require_anchor` to `false` in `config.json` to go back
-    to "any legs that share a game script".
+    to "any legs that share a game script". A leg on hold goes into no ticket, so while the rush overs are
+    held (since 2026-12-18) a ticket starts from an anytime TD or a moneyline, and the board's anchor line
+    says so.
 11. **Boosts.** The 50% boost goes to the 2-leg ticket priced +150 to +250, and the 100% boost to the 3-leg
     ticket priced +300 to +400, with the most expected profit per unit staked at the boosted price. (Until
     2026-11-30 the 50% boost took the likeliest ticket instead.) The same anchor leg is never on both. A
@@ -254,14 +259,16 @@ The raw responses stay in `data/odds/history/td/`, uncommitted like the rest of 
 book when a price is new or has moved, with the book's chance once the vig is off, the formula's own
 chance, the chance the leg was priced at and his snap share. So later weeks need no purchase, and the
 last row before kickoff is the closing price. The bought games are in that log too, written by `--to-log`
-in the same form, which is how the nightly grader sees them (see "The private price logs"). For about
-half of them the formula's chance and the snap share in those rows saw the game itself (see "A slip this
-turned up" under "Ten books, two seasons"); the back-test below does not read those two columns.
+in the same form, which is how the nightly grader sees them (see "The private price logs"). Until
+2026-12-18 the formula's chance and the snap share in about half of those rows had seen the game itself;
+`--rewrite-log` priced them again at the schedule's kickoff (see "A slip this turned up" under "Ten books,
+two seasons"). The back-test below does not read those two columns.
 
 ```
 python src/backfill_td.py --weeks 12                   # dry run: the games, what is cached, the most it can cost
 python src/backfill_td.py --weeks 12 --buy             # buy what is not cached, never more than --max-credits
 python src/backfill_td.py --to-log                     # write the bought games into the private TD log (free)
+python src/backfill_td.py --rewrite-log                # price the bought games again and swap their rows in that log (free)
 python src/private_logs.py --push                      # send those rows to the private repository
 python src/backtest_td.py                              # every table below, from current data
 ```
@@ -420,6 +427,50 @@ targets that threw 32.4. The receptions overs (14-23) sat on teams projected for
 
 Nothing in the pricing has been changed for this. The fix that follows from it was built and back-tested
 the same day; the next section has it.
+
+### Every over on hold
+
+On 2026-12-18 the owner put the other three overs on the hold receptions overs were already on: "Put every
+over on hold the way receptions overs already are." Rush attempts, rush yards and receiving yards overs
+are B tier at most, carry the flag "on hold" with their record in the two-season back-test, go into no
+same-game ticket or boost, and are still listed and graded. Nothing is priced differently: the same legs
+are listed at the same numbers. An anytime TD is not an over and is untouched, and so is every under but
+receptions.
+
+The reason is the back-test on two seasons of closing lines (see "Ten books, two seasons"). The model's
+overs lost in every market, and lost more than every over bet blind (−12.6%):
+
+| Over | Every leg, both seasons | Of those, A tier | Its flag |
+|---|---|---|---|
+| Rush attempts | 37-64, −29.5% (−47.7% to −10.9%) | 8-22, −47.9% | on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier) |
+| Rush yards | 55-65, −13.3% (−29.2% to +2.3%) | 7-14, −36.8% | on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier) |
+| Receiving yards | 138-181, −18.0% (−28.5% to −7.6%) | 30-33, −9.7% | on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier) |
+| Receptions, held since 2026-12-07 | 134-197, −22.3% (−33.9% to −11.1%) | 36-50, −21.7% | on hold: receptions overs went 14-23 through week 13 |
+
+What follows from it:
+
+- **The A tier is unders and touchdowns.** On the board of Fri Dec 18, 3:38 PM, the hold would have moved
+  4 of the 16 A tier legs to B tier, all four of them receiving yards overs.
+- **A ticket starts from a touchdown or a moneyline.** A running back's rush over was one of the three
+  kinds of anchor (rule 10), and a leg on hold reaches no ticket. On that same board both boosts' tickets
+  held an over, and so did 30 of the 46 tickets on the game cards. The text board's anchor line reads "an
+  anytime TD or a team moneyline (RB rush attempts and rush yards overs are on hold)", and the Tickets tab
+  says so whenever every over on the board is held.
+- **The blowout rule's alt line is an over,** so the lower alt over it lists for a big favourite's starter
+  carries the hold too, whichever way the model leaned on his main line.
+- **The live board had not shown the same loss.** On the games graded when the hold began (weeks 12 to 14
+  and the Thursday game of week 15) the three overs went 59-52, −0.1% (−17.7% to +15.7%): receiving yards
+  44-34, rush yards 10-8, rush attempts 5-10. That is three weeks against two seasons, with a wide range.
+  The held legs are still graded, so the History tab keeps the count.
+
+**The date on the History tab.** The card "Every over on hold from Sat Dec 19" counts the A tier on the
+boards from before the hold and on the boards since, so the two records can be told apart. It has five
+rows: the A tier before, the overs that were in it (they could not be A tier now), its unders and
+touchdowns, the A tier since, and the held overs since. A leg counts by the board it is graded on, the last
+one before its kickoff. The line between the two is `OVERS_HELD_UTC` in `src/grade.py`, 10 PM Arizona time
+on Fri Dec 18: after that night's board, the last made without the hold, and before Saturday's first. The
+card ignores the period toggle. When the hold began the A tier stood at 47-46 (+0.85 units): its overs
+15-16 (−2.98 units), its unders and touchdowns 32-30 (+3.83 units).
 
 ### The team volume fix: built, back-tested, switched off
 
@@ -730,8 +781,8 @@ What it leaves out:
 - **No alt lines**, and the schedule's closing spread and total stand in for the books' game lines.
 - **Today's fitted numbers.** They were fitted on this season's weeks 5 to 11, so this season's rows have
   seen some of the answers. Last season is the clean test.
-- **The receptions hold is left out of the tier**, so the table shows what receptions legs would have
-  done.
+- **Holds are left out of the tier**, so the table shows what the held legs (receptions on both sides and,
+  since 2026-12-18, every other over) would have done.
 
 Won-lost and return by market, side and tier. The last column's range is where the return lands 19 times
 in 20 when the games are drawn again 10,000 times; a range that holds zero is not a firm edge.
@@ -783,7 +834,48 @@ What it says:
   overs lost in both tiers of both seasons.
 - **Anytime TD in A tier** went 15-6 this season and 16-20 last season.
 
-No price, rule or switch was changed for any of it.
+No price, rule or switch was changed for any of it. On 2026-12-18 the owner put the three overs that were
+not yet held on hold on the strength of the overs rows (see "Every over on hold").
+
+**Unders by half of a season.** The live board's receptions unders went 6-14 in A tier and 64-71 in B tier
+from week 12 on, while the table above has them as the steadiest leg. So on 2026-12-18 the same back-test
+was cut at week 12 (`python src/backtest_history.py --only backtest` prints it for every season, with the
+blind yardstick and receptions week by week). Last season, the clean test; "change" is the second half's
+return less the first's, in points, with where it lands 19 times in 20 when each half's games are drawn
+again:
+
+| Unders, 2025 | Weeks 5 to 11 | Weeks 12 to 18 | Change |
+|---|---|---|---|
+| Rush attempts, A tier | 16-9, +21.5% | 20-16, +5.1% | −16.4 (−65.9 to +32.8) |
+| Rush attempts, B tier | 40-36, +1.4% | 30-30, −6.0% | −7.4 (−39.3 to +24.6) |
+| Rush yards, A tier | 8-6, +8.2% | 9-8, +0.5% | −7.7 (−76.8 to +56.5) |
+| Rush yards, B tier | 45-41, −1.0% | 37-38, −6.7% | −5.6 (−34.6 to +22.6) |
+| Receptions, A tier | 60-42, +8.7% | 60-49, +1.6% | −7.1 (−31.5 to +17.5) |
+| Receptions, B tier | 160-129, +4.7% | 129-126, −5.4% | −10.1 (−25.2 to +4.5) |
+| Receiving yards, A tier | 19-16, +2.8% | 10-9, −0.3% | −3.0 (−55.0 to +48.1) |
+| Receiving yards, B tier | 108-107, −4.9% | 115-89, +6.7% | +11.6 (−4.8 to +28.0) |
+| Every under, A tier | 103-73, +9.3% | 99-82, +2.0% | −7.3 (−27.2 to +12.9) |
+| Every under, B tier | 353-313, +0.5% | 311-283, −1.5% | −1.9 (−11.9 to +8.2) |
+| Every receptions under posted, bet blind | 1,171-903, +5.4% | 1,165-959, +0.1% | −5.3 (−13.4 to +2.7) |
+| Every under posted, bet blind | 2,638-2,210, +2.3% | 2,692-2,310, +0.1% | −2.2 (−7.8 to +3.5) |
+
+- **Last season's late weeks were lower, and not firmly.** Seven of the eight market and tier rows fell,
+  and every range holds zero. Receptions unders fell by 7.1 points in A tier and 10.1 in B tier, and
+  every receptions under the books posted, bet blind, fell by 5.3. So much of the fall belongs to the
+  whole market, which paid receptions unders less late in the season, and the rest is inside the ranges.
+- **The live board's fall is far larger than last season's.** Weeks 12 to 14 this season on the live
+  board, with the hold left out of the tier: 12-23 in A tier (−36.8%, −65.7% to −2.8%) and 58-62 in B tier.
+  The same three weeks last season in the back-test: 22-16 and 60-63.
+- **The back-test repeats the live loss where the two meet.** Week 12 of this season is the one week both
+  cover. On the 10 games in both, the back-test's receptions unders went 17-24 and the live board's 15-20,
+  and the 35 legs both listed went 15-20 in each, at the same lines. So the loss is not the hour the board
+  looks at prices, and not the model as it was then.
+- **What is left of "the steadiest leg".** Last season's +5.0% in A tier has a range that holds zero and
+  was earned mostly in weeks 5 to 11. This season's weeks 5 to 11 are the weeks the fitted numbers were
+  made on. The first weeks after them lost, on the live board and in the back-test alike, and on the live
+  board of weeks 12 to 14 a bigger edge did worse: 21-23 at 5 to 8%, 25-26 at 8 to 12%, 24-36 at 12 to 20%.
+
+The receptions unders hold was not changed.
 
 **A line apart from the other books.** For each player and market that at least three of the ten books
 had up in the same snapshot, a book is an outlier when its line is a point or more from the median of
@@ -815,11 +907,30 @@ being priced, so pricing a finished game at the API's time counts that game's ow
 board cannot do this, because the game has not been played, and the TD and volume back-tests price at the
 schedule's kickoff. But `backfill_td.py --to-log` priced the bought games at the API's time when it
 wrote them into the private TD log. For 50 of those 115 games the formula's chance and the snap share in
-that log had seen the game: 2,144 of 4,911 rows differ, the chance by 0.017 on average and the snap
-share by 0.06. The History tab's "TD favourites" card reads those rows for its second line, which stands
-at 181 of 372 scored and would be 178 of 368 with the slip out. The rows have not been rewritten: that
-changes a card on the site, and it waits for the owner's word. `backtest_history.py` prices at the
-schedule's kickoff, and a test holds it there.
+that log had seen the game. The History tab's "TD favourites" card reads those rows for its second line.
+`backtest_history.py` prices at the schedule's kickoff, and a test holds it there.
+
+On 2026-12-18 the owner said to rewrite the rows. `backfill_td.py --rewrite-log` prices each bought game
+again at the schedule's kickoff and swaps its rows in the private log, leaving every other line as it was:
+
+- **5,010 rows out, 5,089 in:** 1,647 the same, 3,322 changed, 120 new and 41 gone. The 8,326 rows from
+  board runs are byte for byte what they were. No price and no book's chance changed anywhere.
+- **In the 50 games listed late,** 2,151 of 2,184 rows have a different formula's chance (0.017 on average,
+  0.23 at most) and 2,046 a different snap share (0.06 on average). In the 65 listed on time, 883 rows
+  moved by 0.001 at most: the small changes the model and its data have had since those rows were
+  written, the league-average fix of 2026-12-08 among them.
+- **Each game is priced on the roster going into it,** not today's. `--to-log` used the player table as it
+  stood on the day it ran, so a player no longer listed with a team by then was missing from its earlier
+  games. That is the 120 new rows: 19 players in 45 games, Keenan Allen and Josh Downs in 5 each. The 41
+  gone are all in the 50 games listed late: players priced only because the game itself had been seen.
+  `--to-log` now prices a played game the same way.
+- **The card's second line went from 181 of 372 to 179 of 370,** not to the 178 of 368 estimated before
+  the rewrite. The estimate swapped three columns in the rows both versions had; the rewrite also changes
+  which players are in the log. The first line, the games since it was noticed, does not read these rows.
+- **No fitted number came from these rows.** The TD formula's share is fitted from box scores; the blend,
+  the de-vig and the price ranges are judged on the purchase files, which win over the log; the
+  calibration layers and the monthly refit never read the TD log. `backtest_td.py` prints the same output
+  to the byte before and after the rewrite.
 
 ### What is still unverified
 
@@ -833,12 +944,16 @@ schedule's kickoff, and a test holds it there.
   once the vig is taken off evenly, and the 40% the model says (see "Touchdowns against the books"). If
   that holds, an edge on a favourite's touchdown is measured against a book number that is too low. The
   first 31 favourites after it was noticed did not follow it (9 scored), and the History tab keeps count.
-- The TD favourites card's second line counts 50 bought games whose rows in the private TD log were priced
-  with the game's own box score in view (see "A slip this turned up" above): 181 of 372 scored as it
-  stands, 178 of 368 without the slip. Not yet rewritten.
-- The ten-book record of the live pulls (`private_logs/books/`) had its first real run after this was
-  written. Until then it had only run in tests and in one live call for one market, which cost the same
-  1 credit with ten books named as with two and gave the same two-book answer.
+- The ten-book record of the live pulls (`private_logs/books/`) has two real runs behind it, both on
+  2026-12-18: each kept all 14 games with ten books named and was billed 77 credits, the 74 markets that
+  came back and 3 for the game lines, so no call cost more than it would have with two. A full week has
+  not been seen yet.
+- The overs hold of 2026-12-18 rests on closing lines, which are harder to beat than the prices the board
+  lists. On the live board's first three weeks the three overs it added had about broken even (59-52),
+  and receiving yards overs were 44-34 (see "Every over on hold"). The held legs are still graded.
+- With every over held, most tickets are unders and a touchdown around a moneyline, which has no model
+  edge of its own. How those tickets do has not been seen: the Tickets tab's record starts counting them
+  with the games of Sat Dec 19.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
 - Team volume: the model's team plays, run rate and targets barely track what teams then do (see
@@ -1506,6 +1621,14 @@ by the rules above, and keeps the graded rows in `logs/shadow_graded.csv`. It wr
 units and ROI. A game counts only when that last run priced both ways, so both are judged on the same
 games.
 
+**Every over on hold from Sat Dec 19.** This card dates a rule change, so the A tier's record before it
+and since can be told apart (see "Every over on hold" under The model). The grader writes five rows to
+`docs/record.json`: the A tier on the boards made before the hold, the overs in it, its unders and
+touchdowns, the A tier on the boards since, and the overs listed since, which are held and still graded.
+Each has its legs, won-lost, units and ROI. A leg belongs to the board it is graded on, so a game whose
+last board was made before the hold counts as before, whenever it kicked off. It is counted on every
+graded game, whatever the period toggle says.
+
 ### Grading a list of your own picks
 
 `src/grade_reads.py` grades picks that are not in this repository, such as reads of the board kept in
@@ -1876,7 +1999,7 @@ if GitHub's cron ever does fire, every time would get two runs and cost twice th
   board is priced on DraftKings and FanDuel alone either way. `false` goes back to naming the two.
 - `require_anchor` `true` (the default) makes every same-game ticket and boost start from an anchor leg: an
   RB rush attempts or rush yards over, an anytime TD, or a team moneyline. `false` turns the rule off and
-  moneylines are no longer used.
+  moneylines are no longer used. A rush over on hold anchors nothing (see "Every over on hold").
 - `outside_schedule` what the outside scheduler is set to do (see Schedule): `board_runs` are its daily
   times in Arizona time on a 24-hour clock, `board_hours` the `hours` its runs ask for, and `check_minutes`
   the minutes of the hour at which it starts the check. It describes the jobs; it does not create them.
@@ -1924,7 +2047,7 @@ Two folders there hold The Odds API's answers as they came, gzipped, not logs th
   named. `python src/backtest_history.py --only live` counts which books had which markets up at each
   game's last pull. A week has about 150 props pulls; at the size of the bought files (about 5 KB for a
   game's five markets, more with alt lines) the folder should grow by 1 to 2 MB a week. That is an
-  estimate until the first week is in.
+  estimate until the first week is in: the first two runs, on 2026-12-18, kept 28 files for 14 games.
 
 The board's own picks, skips and graded results stay in `logs/` here: the grader and the site need them.
 So do the tickets log and the graded tickets: they are the board's own suggestions at the prices it

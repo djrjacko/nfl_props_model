@@ -61,6 +61,12 @@ leg left to win it is a push, or a void when no leg played. The price is the leg
 what the board shows; a book usually prices a same-game parlay shorter, so the real return would be lower. A boost
 ticket is paid at the boosted price. A moneyline leg wins when the team wins and pushes on a tie.
 
+Every over on hold. From the boards of Saturday 2026-12-19 every over is on hold (model.HELD): B tier at most, in no
+ticket, still listed and graded. overs_hold_record() dates that for the History tab: the A tier's record on the
+boards made before the hold and on the boards since, the overs that were in it before, and the held overs since. A
+leg belongs to the board it is graded on, the last one before its kickoff, so the split does not depend on when
+its game was played.
+
 The "TD favourites" line is not about the board's picks. It watches a pattern the touchdown back-test turned up on
 2026-11-30: players priced under +200 to score had scored more often than the book's price says once the vig is
 taken off (48% against 42% on 370). td_favourites() counts every such player the board would price (35% of snaps,
@@ -132,6 +138,19 @@ TICKETS_NOTE = ("Each ticket on the Tickets tab at the last board before its gam
                 "to win. A leg that pushed or did not play is taken out. Prices are the legs multiplied together, which a book "
                 "usually shortens for a same-game parlay, so the real return would be lower. Boost tickets are paid at the "
                 "boosted price.")
+# Every over on hold (model.HELD). Receptions had been held on both sides since 2026-12-07; on 2026-12-18 the owner put
+# rush attempts, rush yards and receiving yards overs on the same hold, so an over is B tier at most and the A tier is
+# unders and touchdowns. Every board run from this moment on lists them that way: it falls after the last board of
+# Friday Dec 18 (9:07 PM in Arizona) and before the first of Saturday Dec 19. A leg is counted by the board it is
+# graded on, the last one before its kickoff, so the split stays right even if a run is missed.
+OVERS_HELD_UTC = "2026-12-19T05:00:00+00:00"
+OVERS_HELD_TITLE = "Every over on hold from Sat Dec 19"
+OVERS_HELD_NOTE = ("Rush attempts, rush yards and receiving yards overs went on hold with the boards of Sat Dec 19, 2026, as "
+                   "receptions overs had been since Dec 7. An over is now B tier at most and in no ticket, so the A tier is "
+                   "unders and touchdowns. Each leg counts by the last board before its kickoff. Every graded game is counted, "
+                   "whatever the period above.")
+OVERS_HELD_ROWS = (("a_before", "A tier before"), ("a_before_overs", "Its overs, on hold now"), ("a_before_rest", "Its unders and TDs"),
+                   ("a_since", "A tier since"), ("overs_since", "Overs since, on hold"))
 MONEYLINE = "moneyline"
 RESULT_MARK = {"win": "W", "loss": "L", "push": "P", "void": "V"}
 
@@ -633,6 +652,29 @@ def shadow_record(graded: pd.DataFrame, shadow_graded: pd.DataFrame, coverage: d
             "games": len(games), "rows": [{"key": key, "label": label, **tally(parts[key])} for key, label in SHADOW_ROWS]}
 
 
+def overs_hold_record(graded: pd.DataFrame) -> dict:
+    """The History tab's "every over on hold" block: the A tier's record on the boards from before the hold and on
+    the boards since, so the two can be told apart. The overs that were in the A tier before are counted on their own
+    (they could not be A tier now), and so are the overs listed since, which are still graded while they are held."""
+    final = graded[(graded["kind"] == "leg") & graded["on_final_board"].astype(bool)] if len(graded) else graded
+    since = (pd.to_datetime(final["run_utc"], utc=True) >= pd.Timestamp(OVERS_HELD_UTC)) if len(final) else pd.Series(dtype=bool)
+    before, after = (final[~since], final[since]) if len(final) else (final, final)
+    top = before[before["tier"] == "A"] if len(before) else before
+    parts = {"a_before": top, "a_before_overs": top[top["side"] == "over"] if len(top) else top,
+             "a_before_rest": top[top["side"] != "over"] if len(top) else top,
+             "a_since": after[after["tier"] == "A"] if len(after) else after,
+             "overs_since": after[after["side"] == "over"] if len(after) else after}
+    return {"from_utc": OVERS_HELD_UTC, "title": OVERS_HELD_TITLE, "note": OVERS_HELD_NOTE,
+            "rows": [{"key": key, "label": label, **tally(parts[key])} for key, label in OVERS_HELD_ROWS]}
+
+
+def overs_hold_text(block: dict) -> str:
+    rows = {row["key"]: row for row in block["rows"]}
+    said = lambda row: f"{row['w']}-{row['l']}" + (f"-{row['p']}" if row["p"] else "")  # noqa: E731
+    return (f" | A tier before every over went on hold {said(rows['a_before'])} (its overs {said(rows['a_before_overs'])}), "
+            f"since {said(rows['a_since'])}; overs on hold since {said(rows['overs_since'])}")
+
+
 def shadow_text(block: dict) -> str:
     if not block["since_utc"]:
         return " | shadow: no run has priced it yet"
@@ -849,13 +891,15 @@ def main() -> int:
     record["shadow"] = shadow_record(graded, shadow_graded, coverage, boxes)
     record["closing"] = closing_record(graded)
     record["tickets"] = tickets_record(tickets)
+    record["overs_hold"] = overs_hold_record(graded)
     changed = save(graded, record)
     if closing_log is not None:
         save_closing(graded)
     shadow_graded[PUBLIC_FIELDS].to_csv(SHADOW_GRADED_FILE, index=False, lineterminator="\n")
     tickets.to_csv(TICKETS_GRADED_FILE, index=False, lineterminator="\n")
     print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + shadow_text(record["shadow"])
-          + closing_text(record["closing"]) + tickets_text(record["tickets"]) + ("" if changed else " | record unchanged"))
+          + closing_text(record["closing"]) + tickets_text(record["tickets"]) + overs_hold_text(record["overs_hold"])
+          + ("" if changed else " | record unchanged"))
     if closing_log is None:
         print("::warning::The private closing log could not be read, so every leg kept the move it already had and a leg "
               "graded for the first time has none yet. A later run that can read the log fills them in.")

@@ -280,6 +280,102 @@ class BacktestTests(Fixture):
         self.assertEqual(blind[:2] + blind[4:], [["2025", "under", "4", "2-2"], ["2025", "over", "0", "-"], ["every", "season", "under", "6"], ["every", "season", "over", "1"]])
 
 
+class HalvesTests(unittest.TestCase):
+    """Unders by half of a season: weeks 5 to 11 against weeks 12 to 18, by market and tier."""
+
+    @staticmethod
+    def bet(season, week, game, tier, result, market="player_receptions", side="under", price=-110) -> dict:
+        return {"season": season, "week": week, "game_id": game, "tier": tier, "side": side, "market": market, "result": result,
+                "price": price, "profit": grade.profit_of(result, price)}
+
+    def legs(self) -> pd.DataFrame:
+        bet = self.bet
+        return pd.DataFrame([
+            bet(2025, 5, "a", "A", "win"), bet(2025, 6, "b", "A", "win"), bet(2025, 6, "b", "A", "loss"),  # early A tier: 2-1 in two games
+            bet(2025, 12, "c", "A", "loss"), bet(2025, 14, "d", "A", "loss"), bet(2025, 14, "d", "A", "void"),  # late A tier: 0-2, a void left out
+            bet(2025, 11, "e", "B", "loss"), bet(2025, 18, "f", "B", "win"),  # B tier: one game in each half, too few to redraw
+            bet(2025, 5, "a", "A", "win", side="over"),  # an over: in no line of this report
+            bet(2025, 9, "g", "A", "win", market="player_rush_attempts"),  # another market, early only
+            bet(2026, 5, "h", "A", "win"), bet(2026, 12, "i", "A", "loss")])
+
+    def rows(self, text: list[str], title: str, count: int) -> list[list[str]]:
+        start = next(i for i, line in enumerate(text) if title in line)
+        return [line.split() for line in text[start + 3:start + 3 + count]]
+
+    def test_each_seasons_unders_are_split_at_week_12_by_market_and_tier(self):
+        text = bh.unders_by_half_report(self.legs(), self.legs().assign(tier=None))
+        self.assertIn("UNDERS BY HALF OF A SEASON | weeks 5 to 11 against weeks 12 to 18", text[1])
+        season = self.rows(text, "SEASON 2025 | 7 games with an under leg", 15)
+        self.assertEqual([cells[:3] for cells in season[::3]], [["rush", "attempts", "under"], ["receptions", "under", "A"], ["receptions", "under", "B"],
+                                                              ["every", "under", "A"], ["every", "under", "B"]])  # the markets with a leg, then the total
+        early, late, gap = season[3:6]
+        self.assertEqual(early[2:8], ["A", "5", "to", "6", "3", "2-1"])
+        self.assertEqual(late[2:7], ["A", "12,", "14", "2", "0-2"])  # the void is in no count
+        self.assertEqual(late[-4:-3], ["-100.0%"])
+        self.assertEqual(gap[2:5], ["A", "change", f"{(-1 - (2 * 0.9091 - 1) / 3) * 100:+.1f}%"])  # the later return less the earlier
+        self.assertEqual(season[0][3:8], ["A", "9", "1", "1-0", "100.0%"])  # rush attempts: an early half only
+        self.assertEqual((season[1][3:6], season[2][3:]), (["A", "-", "0"], ["A", "change", "-", "-"]))  # no late leg, so no change to give
+        self.assertEqual(season[8][2:], ["B", "change", "-", "-"])  # one game a half cannot be redrawn
+        every = {tuple(cells[2:4]): cells for cells in season[9:15]}
+        self.assertEqual(every[("A", "5")][2:8], ["A", "5", "to", "6,", "9", "4"])  # every under: receptions and rush attempts together
+        whole = self.rows(text, "EVERY SEASON | 9 games with an under leg", 3)
+        self.assertEqual(whole[0][:2], ["rush", "attempts"])
+        both = next(cells for cells in self.rows(text, "EVERY SEASON | 9 games with an under leg", 12) if cells[:4] == ["receptions", "under", "A", "5"])
+        self.assertEqual(both[3:8], ["5", "to", "6", "4", "3-1"])  # the two seasons' early A tier legs together
+        self.assertEqual(sum("SEASON 2026 | 2 games with an under leg" in line for line in text), 1)
+
+    def test_the_blind_yardstick_and_the_week_by_week_table_come_with_it(self):
+        legs = self.legs()
+        posted = pd.DataFrame([self.bet(2025, 5, "a", None, "win"), self.bet(2025, 5, "a", None, "loss", side="over"),
+                               self.bet(2025, 6, "b", None, "loss"), self.bet(2025, 12, "c", None, "win"), self.bet(2025, 14, "d", None, "win")])
+        text = bh.unders_by_half_report(legs, posted)
+        blind = self.rows(text, "the yardstick, every under the two books posted, bet blind (2025):", 6)
+        self.assertEqual(blind[0][:7], ["receptions", "under", "5", "to", "6", "2", "1-1"])  # the posted over is not an under
+        self.assertEqual(blind[1][:6], ["receptions", "under", "12,", "14", "2", "2-0"])
+        self.assertEqual(blind[2][:4], ["receptions", "under", "change", f"{(0.9091 - (0.9091 - 1) / 2) * 100:+.1f}%"])
+        self.assertEqual(blind[3][:2], ["every", "under"])
+        weeks = self.rows(text, "receptions unders week by week", 7)
+        self.assertEqual(weeks[0], ["2025", "5", "1-0", "+90.9%", "-", "-", "1-0", "+90.9%"])  # A tier, B tier (none that week), bet blind
+        self.assertEqual(weeks[1], ["2025", "6", "1-1", "-4.5%", "-", "-", "0-1", "-100.0%"])
+        self.assertEqual([cells[:2] for cells in weeks], [["2025", "5"], ["2025", "6"], ["2025", "11"], ["2025", "12"], ["2025", "14"], ["2025", "18"],
+                                                         ["2026", "5"]])
+        self.assertEqual(weeks[2][2:6], ["-", "-", "0-1", "-100.0%"])  # week 11 had a B tier leg and no A tier one
+
+    def test_nothing_to_split_says_so(self):
+        empty = pd.DataFrame()
+        self.assertIn("  No under was a leg in the bought games.", bh.unders_by_half_report(empty, empty))
+        overs = pd.DataFrame([self.bet(2025, 5, "a", "A", "win", side="over")])
+        self.assertIn("  No under was a leg in the bought games.", bh.unders_by_half_report(overs, overs))
+
+    def test_the_change_between_two_sets_of_games_is_redrawn_the_same_way_every_time(self):
+        rows = lambda *bets: pd.DataFrame([{"game_id": game, "result": result, "price": -110, "profit": grade.profit_of(result, -110)}  # noqa: E731
+                                           for game, result in bets])
+        winners, losers = rows(("a", "win"), ("b", "win"), ("b", "win")), rows(("c", "loss"), ("d", "loss"))
+        fell = bh.change(winners, losers, resamples=300)
+        self.assertAlmostEqual(fell["change"], -1.9091, places=4)  # from +90.9% to -100%
+        self.assertAlmostEqual(fell["low"], -1.9091, places=4)  # sure things: every redraw gives the same change
+        self.assertAlmostEqual(fell["high"], -1.9091, places=4)
+        self.assertEqual(fell["at_or_above_zero"], 0.0)
+        self.assertEqual(bh.change(losers, winners, resamples=300)["at_or_above_zero"], 1.0)
+        mixed = rows(("e", "win"), ("f", "loss"), ("g", "win"), ("h", "loss"))
+        even = bh.change(mixed, mixed, resamples=2000)
+        self.assertEqual(even, bh.change(mixed, mixed, resamples=2000))  # the same seed, the same draws
+        self.assertEqual(even["change"], 0.0)
+        self.assertLess(even["low"], 0.0)
+        self.assertGreater(even["high"], 0.0)  # the same games against themselves: the range holds zero
+        self.assertAlmostEqual(even["at_or_above_zero"], 0.6, delta=0.1)  # the halves are drawn apart, so they often tie
+        for early, late in ((winners.iloc[:1], losers), (winners, losers.iloc[0:0]), (rows(("a", "void"), ("b", "void")), losers)):
+            self.assertIsNone(bh.change(early, late))  # a set with fewer than two games cannot be redrawn
+
+    def test_the_interval_still_draws_as_it_did_before_the_change_was_added(self):
+        rows = pd.DataFrame([{"game_id": f"g{n % 7}", "result": "win" if n % 3 else "loss", "price": -110,
+                              "profit": grade.profit_of("win" if n % 3 else "loss", -110)} for n in range(40)])
+        band = bh.interval(rows, resamples=1000)
+        again = bh.redrawn(rows, 1000, bh.np.random.default_rng(bh.SEED))  # interval() is these draws and nothing else
+        self.assertEqual((band["low"], band["high"]), (float(bh.np.quantile(again, 0.025)), float(bh.np.quantile(again, 0.975))))
+        self.assertEqual(band["games"], 7)
+
+
 class TallyTests(unittest.TestCase):
     def rows(self, *bets: tuple[str, str, int]) -> pd.DataFrame:
         return pd.DataFrame([{"game_id": game, "result": result, "price": price, "profit": grade.profit_of(result, price)}
@@ -510,7 +606,7 @@ class ReportTests(Fixture):
             self.assertEqual(bh.main([]), 0)
         text = shown.getvalue()
         for title in ("BOUGHT CLOSING LINES | 1 games, seasons 2026", "WHICH BOOKS POST EACH MARKET", "THE WALK-FORWARD BACK-TEST",
-                      "RUSH ATTEMPTS UNDERS", "LINES APART FROM THE OTHER BOOKS", "WHICH BOOKS POST EACH MARKET, LIVE"):
+                      "RUSH ATTEMPTS UNDERS", "UNDERS BY HALF OF A SEASON", "LINES APART FROM THE OTHER BOOKS", "WHICH BOOKS POST EACH MARKET, LIVE"):
             self.assertIn(title, text)
         with mock.patch.object(bh.buy_history, "props", return_value=self.bought), \
                 mock.patch.object(bh, "season_data", side_effect=AssertionError("the books part needs no tables")), \

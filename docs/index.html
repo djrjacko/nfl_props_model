@@ -629,8 +629,10 @@ function ticketRecords() {  // every graded ticket of each type at one unit each
 }
 function renderTickets() {
   const p = state.picks, sg = p.sgps, root = $("tickets"), out = [recordSlot(heading("Boosts"), "boost")];
+  const overs = p.legs.filter((leg) => leg.side === "over");  // a leg on hold joins no ticket, so held overs anchor nothing
   out.push(el("div", "meta", p.anchor_rule === false ? "Anchor rule off: a ticket can be any legs that share a game script."
-    : "Anchor rule: every ticket starts from an RB rush over, an anytime TD or a moneyline, then adds legs on the same game script."));
+    : "Anchor rule: every ticket starts from an RB rush over, an anytime TD or a moneyline, then adds legs on the same game script."
+    + (overs.length && overs.every((leg) => leg.flags.some((flag) => flag.startsWith("on hold"))) ? " Every over on this board is on hold, so tickets start from a TD or a moneyline." : "")));
   p.boosts.forEach((bo) => {
     const label = `${bo.name} · $${bo.max_stake} max · ${bo.legs} legs priced ${bo.range} · ${bo.pick}`, card = el("div", "card flush tickets");
     const pick = bo.ticket && !hiddenTicket(bo.ticket) ? bo.ticket : bo.ticket ? bo.alternative : null;
@@ -973,6 +975,15 @@ function watchCard(rc) {  // a pattern the TD back-test turned up, kept in view 
   card.id = "h-watch";
   return card;
 }
+function holdCard(rc) {  // the A tier on the boards before every over went on hold and on the boards since, whatever the period
+  const oh = rc.overs_hold;
+  if (!oh) return null;
+  const lines = oh.rows.map((ov) => [el("span", null, ov.label), String(ov.n), ov.n ? wl({ w: ov.w, l: ov.l, p: ov.p }) : "–",
+    el("span", "num " + (ov.n ? (ov.profit >= 0 ? "good" : "bad") : ""), ov.n ? units(ov.profit) : "–"), roiCell({ roi: ov.roi })]);
+  const card = add(el("div", "card"), el("div", "who", oh.title), el("div", "meta", oh.note), table(["", "Legs", "W-L", "Units", "ROI"], lines));
+  card.id = "h-hold";
+  return card;
+}
 function shadowCard(rc) {  // one market priced two ways on the same games: the board's legs against the shadow run's
   const sw = rc.shadow;
   if (!sw) return null;
@@ -1139,7 +1150,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(...[tiersCard(legs), latelyCard(rc), skipsCard(inWindow(rc.skips)), closeCard(rc), ticketsCard(rc), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[tiersCard(legs), holdCard(rc), latelyCard(rc), skipsCard(inWindow(rc.skips)), closeCard(rc), ticketsCard(rc), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

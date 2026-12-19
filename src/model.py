@@ -82,6 +82,13 @@ out of every same-game ticket and boost. Receptions are held on both sides: thro
 on what teams then did (src/autopsy.py prints the evidence), and where it disagreed most with the book's line the
 book was right.
 
+Every over is on hold (2026-12-18, the owner's call). Rush attempts, rush yards and receiving yards overs joined
+receptions overs: in the two-season back-test on closing lines (src/backtest_history.py: 2025 weeks 5 to 18 and
+2026 weeks 5 to 12) the model's overs lost in every market, and lost more than every over bet blind. Each one's
+flag carries its record there. The lower alt over the blowout rule lists is an over too, so it is held with them.
+An anytime TD is not an over and is untouched, and so is every under but receptions. Nothing is priced
+differently: the same legs are listed at the same numbers, a tier lower and out of the tickets.
+
 The team volume fix (built 2026-12-07, OFF until the owner turns it on with "volume_fix": true in config.json).
 With VOLUME_FIX on, two things change, and nothing else:
   - a team's plays and run rate come from the league's average over every game before kickoff, with the run rate
@@ -225,8 +232,16 @@ TD_RANGE_FLAG = "unproven TD price range"
 #   below zero). See src/autopsy.py and the README's "Receptions on hold".
 #   receptions overs, held by the owner on 2026-12-07 "until this is settled": 14-23 through week 13, for the same
 #   reason (teams the model had throwing 34.0 times threw 26.1).
+#   rush attempts, rush yards and receiving yards overs, held by the owner on 2026-12-18 ("put every over on hold
+#   the way receptions overs already are"). The record in each flag is the market's overs in the two-season
+#   back-test on closing lines (src/backtest_history.py, run 2026-12-18: 2025 weeks 5 to 18, 2026 weeks 5 to 12 for
+#   rush attempts and weeks 5 to 9 for the two yards markets), every leg and then the A tier alone. An anytime TD is
+#   not an over and is not held.
 HELD = {("player_receptions", "under"): "receptions unders went 5-14 in A tier through week 13",
-        ("player_receptions", "over"): "receptions overs went 14-23 through week 13"}
+        ("player_receptions", "over"): "receptions overs went 14-23 through week 13",
+        ("player_rush_attempts", "over"): "rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)",
+        ("player_rush_yds", "over"): "rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)",
+        ("player_reception_yds", "over"): "receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"}
 HOLD_FLAG = "on hold"
 # The team volume fix, see the module docstring. Off unless config.json says "volume_fix": true (load_settings()).
 VOLUME_FIX = False
@@ -1428,8 +1443,10 @@ def price_slate(t: Tables, props: pd.DataFrame, lines: pd.DataFrame, status: dic
                            "the main yardage line is not used")
                     alt = _alt_line(leg, player_rows, market, offers, mean, stat, proj["literal"][stat], spread)
                     if alt and MIN_EDGE <= alt["edge"] < BIG_EDGE:
-                        alt["flags"] = ([flag for flag in flags if flag != FLIP_FLAG]
-                                        + ([] if alt["literal_agrees"] else [FLIP_FLAG])
+                        # the alt leg is an over whichever side the main leg was on, so the hold is judged on its own side
+                        held = hold_flag(market, alt["side"])
+                        alt["flags"] = ([flag for flag in flags if flag != FLIP_FLAG and not flag.startswith(HOLD_FLAG)]
+                                        + ([] if alt["literal_agrees"] else [FLIP_FLAG]) + ([held] if held else [])
                                         + ["blowout: lower alt line in place of the main line"])
                         alt["reasoning"] = f"{why}. {alt['reasoning']} The first-half version is the other option if your book has it."
                         alt["tier"] = "B"

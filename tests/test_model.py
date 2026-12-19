@@ -609,6 +609,9 @@ class CachedGameTests(unittest.TestCase):
         self.assertGreaterEqual(alt[0]["edge"], model.MIN_EDGE)
         self.assertEqual(alt[0]["tier"], "B")
         self.assertTrue(any(flag.startswith("blowout") for flag in alt[0]["flags"]))
+        # the main line the model leaned under on is swapped for an alt over, and an over is on hold
+        self.assertEqual([flag for flag in alt[0]["flags"] if flag.startswith(model.HOLD_FLAG)],
+                         [model.hold_flag("player_rush_yds", "over")])
         self.assertIn("Blowout rule", alt[0]["reasoning"])
         self.assertEqual(alt[0]["correlation_group"], "GB@LA: LA ahead")  # an alt over is a rush yards over
         # no Rams starter keeps a main yardage line
@@ -827,11 +830,74 @@ class CachedGameTests(unittest.TestCase):
         self.assertTrue(any(leg["edge"] >= model.A_TIER_EDGE for leg in receptions))  # at least one would have been A tier on its edge
         others = [l for l in self.result["legs"] if l["market"] != "receptions"]
         self.assertTrue(others)
-        self.assertFalse([l for l in others if any(f.startswith(model.HOLD_FLAG) for f in l["flags"])])  # no other market is touched
+        self.assertEqual({l["side"] for l in others}, {"under", "yes"})  # this board's other legs are unders and a touchdown
+        self.assertFalse([l for l in others if any(f.startswith(model.HOLD_FLAG) for f in l["flags"])])  # and none of those is touched
         for side, flag in flags.items():
             self.assertEqual(model.hold_flag("player_receptions", side), flag)
         self.assertIsNone(model.hold_flag("player_reception_yds", "under"))
         self.assertIsNone(model.hold_flag("player_rush_attempts", "under"))
+
+    # Every over went on hold on 2026-12-18. The fixture's lines make the model lean under, so each test moves one
+    # player's line down until the over is an A tier leg on its edge.
+    OVERS = {"player_rush_attempts": ("Kyren Williams", 8.5, "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"),
+             "player_rush_yds": ("Kyren Williams", 38.5, "on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)"),
+             "player_reception_yds": ("Matthew Golden", 45.5, "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)")}
+    BEFORE_THE_OVERS = {("player_receptions", "under"): "receptions unders went 5-14 in A tier through week 13",
+                        ("player_receptions", "over"): "receptions overs went 14-23 through week 13"}
+
+    def with_line(self, player: str, market: str, line: float) -> dict:
+        props = self.props.copy()
+        props.loc[(props["player"] == player) & (props["market"] == market), "line"] = line
+        legs = [l for l in self.price(props=props)["legs"] if l["player"] == player and l["market_key"] == market]
+        self.assertEqual(len(legs), 1, (player, market, line))
+        return legs[0]
+
+    def test_every_over_is_on_hold_and_its_flag_carries_the_back_test_record(self):
+        for market, (player, line, flag) in self.OVERS.items():
+            with self.subTest(market=market):
+                held = self.with_line(player, market, line)
+                self.assertEqual((held["side"], held["line"]), ("over", line))
+                self.assertGreaterEqual(held["edge"], model.A_TIER_EDGE)  # A tier on its edge
+                self.assertEqual((held["tier"], held["flags"]), ("B", [flag]))  # and B tier for the hold alone
+                self.assertEqual(model.hold_flag(market, "over"), flag)
+                with mock.patch.object(model, "HELD", self.BEFORE_THE_OVERS):  # the board as it was until 2026-12-18
+                    free = self.with_line(player, market, line)
+                self.assertEqual((free["tier"], free["flags"]), ("A", []))
+                for key in ("id", "side", "line", "book", "price", "model_prob", "implied_prob", "edge", "projection", "reasoning"):
+                    self.assertEqual(free[key], held[key], key)  # the same leg at the same numbers: nothing is priced differently
+
+    def test_a_held_over_with_a_smaller_edge_is_still_listed(self):
+        leg = self.with_line("Blake Corum", "player_rush_yds", 47.5)
+        self.assertEqual(leg["side"], "over")
+        self.assertTrue(model.MIN_EDGE <= leg["edge"] < model.A_TIER_EDGE)  # B tier before the hold as well
+        self.assertEqual((leg["tier"], leg["flags"]), ("B", [self.OVERS["player_rush_yds"][2]]))
+
+    def test_what_is_on_hold_and_what_is_not(self):
+        self.assertEqual(set(model.HELD), {("player_receptions", "under"), ("player_receptions", "over"),
+                                           ("player_rush_attempts", "over"), ("player_rush_yds", "over"),
+                                           ("player_reception_yds", "over")})
+        line_markets = [market for market, spec in model.MARKETS.items() if spec["kind"] != "td"]
+        self.assertEqual(len(line_markets), 4)
+        for market in line_markets:
+            self.assertTrue(model.hold_flag(market, "over").startswith(model.HOLD_FLAG + ": "), market)  # every over
+            self.assertEqual(model.hold_flag(market, "under") is not None, market == "player_receptions", market)  # one under
+        self.assertIsNone(model.hold_flag("player_anytime_td", "yes"))  # an anytime TD is not an over
+        for side in ("over", "under"):
+            self.assertIsNone(model.hold_flag("player_anytime_td", side))
+
+    def test_the_holds_leave_every_number_as_it_was(self):
+        with mock.patch.object(model, "HELD", {}):
+            free = self.price()
+        for key in ("priced", "td_lines", "volume_lines", "projections", "gated"):
+            self.assertEqual(json.dumps(free[key], sort_keys=True, default=str), json.dumps(self.result[key], sort_keys=True, default=str), key)
+        self.assertEqual(free["quotes"], self.result["quotes"])
+        bare = lambda rows, words: sorted(json.dumps({k: v for k, v in row.items() if k not in words}, sort_keys=True, default=str)  # noqa: E731
+                                          for row in rows)
+        self.assertEqual(bare(free["legs"], ("tier", "flags")), bare(self.result["legs"], ("tier", "flags")))  # only a tier and a flag differ
+        # a prop skipped as too large to trust names its flags in its reason: the same props are skipped at the same numbers
+        self.assertEqual(bare(free["skips"], ("reason",)), bare(self.result["skips"], ("reason",)))
+        self.assertTrue(any(model.HOLD_FLAG in skip["reason"] for skip in self.result["skips"]))
+        self.assertFalse(any(model.HOLD_FLAG in skip["reason"] for skip in free["skips"]))
 
     def test_lifting_the_hold_gives_the_tier_back(self):
         held = {l["id"]: l for l in self.result["legs"] if l["market"] == "receptions"}

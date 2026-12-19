@@ -49,8 +49,9 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
     (the History tab) has rc for the file, rg for a graded game, rl for a graded leg or skip, rw for a game waiting
     for its stats, tf for the "TD favourites" block and tp for one of its periods, sw for the "live against shadow"
     block and sv for one of its rows, cl for the closing line block and cv for one of its legs, gt for the suggested
-    tickets block, gl for one of its lists and gr for one graded ticket, oh for the "every over on hold" block and ov
-    for one of its rows; until the grader has written the file there is nothing to check them against."""
+    tickets block, gl for one of its lists and gr for one graded ticket, oh for a dated change's block ("every over on
+    hold", "TD blend") and ov for one of its rows; until the grader has written the file there is nothing to check
+    them against."""
     tickets = picks["sgps"]["two_leg"] + picks["sgps"]["three_leg"]
     for game in picks.get("game_sgps", {}).values():
         tickets = tickets + game["two_leg"] + game["three_leg"]
@@ -76,8 +77,8 @@ def held_by(picks: dict, changes: dict, record: dict | None = None) -> dict[str,
         held.update(cl=[closing] if closing else [], cv=closing.get("legs", []))
         graded_tickets = record.get("tickets") or {}
         held.update(gt=[graded_tickets] if graded_tickets else [], gl=graded_tickets.get("lists", []), gr=graded_tickets.get("rows", []))
-        overs_hold = record.get("overs_hold") or {}
-        held.update(oh=[overs_hold] if overs_hold else [], ov=overs_hold.get("rows", []))
+        dated = [record[key] for key in ("overs_hold", "td_blend") if record.get(key)]  # one card each, drawn by the same code
+        held.update(oh=dated, ov=[row for block in dated for row in block["rows"]])
     return held
 
 
@@ -848,11 +849,70 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-hold .tbl", 5)], expected)
 
     def test_a_record_from_before_the_hold_was_dated_shows_no_card_and_breaks_nothing(self):
-        older = {key: value for key, value in self.record().items() if key != "overs_hold"}  # a record the grader wrote before 2026-12-19
+        older = {key: value for key, value in self.record().items() if key not in ("overs_hold", "td_blend")}  # a record the grader wrote before 2026-12-19
         self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(older)))
         self.open_history()
-        self.assertEqual(self.page.locator("#h-hold").count(), 0)
+        self.assertEqual(self.page.locator("#h-hold").count() + self.page.locator("#h-blend").count(), 0)
         self.assertEqual(self.page.locator("#h-tiers").count(), 1)  # the rest of the tab is drawn as before
+
+    # ---- the TD blend at 50%: the TD legs on the boards priced at each weight
+
+    BLEND_ROWS = ["TD legs at 25%, Dec 1 to Dec 18", "Of those, A tier", "TD legs at 50%, since", "Of those, A tier", "TD legs before any blend"]
+
+    def test_history_dates_the_td_blend_and_counts_the_td_legs_at_each_weight(self):
+        block = self.record().get("td_blend")
+        if not block:
+            self.skipTest("docs/record.json has no TD blend block yet")
+        self.open_history()
+        self.assertEqual(self.page.inner_text("#h-blend .who"), "TD blend at 50% from Sat Dec 19")
+        self.assertIn("25% of the way from Dec 1, 2026 and 50% from the boards of Sat Dec 19, 2026", self.page.inner_text("#h-blend .meta"))
+        rows = self.table("#h-blend .tbl", 5)
+        self.assertEqual([row[0][0] for row in rows], self.BLEND_ROWS)
+        for row, counted in zip(rows, block["rows"]):
+            with self.subTest(row=counted["key"]):
+                self.assertEqual(int(row[1][0]), counted["n"])
+                if not counted["n"]:
+                    self.assertEqual([cell[0] for cell in row[2:]], ["–", "–", "–"])
+                    continue
+                self.assertEqual(row[2][0], f"{counted['w']}-{counted['l']}" + (f"-{counted['p']}" if counted["p"] else ""))
+                self.assertEqual(row[3][0], ("+" if counted["profit"] >= 0 else "−") + self.fixed(abs(counted["profit"]), 2) + "u")
+                self.assertEqual(row[4][0], ("+" if counted["roi"] >= 0 else "") + self.fixed(counted["roi"] * 100, 1) + "%")
+        # the two dated changes sit together, under the table of every market and side in each tier
+        order = self.page.evaluate("() => [...document.querySelectorAll('#history > .card[id]')].map(card => card.id)")
+        self.assertEqual(order[order.index("h-tiers") + 1:order.index("h-tiers") + 3], ["h-hold", "h-blend"])
+
+    def test_the_td_blend_table_counts_a_made_up_record_exactly_and_leaves_the_overs_hold_card_alone(self):
+        made_up = {"from_utc": "2026-12-19T05:00:00+00:00", "title": "A made-up blend", "note": "A made-up blend note.",
+                   "rows": [{"key": "td_25", "label": "TD legs at 25%, Dec 1 to Dec 18", "n": 28, "w": 10, "l": 17, "p": 1, "voids": 1, "profit": -4.7979, "roi": -0.1714},
+                            {"key": "td_25_a", "label": "Of those, A tier", "n": 0, "w": 0, "l": 0, "p": 0, "voids": 0, "profit": 0.0, "roi": None},
+                            {"key": "td_50", "label": "TD legs at 50%, since", "n": 11, "w": 6, "l": 5, "p": 0, "voids": 0, "profit": 2.305, "roi": 0.2095},
+                            {"key": "td_50_a", "label": "Of those, A tier", "n": 3, "w": 1, "l": 2, "p": 0, "voids": 0, "profit": -0.75, "roi": -0.25},
+                            {"key": "td_none", "label": "TD legs before any blend", "n": 24, "w": 12, "l": 12, "p": 0, "voids": 0, "profit": 3.6379, "roi": 0.1516}]}
+        doctored = {**self.record(), "td_blend": made_up}
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(doctored)))
+        self.open_history()
+        expected = [["TD legs at 25%, Dec 1 to Dec 18", "28", "10-17-1", "−4.80u", "-17.1%"], ["Of those, A tier", "0", "–", "–", "–"],
+                    ["TD legs at 50%, since", "11", "6-5", "+2.31u", "+20.9%"], ["Of those, A tier", "3", "1-2", "−0.75u", "-25.0%"],
+                    ["TD legs before any blend", "24", "12-12", "+3.64u", "+15.2%"]]
+        rows = self.table("#h-blend .tbl", 5)
+        self.assertEqual([[cell[0] for cell in row] for row in rows], expected)
+        for row, colour in zip(rows, ("bad", None, "good", "bad", "good")):
+            for cell in (row[3], row[4]):
+                self.assertEqual({"good", "bad"} & set(cell[1].split()), {colour} if colour else set())
+        self.assertEqual((self.page.inner_text("#h-blend .who"), self.page.inner_text("#h-blend .meta")), ("A made-up blend", "A made-up blend note."))
+        if self.record().get("overs_hold"):  # the other dated card is drawn from its own block, as it was
+            self.assertEqual(self.page.inner_text("#h-hold .who"), "Every over on hold from Sat Dec 19")
+            self.assertEqual([row[0][0] for row in self.table("#h-hold .tbl", 5)], self.HOLD_ROWS)
+        self.page.click("#history [data-win='7']")  # counted by the board each leg was graded on, so the period toggle leaves it alone
+        self.assertEqual([[cell[0] for cell in row] for row in self.table("#h-blend .tbl", 5)], expected)
+
+    def test_a_record_from_before_the_blend_was_dated_shows_no_blend_card_and_breaks_nothing(self):
+        older = {key: value for key, value in self.record().items() if key != "td_blend"}  # a record the grader wrote on 2026-12-18
+        self.page.route("**/record.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(older)))
+        self.open_history()
+        self.assertEqual(self.page.locator("#h-blend").count(), 0)
+        self.assertEqual(self.page.locator("#h-tiers").count(), 1)
+        self.assertEqual(self.page.locator("#h-hold").count(), 1 if older.get("overs_hold") else 0)  # the overs hold card does not depend on it
 
     # ---- the closing line and the suggested tickets
 

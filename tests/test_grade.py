@@ -783,6 +783,90 @@ class OversHoldTests(unittest.TestCase):
                          " | A tier before every over went on hold 4-1 (its overs 2-1), since 1-1; overs on hold since 1-0")
 
 
+class TdBlendTests(unittest.TestCase):
+    """The TD blend moved from 25% to 50% with the boards of Sat Dec 19: the TD legs on the boards priced at each weight."""
+
+    FRIDAY_NIGHT, SATURDAY_MORNING = OversHoldTests.FRIDAY_NIGHT, OversHoldTests.SATURDAY_MORNING
+    SATURDAY, MISSED = OversHoldTests.SATURDAY, OversHoldTests.MISSED
+    ROWS = ["td_25", "td_25_a", "td_50", "td_50_a", "td_none"]
+
+    def boxes(self) -> dict:
+        line = lambda **stat: {"carries": 0, "rushing_yards": 0, "receptions": 0, "receiving_yards": 0, "tds": 0, **stat}  # noqa: E731
+        return {**boxes(),
+                self.SATURDAY["game_id"]: OversHoldTests.box("AAA", "BBB", 15, {"00-1": line(carries=12), "00-3": line(tds=1), "00-5": line(tds=2)}),
+                self.MISSED["game_id"]: OversHoldTests.box("CCC", "DDD", 15, {"00-6": line(receiving_yards=45), "00-7": line(tds=1)})}
+
+    def legs(self) -> pd.DataFrame:
+        td = lambda run, name, player_id, price, tier="A": leg_row(run, player=name, player_id=player_id, market="anytime TD", side="yes",  # noqa: E731
+                                                                   line=None, price=price, tier=tier)
+        thanksgiving = [  # a board from November, before any blend: Monangai ran 8 times and scored twice
+            td(RUNS[2], "Kyle Monangai", "00-0040001", 150),  # A tier: wins
+            leg_row(RUNS[2], player="Kyle Monangai", player_id="00-0040001", market="rush yards", side="under", line=20.5, price=-110)]  # no touchdown leg
+        saturday = [{**row, **self.SATURDAY} for row in (
+            td(self.FRIDAY_NIGHT, "Scorer", "00-3", 120),  # A tier at 25% on Friday night's board
+            td(self.SATURDAY_MORNING, "Scorer", "00-3", 120, "B"),  # and B tier at 50% on the board he is graded on: wins
+            td(self.SATURDAY_MORNING, "Back", "00-1", -150),  # A tier at 50%: 12 carries and no touchdown, loses
+            td(self.SATURDAY_MORNING, "Scratch", "00-4", 300, "B"),  # did not play: a void
+            td(self.FRIDAY_NIGHT, "Dropped", "00-5", 180, "B"))]  # a leg at 25% that the 50% board no longer lists: off the last board
+        missed = [{**row, **self.MISSED} for row in (  # only Friday night's board covered this game: priced at 25%
+            td(self.FRIDAY_NIGHT, "Early", "00-6", 200, "B"),  # loses
+            td(self.FRIDAY_NIGHT, "Other", "00-7", 110))]  # A tier: wins
+        return frame(thanksgiving + saturday + missed)
+
+    def block(self) -> dict:
+        slates = frame([slate_row(run) for run in RUNS])
+        graded, waiting = grade.grade(self.legs(), frame([skip_row(RUNS[2])]), slates, self.boxes())
+        self.assertEqual(waiting, [])
+        return grade.td_blend_record(graded)
+
+    def test_a_touchdown_leg_is_counted_at_the_weight_its_last_board_was_priced_with(self):
+        block = self.block()
+        self.assertEqual([(row["key"], row["label"]) for row in block["rows"]],
+                         [("td_25", "TD legs at 25%, Dec 1 to Dec 18"), ("td_25_a", "Of those, A tier"), ("td_50", "TD legs at 50%, since"),
+                          ("td_50_a", "Of those, A tier"), ("td_none", "TD legs before any blend")])
+        rows = {row["key"]: row for row in block["rows"]}
+        counts = {key: (row["n"], row["w"], row["l"], row["p"], row["voids"]) for key, row in rows.items()}
+        self.assertEqual(counts, {"td_25": (2, 1, 1, 0, 0),  # the two on the game only Friday night's board covered
+                                  "td_25_a": (1, 1, 0, 0, 0),
+                                  "td_50": (2, 1, 1, 0, 1),  # Scorer at the tier of the board he is graded on, Back, and Scratch as a void
+                                  "td_50_a": (1, 0, 1, 0, 0),
+                                  "td_none": (1, 1, 0, 0, 0)})  # Thanksgiving's; his rush yards under is in no row
+        for key, profit in (("td_25", -1 + 1.1), ("td_25_a", 1.1), ("td_50", 1.2 - 1), ("td_50_a", -1.0), ("td_none", 1.5)):
+            self.assertAlmostEqual(rows[key]["profit"], profit, places=3, msg=key)
+            self.assertAlmostEqual(rows[key]["roi"], profit / rows[key]["n"], places=3, msg=key)
+
+    def test_the_block_says_when_and_what_and_agrees_with_the_model(self):
+        block = self.block()
+        self.assertEqual((block["from_utc"], block["title"]), (grade.TD_BLEND_UTC, "TD blend at 50% from Sat Dec 19"))
+        self.assertEqual(model.TD_ANCHOR, 0.5)  # the weight the title and the note name: date a new one here when it moves again
+        for words in ("25% of the way from Dec 1, 2026", "50% from the boards of Sat Dec 19, 2026", "50% clearly better than 25%",
+                      "nothing clearly better than 50%", "fewer are listed and fewer are A tier", "the last board before its kickoff",
+                      "whatever the period above"):
+            self.assertIn(words, block["note"])
+
+    def test_the_two_moments_fall_between_the_boards_priced_one_way_and_the_other(self):
+        first, moved = pd.Timestamp(grade.TD_BLEND_FIRST_UTC), pd.Timestamp(grade.TD_BLEND_UTC)
+        self.assertLess(pd.Timestamp("2026-12-01T00:01:00+00:00"), first)  # Mon Nov 30 5:01 PM in Arizona, the last board with no blend
+        self.assertLess(first, pd.Timestamp("2026-12-01T13:37:00+00:00"))  # Tue Dec 1 6:37 AM, the first at 25%
+        self.assertEqual(common.az(first.to_pydatetime()), "Tue Dec 1 12:00 AM MST")
+        self.assertLess(pd.Timestamp(self.FRIDAY_NIGHT), moved)  # the last board at 25%
+        self.assertLess(moved, pd.Timestamp(self.SATURDAY_MORNING))  # the first at 50%
+        self.assertEqual(grade.TD_BLEND_UTC, grade.OVERS_HELD_UTC)  # both changes began on the same board
+
+    def test_with_nothing_graded_the_block_is_there_and_empty(self):
+        waiting = boxes(ready=False, why="no snap counts yet")
+        nothing, _ = grade.grade(frame([leg_row(RUNS[2])]), frame([skip_row(RUNS[2])]), frame([slate_row(RUNS[2])]), waiting)
+        self.assertEqual(len(nothing), 0)
+        block = grade.td_blend_record(nothing)
+        self.assertEqual([row["key"] for row in block["rows"]], self.ROWS)
+        for row in block["rows"]:
+            self.assertEqual((row["n"], row["w"], row["l"], row["p"], row["voids"], row["profit"], row["roi"]), (0, 0, 0, 0, 0, 0.0, None))
+        self.assertEqual(grade.td_blend_text(block), " | TD legs at the 25% blend 0-0 (A tier 0-0), at 50% 0-0 (A tier 0-0)")
+
+    def test_one_line_for_the_run_log(self):
+        self.assertEqual(grade.td_blend_text(self.block()), " | TD legs at the 25% blend 1-1 (A tier 1-0), at 50% 1-1 (A tier 0-1)")
+
+
 class WorkflowTests(unittest.TestCase):
     def test_the_grader_runs_in_the_nightly_board_run_and_cannot_stop_it(self):
         text = (ROOT / ".github" / "workflows" / "run.yml").read_text(encoding="utf-8")
@@ -935,6 +1019,18 @@ class MainTests(unittest.TestCase):
         self.assertIn(" | A tier before every over went on hold 0-1 (its overs 0-1), since 0-0; overs on hold since 0-0", said)
         again, same = self.night(self.legs)
         self.assertIn("record unchanged", again)  # the block is part of the record, so a night with nothing new rewrites nothing
+        self.assertEqual(same, record)
+
+    def test_the_record_dates_the_td_blend_and_the_run_log_says_it(self):
+        scored = leg_row(RUNS[2], market="anytime TD", side="yes", line=None, price=150)  # Monangai on a November board, before any blend
+        said, record = self.night(self.legs + [scored])
+        self.assertEqual((record["td_blend"]["from_utc"], record["td_blend"]["title"]), (grade.TD_BLEND_UTC, grade.TD_BLEND_TITLE))
+        rows = {row["key"]: (row["n"], row["w"], row["l"], row["voids"]) for row in record["td_blend"]["rows"]}
+        self.assertEqual(rows, {"td_25": (0, 0, 0, 0), "td_25_a": (0, 0, 0, 0), "td_50": (0, 0, 0, 0), "td_50_a": (0, 0, 0, 0), "td_none": (1, 1, 0, 0)})
+        self.assertIn(" | TD legs at the 25% blend 0-0 (A tier 0-0), at 50% 0-0 (A tier 0-0)", said)
+        self.assertEqual(list(record)[-4:], ["overs_hold", "td_blend", "legs", "skips"])  # written beside the other dated change
+        again, same = self.night(self.legs + [scored])
+        self.assertIn("record unchanged", again)
         self.assertEqual(same, record)
 
     def test_a_night_without_the_private_logs_keeps_the_closing_line_and_writes_nothing_private(self):

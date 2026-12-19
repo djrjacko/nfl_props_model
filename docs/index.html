@@ -975,13 +975,12 @@ function watchCard(rc) {  // a pattern the TD back-test turned up, kept in view 
   card.id = "h-watch";
   return card;
 }
-function holdCard(rc) {  // the A tier on the boards before every over went on hold and on the boards since, whatever the period
-  const oh = rc.overs_hold;
+function holdCard(oh, id) {  // a dated change (every over on hold, the TD blend): the boards before it and since, whatever the period
   if (!oh) return null;
   const lines = oh.rows.map((ov) => [el("span", null, ov.label), String(ov.n), ov.n ? wl({ w: ov.w, l: ov.l, p: ov.p }) : "–",
     el("span", "num " + (ov.n ? (ov.profit >= 0 ? "good" : "bad") : ""), ov.n ? units(ov.profit) : "–"), roiCell({ roi: ov.roi })]);
   const card = add(el("div", "card"), el("div", "who", oh.title), el("div", "meta", oh.note), table(["", "Legs", "W-L", "Units", "ROI"], lines));
-  card.id = "h-hold";
+  card.id = id;
   return card;
 }
 function shadowCard(rc) {  // one market priced two ways on the same games: the board's legs against the shadow run's
@@ -1150,7 +1149,7 @@ async function renderHistory(again) {
     el("div", "meta", `${t.n} graded legs${t.voids ? `, ${t.voids} void (did not play)` : ""} across ${new Set(legs.map((rl) => rl.game_id)).size} games.`));
   out.push(toggle, summary);
   if ((rc.waiting || []).length) out.push(el("div", "info", `Waiting for stats: ${rc.waiting.map((rw) => `${rw.game} (${rw.why})`).join(", ")}.`));
-  out.push(...[tiersCard(legs), holdCard(rc), latelyCard(rc), skipsCard(inWindow(rc.skips)), closeCard(rc), ticketsCard(rc), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
+  out.push(...[tiersCard(legs), holdCard(rc.overs_hold, "h-hold"), holdCard(rc.td_blend, "h-blend"), latelyCard(rc), skipsCard(inWindow(rc.skips)), closeCard(rc), ticketsCard(rc), watchCard(rc), shadowCard(rc)].filter(Boolean), heading("Splits"), add(el("div", "grid"), ...SPLITS.map(([title, keyOf, order]) => splitCard(title, legs, keyOf, order))),
     calibrationCard(legs), heading("Every graded leg"));
   const count = el("div", "info"); count.id = "h-count";
   const list = el("div", "grid"); list.id = "h-list";

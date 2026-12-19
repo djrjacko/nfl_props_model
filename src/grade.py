@@ -67,6 +67,11 @@ boards made before the hold and on the boards since, the overs that were in it b
 leg belongs to the board it is graded on, the last one before its kickoff, so the split does not depend on when
 its game was played.
 
+The TD blend. An anytime TD is priced at the formula's chance moved part of the way to the books' price with the vig
+removed (model.TD_ANCHOR): not at all on the boards through Monday 2026-11-30, 25% of the way from Tuesday 2026-12-01
+and 50% from the boards of Saturday 2026-12-19. td_blend_record() dates that for the History tab the same way: the
+anytime TD legs on the boards priced at each weight, and the A tier ones among those at 25% and at 50%.
+
 The "TD favourites" line is not about the board's picks. It watches a pattern the touchdown back-test turned up on
 2026-11-30: players priced under +200 to score had scored more often than the book's price says once the vig is
 taken off (48% against 42% on 370). td_favourites() counts every such player the board would price (35% of snaps,
@@ -151,6 +156,23 @@ OVERS_HELD_NOTE = ("Rush attempts, rush yards and receiving yards overs went on 
                    "whatever the period above.")
 OVERS_HELD_ROWS = (("a_before", "A tier before"), ("a_before_overs", "Its overs, on hold now"), ("a_before_rest", "Its unders and TDs"),
                    ("a_since", "A tier since"), ("overs_since", "Overs since, on hold"))
+# The TD blend (model.TD_ANCHOR): how far an anytime TD's chance is moved from the formula's own toward the books'
+# price with the vig removed. Not at all through the last board of Monday Nov 30 (5:01 PM in Arizona); 25% from the
+# first board of Tuesday Dec 1 (6:37 AM), so TD_BLEND_FIRST_UTC is the midnight between them; and 50% from the boards
+# of Saturday Dec 19, by the owner's rule of 2026-12-18 (the back-test scored 50% clearly better than 25% and nothing
+# clearly better than 50%). That change went out between Friday night's board and Saturday morning's, as the overs
+# hold did, so the same moment divides both. A leg is counted by the board it is graded on.
+TD_BLEND_FIRST_UTC = "2026-12-01T07:00:00+00:00"
+TD_BLEND_UTC = OVERS_HELD_UTC
+TD_BLEND_TITLE = "TD blend at 50% from Sat Dec 19"
+TD_BLEND_NOTE = ("An anytime TD is priced at the formula's chance moved part of the way to the books' price with the vig removed: "
+                 "25% of the way from Dec 1, 2026 and 50% from the boards of Sat Dec 19, 2026, after the back-test scored 50% "
+                 "clearly better than 25% and nothing clearly better than 50%. The larger move takes edge off every TD leg, so "
+                 "fewer are listed and fewer are A tier. Each leg counts by the last board before its kickoff. Every graded game "
+                 "is counted, whatever the period above.")
+TD_BLEND_ROWS = (("td_25", "TD legs at 25%, Dec 1 to Dec 18"), ("td_25_a", "Of those, A tier"), ("td_50", "TD legs at 50%, since"),
+                 ("td_50_a", "Of those, A tier"), ("td_none", "TD legs before any blend"))
+TD_MARKET = "player_anytime_td"
 MONEYLINE = "moneyline"
 RESULT_MARK = {"win": "W", "loss": "L", "push": "P", "void": "V"}
 
@@ -675,6 +697,30 @@ def overs_hold_text(block: dict) -> str:
             f"since {said(rows['a_since'])}; overs on hold since {said(rows['overs_since'])}")
 
 
+def td_blend_record(graded: pd.DataFrame) -> dict:
+    """The History tab's "TD blend" block: the anytime TD legs on the boards priced at each weight toward the books
+    (none, 25%, 50%), so the record before the move to 50% and the record since can be told apart, and the A tier
+    ones among those at 25% and at 50%. A leg belongs to the board it is graded on, the last one before its kickoff."""
+    final = (graded[(graded["kind"] == "leg") & graded["on_final_board"].astype(bool) & (graded["market_key"] == TD_MARKET)]
+             if len(graded) else graded)
+    if len(final):
+        made, first, moved = pd.to_datetime(final["run_utc"], utc=True), pd.Timestamp(TD_BLEND_FIRST_UTC), pd.Timestamp(TD_BLEND_UTC)
+        none, quarter, half = final[made < first], final[(made >= first) & (made < moved)], final[made >= moved]
+    else:
+        none = quarter = half = final
+    top = lambda rows: rows[rows["tier"] == "A"] if len(rows) else rows  # noqa: E731
+    parts = {"td_25": quarter, "td_25_a": top(quarter), "td_50": half, "td_50_a": top(half), "td_none": none}
+    return {"from_utc": TD_BLEND_UTC, "title": TD_BLEND_TITLE, "note": TD_BLEND_NOTE,
+            "rows": [{"key": key, "label": label, **tally(parts[key])} for key, label in TD_BLEND_ROWS]}
+
+
+def td_blend_text(block: dict) -> str:
+    rows = {row["key"]: row for row in block["rows"]}
+    said = lambda row: f"{row['w']}-{row['l']}" + (f"-{row['p']}" if row["p"] else "")  # noqa: E731
+    return (f" | TD legs at the 25% blend {said(rows['td_25'])} (A tier {said(rows['td_25_a'])}), "
+            f"at 50% {said(rows['td_50'])} (A tier {said(rows['td_50_a'])})")
+
+
 def shadow_text(block: dict) -> str:
     if not block["since_utc"]:
         return " | shadow: no run has priced it yet"
@@ -892,6 +938,7 @@ def main() -> int:
     record["closing"] = closing_record(graded)
     record["tickets"] = tickets_record(tickets)
     record["overs_hold"] = overs_hold_record(graded)
+    record["td_blend"] = td_blend_record(graded)
     changed = save(graded, record)
     if closing_log is not None:
         save_closing(graded)
@@ -899,6 +946,7 @@ def main() -> int:
     tickets.to_csv(TICKETS_GRADED_FILE, index=False, lineterminator="\n")
     print(summary(graded, waiting) + favourites_text(record["td_favourites"]) + shadow_text(record["shadow"])
           + closing_text(record["closing"]) + tickets_text(record["tickets"]) + overs_hold_text(record["overs_hold"])
+          + td_blend_text(record["td_blend"])
           + ("" if changed else " | record unchanged"))
     if closing_log is None:
         print("::warning::The private closing log could not be read, so every leg kept the move it already had and a leg "

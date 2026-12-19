@@ -54,7 +54,9 @@ from earlier games only) showed three things, and each has a measured correction
   Touchdowns against the books (2026-12-01, src/backtest_td.py, 1,465 priced player-games in weeks 5-12
   with closing prices). The formula and the books' prices with the vig removed are about equally
   accurate, and a mix of the two beats either, so the chance a TD is priced at is the formula's own
-  moved TD_ANCHOR (0.25) of the way toward the books' price. A walk-forward refit of the floor and the
+  moved TD_ANCHOR of the way toward the books' price: 0.25 from that day, and 0.5 from the boards of
+  2026-12-19, when 1,850 priced player-games (weeks 5-14) had 0.5 clearly ahead of 0.25 and nothing
+  clearly ahead of 0.5 (the owner's rule on 2026-12-18). A walk-forward refit of the floor and the
   two weights was not better than the numbers above, so they stayed. Until the model beats the book
   in a price range, an anytime TD priced there carries TD_RANGE_FLAG: never A tier, never in a boost.
   TD_OPEN names the ranges that are open: under +200 only, the owner's call on 2026-11-30. The legs
@@ -214,7 +216,13 @@ TICKET_SHARE = 0.08
 # the books' price with the vig removed (0 = the formula's own, 1 = the book's), like VOLUME_ANCHOR for volume.
 # src/backtest_td.py chose it by the same rule on 1,465 priced player-games (2026-12-01): 0.25 was clearly better
 # than no blend (log loss 0.4997 against 0.5026), and 0.5 was better again but not clearly.
-TD_ANCHOR = 0.25
+# 0.5 since 2026-12-18 (the boards from 2026-12-19 on). On 1,850 priced player-games, weeks 5 to 14, 0.5 was clearly
+# better than 0.25 (log loss 0.5024 against 0.5045: -0.0021, 95% -0.0037 to -0.0004) and nothing was clearly better
+# than 0.5: 0.75 by -0.0007 (-0.0024 to +0.0009), the book alone by -0.0001 (-0.0034 to +0.0033). The owner's rule
+# that day: move to 0.5 unless 0.75 or the book alone is clearly better than it, which would mean the formula adds
+# little to the book's price. It is not clearly so, but the book alone scored the same as the half-and-half mix, so
+# those games do not show the formula adding anything either.
+TD_ANCHOR = 0.5
 # How the vig comes off a book's Yes-only touchdown list, see td_devig(): "proportional", "power" or "odds".
 TD_DEVIG = "proportional"
 # The three price ranges the touchdown back-test (src/backtest_td.py) reports, see td_bucket().

@@ -78,8 +78,9 @@ QB anytime touchdowns.
 4. **Anytime TD.** His share of the team's scoring chances times the touchdowns the spread and total imply.
    His red-zone share is pulled toward what his role usually gets (RB1, RB2, WR1 to WR3, TE1, TE2), so a
    few looks cannot make a backup a big red-zone option (see "Touchdowns" below). The chance a touchdown
-   is priced at is that formula's own moved a quarter of the way toward the books' price with the vig
-   removed (see "Touchdowns against the books"). A quarterback's anytime TD is not priced: a share of
+   is priced at is that formula's own moved half way toward the books' price with the vig removed (a
+   quarter of the way until 2026-12-18; see "Touchdowns against the books"). A quarterback's anytime TD
+   is not priced: a share of
    touches does not describe how a quarterback scores, so those props are left off every tier and ticket
    and counted in the board's notes.
 5. **Probability and edge.** Counts use a Poisson-family distribution. Rushing yards use a right-skewed
@@ -247,7 +248,9 @@ tickets built with Bartholomew (4% of touches, 7% of targets), including four fr
 ### Touchdowns against the books
 
 The touchdown formula was tested against the books' own prices on 2026-11-30, with `src/backtest_td.py`,
-and again on 2026-12-01 with week 12 added. The numbers below are from the second run.
+and again on 2026-12-01 with week 12 added. The numbers in parts 1 to 5 below are from the second run, so
+"now" in them means the blend chosen that day, a quarter of the way to the book. Part 6 is the run of
+2026-12-18, which moved it to half way.
 
 **The prices.** `src/backfill_td.py` bought The Odds API's closing anytime TD prices, from the snapshot
 about 10 minutes before kickoff, for 111 games: all 99 of weeks 5 to 11 and 12 of week 12, for 1,119
@@ -307,7 +310,7 @@ price, with the formula's chance moved part of the way to the book's:
 | | All (1,465) | Under +200 (401) | +200 to +500 (656) | Over +500 (408) |
 |---|---|---|---|---|
 | Formula alone (before) | 0.5026 | 0.6899 | 0.5078 | 0.3101 |
-| 25% of the way to the book (now) | 0.4997 | 0.6852 | 0.5040 | 0.3106 |
+| 25% of the way to the book (chosen then) | 0.4997 | 0.6852 | 0.5040 | 0.3106 |
 | 50% of the way | 0.4983 | 0.6825 | 0.5016 | 0.3120 |
 | 75% of the way | 0.4982 | 0.6817 | 0.5005 | 0.3143 |
 | The book alone | 0.4995 | 0.6827 | 0.5004 | 0.3178 |
@@ -315,8 +318,9 @@ price, with the formula's chance moved part of the way to the book's:
 The weight was chosen by the volume anchor's rule: another weight replaces the current one only when it
 is clearly better, and then the nearest one that is. A quarter of the way beat no blend by 0.0029
 (interval 0.0010 to 0.0049). Half way was better again by 0.0014, but not clearly (−0.0032 to +0.0004).
-So `TD_ANCHOR` is 0.25: a touchdown is priced at the formula's chance moved a quarter of the way to the
-books', and the leg's reasoning shows both numbers. The rules as written never see the book.
+So `TD_ANCHOR` became 0.25: a touchdown was priced at the formula's chance moved a quarter of the way to
+the books', and the leg's reasoning shows both numbers. The rules as written never see the book. On
+2026-12-18 the weight moved to 0.5 (part 6).
 
 **3. Calibration by the book's price, before and now.**
 
@@ -369,6 +373,50 @@ book there on at least 100 player-games, however the vig is removed. An open one
 clearly beats the model. It prints what `TD_SHARE`, `TD_ANCHOR` and `TD_OPEN` should be and whether
 `src/model.py` already agrees, and changes nothing itself. It needs the bought prices, so it is run by
 hand on the machine that holds them, not in the automatic runs.
+
+**6. The blend moved to half way on 2026-12-18.** With weeks 13 and 14 added the test had 1,850 priced
+player-games in 144 games (weeks 5 to 14), and half way was now clearly better than a quarter. Log loss at
+each blend, and its difference from the 25% then in force and from 50%:
+
+| Blend toward the book | Log loss | Minus 25% (95% interval) | Minus 50% (95% interval) |
+|---|---|---|---|
+| Formula alone | 0.5081 | +0.0036 (+0.0018 to +0.0054) | +0.0057 (+0.0023 to +0.0090) |
+| 25% (in force until then) | 0.5045 | – | +0.0021 (+0.0005 to +0.0037) |
+| 50% (in force now) | 0.5024 | −0.0021 (−0.0037 to −0.0004) | – |
+| 75% | 0.5017 | −0.0028 (−0.0060 to +0.0007) | −0.0007 (−0.0024 to +0.0009) |
+| The book alone | 0.5024 | −0.0021 (−0.0068 to +0.0027) | −0.0001 (−0.0034 to +0.0033) |
+
+The owner's rule that day: move to 50% if it is the best, or if nothing is clearly better than it; change
+nothing if 75% or the book alone is clearly better than 50%, because that would mean the formula adds
+little to the book's price. 75% scored lowest, by 0.0007 with an interval that holds zero, so nothing is
+clearly better than 50% and `TD_ANCHOR` is 0.5. The walk-forward refit agrees (50% against 25%: −0.0019,
+−0.0036 to −0.0001). `backtest_td.py` now prints every weight against the one in force each time it runs,
+and says so if a weight further toward the book clearly beats it. The intervals come from resampling, so
+their last digit can differ from one printing to the next.
+
+- **The table does not show the formula adding to the book at 50%.** The book alone scored the same
+  0.5024. The half-way mix is not worse than the book, and these games cannot tell the two apart. A TD
+  leg's edge is now half of the gap between the formula and the books' average, plus whatever the
+  listed book is priced longer than that average.
+- **Fewer TD legs, and fewer in A tier.** On a TD leg the formula's chance is above the books', so moving
+  further toward the books takes edge off every one. On the last board priced at 25% (Fri Dec 18, 9:07
+  PM: 18 TD legs, 4 in A tier and 14 in B tier), pricing at 50% leaves 1 leg in A tier, moves 3 from A to
+  B, keeps 7 in B and takes 7 off the board with edges under 5%. No leg is added. Two of the four A tier
+  legs land within a tenth of a point of the 8% line, one on each side of it. The move also narrows the
+  gap on the touchdowns the model has under the book, so 2 of that board's 17 TD skips would not be
+  listed: they fall inside the 3% a skip needs.
+- **Nothing else moves.** The book's side of the edge, the leg's flags, the price ranges, the rules as
+  written and every other market are as they were.
+
+**The date on the History tab.** The card "TD blend at 50% from Sat Dec 19" counts the anytime TD legs by
+the weight their board was priced with: at 25% (the boards of Dec 1 to Dec 18), at 50% (the boards since),
+the A tier among each, and the legs from before any blend (the boards through Nov 30). A leg counts by the
+board it is graded on, the last one before its kickoff. The lines between them are `TD_BLEND_FIRST_UTC` and
+`TD_BLEND_UTC` in `src/grade.py`. The second is the overs hold's own moment, 10 PM Arizona time on Fri Dec
+18, because both changes began on Saturday's first board. The card ignores the period toggle. When the
+blend moved, the TD legs priced at 25% stood at 10-18 (−4.80 units), none of them A tier on the board it
+was graded on, and the legs from before any blend at 12-12 (+3.64 units). Those are 52 legs in all, too
+few to judge either weight by.
 
 ### Receptions on hold
 
@@ -956,6 +1004,10 @@ again at the schedule's kickoff and swaps its rows in the private log, leaving e
   with the games of Sat Dec 19.
 - No touchdown price range is settled on log loss yet. The gate from +200 up rests on how the model's own
   legs did there, on eight weeks of games.
+- The TD blend moved to 50% on 2026-12-18 on log loss over 1,850 player-games. On those games the book
+  alone scores the same as the half-way mix, so they do not show the formula adding to the book's price,
+  and the live TD legs priced at 25% were 10-18. The first board priced at 50% is Sat Dec 19's, and the
+  History tab counts its TD legs apart from then on (see part 6 of "Touchdowns against the books").
 - Team volume: the model's team plays, run rate and targets barely track what teams then do (see
   "Receptions on hold"). Every volume and yards projection rests on them. The fix for it is built and
   switched off, because its back-test did not show better legs (see "The team volume fix"). Receptions are
@@ -1628,6 +1680,12 @@ touchdowns, the A tier on the boards since, and the overs listed since, which ar
 Each has its legs, won-lost, units and ROI. A leg belongs to the board it is graded on, so a game whose
 last board was made before the hold counts as before, whenever it kicked off. It is counted on every
 graded game, whatever the period toggle says.
+
+**TD blend at 50% from Sat Dec 19.** The second change that began on that board, dated the same way (see
+part 6 of "Touchdowns against the books"). The grader writes five rows to `docs/record.json`: the anytime
+TD legs on the boards priced at 25% (Dec 1 to Dec 18) and the A tier among them, the same two for the
+boards priced at 50% since, and the TD legs from before any blend. A leg belongs to the board it is graded
+on, and the card is counted on every graded game, whatever the period toggle says.
 
 ### Grading a list of your own picks
 

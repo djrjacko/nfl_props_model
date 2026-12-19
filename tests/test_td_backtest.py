@@ -117,6 +117,44 @@ class DecisionTests(unittest.TestCase):
         found = {0.0: (0.0027, 0.0006, 0.0047), 0.5: (-0.0012, -0.0031, 0.0007), 0.75: (-0.0010, -0.0050, 0.0026), 1.0: (0.0005, -0.0049, 0.0061)}
         self.assertEqual(backtest_td.decide_weight(found, 0.25), (0.25, "no weight is clearly better than 0.25, so it stays"))
 
+    # The back-test of 2026-12-18 (1,850 priced player-games, weeks 5 to 14), which moved the blend from 0.25 to 0.5.
+    DEC_18 = [{"weight": 0.0, "loss": 0.5081, "current": (0.0036, 0.0018, 0.0054), "pick": (0.0057, 0.0023, 0.0090)},
+              {"weight": 0.25, "loss": 0.5045, "current": None, "pick": (0.0021, 0.0005, 0.0037)},
+              {"weight": 0.5, "loss": 0.5024, "current": (-0.0021, -0.0037, -0.0004), "pick": None},
+              {"weight": 0.75, "loss": 0.5017, "current": (-0.0028, -0.0060, 0.0007), "pick": (-0.0007, -0.0024, 0.0009)},
+              {"weight": 1.0, "loss": 0.5024, "current": (-0.0021, -0.0068, 0.0027), "pick": (-0.0001, -0.0034, 0.0033)}]
+
+    def test_the_day_the_blend_moved_to_a_half(self):
+        found = {row["weight"]: row["current"] for row in self.DEC_18 if row["current"]}
+        self.assertEqual(backtest_td.decide_weight(found, 0.25), (0.5, "0.5 is clearly better than 0.25, and the nearest weight that is"))
+        self.assertEqual(backtest_td.beats(self.DEC_18, "current"), [0.5])  # 0.75 and the book alone score lower still, not clearly
+        self.assertEqual(backtest_td.beats(self.DEC_18, "pick"), [])  # and nothing clearly beats 0.5: the owner's rule moves the blend there
+        self.assertEqual(backtest_td.weight_table(self.DEC_18, 0.25, 0.5), [
+            "| Blend | Log loss | Minus the 25% in force (95% interval) | Minus 50%, the rule's pick (95% interval) |",
+            "|---|---|---|---|",
+            "| the formula alone | 0.5081 | +0.0036 (+0.0018 to +0.0054) | +0.0057 (+0.0023 to +0.0090) |",
+            "| 25% of the way to the book (in force) | 0.5045 | - | +0.0021 (+0.0005 to +0.0037) |",
+            "| 50% of the way to the book (the rule's pick) | 0.5024 | -0.0021 (-0.0037 to -0.0004) | - |",
+            "| 75% of the way to the book | 0.5017 | -0.0028 (-0.0060 to +0.0007) | -0.0007 (-0.0024 to +0.0009) |",
+            "| the book alone | 0.5024 | -0.0021 (-0.0068 to +0.0027) | -0.0001 (-0.0034 to +0.0033) |",
+            "  clearly better than 50%: no weight"])
+
+    def test_with_the_pick_in_force_the_table_has_one_comparison_and_says_when_the_book_is_clearly_ahead(self):
+        rows = [{**row, "current": row["pick"], "pick": None} for row in self.DEC_18]  # 0.5 in force, and the rule keeps it
+        table = backtest_td.weight_table(rows, 0.5, 0.5)
+        self.assertEqual(table[:2], ["| Blend | Log loss | Minus the 50% in force (95% interval) |", "|---|---|---|"])
+        self.assertEqual(table[4], "| 50% of the way to the book (in force) | 0.5024 | - |")
+        self.assertEqual(table[5], "| 75% of the way to the book | 0.5017 | -0.0007 (-0.0024 to +0.0009) |")
+        self.assertEqual(table[-1], "  clearly better than 50%: no weight")
+        self.assertEqual(len(table), 8)
+        # were the book's own price clearly better than the half-and-half mix, the formula would be adding little to it
+        book = [{**row, "current": (-0.0030, -0.0055, -0.0004)} if row["weight"] >= 0.75 else row for row in rows]
+        self.assertEqual(backtest_td.beats(book, "current"), [0.75, 1.0])
+        self.assertEqual(backtest_td.weight_table(book, 0.5, 0.5)[-1], "  clearly better than 50%: 75% of the way to the book, the book alone "
+                         "(further toward the book: the formula adds little to the book's price)")
+        back = [{**row, "current": (-0.0030, -0.0055, -0.0004)} if row["weight"] == 0.25 else row for row in rows]
+        self.assertEqual(backtest_td.weight_table(back, 0.5, 0.5)[-1], "  clearly better than 50%: 25% of the way to the book")  # toward the formula says no such thing
+
     def test_a_closed_range_opens_only_when_the_model_clearly_beats_the_book_however_the_vig_is_removed(self):
         ahead = {"proportional": (-0.0084, -0.0191, 0.0005), "power": (-0.0100, -0.0200, -0.0010), "odds": (-0.0088, -0.0190, -0.0002)}
         self.assertEqual(backtest_td.bucket_verdict(False, 362, ahead, "proportional"), (False, "stays closed: the model is ahead, inside the noise"))
@@ -143,6 +181,32 @@ class ScoringTests(unittest.TestCase):
         self.assertTrue(np.isfinite(backtest_td.loss([0.0, 1.0], [1.0, 0.0])).all())  # a sure thing that missed is not infinite
         self.assertTrue(np.allclose(backtest_td.blended([0.40, 0.10], [0.30, 0.20], 0.25), [0.375, 0.125]))
         self.assertTrue(np.allclose(backtest_td.blended([0.40], [0.30], 1.0), [0.30]))  # all the way is the book itself
+
+    def test_every_weight_is_set_beside_the_one_in_force_and_beside_the_rule_s_pick(self):
+        rng = np.random.default_rng(3)
+        games = np.repeat(np.arange(60), 8)
+        book = rng.uniform(0.08, 0.55, len(games))
+        own = np.clip(book + rng.normal(0.0, 0.10, len(games)), 0.02, 0.9)
+        frame = pd.DataFrame({"game_id": games, "p": own, "book": book,
+                              "scored": (rng.uniform(size=len(games)) < (own + book) / 2).astype(float)})
+        plain = {w: float(backtest_td.loss(backtest_td.blended(frame["p"], frame["book"], w), frame["scored"]).mean()) for w in backtest_td.WEIGHTS}
+        found = backtest_td.weight_intervals(frame, "p", 0.25, np.random.default_rng(7))
+        rows = backtest_td.weight_rows(frame, "p", 0.25, 0.5, found, np.random.default_rng(8))
+        self.assertEqual([row["weight"] for row in rows], list(backtest_td.WEIGHTS))
+        for row in rows:
+            with self.subTest(weight=row["weight"]):
+                self.assertAlmostEqual(row["loss"], plain[row["weight"]])
+                self.assertEqual(row["current"], None if row["weight"] == 0.25 else found[row["weight"]])
+                if row["weight"] == 0.5:
+                    self.assertIsNone(row["pick"])
+                else:
+                    mean, low, high = row["pick"]
+                    self.assertAlmostEqual(mean, plain[row["weight"]] - plain[0.5])  # the difference of the two log losses
+                    self.assertTrue(low <= mean <= high)
+        self.assertAlmostEqual(rows[2]["current"][0], -rows[1]["pick"][0])  # 0.5 against 0.25 is 0.25 against 0.5 the other way round
+        kept = backtest_td.weight_rows(frame, "p", 0.25, 0.25, found, np.random.default_rng(8))  # the rule keeps the weight in force
+        self.assertEqual([row["pick"] for row in kept], [None] * len(backtest_td.WEIGHTS))
+        self.assertEqual([(row["weight"], row["loss"], row["current"]) for row in kept], [(row["weight"], row["loss"], row["current"]) for row in rows])
 
     def test_the_interval_resamples_whole_games(self):
         rng = np.random.default_rng(1)

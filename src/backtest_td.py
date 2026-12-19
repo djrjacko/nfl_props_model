@@ -21,7 +21,9 @@ What it does, in the order it prints:
      because a badly de-vigged price makes the book look worse than it is.
   3. The blend. The formula's chance is moved 0, 25, 50, 75 and 100% of the way to the book's (model.TD_ANCHOR), and
      the weight is chosen by the volume anchor's rule (backtest_volume.py): another weight replaces the current one
-     only if its log loss is lower with a 95% interval clear of zero, and when several are, the nearest.
+     only if its log loss is lower with a 95% interval clear of zero, and when several are, the nearest. A table
+     then sets every weight beside the one in force and, when the rule picks another, beside the pick: a weight
+     further toward the book that clearly beats the pick would mean the formula adds little to the book's price.
   4. Calibration by the book's price, before and after: under +200, +200 to +500, over +500.
   5. The model as priced against the book in each bucket. A closed bucket (its TD legs cannot be A tier or go in a
      boost) opens when the model clearly beats the book there, however the vig is removed; an open one closes when
@@ -252,6 +254,36 @@ def decide_weight(found: dict[float, tuple[float, float, float]], current: float
     return current, f"no weight is clearly better than {current:g}, so it stays"
 
 
+def weight_rows(frame: pd.DataFrame, own: str, current: float, pick: float, found: dict[float, tuple[float, float, float]],
+                rng: np.random.Generator) -> list[dict]:
+    """Every blend weight, in order: its log loss, its log loss minus the current weight's (`found`, from
+    weight_intervals()) and, when the rule's pick is another weight, minus the pick's. None against itself."""
+    beside = weight_intervals(frame, own, pick, rng) if pick != current else {}
+    return [{"weight": w, "loss": float(loss(blended(frame[own], frame["book"], w), frame["scored"]).mean()),
+             "current": found.get(w), "pick": beside.get(w)} for w in WEIGHTS]
+
+
+def beats(rows: list[dict], against: str) -> list[float]:
+    """The weights whose log loss is clearly lower than the weight they are set beside ("current" or "pick")."""
+    return [row["weight"] for row in rows if row[against] is not None and row[against][2] < 0]
+
+
+def weight_table(rows: list[dict], current: float, pick: float) -> list[str]:
+    """weight_rows() as the lines main() prints."""
+    said = lambda found: "-" if found is None else f"{found[0]:+.4f} ({found[1]:+.4f} to {found[2]:+.4f})"  # noqa: E731
+    name = lambda w: "the book alone" if w == 1 else ("the formula alone" if w == 0 else f"{w:.0%} of the way to the book")  # noqa: E731
+    both = pick != current
+    out = ["| Blend | Log loss | " + f"Minus the {current:.0%} in force (95% interval) |" + (f" Minus {pick:.0%}, the rule's pick (95% interval) |" if both else ""),
+           "|---|---|---|" + ("---|" if both else "")]
+    for row in rows:
+        mark = " (in force)" if row["weight"] == current else (" (the rule's pick)" if row["weight"] == pick else "")
+        out.append(f"| {name(row['weight'])}{mark} | {row['loss']:.4f} | {said(row['current'])} |" + (f" {said(row['pick'])} |" if both else ""))
+    ahead = beats(rows, "pick" if both else "current")
+    out.append(f"  clearly better than {pick:.0%}: " + (", ".join(name(w) for w in ahead) if ahead else "no weight")
+               + (" (further toward the book: the formula adds little to the book's price)" if any(w > pick for w in ahead) else ""))
+    return out
+
+
 def bucket_verdict(is_open: bool, n: int, found: dict[str, tuple[float, float, float]], in_force: str) -> tuple[bool, str]:
     """Should a price bucket be open? `found` is the model's log loss minus the book's with its interval, for each way
     of removing the vig. A closed bucket opens only when the model clearly beats the book however the vig is removed;
@@ -377,6 +409,9 @@ def main(argv: list[str] | None = None) -> int:
     check = weight_intervals(priced, "p_refit", model.TD_ANCHOR, rng)
     print("  walk-forward refit:  " + "   ".join(f"{w:g}: {m:+.4f} ({lo:+.4f} to {hi:+.4f})" for w, (m, lo, hi) in check.items()))
     print(f"  decision: {why}.")
+    # its own draws, so every line above and below prints what it did before this table was added
+    print("\nthe blend, weight by weight (the formula in force; log loss difference with its 95% interval, below 0 is better):")
+    print("\n".join(weight_table(weight_rows(priced, "p_formula", model.TD_ANCHOR, anchor, found, np.random.default_rng(8)), model.TD_ANCHOR, anchor)))
 
     priced["p_before"], priced["p_now"] = priced["p_formula"], blended(priced["p_formula"], priced["book"], model.TD_ANCHOR)
     print(f"\n4. calibration by the book's price, before (the formula, no blend) and now ({model.TD_ANCHOR:.0%} of the way to the book)")

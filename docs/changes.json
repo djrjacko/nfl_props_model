@@ -1,97 +1,77 @@
 {
- "generated_utc": "2026-12-20T20:05:06+00:00",
- "generated_arizona": "Sun Dec 20 1:05 PM MST",
- "previous_utc": "2026-12-20T19:47:11+00:00",
- "previous_arizona": "Sun Dec 20 12:47 PM MST",
- "headline": "1 removed, 5 line moved, 2 price moved since Sun Dec 20 12:47 PM MST.",
- "added": [],
- "removed": [
+ "generated_utc": "2026-12-20T22:38:20+00:00",
+ "generated_arizona": "Sun Dec 20 3:38 PM MST",
+ "previous_utc": "2026-12-20T20:05:06+00:00",
+ "previous_arizona": "Sun Dec 20 1:05 PM MST",
+ "headline": "2 added, 2 line moved, 2 price moved since Sun Dec 20 1:05 PM MST. 30 earlier legs dropped off because the game kicked off.",
+ "added": [
   {
-   "id": "00-0041496|player_anytime_td|yes",
-   "text": "Removed: Jonah Coleman anytime TD (FD -140), the edge fell from 5.1% to 4.8%.",
-   "game": "DEN@LV",
-   "player": "Jonah Coleman",
-   "bet": "anytime TD",
-   "old": "FD -140",
-   "new": null,
-   "why": "the edge fell from 5.1% to 4.8%"
+   "id": "00-0037525|player_rush_attempts|under",
+   "text": "Added: Jordan Mason under 12.5 rush attempts (DK -131), B tier, because the edge is now 5.6%.",
+   "game": "DET@MIN",
+   "player": "Jordan Mason",
+   "bet": "under 12.5 rush attempts",
+   "old": null,
+   "new": "DK -131",
+   "why": "the edge is now 5.6%"
+  },
+  {
+   "id": "00-0033293|player_receptions|under",
+   "text": "Added: Aaron Jones under 2.5 receptions (DK -127), B tier, because the edge is now 5.5%.",
+   "game": "DET@MIN",
+   "player": "Aaron Jones",
+   "bet": "under 2.5 receptions",
+   "old": null,
+   "new": "DK -127",
+   "why": "the edge is now 5.5%"
   }
  ],
+ "removed": [],
  "line_moved": [
   {
-   "id": "00-0037744|player_reception_yds|under",
-   "text": "Line moved: Trey McBride receiving yards 61.5 to 60.5 (DK); still under, edge 12.1%.",
-   "game": "NYJ@ARI",
-   "player": "Trey McBride",
-   "bet": "under 60.5 receiving yards",
-   "old": "61.5",
-   "new": "60.5",
+   "id": "00-0036963|player_receptions|under",
+   "text": "Line moved: Amon-Ra St. Brown receptions 7.5 to 6.5 (FD); still under, edge 13.9%.",
+   "game": "DET@MIN",
+   "player": "Amon-Ra St. Brown",
+   "bet": "under 6.5 receptions",
+   "old": "7.5",
+   "new": "6.5",
    "why": null
   },
   {
-   "id": "00-0041368|player_reception_yds|under",
-   "text": "Line moved: Harrison Wallace III receiving yards 46.5 to 47.5 (DK); still under, edge 8.8%.",
-   "game": "NYJ@ARI",
-   "player": "Harrison Wallace III",
-   "bet": "under 47.5 receiving yards",
-   "old": "46.5",
-   "new": "47.5",
-   "why": null
-  },
-  {
-   "id": "00-0037263|player_rush_attempts|over",
-   "text": "Line moved: Tyler Allgeier rush attempts 14.5 to 13.5 (DK); still over, edge 18.6%.",
-   "game": "NYJ@ARI",
-   "player": "Tyler Allgeier",
-   "bet": "over 13.5 rush attempts",
-   "old": "14.5",
-   "new": "13.5",
-   "why": null
-  },
-  {
-   "id": "00-0039066|player_reception_yds|over",
-   "text": "Line moved: Michael Mayer receiving yards 21.5 to 22.5 (FD); still over, edge 8.1%.",
-   "game": "DEN@LV",
-   "player": "Michael Mayer",
-   "bet": "over 22.5 receiving yards",
-   "old": "21.5",
-   "new": "22.5",
-   "why": null
-  },
-  {
-   "id": "00-0041496|player_rush_yds|under",
-   "text": "Line moved: Jonah Coleman rush yards 73.5 to 72.5 (DK); still under, edge 7.4%.",
-   "game": "DEN@LV",
-   "player": "Jonah Coleman",
-   "bet": "under 72.5 rush yards",
-   "old": "73.5",
-   "new": "72.5",
+   "id": "00-0036963|player_reception_yds|under",
+   "text": "Line moved: Amon-Ra St. Brown receiving yards 78.5 to 77.5 (DK); still under, edge 5.3%.",
+   "game": "DET@MIN",
+   "player": "Amon-Ra St. Brown",
+   "bet": "under 77.5 receiving yards",
+   "old": "78.5",
+   "new": "77.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0039066|player_receptions|over",
-   "text": "Price moved: Michael Mayer over 2.5 receptions was DK -114, now FD -128; edge 8.7%.",
-   "game": "DEN@LV",
-   "player": "Michael Mayer",
-   "bet": "over 2.5 receptions",
-   "old": "DK -114",
-   "new": "FD -128",
+   "id": "00-0038621|player_reception_yds|over",
+   "text": "Price moved: DeMario Douglas over 23.5 receiving yards was DK -110, now FD -114; edge 8.2%.",
+   "game": "NE@KC",
+   "player": "DeMario Douglas",
+   "bet": "over 23.5 receiving yards",
+   "old": "DK -110",
+   "new": "FD -114",
    "why": null
   },
   {
-   "id": "00-0038563|player_receptions|over",
-   "text": "Price moved: Tre Tucker over 2.5 receptions was DK +112, now FD +102; edge 7.9%.",
-   "game": "DEN@LV",
-   "player": "Tre Tucker",
-   "bet": "over 2.5 receptions",
-   "old": "DK +112",
-   "new": "FD +102",
+   "id": "00-0041013|player_anytime_td|yes",
+   "text": "Price moved: Emmett Johnson anytime TD was DK +475, now DK +500; edge 6.3%.",
+   "game": "NE@KC",
+   "player": "Emmett Johnson",
+   "bet": "anytime TD",
+   "old": "DK +475",
+   "new": "DK +500",
    "why": null
   }
  ],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 0
+ "kicked_off": 30
 }

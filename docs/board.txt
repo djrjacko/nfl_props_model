@@ -1,241 +1,91 @@
 NFL PROP BOARD
-Updated Sun Dec 20 9:47 AM MST | Odds API credits: 72 this run, 17,452 used, 2,548 left
+Updated Sun Dec 20 12:47 PM MST | Odds API credits: 30 this run, 17,482 used, 2,518 left
 Window: games kicking off in the next 60 hours | calibration on
 
-  ATL@WAS  Sun Dec 20 11:00 AM MST  WAS -5.5, total 43.5
-           weather: 44F, wind 7 mph, rain 1%
-  BAL@PIT  Sun Dec 20 11:00 AM MST  PIT -2.5, total 39.5
-           weather: 44F, wind 10 mph (gusts 24), rain 3%
-  CIN@CAR  Sun Dec 20 11:00 AM MST  CAR +3.5, total 56
-           weather: 46F, wind 8 mph, rain 0%
-  CLE@NYG  Sun Dec 20 11:00 AM MST  NYG -2.5, total 40.5
-           weather: 42F, wind 11 mph, rain 1%
-  MIA@GB   Sun Dec 20 11:00 AM MST  GB -13.5, total 45  BLOWOUT RULE ON
-           weather: 39F, wind 9 mph, rain 37%
-  JAX@HOU  Sun Dec 20 11:00 AM MST  HOU -4, total 40.5
-           weather: retractable roof
-  IND@TEN  Sun Dec 20 11:00 AM MST  TEN -1.5, total 46.5
-           weather: 54F, wind 8 mph, rain 0%
-  NO@TB    Sun Dec 20 11:00 AM MST  TB -6.5, total 43.5
-           weather: 64F, wind 6 mph, rain 0%
-  NYJ@ARI  Sun Dec 20 2:05 PM MST   ARI +4.5, total 43
+  NYJ@ARI  Sun Dec 20 2:05 PM MST   ARI +4.5, total 43.5
            weather: retractable roof
   DAL@LA   Sun Dec 20 2:25 PM MST   LA -3.5, total 51.5
   DEN@LV   Sun Dec 20 2:25 PM MST   LV +6.5, total 44.5
   DET@MIN  Sun Dec 20 6:20 PM MST   MIN -3.5, total 45.5
-  NE@KC    Mon Dec 21 6:15 PM MST   KC -10.5, total 37  BLOWOUT RULE ON
+  NE@KC    Mon Dec 21 6:15 PM MST   KC -10.5, total 36.5  BLOWOUT RULE ON
            weather: 56F, wind 21 mph (gusts 48), rain 0%  WEATHER FLAG: wind above 15 mph
   Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
-137 legs: 42 overs, 87 unders, 8 TDs
+52 legs: 14 overs, 33 unders, 5 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts
   and rush yards overs are on hold), then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    DK about +221: model 38% against 28% implied, expected +21% a unit staked [BAL@PIT: PIT ahead]
-      - Derrick Henry under 16.5 rush attempts (-113)
-      - PIT moneyline (-142)  [anchor: the book's own odds, no model edge]
-      with the boost about +332
+    DK about +192: model 34% against 26% implied, expected +1% a unit staked [NE@KC: KC ahead]
+      - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
+      - Kenneth Walker III anytime TD (-165)  [anchor]
+      with the boost about +288
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
     No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +471 at DK: Malik Nabers under 62.5 receiving yards + Raheim Sanders under 13.5 rush
-    attempts + NYG moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are
-    not offered for a boost: the model has not beaten the book at those prices.
+    +239 at DK: Rhamondre Stevenson under 14.5 rush attempts + Kenneth Walker III anytime TD +
+    KC moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered
+    for a boost: the model has not beaten the book at those prices.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +2950: model 9% against 3% implied, expected +173% a unit staked [CLE@NYG: NYG ahead]
-    - Devin Singletary anytime TD (+1700)  (flagged)
-    - NYG moneyline (-144)  [anchor: the book's own odds, no model edge]
-  FD about +2704: model 9% against 3% implied, expected +158% a unit staked [CLE@NYG: NYG ahead]
-    - Devin Singletary anytime TD (+1600)  (flagged)
-    - NYG moneyline (-154)  [anchor: the book's own odds, no model edge]
-  DK about +534: model 20% against 14% implied, expected +25% a unit staked [DEN@LV: LV ahead]
-    - Jonah Coleman under 17.5 rush attempts (-115)
-    - LV moneyline (+239)  [anchor: the book's own odds, no model edge]
-  DK about +221: model 38% against 28% implied, expected +21% a unit staked [BAL@PIT: PIT ahead]
-    - Derrick Henry under 16.5 rush attempts (-113)
-    - PIT moneyline (-142)  [anchor: the book's own odds, no model edge]
+  DK about +946: model 12% against 7% implied, expected +30% a unit staked [NE@KC: KC ahead]
+    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
+    - Emmett Johnson anytime TD (+475)  [anchor]  (flagged)
+  DK about +923: model 11% against 9% implied, expected +15% a unit staked [NE@KC: NE ahead]
+    - Kenneth Walker III under 19.5 rush attempts (-119)
+    - NE moneyline (+456)  [anchor: the book's own odds, no model edge]
+  FD about +597: model 16% against 12% implied, expected +14% a unit staked [NE@KC: KC ahead]
+    - Emmett Johnson anytime TD (+500)  (flagged)
+    - KC moneyline (-620)  [anchor: the book's own odds, no model edge]
+  DK about +423: model 20% against 17% implied, expected +7% a unit staked [DAL@LA: DAL ahead]
+    - Kyren Williams under 8.5 rush attempts (-116)
+    - DAL moneyline (+181)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +5333: model 6% against 1% implied, expected +224% a unit staked [CLE@NYG: NYG ahead]
-    - Raheim Sanders under 13.5 rush attempts (-128)  (flagged)
-    - Devin Singletary anytime TD (+1700)  (flagged)
-    - NYG moneyline (-144)  [anchor: the book's own odds, no model edge]
-  DK about +5673: model 5% against 1% implied, expected +211% a unit staked [CLE@NYG: NYG ahead]
-    - Malik Nabers under 62.5 receiving yards (-112)
-    - Devin Singletary anytime TD (+1700)  (flagged)
-    - NYG moneyline (-144)  [anchor: the book's own odds, no model edge]
-  DK about +781: model 15% against 10% implied, expected +33% a unit staked [CIN@CAR: CAR ahead]
-    - Jalen Coker under 62.5 receiving yards (-111)
-    - Tetairoa McMillan under 66.5 receiving yards (-114)
-    - CAR moneyline (+147)  [anchor: the book's own odds, no model edge]
-  FD about +788: model 14% against 10% implied, expected +27% a unit staked [CIN@CAR: CAR ahead]
-    - Jalen Coker under 60.5 receiving yards (-113)
-    - Tetairoa McMillan under 65.5 receiving yards (-113)
-    - CAR moneyline (+150)  [anchor: the book's own odds, no model edge]
+  DK about +1115: model 10% against 6% implied, expected +25% a unit staked [NE@KC: KC ahead]
+    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
+    - Emmett Johnson anytime TD (+475)  (flagged)
+    - KC moneyline (-620)  [anchor: the book's own odds, no model edge]
+  DK about +1580: model 7% against 4% implied, expected +14% a unit staked [NE@KC: KC ahead]
+    - Rhamondre Stevenson under 14.5 rush attempts (-122)  (flagged)
+    - Emmett Johnson anytime TD (+475)  (flagged)
+    - Kenneth Walker III anytime TD (-165)  [anchor]
 
-A TIER (edge 8% or more, no flags): 7
-  1. Jonah Coleman (DEN RB, DEN@LV) under 17.5 rush attempts  DK -115
-     model 69.6% | book 50.4% | edge +19.2% | rules as written 65.3%
-     Projects 14.9 carries against 17.5: DEN run about 29 times and he has taken 56% of them
-     over his last 3 games.
-  2. Derrick Henry (BAL RB, BAL@PIT) under 16.5 rush attempts  DK -113
-     model 66.7% | book 50.0% | edge +16.7% | rules as written 61.1%
-     Projects 14.5 carries against 16.5: BAL run about 25 times and he has taken 62% of them
-     over his last 3 games.
-  3. Jalen Coker (CAR WR, CIN@CAR) under 62.5 receiving yards  DK -111
-     model 64.6% | book 49.8% | edge +14.8% | rules as written 50.1%
-     A typical game is about 48 yards against 62.5: 22% of about 31 team targets (20% this
-     season, 24% over his last 3) at 8.3 a target (his 8.6 blended with the 7.9 CIN allow).
-     Volume moved 50% of the way to the market: 3.8 catches to 4.1 (the book's line says 4.4).
-  4. Jacory Croskey-Merritt (WAS RB, ATL@WAS) under 15.5 rush attempts  DK -109
-     model 63.6% | book 49.2% | edge +14.5% | rules as written 56.5%
-     Projects 14.1 carries against 15.5: WAS run about 30 times and he has taken 49% of them
-     over his last 3 games. Their run rate was 51% over five games as 0.2-point favourites on
-     average; as 5.5-point favourites it is set at 52%.
-  5. Kenneth Walker III (KC RB, NE@KC) under 19.5 rush attempts  DK -119
+A TIER (edge 8% or more, no flags): 2
+  1. Kenneth Walker III (KC RB, NE@KC) under 19.5 rush attempts  DK -119
      model 65.0% | book 51.1% | edge +13.9% | rules as written 53.6%
      Projects 17.6 carries against 19.5: KC run about 26 times and he has taken 73% of them over
      his last 3 games. Their run rate was 40% over five games as 2.1-point favourites on
      average; as 10.5-point favourites it is set at 42%.
-  6. Malik Nabers (NYG WR, CLE@NYG) under 62.5 receiving yards  DK -112
-     model 60.3% | book 50.0% | edge +10.3% | rules as written 55.1%
-     A typical game is about 52 yards against 62.5: 27% of about 30 team targets (28% this
-     season, 25% over his last 3) at 7.7 a target (his 7.9 blended with the 7.4 CLE allow).
-     Volume moved 50% of the way to the market: 4.7 catches to 5.0 (the book's line says 5.3).
-     Their run rate was 41% over five games as 4.8-point underdogs on average; as 2.5-point
-     favourites it is set at 43%.
-  7. Tetairoa McMillan (CAR WR, CIN@CAR) under 66.5 receiving yards  DK -114
-     model 60.3% | book 50.4% | edge +9.8% | rules as written 54.8%
-     A typical game is about 56 yards against 66.5: 25% of about 31 team targets (25% this
-     season, 23% over his last 3) at 8.4 a target (his 8.8 blended with the 7.9 CIN allow).
-     Volume moved 50% of the way to the market: 4.4 catches to 4.8 (the book's line says 5.3).
+  2. Kyren Williams (LA RB, DAL@LA) under 8.5 rush attempts  DK -116
+     model 59.5% | book 50.6% | edge +8.9% | rules as written 62.7%
+     Projects 8.1 carries against 8.5: LA run about 31 times and he has taken 25% of them over
+     his last 3 games.
 
-B TIER (edge 5% to 8%, or any flag): 130
-  1. Ja'Marr Chase (CIN WR, CIN@CAR) under 6.5 receptions  FD +134
-     model 59.7% | book 39.9% | edge +19.7% | rules as written 25.8%
-     Projects 6.1 catches against 6.5: 32% of about 33 team targets (29% this season, 39% over
-     his last 3), at a 67% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 7.5, FD 6.5
-  2. Josh Jacobs (GB RB, MIA@GB) under 3.5 receptions  DK -157  [rooting conflict]
-     model 76.7% | book 57.7% | edge +19.0% | rules as written 85.7%
-     Projects 2.4 catches against 3.5: 11% of about 29 team targets (12% this season, 9% over
-     his last 3), at a 81% catch rate. Their run rate was 40% over five games as 0.5-point
-     favourites on average; as 13.5-point favourites it is set at 44%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Tucker Kraft is out but played in 3 of the last 3 games
-  3. Tee Higgins (CIN WR, CIN@CAR) under 73.5 receiving yards  DK -114
-     model 68.6% | book 50.4% | edge +18.2% | rules as written 78.2%
-     A typical game is about 54 yards against 73.5: 19% of about 33 team targets (21% this
-     season, 15% over his last 3) at 9.5 a target (his 10.5 blended with the 8.0 CAR allow).
-     Volume moved 50% of the way to the market: 3.9 catches to 4.5 (the book's line says 5.0).
-     flag: book disagrees on his volume
-  4. Jonathan Taylor (IND RB, IND@TEN) over 16.5 rush attempts  DK -115
-     model 68.5% | book 50.4% | edge +18.1% | rules as written 91.0%
-     Projects 20.4 carries against 16.5: IND run about 34 times and he has taken 67% of them
+B TIER (edge 5% to 8%, or any flag): 50
+  1. Tyler Allgeier (ARI RB, NYJ@ARI) over 14.5 rush attempts  DK -101
+     model 65.1% | book 47.4% | edge +17.7% | rules as written 86.6%
+     Projects 17.6 carries against 14.5: ARI run about 29 times and he has taken 65% of them
      over his last 3 games.
      flag: on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)
-     flag: role change: Seth McGowan missed the last 2 and may return
-  5. Kaytron Allen (MIA RB, MIA@GB) under 45.5 rush yards  DK -113
-     model 68.2% | book 50.2% | edge +17.9% | rules as written 64.9%
-     A typical game is about 22 yards against 45.5: 10.5 carries at 4.2 a carry (his 3.9 blended
-     with the 4.6 GB allow). Volume moved 50% of the way to the market: 8.5 carries to 10.5 (the
-     book's line says 12.5).
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: role change: Ollie Gordon II is out but played in 2 of the last 3 games
-     flag: book disagrees on his volume
-  6. DK Metcalf (PIT WR, BAL@PIT) under 3.5 receptions  DK -111
-     model 66.8% | book 49.6% | edge +17.2% | rules as written 57.3%
-     Projects 2.9 catches against 3.5: 23% of about 26 team targets (22% this season, 25% over
-     his last 3), at a 53% catch rate. Their run rate was 45% over five games as 3.2-point
-     underdogs on average; as 2.5-point favourites it is set at 46%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  7. Chig Okonkwo (WAS TE, ATL@WAS) under 3.5 receptions  DK +116
-     model 60.4% | book 43.7% | edge +16.7% | rules as written 35.9%
-     Projects 3.2 catches against 3.5: 22% of about 25 team targets (20% this season, 27% over
-     his last 3), at a 65% catch rate. Their run rate was 51% over five games as 0.2-point
-     favourites on average; as 5.5-point favourites it is set at 52%.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Antonio Williams missed the last 2 and may return
-  8. Konata Mumpfield (LA WR, DAL@LA) under 51.5 receiving yards  FD -113
+     flag: role change: Bam Knight missed the last 1 and may return
+  2. Konata Mumpfield (LA WR, DAL@LA) under 51.5 receiving yards  FD -113
      model 66.7% | book 50.0% | edge +16.7% | rules as written 51.6%
      A typical game is about 38 yards against 51.5: 13% of about 27 team targets (10% this
      season, 21% over his last 3) at 9.0 a target (his 8.8 blended with the 9.2 DAL allow).
      Volume moved 50% of the way to the market: 2.1 catches to 3.0 (the book's line says 3.8).
      flag: book disagrees on his volume
-  9. CeeDee Lamb (DAL WR, DAL@LA) under 7.5 receptions  FD -136
+  3. CeeDee Lamb (DAL WR, DAL@LA) under 7.5 receptions  FD -136
      model 69.9% | book 53.8% | edge +16.2% | rules as written 53.3%
      Projects 6.2 catches against 7.5: 33% of about 33 team targets (33% this season, 35% over
      his last 3), at a 65% catch rate. Their run rate was 47% over five games as 1.8-point
      favourites on average; as 3.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  10. Laquon Treadwell (IND WR, IND@TEN) under 2.5 receptions  DK -128
-     model 68.8% | book 52.9% | edge +15.9% | rules as written 51.4%
-     Projects 2.0 catches against 2.5: 13% of about 26 team targets (11% this season, 17% over
-     his last 3), at a 60% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  11. Carnell Tate (TEN WR, IND@TEN) under 5.5 receptions  DK -103
-     model 63.5% | book 47.9% | edge +15.6% | rules as written 45.5%
-     Projects 4.9 catches against 5.5: 27% of about 31 team targets (26% this season, 29% over
-     his last 3), at a 65% catch rate. Their run rate was 45% over five games as 8.5-point
-     underdogs on average; as 1.5-point favourites it is set at 48%.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 5.5, FD 6.5
-     flag: snap share moved 75% to 99%
-     flag: role change: Chimere Dike is out but played in 1 of the last 3 games
-  12. Tony Pollard (TEN RB, IND@TEN) over 76.5 rush yards  FD -113
-     model 65.3% | book 50.0% | edge +15.3% | rules as written 77.1%
-     A typical game is about 91 yards against 76.5: 22.0 carries at 4.3 a carry (his 4.1 blended
-     with the 4.5 IND allow). Volume moved 50% of the way to the market: 22.4 carries to 22.0
-     (the book's line says 21.5). Their run rate was 45% over five games as 8.5-point underdogs
-     on average; as 1.5-point favourites it is set at 48%.
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-     flag: books differ: DK 79.5, FD 76.5
-  13. Seth McGowan (IND RB, IND@TEN) over 22.5 rush yards  DK -111
-     model 65.1% | book 49.8% | edge +15.3% | rules as written 73.0%
-     A typical game is about 32 yards against 22.5: 9.3 carries at 4.4 a carry (his 4.7 blended
-     with the 4.0 TEN allow).
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-     flag: did not play in IND's last 2 games
-     flag: part-time role (24% of snaps)
-  14. Tyler Allgeier (ARI RB, NYJ@ARI) over 14.5 rush attempts  DK -112
-     model 65.1% | book 49.8% | edge +15.3% | rules as written 86.6%
-     Projects 17.6 carries against 14.5: ARI run about 29 times and he has taken 65% of them
-     over his last 3 games.
-     flag: on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)
-     flag: role change: Bam Knight missed the last 1 and may return
-  15. Pat Freiermuth (PIT TE, BAL@PIT) under 3.5 receptions  DK -161
-     model 73.4% | book 58.2% | edge +15.2% | rules as written 61.1%
-     Projects 2.6 catches against 3.5: 14% of about 26 team targets (13% this season, 17% over
-     his last 3), at a 74% catch rate. Their run rate was 45% over five games as 3.2-point
-     underdogs on average; as 2.5-point favourites it is set at 46%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 3.5, FD 2.5
-  16. Cam Skattebo (NYG RB, CLE@NYG) under 13.5 rush attempts  DK -118
-     model 66.2% | book 51.0% | edge +15.2% | rules as written 64.8%
-     Projects 11.8 carries against 13.5: NYG run about 26 times and he has taken 48% of them
-     over his last 3 games. Their run rate was 41% over five games as 4.8-point underdogs on
-     average; as 2.5-point favourites it is set at 43%.
-     flag: snap share moved 69% to 48%
-     flag: role change: Phil Mafah missed the last 1 and may return
-  17. Ja'Marr Chase (CIN WR, CIN@CAR) under 96.5 receiving yards  DK -114
-     model 65.5% | book 50.4% | edge +15.0% | rules as written 42.2%
-     A typical game is about 76 yards against 96.5: 32% of about 33 team targets (29% this
-     season, 39% over his last 3) at 8.5 a target (his 8.8 blended with the 8.0 CAR allow).
-     Volume moved 50% of the way to the market: 6.1 catches to 6.8 (the book's line says 7.4).
-     flag: calibration flips the literal lean
-  18. Amon-Ra St. Brown (DET WR, DET@MIN) under 7.5 receptions  DK -126
+  4. Amon-Ra St. Brown (DET WR, DET@MIN) under 7.5 receptions  DK -126
      model 67.5% | book 52.6% | edge +14.9% | rules as written 43.2%
      Projects 6.4 catches against 7.5: 32% of about 33 team targets (30% this season, 35% over
      his last 3), at a 70% catch rate. Their run rate was 48% over five games as 5.2-point
@@ -244,7 +94,7 @@ B TIER (edge 5% to 8%, or any flag): 130
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: books differ: DK 7.5, FD 6.5
      flag: role change: Jahmyr Gibbs missed the last 1 and may return
-  19. Josh Downs (KC WR, NE@KC) under 3.5 receptions  DK +118
+  5. Josh Downs (KC WR, NE@KC) under 3.5 receptions  DK +118
      model 58.0% | book 43.3% | edge +14.7% | rules as written 44.8%
      Projects 3.4 catches against 3.5: 18% of about 33 team targets (17% this season, 19% over
      his last 3), at a 64% catch rate. Their run rate was 40% over five games as 2.1-point
@@ -253,212 +103,80 @@ B TIER (edge 5% to 8%, or any flag): 130
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: books differ: DK 3.5, FD 4.5
      flag: snap share moved 36% to 60%
-  20. Zay Flowers (BAL WR, BAL@PIT) under 5.5 receptions  DK +111
-     model 59.4% | book 44.7% | edge +14.7% | rules as written 40.7%
-     Projects 5.2 catches against 5.5: 29% of about 30 team targets (28% this season, 31% over
-     his last 3), at a 66% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  21. Tetairoa McMillan (CAR WR, CIN@CAR) under 4.5 receptions  FD +128
-     model 55.6% | book 40.9% | edge +14.7% | rules as written 49.1%
-     Projects 4.4 catches against 4.5: 25% of about 31 team targets (25% this season, 23% over
-     his last 3), at a 65% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  22. Tony Pollard (TEN RB, IND@TEN) under 2.5 receptions  DK +132
-     model 55.3% | book 40.7% | edge +14.6% | rules as written 44.8%
-     Projects 2.5 catches against 2.5: 11% of about 31 team targets (11% this season, 12% over
-     his last 3), at a 77% catch rate. Their run rate was 45% over five games as 8.5-point
-     underdogs on average; as 1.5-point favourites it is set at 48%.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 2.5, FD 3.5
-     flag: role change: Chimere Dike is out but played in 1 of the last 3 games
-  23. Elic Ayomanor (TEN WR, IND@TEN) under 2.5 receptions  DK -116
-     model 65.1% | book 50.6% | edge +14.5% | rules as written 71.2%
-     Projects 2.1 catches against 2.5: 12% of about 31 team targets (12% this season, 10% over
-     his last 3), at a 60% catch rate. Their run rate was 45% over five games as 8.5-point
-     underdogs on average; as 1.5-point favourites it is set at 48%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 53% to 79%
-     flag: role change: Chimere Dike is out but played in 1 of the last 3 games
-  24. Zay Flowers (BAL WR, BAL@PIT) under 81.5 receiving yards  DK -111
-     model 63.9% | book 49.8% | edge +14.1% | rules as written 49.3%
-     A typical game is about 65 yards against 81.5: 29% of about 30 team targets (28% this
-     season, 31% over his last 3) at 8.7 a target (his 9.8 blended with the 7.2 PIT allow).
-     Volume moved 50% of the way to the market: 5.2 catches to 5.6 (the book's line says 6.1).
-     flag: calibration flips the literal lean
-  25. Dylan Sampson (CLE RB, CLE@NYG) under 3.5 receptions  FD -108
-     model 62.6% | book 48.6% | edge +14.1% | rules as written 51.0%
-     Projects 3.1 catches against 3.5: 15% of about 31 team targets (14% this season, 16% over
-     his last 3), at a 75% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  26. Raheim Sanders (CLE RB, CLE@NYG) under 13.5 rush attempts  DK -128
-     model 66.8% | book 53.0% | edge +13.8% | rules as written 66.0%
-     Projects 11.7 carries against 13.5: CLE run about 30 times and he has taken 41% of them
-     over his last 3 games.
-     flag: snap share moved 7% to 51%
-     flag: role change: Quinshon Judkins is inactive but played in 2 of the last 3 games
-  27. Harrison Wallace III (ARI WR, NYJ@ARI) under 3.5 receptions  DK +123
-     model 56.0% | book 42.3% | edge +13.7% | rules as written 22.6%
-     Projects 3.5 catches against 3.5: 21% of about 25 team targets (18% this season, 30% over
-     his last 3), at a 70% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 3.5, FD 4.5
-     flag: snap share moved 48% to 73%
-  28. Ted Hurst III (TB WR, NO@TB) under 3.5 receptions  DK -152
-     model 70.5% | book 56.9% | edge +13.6% | rules as written 54.6%
-     Projects 2.7 catches against 3.5: 15% of about 35 team targets (13% this season, 17% over
-     his last 3), at a 57% catch rate. Their run rate was 38% over five games as 0.6-point
-     favourites on average; as 6.5-point favourites it is set at 40%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 62% to 92%
-     flag: role change: Chris Godwin Jr. missed the last 1 and may return
-  29. Ryan Flournoy (DAL WR, DAL@LA) under 2.5 receptions  FD +124
+  6. Ryan Flournoy (DAL WR, DAL@LA) under 2.5 receptions  FD +124
      model 55.2% | book 41.7% | edge +13.5% | rules as written 63.9%
      Projects 2.5 catches against 2.5: 12% of about 33 team targets (13% this season, 9% over
      his last 3), at a 69% catch rate. Their run rate was 47% over five games as 1.8-point
      favourites on average; as 3.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  30. Omar Cooper Jr. (NYJ WR, NYJ@ARI) under 2.5 receptions  FD +118
+  7. Omar Cooper Jr. (NYJ WR, NYJ@ARI) under 2.5 receptions  FD +118
      model 56.2% | book 42.8% | edge +13.4% | rules as written 52.7%
      Projects 2.5 catches against 2.5: 13% of about 28 team targets (13% this season, 13% over
      his last 3), at a 71% catch rate. Their run rate was 48% over five games as 1.6-point
      underdogs on average; as 4.5-point favourites it is set at 50%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: snap share moved 44% to 77%
-  31. Zachariah Branch (ATL WR, ATL@WAS) under 2.5 receptions  FD -148
-     model 69.1% | book 55.9% | edge +13.3% | rules as written 53.2%
-     Projects 1.9 catches against 2.5: 9% of about 35 team targets (7% this season, 11% over his
-     last 3), at a 65% catch rate.
+  8. Trey McBride (ARI TE, NYJ@ARI) under 61.5 receiving yards  DK -110
+     model 62.7% | book 49.6% | edge +13.2% | rules as written 60.9%
+     A typical game is about 49 yards against 61.5: 29% of about 25 team targets (29% this
+     season, 29% over his last 3) at 7.2 a target (his 6.6 blended with the 8.0 NYJ allow).
+     Volume moved 50% of the way to the market: 4.8 catches to 5.7 (the book's line says 6.7).
+     flag: book disagrees on his volume
+  9. Harrison Wallace III (ARI WR, NYJ@ARI) under 4.5 receptions  FD -174
+     model 72.3% | book 59.4% | edge +12.9% | rules as written 39.1%
+     Projects 3.5 catches against 4.5: 21% of about 25 team targets (18% this season, 30% over
+     his last 3), at a 70% catch rate.
+     flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 32% to 59%
-  32. Chris Godwin Jr. (TB WR, NO@TB) over 23.5 receiving yards  FD -113
-     model 63.3% | book 50.0% | edge +13.3% | rules as written 75.6%
-     A typical game is about 34 yards against 23.5: 17% of about 35 team targets (16% this
-     season, 17% over his last 3) at 7.8 a target (his 7.0 blended with the 9.1 NO allow).
-     Volume moved 50% of the way to the market: 3.8 catches to 3.5 (the book's line says 3.2).
-     Their run rate was 38% over five games as 0.6-point favourites on average; as 6.5-point
-     favourites it is set at 40%.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: did not play in TB's last 1 game
-     flag: snap share moved 87% to 52%
-  33. Jaylen Warren (PIT RB, BAL@PIT) under 3.5 receptions  FD -188
-     model 74.3% | book 61.0% | edge +13.2% | rules as written 65.6%
-     Projects 2.5 catches against 3.5: 14% of about 26 team targets (14% this season, 16% over
-     his last 3), at a 73% catch rate. Their run rate was 45% over five games as 3.2-point
-     underdogs on average; as 2.5-point favourites it is set at 46%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 2.5, FD 3.5
-  34. Jordan Addison (MIN WR, DET@MIN) under 3.5 receptions  FD -108
-     model 61.6% | book 48.6% | edge +13.0% | rules as written 71.8%
-     Projects 3.2 catches against 3.5: 16% of about 36 team targets (18% this season, 13% over
-     his last 3), at a 58% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  35. George Pickens (DAL WR, DAL@LA) under 4.5 receptions  DK +122
-     model 55.0% | book 42.5% | edge +12.5% | rules as written 41.0%
+     flag: books differ: DK 3.5, FD 4.5
+     flag: snap share moved 48% to 73%
+  10. George Pickens (DAL WR, DAL@LA) under 4.5 receptions  DK +121
+     model 55.0% | book 42.7% | edge +12.2% | rules as written 41.0%
      Projects 4.5 catches against 4.5: 24% of about 33 team targets (24% this season, 25% over
      his last 3), at a 62% catch rate. Their run rate was 47% over five games as 1.8-point
      favourites on average; as 3.5-point underdogs it is set at 46%.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: books differ: DK 4.5, FD 5.5
-  36. Bijan Robinson (ATL RB, ATL@WAS) under 77.5 rush yards  DK -111
-     model 62.1% | book 49.8% | edge +12.3% | rules as written 61.4%
-     A typical game is about 66 yards against 77.5: 16.5 carries at 4.3 a carry (his 4.8 blended
-     with the 3.6 WAS allow). Volume moved 50% of the way to the market: 14.5 carries to 16.5
-     (the book's line says 18.4).
-     flag: book disagrees on his volume
-  37. Trey McBride (ARI TE, NYJ@ARI) under 60.5 receiving yards  DK -110
-     model 61.9% | book 49.6% | edge +12.3% | rules as written 59.8%
-     A typical game is about 49 yards against 60.5: 29% of about 25 team targets (29% this
-     season, 29% over his last 3) at 7.2 a target (his 6.6 blended with the 8.0 NYJ allow).
-     Volume moved 50% of the way to the market: 4.8 catches to 5.7 (the book's line says 6.7).
-     flag: book disagrees on his volume
-  38. Jalen Coker (CAR WR, CIN@CAR) under 4.5 receptions  DK -138
-     model 66.9% | book 54.7% | edge +12.3% | rules as written 50.5%
-     Projects 3.8 catches against 4.5: 22% of about 31 team targets (20% this season, 24% over
-     his last 3), at a 62% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 4.5, FD 3.5
-  39. Courtland Sutton (DEN WR, DEN@LV) over 21.5 receiving yards  FD -113
+  11. Courtland Sutton (DEN WR, DEN@LV) over 21.5 receiving yards  FD -113
      model 62.2% | book 50.0% | edge +12.2% | rules as written 67.2%
      A typical game is about 31 yards against 21.5: 15% of about 33 team targets (16% this
      season, 14% over his last 3) at 7.3 a target (his 5.6 blended with the 9.9 LV allow).
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
-  40. Jonathan Taylor (IND RB, IND@TEN) under 2.5 receptions  DK +126
-     model 53.7% | book 41.8% | edge +11.9% | rules as written 42.1%
-     Projects 2.6 catches against 2.5: 14% of about 26 team targets (14% this season, 15% over
-     his last 3), at a 75% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 2.5, FD 3.5
-  41. Justice Hill (BAL RB, BAL@PIT) under 2.5 receptions  DK +126
-     model 53.6% | book 41.8% | edge +11.8% | rules as written 48.3%
-     Projects 2.6 catches against 2.5: 12% of about 30 team targets (12% this season, 12% over
-     his last 3), at a 75% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  42. CeeDee Lamb (DAL WR, DAL@LA) under 91.5 receiving yards  DK -110
-     model 61.3% | book 49.6% | edge +11.7% | rules as written 47.5%
+  12. CeeDee Lamb (DAL WR, DAL@LA) under 91.5 receiving yards  DK -110
+     model 61.4% | book 49.6% | edge +11.8% | rules as written 47.5%
      A typical game is about 77 yards against 91.5: 33% of about 33 team targets (33% this
      season, 35% over his last 3) at 8.3 a target (his 8.7 blended with the 7.7 LA allow).
      Volume moved 50% of the way to the market: 6.2 catches to 6.8 (the book's line says 7.4).
      Their run rate was 47% over five games as 1.8-point favourites on average; as 3.5-point
      underdogs it is set at 46%.
      flag: calibration flips the literal lean
-  43. Garrett Wilson (NYJ WR, NYJ@ARI) under 4.5 receptions  DK +100
+  13. Garrett Wilson (NYJ WR, NYJ@ARI) under 4.5 receptions  DK +100
      model 58.8% | book 47.1% | edge +11.7% | rules as written 61.0%
      Projects 4.2 catches against 4.5: 26% of about 28 team targets (27% this season, 22% over
      his last 3), at a 65% catch rate. Their run rate was 48% over five games as 1.6-point
      underdogs on average; as 4.5-point favourites it is set at 50%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  44. RJ Harvey (DEN RB, DEN@LV) over 3.5 receptions  DK -121
+  14. Jordan Addison (MIN WR, DET@MIN) under 3.5 receptions  DK -113
+     model 61.6% | book 50.0% | edge +11.6% | rules as written 71.8%
+     Projects 3.2 catches against 3.5: 16% of about 36 team targets (18% this season, 13% over
+     his last 3), at a 58% catch rate.
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+  15. RJ Harvey (DEN RB, DEN@LV) over 3.5 receptions  DK -121
      model 63.2% | book 51.7% | edge +11.6% | rules as written 76.6%
      Projects 4.5 catches against 3.5: 18% of about 33 team targets (18% this season, 18% over
      his last 3), at a 87% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
      flag: part-time role (31% of snaps)
-  45. Brock Bowers (LV TE, DEN@LV) under 63.5 receiving yards  DK -110
-     model 60.9% | book 49.6% | edge +11.3% | rules as written 75.6%
-     A typical game is about 53 yards against 63.5: 22% of about 32 team targets (24% this
-     season, 16% over his last 3) at 8.3 a target (his 8.8 blended with the 7.6 DEN allow).
-     Volume moved 50% of the way to the market: 4.2 catches to 4.9 (the book's line says 5.6).
-     flag: book disagrees on his volume
-  46. Dalton Schultz (HOU TE, JAX@HOU) over 2.5 receptions  DK -118
-     model 62.3% | book 51.0% | edge +11.2% | rules as written 63.1%
-     Projects 3.4 catches against 2.5: 13% of about 40 team targets (14% this season, 12% over
-     his last 3), at a 69% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-  47. Devin Singletary (NYG RB, CLE@NYG) anytime TD  DK +1700
-     model 15.8% | book 4.5% | edge +11.2% | rules as written 39.2%
-     The formula gives 27% to score: 19% of NYG's red-zone chances (his own 22% over 41 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 14% of their touches, with NYG priced
-     for 2.3 touchdowns. Moved 50% of the way to the books' 5%: 16%.
-     flag: longshot TD: longer than +500
-     flag: snap share moved 62% to 6%
-     flag: role change: Phil Mafah missed the last 1 and may return
-  48. Chase Brown (CIN RB, CIN@CAR) under 3.5 receptions  FD +140
-     model 50.1% | book 39.0% | edge +11.1% | rules as written 46.7%
-     Projects 3.8 catches against 3.5: 15% of about 33 team targets (16% this season, 14% over
-     his last 3), at a 81% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 4.5, FD 3.5
-     flag: snap share moved 62% to 82%
-  49. Antonio Williams (WAS WR, ATL@WAS) under 2.5 receptions  DK +135
-     model 51.3% | book 40.2% | edge +11.1% | rules as written 39.6% | QUESTIONABLE
-     Projects 2.7 catches against 2.5: 17% of about 25 team targets (16% this season, 18% over
-     his last 3), at a 70% catch rate. Their run rate was 51% over five games as 0.2-point
-     favourites on average; as 5.5-point favourites it is set at 52%.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: questionable (Knee; practice: dnp Thu, limited Thu, dnp Fri, full Sat, full Sun)
-     flag: did not play in WAS's last 2 games
-  50. Romeo Doubs (NE WR, NE@KC) under 2.5 receptions  FD -114
+  16. Rhamondre Stevenson (NE RB, NE@KC) under 14.5 rush attempts  DK -122
+     model 62.9% | book 51.9% | edge +11.0% | rules as written 56.7%
+     Projects 13.2 carries against 14.5: NE run about 25 times and he has taken 57% of them over
+     his last 3 games. Their run rate was 44% over five games as 3.3-point underdogs on average;
+     as 10.5-point underdogs it is set at 42%.
+     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
+     limited Fri, limited Sat, limited Sun)
+  17. Romeo Doubs (NE WR, NE@KC) under 2.5 receptions  FD -114
      model 61.0% | book 50.0% | edge +11.0% | rules as written 55.6%
      Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over
      his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point
@@ -467,25 +185,24 @@ B TIER (edge 5% to 8%, or any flag): 130
      limited Fri, limited Sat, limited Sun)
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: snap share moved 15% to 74%
-  51. Michael Mayer (LV TE, DEN@LV) over 2.5 receptions  DK -114
+  18. Michael Mayer (LV TE, DEN@LV) over 2.5 receptions  DK -114
      model 61.1% | book 50.2% | edge +10.9% | rules as written 73.7%
      Projects 3.3 catches against 2.5: 15% of about 32 team targets (15% this season, 16% over
      his last 3), at a 76% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
-  52. Tyler Warren (IND TE, IND@TEN) under 4.5 receptions  DK -153
-     model 68.0% | book 57.1% | edge +10.9% | rules as written 57.4%
-     Projects 3.7 catches against 4.5: 24% of about 26 team targets (23% this season, 25% over
-     his last 3), at a 67% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  53. Tommy Tremble (CAR TE, CIN@CAR) under 42.5 receiving yards  DK -115
-     model 61.5% | book 50.6% | edge +10.8% | rules as written 49.0%
-     A typical game is about 34 yards against 42.5: 13% of about 31 team targets (11% this
-     season, 17% over his last 3) at 7.9 a target (his 7.4 blended with the 8.6 CIN allow).
-     Volume moved 50% of the way to the market: 2.8 catches to 3.4 (the book's line says 4.1).
-     flag: calibration flips the literal lean
+  19. Brock Bowers (LV TE, DEN@LV) under 63.5 receiving yards  FD -113
+     model 60.9% | book 50.0% | edge +10.9% | rules as written 75.6%
+     A typical game is about 53 yards against 63.5: 22% of about 32 team targets (24% this
+     season, 16% over his last 3) at 8.3 a target (his 8.8 blended with the 7.6 DEN allow).
+     Volume moved 50% of the way to the market: 4.2 catches to 4.9 (the book's line says 5.6).
      flag: book disagrees on his volume
-  54. DeMario Douglas (NE WR, NE@KC) over 2.5 receptions  DK +120
-     model 53.5% | book 42.9% | edge +10.6% | rules as written 61.1% | QUESTIONABLE
+  20. Jaylen Waddle (DEN WR, DEN@LV) under 3.5 receptions  FD +102
+     model 56.8% | book 46.2% | edge +10.6% | rules as written 59.6%
+     Projects 3.4 catches against 3.5: 18% of about 33 team targets (19% this season, 16% over
+     his last 3), at a 63% catch rate.
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+  21. DeMario Douglas (NE WR, NE@KC) over 2.5 receptions  DK +118
+     model 53.5% | book 43.3% | edge +10.2% | rules as written 61.1% | QUESTIONABLE
      Projects 2.9 catches against 2.5: 17% of about 28 team targets (17% this season, 17% over
      his last 3), at a 65% catch rate. Their run rate was 44% over five games as 3.3-point
      underdogs on average; as 10.5-point underdogs it is set at 42%.
@@ -494,152 +211,40 @@ B TIER (edge 5% to 8%, or any flag): 130
      flag: on hold: receptions overs went 14-23 through week 13
      flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
      limited Sun)
-  55. Raheim Sanders (CLE RB, CLE@NYG) under 48.5 rush yards  DK -115
-     model 61.2% | book 50.6% | edge +10.6% | rules as written 43.7%
-     A typical game is about 33 yards against 48.5: 12.7 carries at 4.4 a carry (his 4.3 blended
-     with the 4.5 NYG allow). Volume moved 50% of the way to the market: 11.7 carries to 12.7
-     (the book's line says 13.7).
-     flag: calibration flips the literal lean
-     flag: snap share moved 7% to 51%
-     flag: role change: Quinshon Judkins is inactive but played in 2 of the last 3 games
-  56. Jaylen Waddle (DEN WR, DEN@LV) under 3.5 receptions  FD +102
-     model 56.8% | book 46.2% | edge +10.6% | rules as written 59.6%
-     Projects 3.4 catches against 3.5: 18% of about 33 team targets (19% this season, 16% over
-     his last 3), at a 63% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  57. Caleb Douglas (MIA WR, MIA@GB) under 3.5 receptions  DK +109
-     model 55.5% | book 45.1% | edge +10.5% | rules as written 63.7%
-     Projects 3.5 catches against 3.5: 20% of about 34 team targets (22% this season, 16% over
-     his last 3), at a 56% catch rate.
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 78% to 53%
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  58. Malik Nabers (NYG WR, CLE@NYG) under 5.5 receptions  DK -146
-     model 66.1% | book 56.0% | edge +10.2% | rules as written 63.1%
-     Projects 4.7 catches against 5.5: 27% of about 30 team targets (28% this season, 25% over
-     his last 3), at a 65% catch rate. Their run rate was 41% over five games as 4.8-point
-     underdogs on average; as 2.5-point favourites it is set at 43%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  59. Tre Tucker (LV WR, DEN@LV) over 26.5 receiving yards  DK -113
-     model 60.3% | book 50.2% | edge +10.1% | rules as written 73.2%
-     A typical game is about 35 yards against 26.5: 18% of about 32 team targets (18% this
-     season, 18% over his last 3) at 8.2 a target (his 8.9 blended with the 7.1 DEN allow).
-     Volume moved 50% of the way to the market: 3.0 catches to 2.8 (the book's line says 2.6).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  60. Bam Knight (ARI RB, NYJ@ARI) over 25.5 rush yards  FD -113
-     model 60.0% | book 50.0% | edge +10.0% | rules as written 68.8%
-     A typical game is about 32 yards against 25.5: 8.5 carries at 4.9 a carry (his 5.1 blended
-     with the 4.5 NYJ allow).
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-     flag: did not play in ARI's last 1 game
-     flag: snap share moved 50% to 19%
-     flag: part-time role (34% of snaps)
-  61. Tre Tucker (LV WR, DEN@LV) over 2.5 receptions  DK +114
-     model 54.1% | book 44.1% | edge +10.0% | rules as written 63.6%
+  22. Tre Tucker (LV WR, DEN@LV) over 2.5 receptions  DK +112
+     model 54.1% | book 44.5% | edge +9.6% | rules as written 63.6%
      Projects 3.0 catches against 2.5: 18% of about 32 team targets (18% this season, 18% over
      his last 3), at a 56% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
-  62. Samaje Perine (CIN RB, CIN@CAR) over 18.5 rush yards  DK -111
-     model 59.7% | book 49.8% | edge +9.9% | rules as written 66.2% | QUESTIONABLE
-     A typical game is about 24 yards against 18.5: 7.6 carries at 4.2 a carry (his 3.8 blended
-     with the 4.8 CAR allow).
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-     flag: questionable (Hip; practice: limited Thu, dnp Fri, limited Fri, dnp Sat, dnp Sun)
-  63. Harold Fannin Jr. (CLE TE, CLE@NYG) under 4.5 receptions  DK +106
-     model 55.5% | book 45.7% | edge +9.7% | rules as written 32.2%
-     Projects 4.4 catches against 4.5: 22% of about 31 team targets (21% this season, 26% over
-     his last 3), at a 71% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  64. Tyler Higbee (LA TE, DAL@LA) under 37.5 receiving yards  FD -113
-     model 59.7% | book 50.0% | edge +9.7% | rules as written 45.3%
-     A typical game is about 30 yards against 37.5: 16% of about 27 team targets (13% this
+  23. Tyler Higbee (LA TE, DAL@LA) under 36.5 receiving yards  DK -109
+     model 58.8% | book 49.4% | edge +9.5% | rules as written 44.1%
+     A typical game is about 30 yards against 36.5: 16% of about 27 team targets (13% this
      season, 22% over his last 3) at 7.0 a target (his 6.8 blended with the 7.3 DAL allow).
-     Volume moved 50% of the way to the market: 2.6 catches to 3.2 (the book's line says 3.8).
+     Volume moved 50% of the way to the market: 2.6 catches to 3.2 (the book's line says 3.7).
      flag: calibration flips the literal lean
      flag: book disagrees on his volume
-  65. Chris Godwin Jr. (TB WR, NO@TB) over 2.5 receptions  FD -172
-     model 68.5% | book 59.1% | edge +9.4% | rules as written 80.1%
-     Projects 3.8 catches against 2.5: 17% of about 35 team targets (16% this season, 17% over
-     his last 3), at a 72% catch rate. Their run rate was 38% over five games as 0.6-point
-     favourites on average; as 6.5-point favourites it is set at 40%.
-     flag: on hold: receptions overs went 14-23 through week 13
-     flag: did not play in TB's last 1 game
-     flag: snap share moved 87% to 52%
-  66. Mason Taylor (NYJ TE, NYJ@ARI) under 2.5 receptions  DK +102
+  24. Mason Taylor (NYJ TE, NYJ@ARI) under 2.5 receptions  DK +102
      model 55.9% | book 46.6% | edge +9.2% | rules as written 46.6%
      Projects 2.5 catches against 2.5: 12% of about 28 team targets (12% this season, 13% over
      his last 3), at a 76% catch rate. Their run rate was 48% over five games as 1.6-point
      underdogs on average; as 4.5-point favourites it is set at 50%.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  67. KC Concepcion (CLE WR, CLE@NYG) under 4.5 receptions  DK -122
-     model 61.1% | book 51.9% | edge +9.2% | rules as written 39.4%
-     Projects 4.1 catches against 4.5: 22% of about 31 team targets (21% this season, 26% over
-     his last 3), at a 67% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  68. Kevin Coleman Jr. (MIA WR, MIA@GB) over 15.5 receiving yards  FD -113
-     model 59.1% | book 50.0% | edge +9.1% | rules as written 63.1%
-     A typical game is about 21 yards against 15.5: 11% of about 34 team targets (11% this
-     season, 11% over his last 3) at 6.5 a target (his 6.0 blended with the 7.3 GB allow).
-     Volume moved 50% of the way to the market: 1.7 catches to 1.8 (the book's line says 1.9).
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  69. Chuba Hubbard (CAR RB, CIN@CAR) under 2.5 receptions  FD +128
-     model 50.0% | book 40.9% | edge +9.0% | rules as written 39.0%
-     Projects 2.8 catches against 2.5: 12% of about 31 team targets (11% this season, 12% over
-     his last 3), at a 82% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  70. Michael Mayer (LV TE, DEN@LV) over 21.5 receiving yards  DK -112
+  25. Michael Mayer (LV TE, DEN@LV) over 21.5 receiving yards  DK -112
      model 59.0% | book 50.0% | edge +9.0% | rules as written 71.4%
      A typical game is about 28 yards against 21.5: 15% of about 32 team targets (15% this
      season, 16% over his last 3) at 7.7 a target (his 7.7 blended with the 7.6 DEN allow).
      Volume moved 50% of the way to the market: 3.3 catches to 3.1 (the book's line says 2.8).
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
-  71. Carnell Tate (TEN WR, IND@TEN) under 81.5 receiving yards  DK -113
-     model 59.1% | book 50.2% | edge +8.9% | rules as written 44.5%
-     A typical game is about 70 yards against 81.5: 27% of about 31 team targets (26% this
-     season, 29% over his last 3) at 9.7 a target (his 10.2 blended with the 9.0 IND allow).
-     Volume moved 50% of the way to the market: 4.9 catches to 5.4 (the book's line says 5.9).
-     Their run rate was 45% over five games as 8.5-point underdogs on average; as 1.5-point
-     favourites it is set at 48%.
-     flag: calibration flips the literal lean
-     flag: books differ: DK 81.5, FD 77.5
-     flag: snap share moved 75% to 99%
-     flag: role change: Chimere Dike is out but played in 1 of the last 3 games
-  72. Drake London (ATL WR, ATL@WAS) under 6.5 receptions  DK -129
-     model 61.9% | book 53.1% | edge +8.8% | rules as written 42.7%
-     Projects 5.9 catches against 6.5: 30% of about 35 team targets (29% this season, 32% over
-     his last 3), at a 64% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 6.5, FD 5.5
-  73. Denzel Boston (CLE WR, CLE@NYG) under 2.5 receptions  FD -114
-     model 58.7% | book 50.0% | edge +8.7% | rules as written 91.8% | QUESTIONABLE
-     Projects 2.4 catches against 2.5: 14% of about 31 team targets (18% this season, 6% over
-     his last 3), at a 57% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: questionable (Concussion; practice: dnp Wed, dnp Thu, dnp Thu, dnp Fri, limited Sat,
-     limited Sun)
-     flag: snap share moved 66% to 23%
-  74. Breece Hall (NYJ RB, NYJ@ARI) under 48.5 rush yards  FD -113
-     model 58.7% | book 50.0% | edge +8.7% | rules as written 49.4%
+  26. Breece Hall (NYJ RB, NYJ@ARI) under 48.5 rush yards  FD -113
+     model 58.9% | book 50.0% | edge +8.9% | rules as written 49.4%
      A typical game is about 42 yards against 48.5: 12.3 carries at 3.8 a carry (his 3.6 blended
      with the 4.2 ARI allow). Volume moved 50% of the way to the market: 12.2 carries to 12.3
-     (the book's line says 12.5). Their run rate was 48% over five games as 1.6-point underdogs
+     (the book's line says 12.4). Their run rate was 48% over five games as 1.6-point underdogs
      on average; as 4.5-point favourites it is set at 50%.
      flag: calibration flips the literal lean
-  75. Mack Hollins (NE WR, NE@KC) over 2.5 receptions  FD -144
+  27. Mack Hollins (NE WR, NE@KC) over 2.5 receptions  FD -144
      model 63.7% | book 55.1% | edge +8.6% | rules as written 82.0%
      Projects 3.5 catches against 2.5: 21% of about 28 team targets (19% this season, 24% over
      his last 3), at a 66% catch rate. Their run rate was 44% over five games as 3.3-point
@@ -647,23 +252,16 @@ B TIER (edge 5% to 8%, or any flag): 130
      flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
      limited Fri, limited Sat, limited Sun)
      flag: on hold: receptions overs went 14-23 through week 13
-  76. Greg Dulcich (MIA TE, MIA@GB) over 2.5 receptions  DK -113
-     model 58.6% | book 50.0% | edge +8.6% | rules as written 62.2%
-     Projects 3.2 catches against 2.5: 15% of about 34 team targets (15% this season, 14% over
-     his last 3), at a 70% catch rate.
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: on hold: receptions overs went 14-23 through week 13
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  77. Sam LaPorta (DET TE, DET@MIN) under 3.5 receptions  DK -104
-     model 56.5% | book 48.0% | edge +8.5% | rules as written 53.5%
-     Projects 3.4 catches against 3.5: 17% of about 33 team targets (18% this season, 16% over
-     his last 3), at a 67% catch rate. Their run rate was 48% over five games as 5.2-point
-     favourites on average; as 3.5-point underdogs it is set at 46%.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Jahmyr Gibbs missed the last 1 and may return
-  78. DeMario Douglas (NE WR, NE@KC) over 23.5 receiving yards  DK -110
+  28. Xavier Worthy (KC WR, NE@KC) over 9.5 receiving yards (alt line)  FD -172
+     model 68.0% | book 59.4% | edge +8.6% | rules as written 68.8%
+     Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line
+     is not used. Alt line 9.5 at -172: model 68% against 59% implied. The first-half version is
+     the other option if your book has it.
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+     flag: blowout: lower alt line in place of the main line
+     flag: book disagrees on his volume
+  29. DeMario Douglas (NE WR, NE@KC) over 23.5 receiving yards  DK -110
      model 58.1% | book 49.6% | edge +8.5% | rules as written 69.0% | QUESTIONABLE
      A typical game is about 29 yards against 23.5: 17% of about 28 team targets (17% this
      season, 17% over his last 3) at 8.0 a target (his 9.0 blended with the 6.5 KC allow).
@@ -676,313 +274,81 @@ B TIER (edge 5% to 8%, or any flag): 130
      tier)
      flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
      limited Sun)
-  79. Gunnar Helm (TEN TE, IND@TEN) under 3.5 receptions  DK -173
-     model 68.2% | book 59.8% | edge +8.4% | rules as written 44.5%
-     Projects 2.8 catches against 3.5: 14% of about 31 team targets (12% this season, 18% over
-     his last 3), at a 71% catch rate. Their run rate was 45% over five games as 8.5-point
-     underdogs on average; as 1.5-point favourites it is set at 48%.
-     flag: calibration flips the literal lean
+  30. Sam LaPorta (DET TE, DET@MIN) under 3.5 receptions  DK -104
+     model 56.5% | book 48.0% | edge +8.5% | rules as written 53.5%
+     Projects 3.4 catches against 3.5: 17% of about 33 team targets (18% this season, 16% over
+     his last 3), at a 67% catch rate. Their run rate was 48% over five games as 5.2-point
+     favourites on average; as 3.5-point underdogs it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Chimere Dike is out but played in 1 of the last 3 games
-  80. Xavier Worthy (KC WR, NE@KC) over 9.5 receiving yards (alt line)  FD -174
-     model 68.0% | book 59.6% | edge +8.3% | rules as written 68.8%
-     Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line
-     is not used. Alt line 9.5 at -174: model 68% against 60% implied. The first-half version is
-     the other option if your book has it.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: blowout: lower alt line in place of the main line
-     flag: book disagrees on his volume
-  81. Jerry Jeudy (CLE WR, CLE@NYG) over 18.5 receiving yards  DK -112
-     model 58.2% | book 50.0% | edge +8.2% | rules as written 72.3%
-     A typical game is about 24 yards against 18.5: 12% of about 31 team targets (11% this
-     season, 14% over his last 3) at 8.1 a target (his 8.2 blended with the 7.8 NYG allow).
-     Volume moved 50% of the way to the market: 2.4 catches to 2.2 (the book's line says 2.1).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: snap share moved 64% to 41%
-  82. Justin Jefferson (MIN WR, DET@MIN) under 91.5 receiving yards  DK -111
-     model 58.0% | book 49.8% | edge +8.2% | rules as written 33.4%
-     A typical game is about 81 yards against 91.5: 36% of about 36 team targets (34% this
+     flag: role change: Jahmyr Gibbs missed the last 1 and may return
+  31. Bam Knight (ARI RB, NYJ@ARI) over 26.5 rush yards  FD -113
+     model 58.4% | book 50.0% | edge +8.4% | rules as written 67.6%
+     A typical game is about 32 yards against 26.5: 8.5 carries at 4.9 a carry (his 5.1 blended
+     with the 4.5 NYJ allow).
+     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
+     flag: did not play in ARI's last 1 game
+     flag: snap share moved 50% to 19%
+     flag: part-time role (34% of snaps)
+  32. Justin Jefferson (MIN WR, DET@MIN) under 92.5 receiving yards  DK -114
+     model 58.7% | book 50.4% | edge +8.3% | rules as written 34.0%
+     A typical game is about 81 yards against 92.5: 36% of about 36 team targets (34% this
      season, 43% over his last 3) at 7.7 a target (his 7.9 blended with the 7.4 DET allow).
      Volume moved 50% of the way to the market: 7.1 catches to 7.5 (the book's line says 7.8).
      flag: calibration flips the literal lean
-     flag: books differ: DK 91.5, FD 88.5
-  83. Justin Jefferson (MIN WR, DET@MIN) under 7.5 receptions  DK -112
+     flag: books differ: DK 92.5, FD 88.5
+  33. Justin Jefferson (MIN WR, DET@MIN) under 7.5 receptions  DK -112
      model 58.1% | book 49.9% | edge +8.2% | rules as written 24.8%
      Projects 7.1 catches against 7.5: 36% of about 36 team targets (34% this season, 43% over
      his last 3), at a 63% catch rate.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  84. Kyle Pitts (ATL TE, ATL@WAS) under 3.5 receptions  DK -101
-     model 55.4% | book 47.4% | edge +8.0% | rules as written 40.3%
-     Projects 3.5 catches against 3.5: 16% of about 35 team targets (16% this season, 18% over
-     his last 3), at a 67% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  85. Jonah Coleman (DEN RB, DEN@LV) under 72.5 rush yards  DK -111
-     model 57.8% | book 49.8% | edge +8.0% | rules as written 53.6%
-     A typical game is about 65 yards against 72.5: 16.5 carries at 4.3 a carry (his 3.9 blended
-     with the 4.9 LV allow). Volume moved 50% of the way to the market: 14.9 carries to 16.5
-     (the book's line says 18.1).
-  86. Samaje Perine (CIN RB, CIN@CAR) anytime TD  DK +270
-     model 32.4% | book 24.5% | edge +7.9% | rules as written 51.6% | QUESTIONABLE
-     The formula gives 40% to score: 17% of CIN's red-zone chances (his own 19% over 46 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 15% of their touches, with CIN priced
-     for 3.7 touchdowns. Moved 50% of the way to the books' 25%: 32%. Volume moved 50% of the
-     way to the market: 1.1 catches to 1.2 (the book's line says 1.2).
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
-     flag: questionable (Hip; practice: limited Thu, dnp Fri, limited Fri, dnp Sat, dnp Sun)
-  87. Germie Bernard (PIT WR, BAL@PIT) over 19.5 receiving yards  DK -115
-     model 58.6% | book 50.6% | edge +7.9% | rules as written 59.0%
-     A typical game is about 25 yards against 19.5: 15% of about 26 team targets (15% this
-     season, 12% over his last 3) at 7.9 a target (his 7.1 blended with the 9.1 BAL allow).
-     Volume moved 50% of the way to the market: 2.4 catches to 2.4 (the book's line says 2.5).
-     Their run rate was 45% over five games as 3.2-point underdogs on average; as 2.5-point
-     favourites it is set at 46%.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  88. Nico Collins (HOU WR, JAX@HOU) under 67.5 receiving yards  DK -114
-     model 58.3% | book 50.4% | edge +7.9% | rules as written 51.8%
-     A typical game is about 59 yards against 67.5: 21% of about 40 team targets (22% this
-     season, 19% over his last 3) at 8.7 a target (his 8.6 blended with the 8.7 JAX allow).
-     Volume moved 50% of the way to the market: 4.9 catches to 5.0 (the book's line says 5.1).
-  89. Kyren Williams (LA RB, DAL@LA) under 8.5 rush attempts  DK -121
-     model 59.5% | book 51.7% | edge +7.9% | rules as written 62.7%
-     Projects 8.1 carries against 8.5: LA run about 31 times and he has taken 25% of them over
-     his last 3 games.
-  90. Tyler Warren (IND TE, IND@TEN) under 38.5 receiving yards  FD -113
-     model 57.8% | book 50.0% | edge +7.8% | rules as written 50.0%
-     A typical game is about 33 yards against 38.5: 24% of about 26 team targets (23% this
-     season, 25% over his last 3) at 6.0 a target (his 5.7 blended with the 6.5 TEN allow).
-     Volume moved 50% of the way to the market: 3.7 catches to 4.0 (the book's line says 4.3).
-     flag: calibration flips the literal lean
-  91. Greg Dulcich (MIA TE, MIA@GB) over 20.5 receiving yards  FD -113
-     model 57.7% | book 50.0% | edge +7.7% | rules as written 64.3%
-     A typical game is about 26 yards against 20.5: 15% of about 34 team targets (15% this
-     season, 14% over his last 3) at 6.6 a target (his 7.0 blended with the 6.1 GB allow).
-     Volume moved 50% of the way to the market: 3.2 catches to 3.0 (the book's line says 2.8).
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  92. Jahan Dotson (ATL WR, ATL@WAS) over 1.5 receptions  FD -138
-     model 61.9% | book 54.2% | edge +7.7% | rules as written 62.1%
-     Projects 2.3 catches against 1.5: 12% of about 35 team targets (13% this season, 11% over
-     his last 3), at a 53% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-  93. Harold Fannin Jr. (CLE TE, CLE@NYG) under 49.5 receiving yards  DK -115
-     model 58.3% | book 50.6% | edge +7.7% | rules as written 41.4%
-     A typical game is about 42 yards against 49.5: 22% of about 31 team targets (21% this
-     season, 26% over his last 3) at 7.2 a target (his 8.0 blended with the 6.0 NYG allow).
-     Volume moved 50% of the way to the market: 4.4 catches to 4.7 (the book's line says 4.9).
-     flag: calibration flips the literal lean
-  94. Jerry Jeudy (CLE WR, CLE@NYG) over 1.5 receptions  FD -158
-     model 64.6% | book 57.2% | edge +7.5% | rules as written 78.6%
-     Projects 2.4 catches against 1.5: 12% of about 31 team targets (11% this season, 14% over
-     his last 3), at a 66% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-     flag: snap share moved 64% to 41%
-  95. Mark Andrews (BAL TE, BAL@PIT) over 19.5 receiving yards  DK -108
-     model 56.3% | book 49.1% | edge +7.2% | rules as written 49.2%
-     A typical game is about 24 yards against 19.5: 14% of about 30 team targets (16% this
-     season, 9% over his last 3) at 7.1 a target (his 6.6 blended with the 7.9 PIT allow).
-     Volume moved 50% of the way to the market: 2.9 catches to 2.7 (the book's line says 2.6).
-     flag: calibration flips the literal lean
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  96. Blake Corum (LA RB, DAL@LA) under 19.5 rush attempts  DK -119
-     model 58.4% | book 51.2% | edge +7.2% | rules as written 41.2%
+  34. Blake Corum (LA RB, DAL@LA) under 19.5 rush attempts  DK -115
+     model 58.4% | book 50.4% | edge +8.0% | rules as written 41.2%
      Projects 18.7 carries against 19.5: LA run about 31 times and he has taken 66% of them over
      his last 3 games.
      flag: calibration flips the literal lean
      flag: snap share moved 78% to 32%
-  97. Ted Hurst III (TB WR, NO@TB) under 44.5 receiving yards  DK -111
-     model 57.0% | book 49.8% | edge +7.2% | rules as written 42.9%
-     A typical game is about 39 yards against 44.5: 15% of about 35 team targets (13% this
-     season, 17% over his last 3) at 8.3 a target (his 7.8 blended with the 9.1 NO allow).
-     Volume moved 50% of the way to the market: 2.7 catches to 3.0 (the book's line says 3.4).
-     Their run rate was 38% over five games as 0.6-point favourites on average; as 6.5-point
-     favourites it is set at 40%.
+  35. Harrison Wallace III (ARI WR, NYJ@ARI) under 46.5 receiving yards  DK -112
+     model 58.0% | book 50.0% | edge +8.0% | rules as written 34.7%
+     A typical game is about 40 yards against 46.5: 21% of about 25 team targets (18% this
+     season, 30% over his last 3) at 8.2 a target (his 8.6 blended with the 7.6 NYJ allow).
+     Volume moved 50% of the way to the market: 3.5 catches to 3.8 (the book's line says 4.2).
      flag: calibration flips the literal lean
-     flag: books differ: DK 44.5, FD 41.5
-     flag: snap share moved 62% to 92%
-     flag: role change: Chris Godwin Jr. missed the last 1 and may return
-  98. DK Metcalf (PIT WR, BAL@PIT) under 49.5 receiving yards  FD -113
-     model 57.1% | book 50.0% | edge +7.1% | rules as written 49.8%
-     A typical game is about 43 yards against 49.5: 23% of about 26 team targets (22% this
-     season, 25% over his last 3) at 7.9 a target (his 7.1 blended with the 9.1 BAL allow).
-     Volume moved 50% of the way to the market: 2.9 catches to 3.3 (the book's line says 3.8).
-     Their run rate was 45% over five games as 3.2-point underdogs on average; as 2.5-point
-     favourites it is set at 46%.
+     flag: books differ: DK 46.5, FD 43.5
+     flag: snap share moved 48% to 73%
+  36. Rhamondre Stevenson (NE RB, NE@KC) under 3.5 receptions  FD -148
+     model 63.7% | book 55.9% | edge +7.9% | rules as written 40.0%
+     Projects 3.1 catches against 3.5: 14% of about 28 team targets (13% this season, 18% over
+     his last 3), at a 81% catch rate. Their run rate was 44% over five games as 3.3-point
+     underdogs on average; as 10.5-point underdogs it is set at 42%.
+     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
+     limited Fri, limited Sat, limited Sun)
      flag: calibration flips the literal lean
-  99. Colby Parkinson (LA TE, DAL@LA) under 27.5 receiving yards  DK -110
-     model 56.6% | book 49.6% | edge +7.1% | rules as written 46.9%
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+  37. Tre Tucker (LV WR, DEN@LV) over 28.5 receiving yards  FD -113
+     model 57.8% | book 50.0% | edge +7.8% | rules as written 71.2%
+     A typical game is about 35 yards against 28.5: 18% of about 32 team targets (18% this
+     season, 18% over his last 3) at 8.2 a target (his 8.9 blended with the 7.1 DEN allow).
+     Volume moved 50% of the way to the market: 3.0 catches to 2.8 (the book's line says 2.6).
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+  38. Jonah Coleman (DEN RB, DEN@LV) under 73.5 rush yards  DK -115
+     model 58.2% | book 50.6% | edge +7.6% | rules as written 54.8%
+     A typical game is about 65 yards against 73.5: 16.6 carries at 4.3 a carry (his 3.9 blended
+     with the 4.9 LV allow). Volume moved 50% of the way to the market: 14.9 carries to 16.6
+     (the book's line says 18.3).
+     flag: book disagrees on his volume
+  39. Colby Parkinson (LA TE, DAL@LA) under 27.5 receiving yards  DK -110
+     model 56.8% | book 49.6% | edge +7.2% | rules as written 46.9%
      A typical game is about 23 yards against 27.5: 12% of about 27 team targets (10% this
      season, 17% over his last 3) at 6.6 a target (his 6.1 blended with the 7.3 DAL allow).
-     Volume moved 50% of the way to the market: 2.4 catches to 3.0 (the book's line says 3.6).
+     Volume moved 50% of the way to the market: 2.4 catches to 3.0 (the book's line says 3.5).
      flag: calibration flips the literal lean
      flag: snap share moved 83% to 59%
      flag: book disagrees on his volume
-  100. Jacory Croskey-Merritt (WAS RB, ATL@WAS) under 63.5 rush yards  FD -113
-     model 57.0% | book 50.0% | edge +7.0% | rules as written 50.8%
-     A typical game is about 57 yards against 63.5: 15.2 carries at 4.2 a carry (his 4.0 blended
-     with the 4.5 ATL allow). Volume moved 50% of the way to the market: 14.1 carries to 15.2
-     (the book's line says 16.3). Their run rate was 51% over five games as 0.2-point favourites
-     on average; as 5.5-point favourites it is set at 52%.
-  101. Jahan Dotson (ATL WR, ATL@WAS) over 24.5 receiving yards  FD -113
-     model 56.9% | book 50.0% | edge +6.9% | rules as written 63.7%
-     A typical game is about 29 yards against 24.5: 12% of about 35 team targets (13% this
-     season, 11% over his last 3) at 8.7 a target (his 9.4 blended with the 7.7 WAS allow).
-     Volume moved 50% of the way to the market: 2.3 catches to 2.1 (the book's line says 2.0).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  102. Woody Marks (HOU RB, JAX@HOU) under 11.5 rush attempts  DK -118
-     model 57.9% | book 51.0% | edge +6.9% | rules as written 52.7%
-     Projects 11.1 carries against 11.5: HOU run about 26 times and he has taken 45% of them
-     over his last 3 games.
-     flag: role change: David Montgomery is out but played in 2 of the last 3 games
-  103. Chuba Hubbard (CAR RB, CIN@CAR) over 18.5 rush attempts  DK -116
-     model 57.4% | book 50.6% | edge +6.8% | rules as written 81.5%
-     Projects 20.5 carries against 18.5: CAR run about 29 times and he has taken 79% of them
-     over his last 3 games.
-     flag: on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)
-  104. Jordan Mason (MIN RB, DET@MIN) anytime TD  DK +185
-     model 37.5% | book 30.8% | edge +6.7% | rules as written 45.7%
-     The formula gives 43% to score: 25% of MIN's red-zone chances (his own 22% over 45 red-zone
-     plays, pulled toward the 30% an RB1 usually gets) and 22% of their touches, with MIN priced
-     for 2.8 touchdowns. Moved 50% of the way to the books' 32%: 38%. Volume moved 50% of the
-     way to the market: 11.9 carries to 12.3 (the book's line says 12.7).
-  105. Kyren Williams (LA RB, DAL@LA) under 36.5 rush yards  DK -110
-     model 56.2% | book 49.6% | edge +6.7% | rules as written 51.9%
-     A typical game is about 33 yards against 36.5: 8.5 carries at 4.5 a carry (his 4.4 blended
-     with the 4.8 DAL allow). Volume moved 50% of the way to the market: 8.1 carries to 8.5 (the
-     book's line says 9.0).
-  106. Chase Brown (CIN RB, CIN@CAR) under 55.5 rush yards  DK -114
-     model 57.0% | book 50.4% | edge +6.6% | rules as written 61.5%
-     A typical game is about 50 yards against 55.5: 13.0 carries at 4.2 a carry (his 3.9 blended
-     with the 4.8 CAR allow). Volume moved 50% of the way to the market: 10.7 carries to 13.0
-     (the book's line says 15.4).
-     flag: books differ: DK 55.5, FD 51.5
-     flag: snap share moved 62% to 82%
-     flag: book disagrees on his volume
-  107. Isaiah Likely (NYG TE, CLE@NYG) over 4.5 receptions  FD +106
-     model 51.8% | book 45.4% | edge +6.4% | rules as written 77.3%
-     Projects 4.9 catches against 4.5: 28% of about 30 team targets (26% this season, 33% over
-     his last 3), at a 67% catch rate. Their run rate was 41% over five games as 4.8-point
-     underdogs on average; as 2.5-point favourites it is set at 43%.
-     flag: on hold: receptions overs went 14-23 through week 13
-  108. Mark Andrews (BAL TE, BAL@PIT) over 2.5 receptions  DK +107
-     model 51.9% | book 45.5% | edge +6.3% | rules as written 32.2%
-     Projects 2.9 catches against 2.5: 14% of about 30 team targets (16% this season, 9% over
-     his last 3), at a 75% catch rate.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions overs went 14-23 through week 13
-  109. Emmett Johnson (KC RB, NE@KC) anytime TD  DK +500
-     model 19.8% | book 13.5% | edge +6.3% | rules as written 31.6%
-     The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced
-     for 2.7 touchdowns. Moved 50% of the way to the books' 14%: 20%.
-     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
-     flag: snap share moved 69% to 19%
-  110. Breece Hall (NYJ RB, NYJ@ARI) anytime TD  DK +125
-     model 42.5% | book 36.3% | edge +6.2% | rules as written 57.1%
-     The formula gives 48% to score: 31% of NYJ's red-zone chances and 28% of their touches,
-     with NYJ priced for 2.7 touchdowns. Moved 50% of the way to the books' 37%: 43%. Volume
-     moved 50% of the way to the market: 12.2 carries to 12.3 (the book's line says 12.5).
-  111. Chris Brooks (GB RB, MIA@GB) anytime TD  DK +850
-     model 15.1% | book 9.1% | edge +6.0% | rules as written 10.8%
-     The formula gives 20% to score: 4% of GB's red-zone chances (his own 3% over 40 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 6% of their touches, with GB priced
-     for 3.6 touchdowns. Moved 50% of the way to the books' 10%: 15%.
-     flag: longshot TD: longer than +500
-  112. Xavier Hutchinson (HOU WR, JAX@HOU) over 35.5 receiving yards  DK -111
-     model 55.8% | book 49.8% | edge +6.0% | rules as written 69.5%
-     A typical game is about 40 yards against 35.5: 17% of about 40 team targets (17% this
-     season, 18% over his last 3) at 7.6 a target (his 6.9 blended with the 8.7 JAX allow).
-     Volume moved 50% of the way to the market: 3.5 catches to 3.4 (the book's line says 3.3).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  113. Josh Jacobs (GB RB, MIA@GB) anytime TD  DK -200
-     model 63.4% | book 57.5% | edge +5.9% | rules as written 74.0%
-     The formula gives 69% to score: 34% of GB's red-zone chances (his own 37% over 52 red-zone
-     plays, pulled toward the 30% an RB1 usually gets) and 40% of their touches, with GB priced
-     for 3.6 touchdowns. Moved 50% of the way to the books' 58%: 63%. Volume moved 50% of the
-     way to the market: 13.6 carries to 16.3 (the book's line says 19.1); 2.4 catches to 2.8
-     (the book's line says 3.3).
-  114. Chuba Hubbard (CAR RB, CIN@CAR) over 80.5 rush yards  FD -113
-     model 55.9% | book 50.0% | edge +5.9% | rules as written 72.4%
-     A typical game is about 87 yards against 80.5: 19.9 carries at 4.6 a carry (his 4.8 blended
-     with the 4.3 CIN allow). Volume moved 50% of the way to the market: 20.5 carries to 19.9
-     (the book's line says 19.3).
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-     flag: books differ: DK 83.5, FD 80.5
-  115. Cade Otton (TB TE, NO@TB) over 3.5 receptions  FD +112
-     model 50.0% | book 44.1% | edge +5.8% | rules as written 67.7%
-     Projects 3.8 catches against 3.5: 17% of about 35 team targets (17% this season, 19% over
-     his last 3), at a 69% catch rate. Their run rate was 38% over five games as 0.6-point
-     favourites on average; as 6.5-point favourites it is set at 40%.
-     flag: calibration flips the literal lean
-     flag: on hold: receptions overs went 14-23 through week 13
-     flag: role change: Chris Godwin Jr. missed the last 1 and may return
-  116. Stefon Diggs (WAS WR, ATL@WAS) under 47.5 receiving yards  FD -113
-     model 55.8% | book 50.0% | edge +5.8% | rules as written 53.0%
-     A typical game is about 42 yards against 47.5: 23% of about 25 team targets (23% this
-     season, 24% over his last 3) at 7.7 a target (his 7.3 blended with the 8.3 ATL allow).
-     Volume moved 50% of the way to the market: 3.3 catches to 4.1 (the book's line says 4.8).
-     Their run rate was 51% over five games as 0.2-point favourites on average; as 5.5-point
-     favourites it is set at 52%.
-     flag: role change: Antonio Williams missed the last 2 and may return
-     flag: book disagrees on his volume
-  117. Rhamondre Stevenson (NE RB, NE@KC) over 43.5 rush yards  FD -114
-     model 55.7% | book 50.0% | edge +5.7% | rules as written 64.3%
-     A typical game is about 48 yards against 43.5: 13.5 carries at 3.9 a carry (his 4.1 blended
-     with the 3.7 KC allow). Volume moved 50% of the way to the market: 13.2 carries to 13.5
-     (the book's line says 13.7). Their run rate was 44% over five games as 3.3-point underdogs
-     on average; as 10.5-point underdogs it is set at 42%.
-     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
-     limited Fri, limited Sat, limited Sun)
-     flag: on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier)
-  118. Dalton Schultz (HOU TE, JAX@HOU) over 22.5 receiving yards  DK -110
-     model 55.2% | book 49.6% | edge +5.6% | rules as written 60.9%
-     A typical game is about 26 yards against 22.5: 13% of about 40 team targets (14% this
-     season, 12% over his last 3) at 6.4 a target (his 7.1 blended with the 5.3 JAX allow).
-     Volume moved 50% of the way to the market: 3.4 catches to 3.1 (the book's line says 2.9).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  119. Jordan Mason (MIN RB, DET@MIN) under 12.5 rush attempts  DK -131
-     model 59.1% | book 53.5% | edge +5.6% | rules as written 52.9%
-     Projects 11.9 carries against 12.5: MIN run about 27 times and he has taken 46% of them
-     over his last 3 games.
-  120. Travis Kelce (KC TE, NE@KC) over 3.5 receptions  FD -130
-     model 58.4% | book 52.8% | edge +5.5% | rules as written 81.8%
-     Projects 4.2 catches against 3.5: 21% of about 33 team targets (19% this season, 25% over
-     his last 3), at a 68% catch rate. Their run rate was 40% over five games as 2.1-point
-     favourites on average; as 10.5-point favourites it is set at 42%.
-     flag: on hold: receptions overs went 14-23 through week 13
-  121. Cade Otton (TB TE, NO@TB) over 30.5 receiving yards  FD -113
-     model 55.5% | book 50.0% | edge +5.5% | rules as written 71.0%
-     A typical game is about 35 yards against 30.5: 17% of about 35 team targets (17% this
-     season, 19% over his last 3) at 7.4 a target (his 6.7 blended with the 8.5 NO allow).
-     Volume moved 50% of the way to the market: 3.8 catches to 3.6 (the book's line says 3.5).
-     Their run rate was 38% over five games as 0.6-point favourites on average; as 6.5-point
-     favourites it is set at 40%.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: role change: Chris Godwin Jr. missed the last 1 and may return
-  122. Braelon Allen (NYJ RB, NYJ@ARI) anytime TD  DK +140
-     model 39.5% | book 34.1% | edge +5.4% | rules as written 33.2%
-     The formula gives 44% to score: 14% of NYJ's red-zone chances (his own 15% over 38 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 29% of their touches, with NYJ priced
-     for 2.7 touchdowns. Moved 50% of the way to the books' 35%: 40%. Volume moved 50% of the
-     way to the market: 14.1 carries to 14.2 (the book's line says 14.3); 1.8 catches to 1.7
-     (the book's line says 1.7).
-     flag: calibration flips the literal lean
-  123. Mack Hollins (NE WR, NE@KC) over 28.5 receiving yards  DK -111
-     model 55.2% | book 49.8% | edge +5.4% | rules as written 73.0%
-     A typical game is about 32 yards against 28.5: 21% of about 28 team targets (19% this
+  40. Mack Hollins (NE WR, NE@KC) over 27.5 receiving yards  FD -114
+     model 56.5% | book 50.0% | edge +6.5% | rules as written 74.0%
+     A typical game is about 32 yards against 27.5: 21% of about 28 team targets (19% this
      season, 24% over his last 3) at 7.4 a target (his 7.9 blended with the 6.5 KC allow).
      Volume moved 50% of the way to the market: 3.5 catches to 3.3 (the book's line says 3.0).
      Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point
@@ -991,328 +357,164 @@ B TIER (edge 5% to 8%, or any flag): 130
      limited Fri, limited Sat, limited Sun)
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
-  124. Kevin Coleman Jr. (MIA WR, MIA@GB) under 1.5 receptions  DK +105
-     model 51.3% | book 45.9% | edge +5.4% | rules as written 48.5%
-     Projects 1.7 catches against 1.5: 11% of about 34 team targets (11% this season, 11% over
-     his last 3), at a 48% catch rate.
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
+  41. Jordan Mason (MIN RB, DET@MIN) anytime TD  DK +185
+     model 37.3% | book 30.8% | edge +6.5% | rules as written 45.7%
+     The formula gives 43% to score: 25% of MIN's red-zone chances (his own 22% over 45 red-zone
+     plays, pulled toward the 30% an RB1 usually gets) and 22% of their touches, with MIN priced
+     for 2.8 touchdowns. Moved 50% of the way to the books' 32%: 37%. Volume moved 50% of the
+     way to the market: 11.9 carries to 12.2 (the book's line says 12.6).
+  42. Kyren Williams (LA RB, DAL@LA) under 36.5 rush yards  DK -110
+     model 55.8% | book 49.6% | edge +6.2% | rules as written 51.9%
+     A typical game is about 33 yards against 36.5: 8.6 carries at 4.5 a carry (his 4.4 blended
+     with the 4.8 DAL allow). Volume moved 50% of the way to the market: 8.1 carries to 8.6 (the
+     book's line says 9.1).
+  43. Breece Hall (NYJ RB, NYJ@ARI) anytime TD  DK +130
+     model 43.5% | book 37.4% | edge +6.1% | rules as written 57.7%
+     The formula gives 49% to score: 31% of NYJ's red-zone chances and 28% of their touches,
+     with NYJ priced for 2.7 touchdowns. Moved 50% of the way to the books' 38%: 44%. Volume
+     moved 50% of the way to the market: 12.2 carries to 12.3 (the book's line says 12.4).
+  44. Emmett Johnson (KC RB, NE@KC) anytime TD  DK +475
+     model 19.7% | book 13.8% | edge +5.9% | rules as written 31.2%
+     The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone
+     plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced
+     for 2.6 touchdowns. Moved 50% of the way to the books' 14%: 20%.
+     flag: unproven TD price range (+200 to +500): the model has not beaten the book there
+     flag: snap share moved 69% to 19%
+  45. Amon-Ra St. Brown (DET WR, DET@MIN) under 78.5 receiving yards  DK -114
+     model 56.0% | book 50.4% | edge +5.6% | rules as written 38.7%
+     A typical game is about 71 yards against 78.5: 32% of about 33 team targets (30% this
+     season, 35% over his last 3) at 8.1 a target (his 8.4 blended with the 7.6 MIN allow).
+     Volume moved 50% of the way to the market: 6.4 catches to 7.0 (the book's line says 7.5).
+     Their run rate was 48% over five games as 5.2-point favourites on average; as 3.5-point
+     underdogs it is set at 46%.
      flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  125. Chris Bell (MIA WR, MIA@GB) under 2.5 receptions  DK -132
-     model 59.0% | book 53.7% | edge +5.3% | rules as written 44.0%
-     Projects 2.4 catches against 2.5: 15% of about 34 team targets (13% this season, 17% over
-     his last 3), at a 51% catch rate.
-     flag: QB Malik Willis questionable (Groin; practice: limited Wed, limited Thu, limited Thu,
-     limited Fri, limited Sat, limited Sun)
-     flag: QB change: Malik Willis is listed first, Kyle McCord played last game
-     flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: role change: Malik Washington is out but played in 1 of the last 3 games
-  126. Marvin Harrison Jr. (HOU WR, JAX@HOU) over 30.5 receiving yards  FD -113
-     model 55.2% | book 50.0% | edge +5.2% | rules as written 70.6%
-     A typical game is about 35 yards against 30.5: 14% of about 40 team targets (13% this
-     season, 15% over his last 3) at 8.1 a target (his 7.7 blended with the 8.7 JAX allow).
-     Volume moved 50% of the way to the market: 3.2 catches to 3.1 (the book's line says 3.0).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  127. George Pickens (DAL WR, DAL@LA) under 60.5 receiving yards  FD -113
-     model 55.2% | book 50.0% | edge +5.2% | rules as written 43.9%
+     flag: books differ: DK 78.5, FD 75.5
+     flag: role change: Jahmyr Gibbs missed the last 1 and may return
+  46. Travis Kelce (KC TE, NE@KC) over 3.5 receptions  FD -130
+     model 58.4% | book 52.8% | edge +5.5% | rules as written 81.8%
+     Projects 4.2 catches against 3.5: 21% of about 33 team targets (19% this season, 25% over
+     his last 3), at a 68% catch rate. Their run rate was 40% over five games as 2.1-point
+     favourites on average; as 10.5-point favourites it is set at 42%.
+     flag: on hold: receptions overs went 14-23 through week 13
+  47. Jordan Addison (MIN WR, DET@MIN) under 44.5 receiving yards  FD -113
+     model 55.4% | book 50.0% | edge +5.4% | rules as written 62.3%
+     A typical game is about 40 yards against 44.5: 16% of about 36 team targets (18% this
+     season, 13% over his last 3) at 7.7 a target (his 7.9 blended with the 7.4 DET allow).
+     Volume moved 50% of the way to the market: 3.2 catches to 3.5 (the book's line says 3.7).
+  48. Kenneth Walker III (KC RB, NE@KC) anytime TD  DK -165
+     model 54.8% | book 49.4% | edge +5.4% | rules as written 61.2%
+     The formula gives 58% to score: 33% of KC's red-zone chances (his own 36% over 35 red-zone
+     plays, pulled toward the 30% an RB1 usually gets) and 42% of their touches, with KC priced
+     for 2.6 touchdowns. Moved 50% of the way to the books' 51%: 55%. Volume moved 50% of the
+     way to the market: 17.6 carries to 18.8 (the book's line says 20.0).
+  49. George Pickens (DAL WR, DAL@LA) under 60.5 receiving yards  FD -113
+     model 55.3% | book 50.0% | edge +5.3% | rules as written 43.9%
      A typical game is about 55 yards against 60.5: 24% of about 33 team targets (24% this
      season, 25% over his last 3) at 8.1 a target (his 8.3 blended with the 7.7 LA allow).
      Volume moved 50% of the way to the market: 4.5 catches to 4.8 (the book's line says 5.2).
      Their run rate was 47% over five games as 1.8-point favourites on average; as 3.5-point
      underdogs it is set at 46%.
      flag: calibration flips the literal lean
-  128. Rashod Bateman (BAL WR, BAL@PIT) over 1.5 receptions  FD -130
-     model 58.0% | book 52.8% | edge +5.2% | rules as written 57.2%
-     Projects 2.1 catches against 1.5: 12% of about 30 team targets (12% this season, 11% over
-     his last 3), at a 60% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-     flag: did not play in BAL's last 1 game
-     flag: snap share moved 91% to 69%
-  129. Amon-Ra St. Brown (DET WR, DET@MIN) under 77.5 receiving yards  DK -112
-     model 55.2% | book 50.0% | edge +5.2% | rules as written 38.0%
-     A typical game is about 71 yards against 77.5: 32% of about 33 team targets (30% this
-     season, 35% over his last 3) at 8.1 a target (his 8.4 blended with the 7.6 MIN allow).
-     Volume moved 50% of the way to the market: 6.4 catches to 7.0 (the book's line says 7.5).
-     Their run rate was 48% over five games as 5.2-point favourites on average; as 3.5-point
-     underdogs it is set at 46%.
-     flag: calibration flips the literal lean
-     flag: role change: Jahmyr Gibbs missed the last 1 and may return
-  130. Marvin Harrison Jr. (HOU WR, JAX@HOU) over 2.5 receptions  FD -138
-     model 59.2% | book 54.2% | edge +5.0% | rules as written 74.5%
-     Projects 3.2 catches against 2.5: 14% of about 40 team targets (13% this season, 15% over
-     his last 3), at a 64% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
+  50. Jonah Coleman (DEN RB, DEN@LV) anytime TD  FD -140
+     model 51.4% | book 46.3% | edge +5.1% | rules as written 59.8%
+     The formula gives 56% to score: 30% of DEN's red-zone chances and 34% of their touches,
+     with DEN priced for 3.0 touchdowns. Moved 50% of the way to the books' 47%: 51%. Volume
+     moved 50% of the way to the market: 14.9 carries to 16.6 (the book's line says 18.3); 2.7
+     catches to 2.1 (the book's line says 1.5).
+     flag: book disagrees on his volume
 
-SKIPS: 65
+SKIPS: 21
   [popular] Justin Jefferson anytime TD (FD -150): Model gives 46% to score, the price implies
   54% after vig.
-  [popular] Trey McBride anytime TD (FD +135): Model gives 28% to score, the price implies 35%
+  [popular] Trey McBride anytime TD (FD +130): Model gives 30% to score, the price implies 38%
   after vig.
-  [popular] Christian Watson anytime TD (FD -135): Model gives 44% to score, the price implies
-  51% after vig.
-  [popular] Brock Bowers anytime TD (DK +135): Model gives 27% to score, the price implies 33%
-  after vig.
-  [popular] Ja'Marr Chase anytime TD (FD -165): Model gives 51% to score, the price implies 58%
+  [popular] Brock Bowers anytime TD (DK +135): Model gives 27% to score, the price implies 34%
   after vig.
   [popular] Amon-Ra St. Brown anytime TD (FD +120): Model gives 35% to score, the price implies
   41% after vig.
-  [popular] Matthew Golden anytime TD (FD -140): Model gives 46% to score, the price implies 51%
+  [popular] Rhamondre Stevenson anytime TD (FD +165): Model gives 26% to score, the price
+  implies 32% after vig.
+  [popular] CeeDee Lamb anytime TD (FD -110): Model gives 40% to score, the price implies 46%
   after vig.
-  [popular] Drake London over 81.5 receiving yards (DK -114): Model gives the over 45%, the
-  price implies 50% after vig: a typical game is about 75.8 against a line of 81.5.
   [popular] Pat Bryant over 3.5 receptions (DK -111): Model gives the over 45%, the price
   implies 50% after vig: a typical game is about 3.5 against a line of 3.5.
-  [popular] Carnell Tate anytime TD (DK +135): Model gives 34% to score, the price implies 39%
-  after vig.
-  [popular] Nico Collins anytime TD (DK +135): Model gives 30% to score, the price implies 35%
-  after vig.
-  [popular] CeeDee Lamb anytime TD (FD -110): Model gives 40% to score, the price implies 45%
-  after vig.
-  [popular] Harrison Wallace III over 43.5 receiving yards (FD -113): Model gives the over 46%,
-  the price implies 50% after vig: a typical game is about 39.8 against a line of 43.5.
-  [popular] Derrick Henry over 59.5 rush yards (DK -111): Model gives the over 45%, the price
-  implies 50% after vig: a typical game is about 55.9 against a line of 59.5.
-  [popular] Isaiah Likely over 49.5 receiving yards (DK -114): Model gives the over 46%, the
-  price implies 50% after vig: a typical game is about 45.9 against a line of 49.5.
-  [popular] Javonte Williams over 16.5 rush attempts (DK -127): Model gives the over 48%, the
-  price implies 53% after vig: a typical game is about 16.9 against a line of 16.5.
-  [popular] Nico Collins over 4.5 receptions (FD -154): Model gives the over 52%, the price
-  implies 57% after vig: a typical game is about 4.9 against a line of 4.5.
+  [popular] Jordan Mason over 12.5 rush attempts (DK +107): Model gives the over 41%, the price
+  implies 46% after vig: a typical game is about 11.9 against a line of 12.5.
   [popular] Garrett Wilson over 58.5 receiving yards (DK -114): Model gives the over 46%, the
   price implies 50% after vig: a typical game is about 54.6 against a line of 58.5.
-  [popular] Emeka Egbuka over 4.5 receptions (FD +118): Model gives the over 39%, the price
-  implies 43% after vig: a typical game is about 4.1 against a line of 4.5.
-  [popular] Rhamondre Stevenson anytime TD (FD +190): Model gives 25% to score, the price
-  implies 29% after vig.
-  [popular] Derrick Henry anytime TD (DK -125): Model gives 44% to score, the price implies 48%
-  after vig.
-  [popular] KC Concepcion over 49.5 receiving yards (DK -112): Model gives the over 46%, the
-  price implies 50% after vig: a typical game is about 46.2 against a line of 49.5.
-  [popular] Laquon Treadwell over 30.5 receiving yards (FD -113): Model gives the over 46%, the
-  price implies 50% after vig: a typical game is about 28.0 against a line of 30.5.
-  [popular] Jaylen Warren over 14.5 rush attempts (DK -131): Model gives the over 50%, the price
-  implies 54% after vig: a typical game is about 15.2 against a line of 14.5.
-  [popular] Rhamondre Stevenson over 13.5 rush attempts (DK +100): Model gives the over 44%, the
-  price implies 47% after vig: a typical game is about 13.2 against a line of 13.5.
-  [popular] Bijan Robinson anytime TD (FD -145): Model gives 49% to score, the price implies 52%
-  after vig.
-  [popular] Blake Corum over 94.5 rush yards (DK -113): Model gives the over 47%, the price
-  implies 50% after vig: a typical game is about 90.6 against a line of 94.5.
-  [popular] Adonai Mitchell over 39.5 receiving yards (FD -113): Model gives the over 47%, the
-  price implies 50% after vig: a typical game is about 37.0 against a line of 39.5.
-  [injury] Bhayshul Tuten anytime TD (DK +125): Injury gate: starting QB Trevor Lawrence is
-  inactive.
-  [injury] Jordyn Tyson over 34.5 receiving yards (DK -109): Injury gate: starting QB Tyler
-  Shough is inactive.
-  [injury] Travis Etienne anytime TD (DK +180): Injury gate: starting QB Tyler Shough is
-  inactive.
-  [injury] Chris Olave under 5.5 receptions (DK -139): Injury gate: starting QB Tyler Shough is
-  inactive.
-  [injury] Bhayshul Tuten over 57.5 rush yards (FD -113): Injury gate: starting QB Trevor
-  Lawrence is inactive.
-  [injury] Travis Etienne over 44.5 rush yards (DK -112): Injury gate: starting QB Tyler Shough
-  is inactive.
-  [injury] Travis Etienne under 12.5 rush attempts (DK +100): Injury gate: starting QB Tyler
-  Shough is inactive.
-  [injury] Chris Olave under 72.5 receiving yards (DK -111): Injury gate: starting QB Tyler
-  Shough is inactive.
-  [injury] Jordyn Tyson under 3.5 receptions (FD -122): Injury gate: starting QB Tyler Shough is
-  inactive.
-  [injury] Bhayshul Tuten under 15.5 rush attempts (DK -106): Injury gate: starting QB Trevor
-  Lawrence is inactive.
-  [injury] Parker Washington over 49.5 receiving yards (FD -113): Injury gate: starting QB
-  Trevor Lawrence is inactive.
-  [injury] Parker Washington over 3.5 receptions (FD -148): Injury gate: starting QB Trevor
-  Lawrence is inactive.
-  [injury] Jakobi Meyers over 29.5 receiving yards (FD -113): Injury gate: starting QB Trevor
-  Lawrence is inactive.
-  [injury] Jakobi Meyers over 3.5 receptions (FD +122): Injury gate: starting QB Trevor Lawrence
-  is inactive.
+  [popular] Rhamondre Stevenson over 52.5 rush yards (FD -114): Model gives the over 47%, the
+  price implies 50% after vig: a typical game is about 49.9 against a line of 52.5.
   [blowout] Travis Kelce under 41.5 receiving yards (DK -109): Blowout rule: KC are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
   [blowout] Kenneth Walker III under 87.5 rush yards (FD -114): Blowout rule: KC are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
-  [blowout] Matthew Golden under 83.5 receiving yards (FD -113): Blowout rule: GB are favoured
-  by 13.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
-  edge was priced; the first-half version is the other option if your book has it.
-  [blowout] Josh Jacobs under 68.5 rush yards (DK -112): Blowout rule: GB are favoured by 13.5,
-  so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was
-  priced; the first-half version is the other option if your book has it.
-  [blowout] Christian Watson under 82.5 receiving yards (DK -112): Blowout rule: GB are favoured
-  by 13.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
-  edge was priced; the first-half version is the other option if your book has it.
   [not trusted] Konata Mumpfield under 3.5 receptions (FD -108): Model edge of 33% is too large
   to trust; the book probably knows something the model does not. on hold: receptions unders
   went 5-14 in A tier through week 13.
-  [not trusted] Matthew Golden under 5.5 receptions (DK -107): Model edge of 31% is too large to
-  trust; the book probably knows something the model does not. on hold: receptions unders went
-  5-14 in A tier through week 13; role change: Tucker Kraft is out but played in 3 of the last 3
-  games.
-  [not trusted] Josh Jacobs under 18.5 rush attempts (DK -115): Model edge of 31% is too large
-  to trust; the book probably knows something the model does not.
-  [not trusted] Chase Brown under 14.5 rush attempts (DK -107): Model edge of 30% is too large
-  to trust; the book probably knows something the model does not. snap share moved 62% to 82%.
   [not trusted] Xavier Worthy over 1.5 receptions (FD +154): Model edge of 30% is too large to
   trust; the book probably knows something the model does not. calibration flips the literal
   lean; on hold: receptions overs went 14-23 through week 13.
   [not trusted] Jonah Coleman over 1.5 receptions (FD +116): Model edge of 27% is too large to
   trust; the book probably knows something the model does not. on hold: receptions overs went
   14-23 through week 13.
-  [not trusted] Kaytron Allen under 12.5 rush attempts (DK -138): Model edge of 27% is too large
-  to trust; the book probably knows something the model does not. QB Malik Willis questionable
-  (Groin; practice: limited Wed, limited Thu, limited Thu, limited Fri, limited Sat, limited
-  Sun); QB change: Malik Willis is listed first, Kyle McCord played last game; role change:
-  Ollie Gordon II is out but played in 2 of the last 3 games.
-  [not trusted] Tommy Tremble under 3.5 receptions (FD +116): Model edge of 26% is too large to
-  trust; the book probably knows something the model does not. calibration flips the literal
-  lean; on hold: receptions unders went 5-14 in A tier through week 13.
-  [not trusted] Trey McBride under 6.5 receptions (DK -120): Model edge of 26% is too large to
+  [not trusted] Trey McBride under 6.5 receptions (DK -115): Model edge of 27% is too large to
   trust; the book probably knows something the model does not. on hold: receptions unders went
   5-14 in A tier through week 13.
-  [not trusted] Stefon Diggs under 4.5 receptions (FD -108): Model edge of 26% is too large to
-  trust; the book probably knows something the model does not. on hold: receptions unders went
-  5-14 in A tier through week 13; role change: Antonio Williams missed the last 2 and may
-  return.
-  [not trusted] Xavier Restrepo under 3.5 receptions (DK -126): Model edge of 26% is too large
-  to trust; the book probably knows something the model does not. on hold: receptions unders
-  went 5-14 in A tier through week 13; snap share moved 29% to 66%; role change: Chimere Dike is
-  out but played in 1 of the last 3 games.
   [not trusted] Jahmyr Gibbs under 20.5 rush attempts (DK -111): Model edge of 25% is too large
   to trust; the book probably knows something the model does not. did not play in DET's last 1
   game; role change: Sione Vaki is out but played in 3 of the last 3 games; role change: Isiah
   Pacheco is out but played in 3 of the last 3 games.
-  [not trusted] Bijan Robinson under 17.5 rush attempts (DK -105): Model edge of 24% is too
-  large to trust; the book probably knows something the model does not.
   [not trusted] Colby Parkinson under 3.5 receptions (FD -132): Model edge of 23% is too large
   to trust; the book probably knows something the model does not. on hold: receptions unders
   went 5-14 in A tier through week 13; snap share moved 83% to 59%.
-  [not trusted] Tyler Higbee under 3.5 receptions (FD -112): Model edge of 23% is too large to
-  trust; the book probably knows something the model does not. calibration flips the literal
-  lean; on hold: receptions unders went 5-14 in A tier through week 13.
   [not trusted] Brock Bowers under 5.5 receptions (DK -127): Model edge of 21% is too large to
   trust; the book probably knows something the model does not. on hold: receptions unders went
   5-14 in A tier through week 13.
-  [not trusted] Tee Higgins under 4.5 receptions (DK +113): Model edge of 21% is too large to
-  trust; the book probably knows something the model does not. on hold: receptions unders went
-  5-14 in A tier through week 13.
-  [not trusted] Christian Watson under 4.5 receptions (FD +116): Model edge of 20% is too large
-  to trust; the book probably knows something the model does not. calibration flips the literal
-  lean; on hold: receptions unders went 5-14 in A tier through week 13; books differ: DK 5.5, FD
-  4.5; role change: Tucker Kraft is out but played in 3 of the last 3 games.
+  [not trusted] Tyler Higbee under 3.5 receptions (DK -117): Model edge of 21% is too large to
+  trust; the book probably knows something the model does not. calibration flips the literal
+  lean; on hold: receptions unders went 5-14 in A tier through week 13.
+  [not trusted] Jonah Coleman under 17.5 rush attempts (DK -108): Model edge of 21% is too large
+  to trust; the book probably knows something the model does not.
 
 WHAT CHANGED
-  9 added, 11 removed, 36 line moved, 23 price moved, 2 status changed, 4 tier changed since Sun Dec 20 6:39 AM MST.
-  Ruled out: starting QB Trevor Lawrence is inactive. Legs that depend on it are off the board.
-  Ruled out: starting QB Tyler Shough is inactive. Legs that depend on it are off the board.
-  Removed: Tee Higgins under 4.5 receptions (DK +101), the model's edge grew to 21%, which is
-  too large to trust.
-  Removed: Kayshon Boutte over 12.5 receiving yards (DK -108), the books no longer offer it.
-  Removed: Dylan Sampson under 6.5 rush attempts (DK +112), the edge fell from 8.5% to 2.1%.
-  Removed: Derrick Henry under 61.5 rush yards (FD -113), line moved 61.5 to 59.5 and the edge
-  is now 4.4%.
-  Removed: Pat Bryant under 3.5 receptions (DK -105), the edge fell from 7.1% to 4.9%.
-  Removed: Xavier Hutchinson over 2.5 receptions (FD -158), the edge fell from 6.8% to 4.8%.
-  Removed: Jawhar Jordan anytime TD (DK +425), the edge fell from 5.7% to 4.9%.
-  Removed: Tony Pollard over 20.5 rush attempts (DK -115), the edge fell from 5.4% to 4.9%.
-  Removed: Pat Freiermuth under 30.5 receiving yards (FD -113), line moved 30.5 to 28.5 and the
-  edge is now 2.6%.
-  Removed: Kenneth Walker III anytime TD (DK -165), the edge fell from 5.1% to 4.9%.
-  Removed: Isaiah Likely under 50.5 receiving yards (DK -110), line moved 50.5 to 49.5 and the
-  edge is now 4.4%.
-  Added: Jonathan Taylor over 16.5 rush attempts (DK -115), B tier, because the edge is now
-  18.1%.
-  Added: Samaje Perine over 18.5 rush yards (DK -111), B tier, because the edge is now 9.9%.
-  Added: Jerry Jeudy over 18.5 receiving yards (DK -112), B tier, because the edge is now 8.2%.
-  Added: Samaje Perine anytime TD (DK +270), B tier, because the edge is now 7.9%.
-  Added: Jerry Jeudy over 1.5 receptions (FD -158), B tier, because the edge is now 7.5%.
-  Added: Jacory Croskey-Merritt under 63.5 rush yards (FD -113), B tier, because the edge is now
-  7.0%.
-  Added: Isaiah Likely over 4.5 receptions (FD +106), B tier, because the edge is now 6.4%.
-  Added: Rhamondre Stevenson over 43.5 rush yards (FD -114), B tier, because the edge is now
-  5.7%.
-  Added: Amon-Ra St. Brown under 77.5 receiving yards (DK -112), B tier, because the edge is now
-  5.2%.
-  Line moved: Tre Tucker receiving yards 27.5 to 26.5 (DK); still over, edge 10.1%.
-  Line moved: Tyler Warren receiving yards 37.5 to 38.5 (FD); still under, edge 7.8%.
-  Line moved: Chig Okonkwo receptions 4.5 to 3.5 (DK); still under, edge 16.7%.
-  Line moved: Nico Collins receiving yards 66.5 to 67.5 (DK); still under, edge 7.9%.
-  Line moved: Antonio Williams receptions 3.5 to 2.5 (DK); still under, edge 11.1%.
-  Line moved: Carnell Tate receptions 6.5 to 5.5 (DK); still under, edge 15.6%.
-  Line moved: Raheim Sanders rush yards 47.5 to 48.5 (DK); still under, edge 10.6%.
-  Line moved: Tommy Tremble receiving yards 44.5 to 42.5 (DK); still under, edge 10.8%.
-  Line moved: Malik Nabers receiving yards 64.5 to 62.5 (DK); still under, edge 10.3%.
-  Line moved: Harrison Wallace III receptions 4.5 to 3.5 (DK); still under, edge 13.7%.
-  Line moved: Jalen Coker receiving yards 60.5 to 62.5 (DK); still under, edge 14.8%.
-  Line moved: George Pickens receiving yards 64.5 to 60.5 (FD); still under, edge 5.2%.
-  Line moved: Stefon Diggs receiving yards 49.5 to 47.5 (FD); still under, edge 5.8%.
-  Line moved: Xavier Hutchinson receiving yards 30.5 to 35.5 (DK); still over, edge 6.0%.
-  Line moved: Harold Fannin Jr. receiving yards 50.5 to 49.5 (DK); still under, edge 7.7%.
-  Line moved: Zay Flowers receiving yards 80.5 to 81.5 (DK); still under, edge 14.1%.
-  Line moved: Marvin Harrison Jr. receiving yards 27.5 to 30.5 (FD); still over, edge 5.2%.
-  Line moved: Jalen Coker receptions 3.5 to 4.5 (DK); still under, edge 12.3%.
-  Line moved: Chase Brown rush yards 52.5 to 55.5 (DK); still under, edge 6.6%.
-  Line moved: Kevin Coleman Jr. receiving yards 16.5 to 15.5 (FD); still over, edge 9.1%.
-  Line moved: Tetairoa McMillan receiving yards 65.5 to 66.5 (DK); still under, edge 9.8%.
-  Line moved: Carnell Tate receiving yards 78.5 to 81.5 (DK); still under, edge 8.9%.
-  Line moved: Amon-Ra St. Brown receptions 6.5 to 7.5 (DK); still under, edge 14.9%.
-  Line moved: Germie Bernard receiving yards 18.5 to 19.5 (DK); still over, edge 7.9%.
-  Line moved: Tee Higgins receiving yards 72.5 to 73.5 (DK); still under, edge 18.2%.
-  Line moved: Kyren Williams rush yards 37.5 to 36.5 (DK); still under, edge 6.7%.
-  Line moved: Mark Andrews receiving yards 17.5 to 19.5 (DK); still over, edge 7.2%.
-  Line moved: Kaytron Allen rush yards 43.5 to 45.5 (DK); still under, edge 17.9%.
-  Line moved: George Pickens receptions 5.5 to 4.5 (DK); still under, edge 12.5%.
-  Line moved: Pat Freiermuth receptions 2.5 to 3.5 (DK); still under, edge 15.2%.
-  Line moved: Ja'Marr Chase receiving yards 97.5 to 96.5 (DK); still under, edge 15.0%.
-  Line moved: Michael Mayer receiving yards 22.5 to 21.5 (DK); still over, edge 9.0%.
-  Line moved: Tony Pollard receptions 3.5 to 2.5 (DK); still under, edge 14.6%.
-  Line moved: Justin Jefferson receiving yards 92.5 to 91.5 (DK); still under, edge 8.2%.
-  Line moved: Trey McBride receiving yards 63.5 to 60.5 (DK); still under, edge 12.3%.
-  Line moved: Ted Hurst III receiving yards 43.5 to 44.5 (DK); still under, edge 7.2%.
-  Price moved: Michael Mayer over 2.5 receptions was FD -128, now DK -114; edge 10.9%.
-  Price moved: DK Metcalf under 3.5 receptions was FD -114, now DK -111; edge 17.2%.
-  Price moved: Brock Bowers under 63.5 receiving yards was FD -113, now DK -110; edge 11.3%.
-  Price moved: Malik Nabers under 5.5 receptions was FD -136, now DK -146; edge 10.2%.
-  Price moved: Mack Hollins over 28.5 receiving yards was FD -114, now DK -111; edge 5.4%.
-  Price moved: Jordan Addison under 3.5 receptions was DK -111, now FD -108; edge 13.0%.
-  Price moved: Seth McGowan over 22.5 rush yards was FD -113, now DK -111; edge 15.3%.
-  Price moved: Mason Taylor under 2.5 receptions was FD +100, now DK +102; edge 9.2%.
-  Price moved: DK Metcalf under 49.5 receiving yards was DK -110, now FD -113; edge 7.1%.
-  Price moved: Dylan Sampson under 3.5 receptions was DK -103, now FD -108; edge 14.1%.
-  Price moved: Courtland Sutton over 21.5 receiving yards was DK -109, now FD -113; edge 12.2%.
-  Price moved: Dalton Schultz over 2.5 receptions was FD -130, now DK -118; edge 11.2%.
-  Price moved: Marvin Harrison Jr. over 2.5 receptions was DK -114, now FD -138; edge 5.0%.
-  Price moved: DeMario Douglas over 23.5 receiving yards was FD -114, now DK -110; edge 8.5%.
-  Price moved: Chris Brooks anytime TD was DK +950, now DK +850; edge 6.0%.
-  Price moved: CeeDee Lamb under 91.5 receiving yards was FD -113, now DK -110; edge 11.7%.
-  Price moved: Garrett Wilson under 4.5 receptions was DK -104, now DK +100; edge 11.7%.
-  Price moved: Tyler Warren under 4.5 receptions was FD -154, now DK -153; edge 10.9%.
-  Price moved: Denzel Boston under 2.5 receptions was DK -111, now FD -114; edge 8.7%.
-  Price moved: Zachariah Branch under 2.5 receptions was DK -162, now FD -148; edge 13.3%.
-  Price moved: Josh Jacobs anytime TD was DK -185, now DK -200; edge 5.9%.
-  Price moved: Kevin Coleman Jr. under 1.5 receptions was FD +112, now DK +105; edge 5.4%.
-  Price moved: Kyle Pitts under 3.5 receptions was DK +100, now DK -101; edge 8.0%.
-  Tier changed: Malik Nabers under 62.5 receiving yards went from B to A (flag cleared: books
-  differ: DK 64.5, FD 61.5).
-  Tier changed: Jalen Coker under 62.5 receiving yards went from B to A (flag cleared:
-  calibration flips the literal lean).
-  Tier changed: Kyren Williams under 8.5 rush attempts went from A to B (edge 9.7% to 7.9%).
-  Tier changed: Tee Higgins under 73.5 receiving yards went from A to B (new flag: book
-  disagrees on his volume).
+  6 added, 4 removed, 9 line moved, 3 price moved, 1 tier changed since Sun Dec 20 9:47 AM MST. 87 earlier legs dropped off because the game kicked off.
+  Removed: Jonah Coleman under 17.5 rush attempts (DK -115), the model's edge grew to 21%, which
+  is too large to trust.
+  Removed: Rhamondre Stevenson over 43.5 rush yards (FD -114), line moved 43.5 to 52.5 and the
+  edge is now 3.2%.
+  Removed: Jordan Mason under 12.5 rush attempts (DK -131), the edge fell from 5.6% to 4.7%.
+  Removed: Braelon Allen anytime TD (DK +140), the edge fell from 5.4% to 4.9%.
+  Added: Rhamondre Stevenson under 14.5 rush attempts (DK -122), B tier, because the edge is now
+  11.0%.
+  Added: Harrison Wallace III under 46.5 receiving yards (DK -112), B tier, because the edge is
+  now 8.0%.
+  Added: Rhamondre Stevenson under 3.5 receptions (FD -148), B tier, because the edge is now
+  7.9%.
+  Added: Jordan Addison under 44.5 receiving yards (FD -113), B tier, because the edge is now
+  5.4%.
+  Added: Kenneth Walker III anytime TD (DK -165), B tier, because the edge is now 5.4%.
+  Added: Jonah Coleman anytime TD (FD -140), B tier, because the edge is now 5.1%.
+  Line moved: Bam Knight rush yards 25.5 to 26.5 (FD); still over, edge 8.4%.
+  Line moved: Jonah Coleman rush yards 72.5 to 73.5 (DK); still under, edge 7.6%.
+  Line moved: Justin Jefferson receiving yards 91.5 to 92.5 (DK); still under, edge 8.3%.
+  Line moved: Harrison Wallace III receptions 3.5 to 4.5 (FD); still under, edge 12.9%.
+  Line moved: Tre Tucker receiving yards 26.5 to 28.5 (FD); still over, edge 7.8%.
+  Line moved: Trey McBride receiving yards 60.5 to 61.5 (DK); still under, edge 13.2%.
+  Line moved: Amon-Ra St. Brown receiving yards 77.5 to 78.5 (DK); still under, edge 5.6%.
+  Line moved: Mack Hollins receiving yards 28.5 to 27.5 (FD); still over, edge 6.5%.
+  Line moved: Tyler Higbee receiving yards 37.5 to 36.5 (DK); still under, edge 9.5%.
+  Price moved: Brock Bowers under 63.5 receiving yards was DK -110, now FD -113; edge 10.9%.
+  Price moved: Jordan Addison under 3.5 receptions was FD -108, now DK -113; edge 11.6%.
+  Price moved: Emmett Johnson anytime TD was DK +500, now DK +475; edge 5.9%.
+  Tier changed: Kyren Williams under 8.5 rush attempts went from B to A (edge 7.9% to 8.9%).
 
 NOTES
-  - 250 posted props were not priced because the player's role is too small to trust (under 6
-  carries or 3 targets a game, or under 35% of snaps for a touchdown)
-  - 27 quarterback anytime TD props were not priced: the touch-share method does not describe
+  - 10 quarterback anytime TD props were not priced: the touch-share method does not describe
   how a quarterback scores
-  - BAL@PIT: Riley Nowakowski has no games with PIT this season, so he is not priced
-  - CLE@NYG: Dillon Bell has no games with CLE this season, so he is not priced
+  - 91 posted props were not priced because the player's role is too small to trust (under 6
+  carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - DAL@LA: Anthony Smith has no games with DAL this season, so he is not priced
   - DEN@LV: Adam Prentice has no games with DEN this season, so he is not priced
   - DEN@LV: Connor Heyward has no games with LV this season, so he is not priced
@@ -1320,15 +522,12 @@ NOTES
   - DEN@LV: Dont'e Thornton Jr. has no games with LV this season, so he is not priced
   - DET@MIN: Cedrick Wilson has no games with DET this season, so he is not priced
   - DET@MIN: Devin Culp has no games with MIN this season, so he is not priced
-  - JAX@HOU: Travis Hunter has no games with JAX this season, so he is not priced
-  - MIA@GB: Justin Joly has no games with MIA this season, so he is not priced
-  - NO@TB: Jalen Moreno-Cropper matches no player on either team
   - NYJ@ARI: Andrew Beck has no games with NYJ this season, so he is not priced
   - NYJ@ARI: Shawn Bowman has no games with ARI this season, so he is not priced
   - NYJ@ARI: Zonovan Knight matches no player on either team
-  - 44 legs on this board carry the flag "calibration flips the literal lean": the calibrated
+  - 16 legs on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.
-  - Inactives for ATL@WAS, IND@TEN, NO@TB, BAL@PIT, JAX@HOU, MIA@GB, CIN@CAR, CLE@NYG are not
-  used: no source of the official list is trusted yet (ESPN's game-day roster named players who
-  then played), so nobody is marked out from a list and questionable players keep their flag.
+  - Inactives for NYJ@ARI are not used: no source of the official list is trusted yet (ESPN's
+  game-day roster named players who then played), so nobody is marked out from a list and
+  questionable players keep their flag.

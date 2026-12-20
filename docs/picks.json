@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-20T19:47:11+00:00",
- "generated_arizona": "Sun Dec 20 12:47 PM MST",
+ "generated_utc": "2026-12-20T20:05:06+00:00",
+ "generated_arizona": "Sun Dec 20 1:05 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -275,6 +275,22 @@
    "wind": null,
    "injuries": [
     {
+     "player": "Anthony Smith",
+     "team": "DAL",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
+    },
+    {
+     "player": "Camden Brown",
+     "team": "DAL",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
      "player": "Malik Davis",
      "team": "DAL",
      "position": "RB",
@@ -296,6 +312,14 @@
      "position": "RB",
      "status": "out",
      "designation": "Injured Reserve",
+     "injury": null
+    },
+    {
+     "player": "Brennan Presley",
+     "team": "LA",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
      "injury": null
     },
     {
@@ -366,8 +390,8 @@
      "player": "Jake Ferguson",
      "team": "DAL",
      "position": "TE",
-     "status": "questionable",
-     "designation": "Questionable",
+     "status": "inactive",
+     "designation": "Out",
      "injury": "Knee - MCL"
     },
     {
@@ -376,7 +400,7 @@
      "position": "WR",
      "status": "questionable",
      "designation": "Questionable",
-     "injury": "Toe"
+     "injury": null
     }
    ],
    "weather": {
@@ -399,8 +423,8 @@
    "moneylines": {
     "LV": {
      "DK": {
-      "price": 241,
-      "fair": 0.282
+      "price": 231,
+      "fair": 0.2902
      },
      "FD": {
       "price": 250,
@@ -409,8 +433,8 @@
     },
     "DEN": {
      "DK": {
-      "price": -295,
-      "fair": 0.718
+      "price": -283,
+      "fair": 0.7098
      },
      "FD": {
       "price": -310,
@@ -454,11 +478,51 @@
      "injury": "Foot"
     },
     {
+     "player": "Dallen Bentley",
+     "team": "DEN",
+     "position": "TE",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
+    },
+    {
+     "player": "Lil'Jordan Humphrey",
+     "team": "DEN",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
+     "player": "Sam Ehlinger",
+     "team": "DEN",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
+    },
+    {
+     "player": "Carter Runyon",
+     "team": "LV",
+     "position": "TE",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
+     "player": "Dont'e Thornton Jr.",
+     "team": "LV",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
      "player": "Jack Bech",
      "team": "LV",
      "position": "WR",
-     "status": "questionable",
-     "designation": "Questionable",
+     "status": "out",
+     "designation": "Out",
      "injury": "Concussion"
     }
    ],
@@ -798,13 +862,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "56\u00b0F \u00b7 wind 21 mph (gusts 48) \u00b7 rain 0%",
+    "line": "56\u00b0F \u00b7 wind 20 mph (gusts 49) \u00b7 rain 0%",
     "flag": "wind above 15 mph",
-    "pulled_utc": "2026-12-20T19:47:10+00:00",
+    "pulled_utc": "2026-12-20T20:05:05+00:00",
     "temp_f": 56,
-    "wind_mph": 21,
-    "gust_mph": 48,
-    "wind_avg_mph": 20,
+    "wind_mph": 20,
+    "gust_mph": 49,
+    "wind_avg_mph": 19,
     "precip_chance": 0,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -814,12 +878,12 @@
   }
  ],
  "summary": {
-  "legs": 52,
+  "legs": 51,
   "overs": 14,
   "unders": 33,
-  "tds": 5,
-  "under_share": 0.635,
-  "line": "52 legs: 14 overs, 33 unders, 5 TDs",
+  "tds": 4,
+  "under_share": 0.647,
+  "line": "51 legs: 14 overs, 33 unders, 4 TDs",
   "warning": null
  },
  "legs": [
@@ -912,21 +976,21 @@
    "market": "rush attempts",
    "market_key": "player_rush_attempts",
    "side": "over",
-   "line": 14.5,
+   "line": 13.5,
    "book": "DK",
-   "price": -101,
+   "price": -126,
    "books": {
     "DK": {
-     "line": 14.5,
-     "over": -101.0,
-     "under": -126.0
+     "line": 13.5,
+     "over": -126.0,
+     "under": -102.0
     }
    },
    "projection": 17.59,
-   "model_prob": 0.6507,
-   "implied_prob": 0.474,
-   "edge": 0.1767,
-   "literal_prob": 0.8659,
+   "model_prob": 0.7112,
+   "implied_prob": 0.5247,
+   "edge": 0.1864,
+   "literal_prob": 0.9131,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -938,7 +1002,7 @@
    "status": "active",
    "correlation_group": "NYJ@ARI: ARI ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "Projects 17.6 carries against 14.5: ARI run about 29 times and he has taken 65% of them over his last 3 games."
+   "reasoning": "Projects 17.6 carries against 13.5: ARI run about 29 times and he has taken 65% of them over his last 3 games."
   },
   {
    "id": "00-0040590|player_reception_yds|under",
@@ -1218,51 +1282,6 @@
    "reasoning": "Projects 2.5 catches against 2.5: 13% of about 28 team targets (13% this season, 13% over his last 3), at a 71% catch rate. Their run rate was 48% over five games as 1.6-point underdogs on average; as 4.5-point favourites it is set at 50%."
   },
   {
-   "id": "00-0037744|player_reception_yds|under",
-   "game": "NYJ@ARI",
-   "game_id": "2026_15_NYJ_ARI",
-   "kickoff_utc": "2026-12-20T21:05+00:00",
-   "player": "Trey McBride",
-   "player_id": "00-0037744",
-   "position": "TE",
-   "team": "ARI",
-   "opponent": "NYJ",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 61.5,
-   "book": "DK",
-   "price": -110,
-   "books": {
-    "DK": {
-     "line": 61.5,
-     "over": -114.0,
-     "under": -110.0
-    },
-    "FD": {
-     "line": 60.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 49.16,
-   "model_prob": 0.6275,
-   "implied_prob": 0.4958,
-   "edge": 0.1318,
-   "literal_prob": 0.6085,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "NYJ@ARI: ARI ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 49 yards against 61.5: 29% of about 25 team targets (29% this season, 29% over his last 3) at 7.2 a target (his 6.6 blended with the 8.0 NYJ allow). Volume moved 50% of the way to the market: 4.8 catches to 5.7 (the book's line says 6.7)."
-  },
-  {
    "id": "00-0041368|player_receptions|under",
    "game": "NYJ@ARI",
    "game_id": "2026_15_NYJ_ARI",
@@ -1358,6 +1377,51 @@
    "reasoning": "Projects 4.5 catches against 4.5: 24% of about 33 team targets (24% this season, 25% over his last 3), at a 62% catch rate. Their run rate was 47% over five games as 1.8-point favourites on average; as 3.5-point underdogs it is set at 46%."
   },
   {
+   "id": "00-0037744|player_reception_yds|under",
+   "game": "NYJ@ARI",
+   "game_id": "2026_15_NYJ_ARI",
+   "kickoff_utc": "2026-12-20T21:05+00:00",
+   "player": "Trey McBride",
+   "player_id": "00-0037744",
+   "position": "TE",
+   "team": "ARI",
+   "opponent": "NYJ",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 60.5,
+   "book": "DK",
+   "price": -111,
+   "books": {
+    "DK": {
+     "line": 60.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 60.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 49.01,
+   "model_prob": 0.6192,
+   "implied_prob": 0.4979,
+   "edge": 0.1213,
+   "literal_prob": 0.5977,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "NYJ@ARI: ARI ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 49 yards against 60.5: 29% of about 25 team targets (29% this season, 29% over his last 3) at 7.2 a target (his 6.6 blended with the 8.0 NYJ allow). Volume moved 50% of the way to the market: 4.8 catches to 5.7 (the book's line says 6.6)."
+  },
+  {
    "id": "00-0034348|player_reception_yds|over",
    "game": "DEN@LV",
    "game_id": "2026_15_DEN_LV",
@@ -1376,8 +1440,8 @@
    "books": {
     "DK": {
      "line": 22.5,
-     "over": -114.0,
-     "under": -110.0
+     "over": -110.0,
+     "under": -114.0
     },
     "FD": {
      "line": 21.5,
@@ -1385,10 +1449,10 @@
      "under": -113.0
     }
    },
-   "projection": 30.56,
-   "model_prob": 0.6224,
+   "projection": 30.44,
+   "model_prob": 0.6211,
    "implied_prob": 0.5,
-   "edge": 0.1224,
+   "edge": 0.1211,
    "literal_prob": 0.6716,
    "literal_agrees": true,
    "tier": "B",
@@ -1400,7 +1464,7 @@
    "status": "active",
    "correlation_group": "DEN@LV: LV ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 31 yards against 21.5: 15% of about 33 team targets (16% this season, 14% over his last 3) at 7.3 a target (his 5.6 blended with the 9.9 LV allow)."
+   "reasoning": "A typical game is about 30 yards against 21.5: 15% of about 33 team targets (16% this season, 14% over his last 3) at 7.3 a target (his 5.6 blended with the 9.9 LV allow)."
   },
   {
    "id": "00-0036358|player_reception_yds|under",
@@ -1671,51 +1735,6 @@
    "reasoning": "Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
-   "id": "00-0039066|player_receptions|over",
-   "game": "DEN@LV",
-   "game_id": "2026_15_DEN_LV",
-   "kickoff_utc": "2026-12-20T21:25+00:00",
-   "player": "Michael Mayer",
-   "player_id": "00-0039066",
-   "position": "TE",
-   "team": "LV",
-   "opponent": "DEN",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "over",
-   "line": 2.5,
-   "book": "DK",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -114.0,
-     "under": -112.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -128.0,
-     "under": -104.0
-    }
-   },
-   "projection": 3.33,
-   "model_prob": 0.6112,
-   "implied_prob": 0.5021,
-   "edge": 0.1092,
-   "literal_prob": 0.7365,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions overs went 14-23 through week 13"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "DEN@LV: DEN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Projects 3.3 catches against 2.5: 15% of about 32 team targets (15% this season, 16% over his last 3), at a 76% catch rate."
-  },
-  {
    "id": "00-0039338|player_reception_yds|under",
    "game": "DEN@LV",
    "game_id": "2026_15_DEN_LV",
@@ -1732,21 +1751,16 @@
    "book": "FD",
    "price": -113,
    "books": {
-    "DK": {
-     "line": 62.5,
-     "over": -111.0,
-     "under": -113.0
-    },
     "FD": {
      "line": 63.5,
      "over": -113.0,
      "under": -113.0
     }
    },
-   "projection": 52.57,
-   "model_prob": 0.6088,
+   "projection": 52.68,
+   "model_prob": 0.6076,
    "implied_prob": 0.5,
-   "edge": 0.1088,
+   "edge": 0.1076,
    "literal_prob": 0.7562,
    "literal_agrees": true,
    "tier": "B",
@@ -1853,51 +1867,6 @@
    "reasoning": "Projects 2.9 catches against 2.5: 17% of about 28 team targets (17% this season, 17% over his last 3), at a 65% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
-   "id": "00-0038563|player_receptions|over",
-   "game": "DEN@LV",
-   "game_id": "2026_15_DEN_LV",
-   "kickoff_utc": "2026-12-20T21:25+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "DEN",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "over",
-   "line": 2.5,
-   "book": "DK",
-   "price": 112,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": 112.0,
-     "under": -143.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": 102.0,
-     "under": -136.0
-    }
-   },
-   "projection": 2.97,
-   "model_prob": 0.5409,
-   "implied_prob": 0.4449,
-   "edge": 0.096,
-   "literal_prob": 0.6357,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions overs went 14-23 through week 13"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "DEN@LV: DEN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Projects 3.0 catches against 2.5: 18% of about 32 team targets (18% this season, 18% over his last 3), at a 56% catch rate."
-  },
-  {
    "id": "00-0033110|player_reception_yds|under",
    "game": "DAL@LA",
    "game_id": "2026_15_DAL_LA",
@@ -1990,51 +1959,6 @@
    "reasoning": "Projects 2.5 catches against 2.5: 12% of about 28 team targets (12% this season, 13% over his last 3), at a 76% catch rate. Their run rate was 48% over five games as 1.6-point underdogs on average; as 4.5-point favourites it is set at 50%."
   },
   {
-   "id": "00-0039066|player_reception_yds|over",
-   "game": "DEN@LV",
-   "game_id": "2026_15_DEN_LV",
-   "kickoff_utc": "2026-12-20T21:25+00:00",
-   "player": "Michael Mayer",
-   "player_id": "00-0039066",
-   "position": "TE",
-   "team": "LV",
-   "opponent": "DEN",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 21.5,
-   "book": "DK",
-   "price": -112,
-   "books": {
-    "DK": {
-     "line": 21.5,
-     "over": -112.0,
-     "under": -112.0
-    },
-    "FD": {
-     "line": 22.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 27.85,
-   "model_prob": 0.5904,
-   "implied_prob": 0.5,
-   "edge": 0.0904,
-   "literal_prob": 0.7144,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "DEN@LV: DEN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 28 yards against 21.5: 15% of about 32 team targets (15% this season, 16% over his last 3) at 7.7 a target (his 7.7 blended with the 7.6 DEN allow). Volume moved 50% of the way to the market: 3.3 catches to 3.1 (the book's line says 2.8)."
-  },
-  {
    "id": "00-0038120|player_rush_yds|under",
    "game": "NYJ@ARI",
    "game_id": "2026_15_NYJ_ARI",
@@ -2078,6 +2002,98 @@
    "correlation_group": "NYJ@ARI: ARI ahead",
    "correlation_role": "rb_volume_under",
    "reasoning": "A typical game is about 42 yards against 48.5: 12.3 carries at 3.8 a carry (his 3.6 blended with the 4.2 ARI allow). Volume moved 50% of the way to the market: 12.2 carries to 12.3 (the book's line says 12.4). Their run rate was 48% over five games as 1.6-point underdogs on average; as 4.5-point favourites it is set at 50%."
+  },
+  {
+   "id": "00-0041368|player_reception_yds|under",
+   "game": "NYJ@ARI",
+   "game_id": "2026_15_NYJ_ARI",
+   "kickoff_utc": "2026-12-20T21:05+00:00",
+   "player": "Harrison Wallace III",
+   "player_id": "00-0041368",
+   "position": "WR",
+   "team": "ARI",
+   "opponent": "NYJ",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 47.5,
+   "book": "DK",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 47.5,
+     "over": -110.0,
+     "under": -114.0
+    },
+    "FD": {
+     "line": 43.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 39.74,
+   "model_prob": 0.5917,
+   "implied_prob": 0.5042,
+   "edge": 0.0875,
+   "literal_prob": 0.3559,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "books differ: DK 47.5, FD 43.5",
+    "snap share moved 48% to 73%"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "NYJ@ARI: ARI ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 40 yards against 47.5: 21% of about 25 team targets (18% this season, 30% over his last 3) at 8.2 a target (his 8.6 blended with the 7.6 NYJ allow). Volume moved 50% of the way to the market: 3.5 catches to 3.8 (the book's line says 4.2)."
+  },
+  {
+   "id": "00-0039066|player_receptions|over",
+   "game": "DEN@LV",
+   "game_id": "2026_15_DEN_LV",
+   "kickoff_utc": "2026-12-20T21:25+00:00",
+   "player": "Michael Mayer",
+   "player_id": "00-0039066",
+   "position": "TE",
+   "team": "LV",
+   "opponent": "DEN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "over",
+   "line": 2.5,
+   "book": "FD",
+   "price": -128,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -130.0,
+     "under": 102.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -128.0,
+     "under": -104.0
+    }
+   },
+   "projection": 3.33,
+   "model_prob": 0.6112,
+   "implied_prob": 0.5241,
+   "edge": 0.0872,
+   "literal_prob": 0.7365,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions overs went 14-23 through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "DEN@LV: DEN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Projects 3.3 catches against 2.5: 15% of about 32 team targets (15% this season, 16% over his last 3), at a 76% catch rate."
   },
   {
    "id": "00-0033555|player_receptions|over",
@@ -2401,6 +2417,86 @@
    "reasoning": "Projects 7.1 catches against 7.5: 36% of about 36 team targets (34% this season, 43% over his last 3), at a 63% catch rate."
   },
   {
+   "id": "00-0038563|player_reception_yds|over",
+   "game": "DEN@LV",
+   "game_id": "2026_15_DEN_LV",
+   "kickoff_utc": "2026-12-20T21:25+00:00",
+   "player": "Tre Tucker",
+   "player_id": "00-0038563",
+   "position": "WR",
+   "team": "LV",
+   "opponent": "DEN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 28.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "FD": {
+     "line": 28.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 34.92,
+   "model_prob": 0.5816,
+   "implied_prob": 0.5,
+   "edge": 0.0816,
+   "literal_prob": 0.7117,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "DEN@LV: DEN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 35 yards against 28.5: 18% of about 32 team targets (18% this season, 18% over his last 3) at 8.2 a target (his 8.9 blended with the 7.1 DEN allow). Volume moved 50% of the way to the market: 3.0 catches to 2.8 (the book's line says 2.6)."
+  },
+  {
+   "id": "00-0039066|player_reception_yds|over",
+   "game": "DEN@LV",
+   "game_id": "2026_15_DEN_LV",
+   "kickoff_utc": "2026-12-20T21:25+00:00",
+   "player": "Michael Mayer",
+   "player_id": "00-0039066",
+   "position": "TE",
+   "team": "LV",
+   "opponent": "DEN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 22.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "FD": {
+     "line": 22.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 28.18,
+   "model_prob": 0.5806,
+   "implied_prob": 0.5,
+   "edge": 0.0806,
+   "literal_prob": 0.7031,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "DEN@LV: DEN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 28 yards against 22.5: 15% of about 32 team targets (15% this season, 16% over his last 3) at 7.7 a target (his 7.7 blended with the 7.6 DEN allow). Volume moved 50% of the way to the market: 3.3 catches to 3.1 (the book's line says 2.9)."
+  },
+  {
    "id": "00-0039738|player_rush_attempts|under",
    "game": "DAL@LA",
    "game_id": "2026_15_DAL_LA",
@@ -2442,51 +2538,49 @@
    "reasoning": "Projects 18.7 carries against 19.5: LA run about 31 times and he has taken 66% of them over his last 3 games."
   },
   {
-   "id": "00-0041368|player_reception_yds|under",
-   "game": "NYJ@ARI",
-   "game_id": "2026_15_NYJ_ARI",
-   "kickoff_utc": "2026-12-20T21:05+00:00",
-   "player": "Harrison Wallace III",
-   "player_id": "00-0041368",
+   "id": "00-0038563|player_receptions|over",
+   "game": "DEN@LV",
+   "game_id": "2026_15_DEN_LV",
+   "kickoff_utc": "2026-12-20T21:25+00:00",
+   "player": "Tre Tucker",
+   "player_id": "00-0038563",
    "position": "WR",
-   "team": "ARI",
-   "opponent": "NYJ",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 46.5,
-   "book": "DK",
-   "price": -112,
+   "team": "LV",
+   "opponent": "DEN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "over",
+   "line": 2.5,
+   "book": "FD",
+   "price": 102,
    "books": {
     "DK": {
-     "line": 46.5,
-     "over": -112.0,
-     "under": -112.0
+     "line": 2.5,
+     "over": 103.0,
+     "under": -131.0
     },
     "FD": {
-     "line": 43.5,
-     "over": -113.0,
-     "under": -113.0
+     "line": 2.5,
+     "over": 102.0,
+     "under": -136.0
     }
    },
-   "projection": 39.74,
-   "model_prob": 0.58,
-   "implied_prob": 0.5,
-   "edge": 0.08,
-   "literal_prob": 0.3467,
-   "literal_agrees": false,
+   "projection": 2.97,
+   "model_prob": 0.5409,
+   "implied_prob": 0.4621,
+   "edge": 0.0788,
+   "literal_prob": 0.6357,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean",
-    "books differ: DK 46.5, FD 43.5",
-    "snap share moved 48% to 73%"
+    "on hold: receptions overs went 14-23 through week 13"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "NYJ@ARI: ARI ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 40 yards against 46.5: 21% of about 25 team targets (18% this season, 30% over his last 3) at 8.2 a target (his 8.6 blended with the 7.6 NYJ allow). Volume moved 50% of the way to the market: 3.5 catches to 3.8 (the book's line says 4.2)."
+   "correlation_group": "DEN@LV: DEN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Projects 3.0 catches against 2.5: 18% of about 32 team targets (18% this season, 18% over his last 3), at a 56% catch rate."
   },
   {
    "id": "00-0036875|player_receptions|under",
@@ -2536,51 +2630,6 @@
    "reasoning": "Projects 3.1 catches against 3.5: 14% of about 28 team targets (13% this season, 18% over his last 3), at a 81% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
-   "id": "00-0038563|player_reception_yds|over",
-   "game": "DEN@LV",
-   "game_id": "2026_15_DEN_LV",
-   "kickoff_utc": "2026-12-20T21:25+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "DEN",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 28.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 29.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 28.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 34.63,
-   "model_prob": 0.5784,
-   "implied_prob": 0.5,
-   "edge": 0.0784,
-   "literal_prob": 0.7117,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "DEN@LV: DEN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 35 yards against 28.5: 18% of about 32 team targets (18% this season, 18% over his last 3) at 8.2 a target (his 8.9 blended with the 7.1 DEN allow). Volume moved 50% of the way to the market: 3.0 catches to 2.8 (the book's line says 2.6)."
-  },
-  {
    "id": "00-0041496|player_rush_yds|under",
    "game": "DEN@LV",
    "game_id": "2026_15_DEN_LV",
@@ -2593,14 +2642,14 @@
    "market": "rush yards",
    "market_key": "player_rush_yds",
    "side": "under",
-   "line": 73.5,
+   "line": 72.5,
    "book": "DK",
-   "price": -115,
+   "price": -112,
    "books": {
     "DK": {
-     "line": 73.5,
-     "over": -109.0,
-     "under": -115.0
+     "line": 72.5,
+     "over": -112.0,
+     "under": -112.0
     },
     "FD": {
      "line": 71.5,
@@ -2608,11 +2657,11 @@
      "under": -113.0
     }
    },
-   "projection": 65.18,
-   "model_prob": 0.5819,
-   "implied_prob": 0.5063,
-   "edge": 0.0756,
-   "literal_prob": 0.5477,
+   "projection": 65.03,
+   "model_prob": 0.574,
+   "implied_prob": 0.5,
+   "edge": 0.074,
+   "literal_prob": 0.5364,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -2623,7 +2672,7 @@
    "status": "active",
    "correlation_group": "DEN@LV: LV ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 65 yards against 73.5: 16.6 carries at 4.3 a carry (his 3.9 blended with the 4.9 LV allow). Volume moved 50% of the way to the market: 14.9 carries to 16.6 (the book's line says 18.3)."
+   "reasoning": "A typical game is about 65 yards against 72.5: 16.6 carries at 4.3 a carry (his 3.9 blended with the 4.9 LV allow). Volume moved 50% of the way to the market: 14.9 carries to 16.6 (the book's line says 18.3)."
   },
   {
    "id": "00-0036244|player_reception_yds|under",
@@ -2803,47 +2852,6 @@
    "reasoning": "A typical game is about 33 yards against 36.5: 8.6 carries at 4.5 a carry (his 4.4 blended with the 4.8 DAL allow). Volume moved 50% of the way to the market: 8.1 carries to 8.6 (the book's line says 9.1)."
   },
   {
-   "id": "00-0038120|player_anytime_td|yes",
-   "game": "NYJ@ARI",
-   "game_id": "2026_15_NYJ_ARI",
-   "kickoff_utc": "2026-12-20T21:05+00:00",
-   "player": "Breece Hall",
-   "player_id": "00-0038120",
-   "position": "RB",
-   "team": "NYJ",
-   "opponent": "ARI",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 130,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 130.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 125.0
-    }
-   },
-   "projection": 0.67,
-   "model_prob": 0.4351,
-   "implied_prob": 0.3741,
-   "edge": 0.061,
-   "literal_prob": 0.5767,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "NYJ@ARI: NYJ ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 49% to score: 31% of NYJ's red-zone chances and 28% of their touches, with NYJ priced for 2.7 touchdowns. Moved 50% of the way to the books' 38%: 44%. Volume moved 50% of the way to the market: 12.2 carries to 12.3 (the book's line says 12.4)."
-  },
-  {
    "id": "00-0041013|player_anytime_td|yes",
    "game": "NE@KC",
    "game_id": "2026_15_NE_KC",
@@ -2886,6 +2894,47 @@
    "correlation_group": "NE@KC: KC ahead",
    "correlation_role": "rb_td",
    "reasoning": "The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced for 2.6 touchdowns. Moved 50% of the way to the books' 14%: 20%."
+  },
+  {
+   "id": "00-0038120|player_anytime_td|yes",
+   "game": "NYJ@ARI",
+   "game_id": "2026_15_NYJ_ARI",
+   "kickoff_utc": "2026-12-20T21:05+00:00",
+   "player": "Breece Hall",
+   "player_id": "00-0038120",
+   "position": "RB",
+   "team": "NYJ",
+   "opponent": "ARI",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 130,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 130.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 125.0
+    }
+   },
+   "projection": 0.67,
+   "model_prob": 0.4362,
+   "implied_prob": 0.3786,
+   "edge": 0.0576,
+   "literal_prob": 0.5767,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "NYJ@ARI: NYJ ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 49% to score: 31% of NYJ's red-zone chances and 28% of their touches, with NYJ priced for 2.7 touchdowns. Moved 50% of the way to the books' 38%: 44%. Volume moved 50% of the way to the market: 12.2 carries to 12.3 (the book's line says 12.4)."
   },
   {
    "id": "00-0036963|player_reception_yds|under",
@@ -3107,52 +3156,45 @@
    "correlation_group": "DAL@LA: DAL ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "A typical game is about 55 yards against 60.5: 24% of about 33 team targets (24% this season, 25% over his last 3) at 8.1 a target (his 8.3 blended with the 7.7 LA allow). Volume moved 50% of the way to the market: 4.5 catches to 4.8 (the book's line says 5.2). Their run rate was 47% over five games as 1.8-point favourites on average; as 3.5-point underdogs it is set at 46%."
-  },
-  {
-   "id": "00-0041496|player_anytime_td|yes",
-   "game": "DEN@LV",
-   "game_id": "2026_15_DEN_LV",
-   "kickoff_utc": "2026-12-20T21:25+00:00",
-   "player": "Jonah Coleman",
-   "player_id": "00-0041496",
-   "position": "RB",
-   "team": "DEN",
-   "opponent": "LV",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": -140,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": -145.0
-    },
-    "FD": {
-     "line": null,
-     "yes": -140.0
-    }
-   },
-   "projection": 0.83,
-   "model_prob": 0.5144,
-   "implied_prob": 0.4634,
-   "edge": 0.051,
-   "literal_prob": 0.5977,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "DEN@LV: DEN ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 56% to score: 30% of DEN's red-zone chances and 34% of their touches, with DEN priced for 3.0 touchdowns. Moved 50% of the way to the books' 47%: 51%. Volume moved 50% of the way to the market: 14.9 carries to 16.6 (the book's line says 18.3); 2.7 catches to 2.1 (the book's line says 1.5)."
   }
  ],
  "skips": [
+  {
+   "id": "00-0039338|player_anytime_td|yes",
+   "game": "DEN@LV",
+   "player": "Brock Bowers",
+   "team": "LV",
+   "position": "TE",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": 140,
+   "projection": 0.22,
+   "model_prob": 0.276,
+   "implied_prob": 0.3579,
+   "edge": -0.0819,
+   "kind": "popular",
+   "reason": "Model gives 28% to score, the price implies 36% after vig."
+  },
+  {
+   "id": "00-0037744|player_anytime_td|yes",
+   "game": "NYJ@ARI",
+   "player": "Trey McBride",
+   "team": "ARI",
+   "position": "TE",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": 130,
+   "projection": 0.26,
+   "model_prob": 0.3014,
+   "implied_prob": 0.3817,
+   "edge": -0.0803,
+   "kind": "popular",
+   "reason": "Model gives 30% to score, the price implies 38% after vig."
+  },
   {
    "id": "00-0036322|player_anytime_td|yes",
    "game": "DET@MIN",
@@ -3170,42 +3212,6 @@
    "edge": -0.0799,
    "kind": "popular",
    "reason": "Model gives 46% to score, the price implies 54% after vig."
-  },
-  {
-   "id": "00-0037744|player_anytime_td|yes",
-   "game": "NYJ@ARI",
-   "player": "Trey McBride",
-   "team": "ARI",
-   "position": "TE",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 130,
-   "projection": 0.26,
-   "model_prob": 0.3025,
-   "implied_prob": 0.3817,
-   "edge": -0.0792,
-   "kind": "popular",
-   "reason": "Model gives 30% to score, the price implies 38% after vig."
-  },
-  {
-   "id": "00-0039338|player_anytime_td|yes",
-   "game": "DEN@LV",
-   "player": "Brock Bowers",
-   "team": "LV",
-   "position": "TE",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 135,
-   "projection": 0.22,
-   "model_prob": 0.2677,
-   "implied_prob": 0.3379,
-   "edge": -0.0701,
-   "kind": "popular",
-   "reason": "Model gives 27% to score, the price implies 34% after vig."
   },
   {
    "id": "00-0036963|player_anytime_td|yes",
@@ -3226,6 +3232,24 @@
    "reason": "Model gives 35% to score, the price implies 41% after vig."
   },
   {
+   "id": "00-0036358|player_anytime_td|yes",
+   "game": "DAL@LA",
+   "player": "CeeDee Lamb",
+   "team": "DAL",
+   "position": "WR",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": -110,
+   "projection": 0.44,
+   "model_prob": 0.4121,
+   "implied_prob": 0.4738,
+   "edge": -0.0617,
+   "kind": "popular",
+   "reason": "Model gives 41% to score, the price implies 47% after vig."
+  },
+  {
    "id": "00-0036875|player_anytime_td|yes",
    "game": "NE@KC",
    "player": "Rhamondre Stevenson",
@@ -3242,24 +3266,6 @@
    "edge": -0.0591,
    "kind": "popular",
    "reason": "Model gives 26% to score, the price implies 32% after vig."
-  },
-  {
-   "id": "00-0036358|player_anytime_td|yes",
-   "game": "DAL@LA",
-   "player": "CeeDee Lamb",
-   "team": "DAL",
-   "position": "WR",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": -110,
-   "projection": 0.44,
-   "model_prob": 0.4045,
-   "implied_prob": 0.4582,
-   "edge": -0.0536,
-   "kind": "popular",
-   "reason": "Model gives 40% to score, the price implies 46% after vig."
   },
   {
    "id": "00-0040134|player_receptions|under",
@@ -3306,12 +3312,12 @@
    "market": "receiving yards",
    "side": "over",
    "line": 58.5,
-   "book": "DK",
-   "price": -114,
+   "book": "FD",
+   "price": -113,
    "projection": 54.63,
    "model_prob": 0.462,
-   "implied_prob": 0.5042,
-   "edge": -0.0422,
+   "implied_prob": 0.5,
+   "edge": -0.038,
    "kind": "popular",
    "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 54.6 against a line of 58.5."
   },
@@ -3433,13 +3439,13 @@
    "side": "under",
    "line": 6.5,
    "book": "DK",
-   "price": -115,
+   "price": -120,
    "projection": 4.8,
    "model_prob": 0.771,
-   "implied_prob": 0.5052,
-   "edge": 0.2657,
+   "implied_prob": 0.5146,
+   "edge": 0.2564,
    "kind": "not trusted",
-   "reason": "Model edge of 27% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
+   "reason": "Model edge of 26% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
   },
   {
    "id": "00-0039139|player_rush_attempts|under",
@@ -3487,13 +3493,13 @@
    "side": "under",
    "line": 5.5,
    "book": "DK",
-   "price": -127,
+   "price": -123,
    "projection": 4.19,
    "model_prob": 0.7392,
-   "implied_prob": 0.5268,
-   "edge": 0.2124,
+   "implied_prob": 0.5209,
+   "edge": 0.2183,
    "kind": "not trusted",
-   "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
+   "reason": "Model edge of 22% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
   },
   {
    "id": "00-0033110|player_receptions|under",
@@ -3523,13 +3529,13 @@
    "side": "under",
    "line": 17.5,
    "book": "DK",
-   "price": -108,
+   "price": -110,
    "projection": 14.91,
    "model_prob": 0.6962,
-   "implied_prob": 0.4896,
-   "edge": 0.2066,
+   "implied_prob": 0.4938,
+   "edge": 0.2025,
    "kind": "not trusted",
-   "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not."
+   "reason": "Model edge of 20% is too large to trust; the book probably knows something the model does not."
   }
  ],
  "gated": [],
@@ -3870,8 +3876,8 @@
        "team": "NYJ",
        "bet": "anytime TD",
        "price": 130,
-       "model_prob": 0.4351,
-       "edge": 0.061,
+       "model_prob": 0.4362,
+       "edge": 0.0576,
        "tier": "B",
        "flagged": false,
        "anchor": false,
@@ -3899,9 +3905,9 @@
      "anchor_player": "NYJ",
      "decimal": 3.345,
      "price": 235,
-     "model_prob": 0.2874,
-     "implied_prob": 0.2471,
-     "value": -0.0386,
+     "model_prob": 0.2881,
+     "implied_prob": 0.2501,
+     "value": -0.0361,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -4419,38 +4425,31 @@
  "anchor_rule": true,
  "credits": {
   "this_run": 30,
-  "used": 17482,
-  "remaining": 2518
+  "used": 17512,
+  "remaining": 2488
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-20T19:47:03+00:00",
-  "status_generated_utc": "2026-12-20T19:47:06+00:00",
+  "odds_pulled_utc": "2026-12-20T20:02:09+00:00",
+  "status_generated_utc": "2026-12-20T20:05:00+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-20T19:47:02+00:00",
+  "nflverse_fetched_utc": "2026-12-20T20:02:09+00:00",
   "last_completed_week": 15
  },
  "notes": [
   "10 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "91 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
-  "DAL@LA: Anthony Smith has no games with DAL this season, so he is not priced",
+  "87 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "DEN@LV: Adam Prentice has no games with DEN this season, so he is not priced",
   "DEN@LV: Connor Heyward has no games with LV this season, so he is not priced",
   "DEN@LV: Dallen Bentley has no games with DEN this season, so he is not priced",
-  "DEN@LV: Dont'e Thornton Jr. has no games with LV this season, so he is not priced",
   "DET@MIN: Cedrick Wilson has no games with DET this season, so he is not priced",
   "DET@MIN: Devin Culp has no games with MIN this season, so he is not priced",
   "NYJ@ARI: Andrew Beck has no games with NYJ this season, so he is not priced",
   "NYJ@ARI: Shawn Bowman has no games with ARI this season, so he is not priced",
   "NYJ@ARI: Zonovan Knight matches no player on either team",
   "16 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket.",
-  "Inactives for NYJ@ARI are not used: no source of the official list is trusted yet (ESPN's game-day roster named players who then played), so nobody is marked out from a list and questionable players keep their flag."
+  "Inactives for NYJ@ARI, DAL@LA, DEN@LV are not used: no source of the official list is trusted yet (ESPN's game-day roster named players who then played), so nobody is marked out from a list and questionable players keep their flag."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-20T20:00+00:00",
-   "arizona": "Sun Dec 20 1:00 PM MST",
-   "why": "after inactives for DAL@LA, DEN@LV"
-  },
   {
    "utc": "2026-12-20T22:37+00:00",
    "arizona": "Sun Dec 20 3:37 PM MST",
@@ -4469,6 +4468,11 @@
   {
    "utc": "2026-12-21T13:37+00:00",
    "arizona": "Mon Dec 21 6:37 AM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-21T22:37+00:00",
+   "arizona": "Mon Dec 21 3:37 PM MST",
    "why": "daily run"
   }
  ],

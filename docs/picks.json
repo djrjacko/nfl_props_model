@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-21T13:38:42+00:00",
- "generated_arizona": "Mon Dec 21 6:38 AM MST",
+ "generated_utc": "2026-12-21T22:38:14+00:00",
+ "generated_arizona": "Mon Dec 21 3:38 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "KC": {
      "DK": {
-      "price": -610,
-      "fair": 0.8248
+      "price": -620,
+      "fair": 0.8272
      },
      "FD": {
-      "price": -650,
-      "fair": 0.8341
+      "price": -770,
+      "fair": 0.8499
      }
     },
     "NE": {
      "DK": {
-      "price": 448,
-      "fair": 0.1752
+      "price": 456,
+      "fair": 0.1728
      },
      "FD": {
-      "price": 480,
-      "fair": 0.1659
+      "price": 540,
+      "fair": 0.1501
      }
     }
    },
@@ -36,14 +36,14 @@
    "home": "KC",
    "kickoff_utc": "2026-12-22T01:15+00:00",
    "home_spread": -10.5,
-   "total": 37.0,
+   "total": 36.5,
    "fav": {
     "KC": 10.5,
     "NE": -10.5
    },
    "implied_points": {
-    "KC": 23.75,
-    "NE": 13.25
+    "KC": 23.5,
+    "NE": 13.0
    },
    "blowout": true,
    "favorite": "KC",
@@ -178,13 +178,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "56\u00b0F \u00b7 wind 21 mph (gusts 48) \u00b7 rain 0%",
+    "line": "54\u00b0F \u00b7 wind 22 mph (gusts 45) \u00b7 rain 0%",
     "flag": "wind above 15 mph",
-    "pulled_utc": "2026-12-21T13:38:42+00:00",
-    "temp_f": 56,
-    "wind_mph": 21,
-    "gust_mph": 48,
-    "wind_avg_mph": 20,
+    "pulled_utc": "2026-12-21T22:38:14+00:00",
+    "temp_f": 54,
+    "wind_mph": 22,
+    "gust_mph": 45,
+    "wind_avg_mph": 19,
     "precip_chance": 0,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -194,12 +194,12 @@
   }
  ],
  "summary": {
-  "legs": 13,
+  "legs": 12,
   "overs": 6,
   "unders": 5,
-  "tds": 2,
-  "under_share": 0.385,
-  "line": "13 legs: 6 overs, 5 unders, 2 TDs",
+  "tds": 1,
+  "under_share": 0.417,
+  "line": "12 legs: 6 overs, 5 unders, 1 TD",
   "warning": null
  },
  "legs": [
@@ -218,18 +218,18 @@
    "side": "under",
    "line": 19.5,
    "book": "DK",
-   "price": -113,
+   "price": -116,
    "books": {
     "DK": {
      "line": 19.5,
-     "over": -113.0,
-     "under": -113.0
+     "over": -110.0,
+     "under": -116.0
     }
    },
    "projection": 17.55,
    "model_prob": 0.6503,
-   "implied_prob": 0.5,
-   "edge": 0.1503,
+   "implied_prob": 0.5062,
+   "edge": 0.1441,
    "literal_prob": 0.536,
    "literal_agrees": true,
    "tier": "A",
@@ -254,14 +254,14 @@
    "market": "receptions",
    "market_key": "player_receptions",
    "side": "under",
-   "line": 4.5,
+   "line": 3.5,
    "book": "DK",
-   "price": -159,
+   "price": 129,
    "books": {
     "DK": {
-     "line": 4.5,
-     "over": 125.0,
-     "under": -159.0
+     "line": 3.5,
+     "over": -165.0,
+     "under": 129.0
     },
     "FD": {
      "line": 4.5,
@@ -270,14 +270,16 @@
     }
    },
    "projection": 3.35,
-   "model_prob": 0.7393,
-   "implied_prob": 0.5801,
-   "edge": 0.1592,
-   "literal_prob": 0.6425,
-   "literal_agrees": true,
+   "model_prob": 0.5792,
+   "implied_prob": 0.4122,
+   "edge": 0.167,
+   "literal_prob": 0.4472,
+   "literal_agrees": false,
    "tier": "B",
    "flags": [
+    "calibration flips the literal lean",
     "on hold: receptions unders went 5-14 in A tier through week 13",
+    "books differ: DK 3.5, FD 4.5",
     "snap share moved 36% to 60%"
    ],
    "tags": [],
@@ -285,101 +287,54 @@
    "status": "active",
    "correlation_group": "NE@KC: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.4 catches against 4.5: 18% of about 33 team targets (17% this season, 19% over his last 3), at a 64% catch rate. Their run rate was 40% over five games as 2.1-point favourites on average; as 10.5-point favourites it is set at 42%."
+   "reasoning": "Projects 3.4 catches against 3.5: 18% of about 33 team targets (17% this season, 19% over his last 3), at a 64% catch rate. Their run rate was 40% over five games as 2.1-point favourites on average; as 10.5-point favourites it is set at 42%."
   },
   {
-   "id": "00-0037816|player_receptions|under",
+   "id": "00-0036875|player_receptions|under",
    "game": "NE@KC",
    "game_id": "2026_15_NE_KC",
    "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "Romeo Doubs",
-   "player_id": "00-0037816",
-   "position": "WR",
+   "player": "Rhamondre Stevenson",
+   "player_id": "00-0036875",
+   "position": "RB",
    "team": "NE",
    "opponent": "KC",
    "market": "receptions",
    "market_key": "player_receptions",
    "side": "under",
-   "line": 2.5,
-   "book": "FD",
-   "price": -114,
+   "line": 3.5,
+   "book": "DK",
+   "price": -115,
    "books": {
     "DK": {
-     "line": 2.5,
-     "over": -101.0,
-     "under": -126.0
+     "line": 3.5,
+     "over": -111.0,
+     "under": -115.0
     },
     "FD": {
-     "line": 2.5,
-     "over": -114.0,
-     "under": -114.0
+     "line": 3.5,
+     "over": -108.0,
+     "under": -122.0
     }
    },
-   "projection": 2.29,
-   "model_prob": 0.6096,
-   "implied_prob": 0.5,
-   "edge": 0.1096,
-   "literal_prob": 0.5559,
-   "literal_agrees": true,
+   "projection": 3.06,
+   "model_prob": 0.637,
+   "implied_prob": 0.5042,
+   "edge": 0.1329,
+   "literal_prob": 0.4002,
+   "literal_agrees": false,
    "tier": "B",
    "flags": [
     "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "snap share moved 15% to 74%"
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
    "correlation_group": "NE@KC: NE ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
-  },
-  {
-   "id": "00-0038621|player_receptions|over",
-   "game": "NE@KC",
-   "game_id": "2026_15_NE_KC",
-   "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "DeMario Douglas",
-   "player_id": "00-0038621",
-   "position": "WR",
-   "team": "NE",
-   "opponent": "KC",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "over",
-   "line": 2.5,
-   "book": "DK",
-   "price": 120,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": 120.0,
-     "under": -153.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": 104.0,
-     "under": -138.0
-    }
-   },
-   "projection": 2.94,
-   "model_prob": 0.5352,
-   "implied_prob": 0.4291,
-   "edge": 0.1061,
-   "literal_prob": 0.6113,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
-    "on hold: receptions overs went 14-23 through week 13",
-    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "NE@KC: KC ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Projects 2.9 catches against 2.5: 17% of about 28 team targets (17% this season, 17% over his last 3), at a 65% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
+   "reasoning": "Projects 3.1 catches against 3.5: 14% of about 28 team targets (13% this season, 18% over his last 3), at a 81% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
    "id": "00-0036875|player_rush_attempts|under",
@@ -396,18 +351,18 @@
    "side": "under",
    "line": 14.5,
    "book": "DK",
-   "price": -131,
+   "price": -128,
    "books": {
     "DK": {
      "line": 14.5,
-     "over": 103.0,
-     "under": -131.0
+     "over": 101.0,
+     "under": -128.0
     }
    },
    "projection": 13.24,
    "model_prob": 0.6289,
-   "implied_prob": 0.5351,
-   "edge": 0.0937,
+   "implied_prob": 0.5302,
+   "edge": 0.0987,
    "literal_prob": 0.5673,
    "literal_agrees": true,
    "tier": "B",
@@ -420,6 +375,194 @@
    "correlation_group": "NE@KC: KC ahead",
    "correlation_role": "rb_volume_under",
    "reasoning": "Projects 13.2 carries against 14.5: NE run about 25 times and he has taken 57% of them over his last 3 games. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
+  },
+  {
+   "id": "00-0037816|player_receptions|under",
+   "game": "NE@KC",
+   "game_id": "2026_15_NE_KC",
+   "kickoff_utc": "2026-12-22T01:15+00:00",
+   "player": "Romeo Doubs",
+   "player_id": "00-0037816",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "KC",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": -119,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -107.0,
+     "under": -119.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -102.0,
+     "under": -130.0
+    }
+   },
+   "projection": 2.29,
+   "model_prob": 0.6096,
+   "implied_prob": 0.5125,
+   "edge": 0.0972,
+   "literal_prob": 0.5559,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "snap share moved 15% to 74%"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "NE@KC: NE ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
+  },
+  {
+   "id": "00-0039894|player_reception_yds|over|alt",
+   "game": "NE@KC",
+   "game_id": "2026_15_NE_KC",
+   "kickoff_utc": "2026-12-22T01:15+00:00",
+   "player": "Xavier Worthy",
+   "player_id": "00-0039894",
+   "position": "WR",
+   "team": "KC",
+   "opponent": "NE",
+   "market": "receiving yards (alt line)",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 9.5,
+   "book": "DK",
+   "price": -161,
+   "books": {
+    "DK": {
+     "line": 14.5,
+     "over": -111.0,
+     "under": -113.0
+    },
+    "FD": {
+     "line": 14.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 20.92,
+   "model_prob": 0.6796,
+   "implied_prob": 0.5838,
+   "edge": 0.0957,
+   "literal_prob": 0.688,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
+    "blowout: lower alt line in place of the main line",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "NE@KC: NE ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line is not used. Alt line 9.5 at -161: model 68% against 58% implied. The first-half version is the other option if your book has it."
+  },
+  {
+   "id": "00-0038621|player_reception_yds|over",
+   "game": "NE@KC",
+   "game_id": "2026_15_NE_KC",
+   "kickoff_utc": "2026-12-22T01:15+00:00",
+   "player": "DeMario Douglas",
+   "player_id": "00-0038621",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "KC",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 22.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 22.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 22.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 29.28,
+   "model_prob": 0.5941,
+   "implied_prob": 0.5,
+   "edge": 0.0941,
+   "literal_prob": 0.7019,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
+    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "NE@KC: KC ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 29 yards against 22.5: 17% of about 28 team targets (17% this season, 17% over his last 3) at 8.0 a target (his 9.0 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 2.9 catches to 2.7 (the book's line says 2.5). Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
+  },
+  {
+   "id": "00-0038621|player_receptions|over",
+   "game": "NE@KC",
+   "game_id": "2026_15_NE_KC",
+   "kickoff_utc": "2026-12-22T01:15+00:00",
+   "player": "DeMario Douglas",
+   "player_id": "00-0038621",
+   "position": "WR",
+   "team": "NE",
+   "opponent": "KC",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "over",
+   "line": 2.5,
+   "book": "FD",
+   "price": 112,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": 111.0,
+     "under": -142.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": 112.0,
+     "under": -148.0
+    }
+   },
+   "projection": 2.94,
+   "model_prob": 0.5352,
+   "implied_prob": 0.4415,
+   "edge": 0.0938,
+   "literal_prob": 0.6113,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
+    "on hold: receptions overs went 14-23 through week 13",
+    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "NE@KC: KC ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "Projects 2.9 catches against 2.5: 17% of about 28 team targets (17% this season, 17% over his last 3), at a 65% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
    "id": "00-0033555|player_receptions|over",
@@ -440,8 +583,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -145.0,
-     "under": 114.0
+     "over": -143.0,
+     "under": 112.0
     },
     "FD": {
      "line": 2.5,
@@ -468,148 +611,6 @@
    "reasoning": "Projects 3.5 catches against 2.5: 21% of about 28 team targets (19% this season, 24% over his last 3), at a 66% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
-   "id": "00-0039894|player_reception_yds|over|alt",
-   "game": "NE@KC",
-   "game_id": "2026_15_NE_KC",
-   "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "Xavier Worthy",
-   "player_id": "00-0039894",
-   "position": "WR",
-   "team": "KC",
-   "opponent": "NE",
-   "market": "receiving yards (alt line)",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 9.5,
-   "book": "FD",
-   "price": -174,
-   "books": {
-    "DK": {
-     "line": 14.5,
-     "over": -117.0,
-     "under": -108.0
-    },
-    "FD": {
-     "line": 14.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 21.02,
-   "model_prob": 0.6808,
-   "implied_prob": 0.5985,
-   "edge": 0.0822,
-   "literal_prob": 0.688,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
-    "blowout: lower alt line in place of the main line",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "NE@KC: NE ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line is not used. Alt line 9.5 at -174: model 68% against 60% implied. The first-half version is the other option if your book has it."
-  },
-  {
-   "id": "00-0038621|player_reception_yds|over",
-   "game": "NE@KC",
-   "game_id": "2026_15_NE_KC",
-   "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "DeMario Douglas",
-   "player_id": "00-0038621",
-   "position": "WR",
-   "team": "NE",
-   "opponent": "KC",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 23.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 23.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 23.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 29.26,
-   "model_prob": 0.5803,
-   "implied_prob": 0.5,
-   "edge": 0.0803,
-   "literal_prob": 0.6904,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
-    "questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "NE@KC: KC ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 29 yards against 23.5: 17% of about 28 team targets (17% this season, 17% over his last 3) at 8.0 a target (his 9.0 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 2.9 catches to 2.7 (the book's line says 2.5). Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
-  },
-  {
-   "id": "00-0036875|player_receptions|under",
-   "game": "NE@KC",
-   "game_id": "2026_15_NE_KC",
-   "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "Rhamondre Stevenson",
-   "player_id": "00-0036875",
-   "position": "RB",
-   "team": "NE",
-   "opponent": "KC",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "FD",
-   "price": -148,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -168.0,
-     "under": 131.0
-    },
-    "FD": {
-     "line": 3.5,
-     "over": 112.0,
-     "under": -148.0
-    }
-   },
-   "projection": 3.06,
-   "model_prob": 0.637,
-   "implied_prob": 0.5585,
-   "edge": 0.0785,
-   "literal_prob": 0.4002,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited Mon)",
-    "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "books differ: DK 2.5, FD 3.5"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "NE@KC: NE ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.1 catches against 3.5: 14% of about 28 team targets (13% this season, 18% over his last 3), at a 81% catch rate. Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
-  },
-  {
    "id": "00-0041013|player_anytime_td|yes",
    "game": "NE@KC",
    "game_id": "2026_15_NE_KC",
@@ -624,26 +625,26 @@
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": 500,
+   "price": 550,
    "books": {
     "DK": {
      "line": null,
-     "yes": 500.0
+     "yes": 550.0
     },
     "FD": {
      "line": null,
-     "yes": 500.0
+     "yes": 550.0
     }
    },
-   "projection": 0.3,
-   "model_prob": 0.1991,
-   "implied_prob": 0.1338,
-   "edge": 0.0654,
-   "literal_prob": 0.3161,
+   "projection": 0.29,
+   "model_prob": 0.1929,
+   "implied_prob": 0.1272,
+   "edge": 0.0657,
+   "literal_prob": 0.3119,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "unproven TD price range (+200 to +500): the model has not beaten the book there",
+    "longshot TD: longer than +500",
     "snap share moved 69% to 19%"
    ],
    "tags": [],
@@ -651,7 +652,7 @@
    "status": "active",
    "correlation_group": "NE@KC: KC ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced for 2.7 touchdowns. Moved 50% of the way to the books' 14%: 20%."
+   "reasoning": "The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced for 2.6 touchdowns. Moved 50% of the way to the books' 13%: 19%."
   },
   {
    "id": "00-0033555|player_reception_yds|over",
@@ -671,9 +672,9 @@
    "price": -113,
    "books": {
     "DK": {
-     "line": 28.5,
-     "over": -114.0,
-     "under": -110.0
+     "line": 27.5,
+     "over": -113.0,
+     "under": -111.0
     },
     "FD": {
      "line": 27.5,
@@ -681,10 +682,10 @@
      "under": -113.0
     }
    },
-   "projection": 32.38,
-   "model_prob": 0.5648,
+   "projection": 32.34,
+   "model_prob": 0.5642,
    "implied_prob": 0.5,
-   "edge": 0.0648,
+   "edge": 0.0642,
    "literal_prob": 0.7395,
    "literal_agrees": true,
    "tier": "B",
@@ -697,48 +698,7 @@
    "status": "active",
    "correlation_group": "NE@KC: KC ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 32 yards against 27.5: 21% of about 28 team targets (19% this season, 24% over his last 3) at 7.4 a target (his 7.9 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 3.5 catches to 3.3 (the book's line says 3.0). Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
-  },
-  {
-   "id": "00-0038134|player_anytime_td|yes",
-   "game": "NE@KC",
-   "game_id": "2026_15_NE_KC",
-   "kickoff_utc": "2026-12-22T01:15+00:00",
-   "player": "Kenneth Walker III",
-   "player_id": "00-0038134",
-   "position": "RB",
-   "team": "KC",
-   "opponent": "NE",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": -165,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": -165.0
-    },
-    "FD": {
-     "line": null,
-     "yes": -165.0
-    }
-   },
-   "projection": 0.9,
-   "model_prob": 0.5554,
-   "implied_prob": 0.4997,
-   "edge": 0.0557,
-   "literal_prob": 0.6178,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "NE@KC: KC ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 59% to score: 33% of KC's red-zone chances (his own 36% over 35 red-zone plays, pulled toward the 29% an RB1 usually gets) and 42% of their touches, with KC priced for 2.7 touchdowns. Moved 50% of the way to the books' 52%: 56%. Volume moved 50% of the way to the market: 17.6 carries to 18.9 (the book's line says 20.2)."
+   "reasoning": "A typical game is about 32 yards against 27.5: 21% of about 28 team targets (19% this season, 24% over his last 3) at 7.4 a target (his 7.9 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 3.5 catches to 3.2 (the book's line says 3.0). Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point underdogs it is set at 42%."
   },
   {
    "id": "00-0030506|player_receptions|over",
@@ -759,8 +719,8 @@
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -132.0,
-     "under": 103.0
+     "over": -143.0,
+     "under": 112.0
     },
     "FD": {
      "line": 3.5,
@@ -797,13 +757,13 @@
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": 165,
-   "projection": 0.26,
-   "model_prob": 0.2731,
-   "implied_prob": 0.3267,
+   "price": 175,
+   "projection": 0.24,
+   "model_prob": 0.2629,
+   "implied_prob": 0.3165,
    "edge": -0.0536,
    "kind": "popular",
-   "reason": "Model gives 27% to score, the price implies 33% after vig."
+   "reason": "Model gives 26% to score, the price implies 32% after vig."
   },
   {
    "id": "00-0036875|player_rush_yds|under",
@@ -814,14 +774,14 @@
    "market": "rush yards",
    "side": "over",
    "line": 52.5,
-   "book": "FD",
-   "price": -113,
-   "projection": 49.46,
-   "model_prob": 0.462,
+   "book": "DK",
+   "price": -112,
+   "projection": 49.6,
+   "model_prob": 0.4638,
    "implied_prob": 0.5,
-   "edge": -0.038,
+   "edge": -0.0362,
    "kind": "popular",
-   "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 49.5 against a line of 52.5."
+   "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 49.6 against a line of 52.5."
   },
   {
    "id": "00-0030506|player_reception_yds|under",
@@ -831,13 +791,13 @@
    "position": "TE",
    "market": "receiving yards",
    "side": "under",
-   "line": 41.5,
-   "book": "FD",
-   "price": -113,
-   "projection": 41.22,
-   "model_prob": 0.5032,
-   "implied_prob": 0.5,
-   "edge": 0.0032,
+   "line": 43.5,
+   "book": "DK",
+   "price": -115,
+   "projection": 41.5,
+   "model_prob": 0.5233,
+   "implied_prob": 0.5063,
+   "edge": 0.0169,
    "kind": "blowout",
    "reason": "Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
@@ -850,12 +810,12 @@
    "market": "rush yards",
    "side": "under",
    "line": 87.5,
-   "book": "FD",
-   "price": -113,
-   "projection": 81.84,
-   "model_prob": 0.5561,
-   "implied_prob": 0.5,
-   "edge": 0.0561,
+   "book": "DK",
+   "price": -111,
+   "projection": 81.58,
+   "model_prob": 0.5587,
+   "implied_prob": 0.4979,
+   "edge": 0.0608,
    "kind": "blowout",
    "reason": "Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
@@ -888,109 +848,13 @@
     "book": "DK",
     "legs": [
      {
-      "id": "00-0036875|player_rush_attempts|under",
-      "player": "Rhamondre Stevenson",
-      "team": "NE",
-      "bet": "under 14.5 rush attempts",
-      "price": -131,
-      "model_prob": 0.6289,
-      "edge": 0.0937,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
       "id": "00-0041013|player_anytime_td|yes",
       "player": "Emmett Johnson",
       "team": "KC",
       "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.1991,
-      "edge": 0.0654,
-      "tier": "B",
-      "flagged": true,
-      "anchor": true,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0036875|player_rush_attempts|under",
-     "00-0041013|player_anytime_td|yes"
-    ],
-    "anchor": "00-0041013|player_anytime_td|yes",
-    "anchor_player": "Emmett Johnson",
-    "decimal": 10.58,
-    "price": 958,
-    "model_prob": 0.1252,
-    "implied_prob": 0.0716,
-    "value": 0.3248,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": false
-   },
-   {
-    "size": 2,
-    "group": "NE@KC: NE ahead",
-    "game": "NE@KC",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0038134|player_rush_attempts|under",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "under 19.5 rush attempts",
-      "price": -113,
-      "model_prob": 0.6503,
-      "edge": 0.1503,
-      "tier": "A",
-      "flagged": false,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "NE@KC|moneyline|NE",
-      "player": "NE",
-      "team": "NE",
-      "bet": "moneyline",
-      "price": 448,
-      "model_prob": 0.1752,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": true,
-      "moneyline": true
-     }
-    ],
-    "leg_ids": [
-     "00-0038134|player_rush_attempts|under",
-     "NE@KC|moneyline|NE"
-    ],
-    "anchor": "NE@KC|moneyline|NE",
-    "anchor_player": "NE",
-    "decimal": 10.33,
-    "price": 933,
-    "model_prob": 0.1139,
-    "implied_prob": 0.0876,
-    "value": 0.1769,
-    "rooting_conflict": false,
-    "flagged_legs": 0,
-    "boostable": true
-   },
-   {
-    "size": 2,
-    "group": "NE@KC: KC ahead",
-    "game": "NE@KC",
-    "book": "FD",
-    "legs": [
-     {
-      "id": "00-0041013|player_anytime_td|yes",
-      "player": "Emmett Johnson",
-      "team": "KC",
-      "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.1991,
-      "edge": 0.0548,
+      "price": 550,
+      "model_prob": 0.1929,
+      "edge": 0.0657,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1001,8 +865,8 @@
       "player": "KC",
       "team": "KC",
       "bet": "moneyline",
-      "price": -650,
-      "model_prob": 0.8341,
+      "price": -620,
+      "model_prob": 0.8272,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1016,14 +880,110 @@
     ],
     "anchor": "NE@KC|moneyline|KC",
     "anchor_player": "KC",
-    "decimal": 6.923,
-    "price": 592,
-    "model_prob": 0.1661,
-    "implied_prob": 0.1204,
-    "value": 0.1497,
+    "decimal": 7.548,
+    "price": 655,
+    "model_prob": 0.1596,
+    "implied_prob": 0.1052,
+    "value": 0.2045,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": false
+   },
+   {
+    "size": 2,
+    "group": "NE@KC: KC ahead",
+    "game": "NE@KC",
+    "book": "FD",
+    "legs": [
+     {
+      "id": "00-0041013|player_anytime_td|yes",
+      "player": "Emmett Johnson",
+      "team": "KC",
+      "bet": "anytime TD",
+      "price": 550,
+      "model_prob": 0.1929,
+      "edge": 0.059,
+      "tier": "B",
+      "flagged": true,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "NE@KC|moneyline|KC",
+      "player": "KC",
+      "team": "KC",
+      "bet": "moneyline",
+      "price": -770,
+      "model_prob": 0.8499,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0041013|player_anytime_td|yes",
+     "NE@KC|moneyline|KC"
+    ],
+    "anchor": "NE@KC|moneyline|KC",
+    "anchor_player": "KC",
+    "decimal": 7.344,
+    "price": 634,
+    "model_prob": 0.1639,
+    "implied_prob": 0.1138,
+    "value": 0.204,
+    "rooting_conflict": false,
+    "flagged_legs": 1,
+    "boostable": false
+   },
+   {
+    "size": 2,
+    "group": "NE@KC: NE ahead",
+    "game": "NE@KC",
+    "book": "DK",
+    "legs": [
+     {
+      "id": "00-0038134|player_rush_attempts|under",
+      "player": "Kenneth Walker III",
+      "team": "KC",
+      "bet": "under 19.5 rush attempts",
+      "price": -116,
+      "model_prob": 0.6503,
+      "edge": 0.1441,
+      "tier": "A",
+      "flagged": false,
+      "anchor": false,
+      "moneyline": false
+     },
+     {
+      "id": "NE@KC|moneyline|NE",
+      "player": "NE",
+      "team": "NE",
+      "bet": "moneyline",
+      "price": 456,
+      "model_prob": 0.1728,
+      "edge": 0.0,
+      "tier": null,
+      "flagged": false,
+      "anchor": true,
+      "moneyline": true
+     }
+    ],
+    "leg_ids": [
+     "00-0038134|player_rush_attempts|under",
+     "NE@KC|moneyline|NE"
+    ],
+    "anchor": "NE@KC|moneyline|NE",
+    "anchor_player": "NE",
+    "decimal": 10.353,
+    "price": 935,
+    "model_prob": 0.1124,
+    "implied_prob": 0.0875,
+    "value": 0.1634,
+    "rooting_conflict": false,
+    "flagged_legs": 0,
+    "boostable": true
    }
   ],
   "three_leg": [
@@ -1038,9 +998,9 @@
       "player": "Rhamondre Stevenson",
       "team": "NE",
       "bet": "under 14.5 rush attempts",
-      "price": -131,
+      "price": -128,
       "model_prob": 0.6289,
-      "edge": 0.0937,
+      "edge": 0.0987,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1051,9 +1011,9 @@
       "player": "Emmett Johnson",
       "team": "KC",
       "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.1991,
-      "edge": 0.0654,
+      "price": 550,
+      "model_prob": 0.1929,
+      "edge": 0.0657,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1064,8 +1024,8 @@
       "player": "KC",
       "team": "KC",
       "bet": "moneyline",
-      "price": -610,
-      "model_prob": 0.8248,
+      "price": -620,
+      "model_prob": 0.8272,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1080,73 +1040,11 @@
     ],
     "anchor": "NE@KC|moneyline|KC",
     "anchor_player": "KC",
-    "decimal": 12.315,
-    "price": 1131,
-    "model_prob": 0.1033,
-    "implied_prob": 0.0591,
-    "value": 0.2718,
-    "rooting_conflict": false,
-    "flagged_legs": 2,
-    "boostable": false
-   },
-   {
-    "size": 3,
-    "group": "NE@KC: KC ahead",
-    "game": "NE@KC",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0036875|player_rush_attempts|under",
-      "player": "Rhamondre Stevenson",
-      "team": "NE",
-      "bet": "under 14.5 rush attempts",
-      "price": -131,
-      "model_prob": 0.6289,
-      "edge": 0.0937,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0041013|player_anytime_td|yes",
-      "player": "Emmett Johnson",
-      "team": "KC",
-      "bet": "anytime TD",
-      "price": 500,
-      "model_prob": 0.1991,
-      "edge": 0.0654,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_anytime_td|yes",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "anytime TD",
-      "price": -165,
-      "model_prob": 0.5554,
-      "edge": 0.0557,
-      "tier": "B",
-      "flagged": false,
-      "anchor": true,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0036875|player_rush_attempts|under",
-     "00-0038134|player_anytime_td|yes",
-     "00-0041013|player_anytime_td|yes"
-    ],
-    "anchor": "00-0038134|player_anytime_td|yes",
-    "anchor_player": "Kenneth Walker III",
-    "decimal": 16.992,
-    "price": 1599,
-    "model_prob": 0.0695,
-    "implied_prob": 0.0358,
-    "value": 0.1817,
+    "decimal": 13.446,
+    "price": 1245,
+    "model_prob": 0.1004,
+    "implied_prob": 0.0558,
+    "value": 0.3493,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": false
@@ -1163,73 +1061,25 @@
      "book": "DK",
      "legs": [
       {
-       "id": "00-0036875|player_rush_attempts|under",
-       "player": "Rhamondre Stevenson",
-       "team": "NE",
-       "bet": "under 14.5 rush attempts",
-       "price": -131,
-       "model_prob": 0.6289,
-       "edge": 0.0937,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
        "id": "00-0041013|player_anytime_td|yes",
        "player": "Emmett Johnson",
        "team": "KC",
        "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.1991,
-       "edge": 0.0654,
+       "price": 550,
+       "model_prob": 0.1929,
+       "edge": 0.0657,
        "tier": "B",
        "flagged": true,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0036875|player_rush_attempts|under",
-      "00-0041013|player_anytime_td|yes"
-     ],
-     "anchor": "00-0041013|player_anytime_td|yes",
-     "anchor_player": "Emmett Johnson",
-     "decimal": 10.58,
-     "price": 958,
-     "model_prob": 0.1252,
-     "implied_prob": 0.0716,
-     "value": 0.3248,
-     "rooting_conflict": false,
-     "flagged_legs": 2,
-     "boostable": false
-    },
-    {
-     "size": 2,
-     "group": "NE@KC: NE ahead",
-     "game": "NE@KC",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0038134|player_rush_attempts|under",
-       "player": "Kenneth Walker III",
-       "team": "KC",
-       "bet": "under 19.5 rush attempts",
-       "price": -113,
-       "model_prob": 0.6503,
-       "edge": 0.1503,
-       "tier": "A",
-       "flagged": false,
        "anchor": false,
        "moneyline": false
       },
       {
-       "id": "NE@KC|moneyline|NE",
-       "player": "NE",
-       "team": "NE",
+       "id": "NE@KC|moneyline|KC",
+       "player": "KC",
+       "team": "KC",
        "bet": "moneyline",
-       "price": 448,
-       "model_prob": 0.1752,
+       "price": -620,
+       "model_prob": 0.8272,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1238,19 +1088,67 @@
       }
      ],
      "leg_ids": [
-      "00-0038134|player_rush_attempts|under",
-      "NE@KC|moneyline|NE"
+      "00-0041013|player_anytime_td|yes",
+      "NE@KC|moneyline|KC"
      ],
-     "anchor": "NE@KC|moneyline|NE",
-     "anchor_player": "NE",
-     "decimal": 10.33,
-     "price": 933,
-     "model_prob": 0.1139,
-     "implied_prob": 0.0876,
-     "value": 0.1769,
+     "anchor": "NE@KC|moneyline|KC",
+     "anchor_player": "KC",
+     "decimal": 7.548,
+     "price": 655,
+     "model_prob": 0.1596,
+     "implied_prob": 0.1052,
+     "value": 0.2045,
      "rooting_conflict": false,
-     "flagged_legs": 0,
-     "boostable": true
+     "flagged_legs": 1,
+     "boostable": false
+    },
+    {
+     "size": 2,
+     "group": "NE@KC: KC ahead",
+     "game": "NE@KC",
+     "book": "FD",
+     "legs": [
+      {
+       "id": "00-0041013|player_anytime_td|yes",
+       "player": "Emmett Johnson",
+       "team": "KC",
+       "bet": "anytime TD",
+       "price": 550,
+       "model_prob": 0.1929,
+       "edge": 0.059,
+       "tier": "B",
+       "flagged": true,
+       "anchor": false,
+       "moneyline": false
+      },
+      {
+       "id": "NE@KC|moneyline|KC",
+       "player": "KC",
+       "team": "KC",
+       "bet": "moneyline",
+       "price": -770,
+       "model_prob": 0.8499,
+       "edge": 0.0,
+       "tier": null,
+       "flagged": false,
+       "anchor": true,
+       "moneyline": true
+      }
+     ],
+     "leg_ids": [
+      "00-0041013|player_anytime_td|yes",
+      "NE@KC|moneyline|KC"
+     ],
+     "anchor": "NE@KC|moneyline|KC",
+     "anchor_player": "KC",
+     "decimal": 7.344,
+     "price": 634,
+     "model_prob": 0.1639,
+     "implied_prob": 0.1138,
+     "value": 0.204,
+     "rooting_conflict": false,
+     "flagged_legs": 1,
+     "boostable": false
     }
    ],
    "three_leg": [
@@ -1265,9 +1163,9 @@
        "player": "Rhamondre Stevenson",
        "team": "NE",
        "bet": "under 14.5 rush attempts",
-       "price": -131,
+       "price": -128,
        "model_prob": 0.6289,
-       "edge": 0.0937,
+       "edge": 0.0987,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1278,9 +1176,9 @@
        "player": "Emmett Johnson",
        "team": "KC",
        "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.1991,
-       "edge": 0.0654,
+       "price": 550,
+       "model_prob": 0.1929,
+       "edge": 0.0657,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1291,8 +1189,8 @@
        "player": "KC",
        "team": "KC",
        "bet": "moneyline",
-       "price": -610,
-       "model_prob": 0.8248,
+       "price": -620,
+       "model_prob": 0.8272,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1307,73 +1205,11 @@
      ],
      "anchor": "NE@KC|moneyline|KC",
      "anchor_player": "KC",
-     "decimal": 12.315,
-     "price": 1131,
-     "model_prob": 0.1033,
-     "implied_prob": 0.0591,
-     "value": 0.2718,
-     "rooting_conflict": false,
-     "flagged_legs": 2,
-     "boostable": false
-    },
-    {
-     "size": 3,
-     "group": "NE@KC: KC ahead",
-     "game": "NE@KC",
-     "book": "DK",
-     "legs": [
-      {
-       "id": "00-0036875|player_rush_attempts|under",
-       "player": "Rhamondre Stevenson",
-       "team": "NE",
-       "bet": "under 14.5 rush attempts",
-       "price": -131,
-       "model_prob": 0.6289,
-       "edge": 0.0937,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0041013|player_anytime_td|yes",
-       "player": "Emmett Johnson",
-       "team": "KC",
-       "bet": "anytime TD",
-       "price": 500,
-       "model_prob": 0.1991,
-       "edge": 0.0654,
-       "tier": "B",
-       "flagged": true,
-       "anchor": false,
-       "moneyline": false
-      },
-      {
-       "id": "00-0038134|player_anytime_td|yes",
-       "player": "Kenneth Walker III",
-       "team": "KC",
-       "bet": "anytime TD",
-       "price": -165,
-       "model_prob": 0.5554,
-       "edge": 0.0557,
-       "tier": "B",
-       "flagged": false,
-       "anchor": true,
-       "moneyline": false
-      }
-     ],
-     "leg_ids": [
-      "00-0036875|player_rush_attempts|under",
-      "00-0038134|player_anytime_td|yes",
-      "00-0041013|player_anytime_td|yes"
-     ],
-     "anchor": "00-0038134|player_anytime_td|yes",
-     "anchor_player": "Kenneth Walker III",
-     "decimal": 16.992,
-     "price": 1599,
-     "model_prob": 0.0695,
-     "implied_prob": 0.0358,
-     "value": 0.1817,
+     "decimal": 13.446,
+     "price": 1245,
+     "model_prob": 0.1004,
+     "implied_prob": 0.0558,
+     "value": 0.3493,
      "rooting_conflict": false,
      "flagged_legs": 2,
      "boostable": false
@@ -1390,58 +1226,9 @@
    "legs": 2,
    "range": "+150 to +250",
    "pick": "best expected value",
-   "ticket": {
-    "size": 2,
-    "group": "NE@KC: KC ahead",
-    "game": "NE@KC",
-    "book": "DK",
-    "legs": [
-     {
-      "id": "00-0036875|player_rush_attempts|under",
-      "player": "Rhamondre Stevenson",
-      "team": "NE",
-      "bet": "under 14.5 rush attempts",
-      "price": -131,
-      "model_prob": 0.6289,
-      "edge": 0.0937,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "00-0038134|player_anytime_td|yes",
-      "player": "Kenneth Walker III",
-      "team": "KC",
-      "bet": "anytime TD",
-      "price": -165,
-      "model_prob": 0.5554,
-      "edge": 0.0557,
-      "tier": "B",
-      "flagged": false,
-      "anchor": true,
-      "moneyline": false
-     }
-    ],
-    "leg_ids": [
-     "00-0036875|player_rush_attempts|under",
-     "00-0038134|player_anytime_td|yes"
-    ],
-    "anchor": "00-0038134|player_anytime_td|yes",
-    "anchor_player": "Kenneth Walker III",
-    "decimal": 2.832,
-    "price": 183,
-    "model_prob": 0.3493,
-    "implied_prob": 0.2674,
-    "value": -0.0108,
-    "rooting_conflict": false,
-    "flagged_legs": 1,
-    "boostable": true,
-    "boosted_price": 275,
-    "boosted_value": 0.3092
-   },
+   "ticket": null,
    "alternative": null,
-   "note": null
+   "note": "No 2-leg anchored same-script ticket is priced +150 to +250 on this slate. The nearest is +107 at DK: Rhamondre Stevenson under 14.5 rush attempts + KC moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten the book at those prices."
   },
   {
    "name": "100% boost",
@@ -1452,33 +1239,28 @@
    "pick": "best expected value",
    "ticket": null,
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +230 at DK: Rhamondre Stevenson under 14.5 rush attempts + Kenneth Walker III anytime TD + KC moneyline. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten the book at those prices."
+   "note": "No 3-leg anchored same-script ticket on this slate can take a boost. Tickets holding an anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not beaten the book at those prices."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 10,
-  "used": 17562,
-  "remaining": 2438
+  "used": 17572,
+  "remaining": 2428
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-21T13:38:40+00:00",
-  "status_generated_utc": "2026-12-21T13:38:41+00:00",
+  "odds_pulled_utc": "2026-12-21T22:38:10+00:00",
+  "status_generated_utc": "2026-12-21T22:38:11+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-21T13:38:39+00:00",
+  "nflverse_fetched_utc": "2026-12-21T22:38:10+00:00",
   "last_completed_week": 15
  },
  "notes": [
   "17 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "1 leg on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-21T22:37+00:00",
-   "arizona": "Mon Dec 21 3:37 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-22T00:00+00:00",
    "arizona": "Mon Dec 21 5:00 PM MST",
@@ -1497,6 +1279,11 @@
   {
    "utc": "2026-12-22T22:37+00:00",
    "arizona": "Tue Dec 22 3:37 PM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-23T04:07+00:00",
+   "arizona": "Tue Dec 22 9:07 PM MST",
    "why": "daily run"
   }
  ],

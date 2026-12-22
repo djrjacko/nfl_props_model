@@ -1,19 +1,19 @@
 NFL PROP BOARD
-Updated Mon Dec 21 3:38 PM MST | Odds API credits: 10 this run, 17,572 used, 2,428 left
+Updated Mon Dec 21 5:02 PM MST | Odds API credits: 10 this run, 17,582 used, 2,418 left
 Window: games kicking off in the next 60 hours | calibration on
 
   NE@KC    Mon Dec 21 6:15 PM MST   KC -10.5, total 36.5  BLOWOUT RULE ON
-           weather: 54F, wind 22 mph (gusts 45), rain 0%  WEATHER FLAG: wind above 15 mph
+           weather: 55F, wind 20 mph (gusts 46), rain 0%  WEATHER FLAG: wind above 15 mph
   Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
-12 legs: 6 overs, 5 unders, 1 TD
+13 legs: 7 overs, 5 unders, 1 TD
 
 BOOSTS
   Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts
   and rush yards overs are on hold), then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
     No 2-leg anchored same-script ticket is priced +150 to +250 on this slate. The nearest is
-    +107 at DK: Rhamondre Stevenson under 14.5 rush attempts + KC moneyline. Tickets holding an
+    +105 at DK: Rhamondre Stevenson under 14.5 rush attempts + KC moneyline. Tickets holding an
     anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not
     beaten the book at those prices.
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
@@ -26,21 +26,21 @@ BOOSTS
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +655: model 16% against 11% implied, expected +20% a unit staked [NE@KC: KC ahead]
+  FD about +640: model 16% against 11% implied, expected +22% a unit staked [NE@KC: KC ahead]
     - Emmett Johnson anytime TD (+550)  (flagged)
-    - KC moneyline (-620)  [anchor: the book's own odds, no model edge]
-  FD about +634: model 16% against 11% implied, expected +20% a unit staked [NE@KC: KC ahead]
+    - KC moneyline (-720)  [anchor: the book's own odds, no model edge]
+  DK about +652: model 16% against 11% implied, expected +21% a unit staked [NE@KC: KC ahead]
     - Emmett Johnson anytime TD (+550)  (flagged)
-    - KC moneyline (-770)  [anchor: the book's own odds, no model edge]
-  DK about +935: model 11% against 9% implied, expected +16% a unit staked [NE@KC: NE ahead]
+    - KC moneyline (-640)  [anchor: the book's own odds, no model edge]
+  DK about +960: model 11% against 9% implied, expected +16% a unit staked [NE@KC: NE ahead]
     - Kenneth Walker III under 19.5 rush attempts (-116)
-    - NE moneyline (+456)  [anchor: the book's own odds, no model edge]
+    - NE moneyline (+469)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +1245: model 10% against 6% implied, expected +35% a unit staked [NE@KC: KC ahead]
-    - Rhamondre Stevenson under 14.5 rush attempts (-128)  (flagged)
+  DK about +1230: model 10% against 6% implied, expected +35% a unit staked [NE@KC: KC ahead]
+    - Rhamondre Stevenson under 14.5 rush attempts (-130)  (flagged)
     - Emmett Johnson anytime TD (+550)  (flagged)
-    - KC moneyline (-620)  [anchor: the book's own odds, no model edge]
+    - KC moneyline (-640)  [anchor: the book's own odds, no model edge]
 
 A TIER (edge 8% or more, no flags): 1
   1. Kenneth Walker III (KC RB, NE@KC) under 19.5 rush attempts  DK -116
@@ -49,18 +49,16 @@ A TIER (edge 8% or more, no flags): 1
      his last 3 games. Their run rate was 40% over five games as 2.1-point favourites on
      average; as 10.5-point favourites it is set at 42%.
 
-B TIER (edge 5% to 8%, or any flag): 11
-  1. Josh Downs (KC WR, NE@KC) under 3.5 receptions  DK +129
-     model 57.9% | book 41.2% | edge +16.7% | rules as written 44.7%
-     Projects 3.4 catches against 3.5: 18% of about 33 team targets (17% this season, 19% over
+B TIER (edge 5% to 8%, or any flag): 12
+  1. Josh Downs (KC WR, NE@KC) under 4.5 receptions  DK -161
+     model 73.9% | book 58.2% | edge +15.7% | rules as written 64.2%
+     Projects 3.4 catches against 4.5: 18% of about 33 team targets (17% this season, 19% over
      his last 3), at a 64% catch rate. Their run rate was 40% over five games as 2.1-point
      favourites on average; as 10.5-point favourites it is set at 42%.
-     flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: books differ: DK 3.5, FD 4.5
      flag: snap share moved 36% to 60%
-  2. Rhamondre Stevenson (NE RB, NE@KC) under 3.5 receptions  DK -115
-     model 63.7% | book 50.4% | edge +13.3% | rules as written 40.0%
+  2. Rhamondre Stevenson (NE RB, NE@KC) under 3.5 receptions  DK -116
+     model 63.7% | book 50.6% | edge +13.1% | rules as written 40.0%
      Projects 3.1 catches against 3.5: 14% of about 28 team targets (13% this season, 18% over
      his last 3), at a 81% catch rate. Their run rate was 44% over five games as 3.3-point
      underdogs on average; as 10.5-point underdogs it is set at 42%.
@@ -68,33 +66,15 @@ B TIER (edge 5% to 8%, or any flag): 11
      limited Fri, limited Sat, limited Sun, limited Mon)
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  3. Rhamondre Stevenson (NE RB, NE@KC) under 14.5 rush attempts  DK -128
-     model 62.9% | book 53.0% | edge +9.9% | rules as written 56.7%
+  3. Rhamondre Stevenson (NE RB, NE@KC) under 14.5 rush attempts  DK -130
+     model 62.9% | book 53.3% | edge +9.6% | rules as written 56.7%
      Projects 13.2 carries against 14.5: NE run about 25 times and he has taken 57% of them over
      his last 3 games. Their run rate was 44% over five games as 3.3-point underdogs on average;
      as 10.5-point underdogs it is set at 42%.
      flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
      limited Fri, limited Sat, limited Sun, limited Mon)
-  4. Romeo Doubs (NE WR, NE@KC) under 2.5 receptions  DK -119
-     model 61.0% | book 51.2% | edge +9.7% | rules as written 55.6%
-     Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over
-     his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point
-     underdogs on average; as 10.5-point underdogs it is set at 42%.
-     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
-     limited Fri, limited Sat, limited Sun, limited Mon)
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-     flag: snap share moved 15% to 74%
-  5. Xavier Worthy (KC WR, NE@KC) over 9.5 receiving yards (alt line)  DK -161
-     model 68.0% | book 58.4% | edge +9.6% | rules as written 68.8%
-     Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line
-     is not used. Alt line 9.5 at -161: model 68% against 58% implied. The first-half version is
-     the other option if your book has it.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-     flag: blowout: lower alt line in place of the main line
-     flag: book disagrees on his volume
-  6. DeMario Douglas (NE WR, NE@KC) over 22.5 receiving yards  FD -113
-     model 59.4% | book 50.0% | edge +9.4% | rules as written 70.2% | QUESTIONABLE
+  4. DeMario Douglas (NE WR, NE@KC) over 22.5 receiving yards  FD -113
+     model 59.5% | book 50.0% | edge +9.5% | rules as written 70.2% | QUESTIONABLE
      A typical game is about 29 yards against 22.5: 17% of about 28 team targets (17% this
      season, 17% over his last 3) at 8.0 a target (his 9.0 blended with the 6.5 KC allow).
      Volume moved 50% of the way to the market: 2.9 catches to 2.7 (the book's line says 2.5).
@@ -106,7 +86,16 @@ B TIER (edge 5% to 8%, or any flag): 11
      tier)
      flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
      limited Sun, limited Mon)
-  7. DeMario Douglas (NE WR, NE@KC) over 2.5 receptions  FD +112
+  5. Xavier Worthy (KC WR, NE@KC) over 9.5 receiving yards (alt line)  DK -163
+     model 68.0% | book 58.7% | edge +9.4% | rules as written 68.8%
+     Blowout rule: KC are favoured by 10.5, so starters may sit late and the main yardage line
+     is not used. Alt line 9.5 at -163: model 68% against 59% implied. The first-half version is
+     the other option if your book has it.
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+     flag: blowout: lower alt line in place of the main line
+     flag: book disagrees on his volume
+  6. DeMario Douglas (NE WR, NE@KC) over 2.5 receptions  FD +112
      model 53.5% | book 44.1% | edge +9.4% | rules as written 61.1% | QUESTIONABLE
      Projects 2.9 catches against 2.5: 17% of about 28 team targets (17% this season, 17% over
      his last 3), at a 65% catch rate. Their run rate was 44% over five games as 3.3-point
@@ -116,7 +105,7 @@ B TIER (edge 5% to 8%, or any flag): 11
      flag: on hold: receptions overs went 14-23 through week 13
      flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
      limited Sun, limited Mon)
-  8. Mack Hollins (NE WR, NE@KC) over 2.5 receptions  FD -144
+  7. Mack Hollins (NE WR, NE@KC) over 2.5 receptions  FD -144
      model 63.8% | book 55.1% | edge +8.7% | rules as written 82.1%
      Projects 3.5 catches against 2.5: 21% of about 28 team targets (19% this season, 24% over
      his last 3), at a 66% catch rate. Their run rate was 44% over five games as 3.3-point
@@ -124,25 +113,46 @@ B TIER (edge 5% to 8%, or any flag): 11
      flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
      limited Fri, limited Sat, limited Sun, limited Mon)
      flag: on hold: receptions overs went 14-23 through week 13
-  9. Emmett Johnson (KC RB, NE@KC) anytime TD  DK +550
-     model 19.3% | book 12.7% | edge +6.6% | rules as written 31.2%
-     The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced
-     for 2.6 touchdowns. Moved 50% of the way to the books' 13%: 19%.
-     flag: longshot TD: longer than +500
-     flag: snap share moved 69% to 19%
-  10. Mack Hollins (NE WR, NE@KC) over 27.5 receiving yards  FD -113
-     model 56.4% | book 50.0% | edge +6.4% | rules as written 74.0%
+  8. Romeo Doubs (NE WR, NE@KC) under 2.5 receptions  DK -125
+     model 61.0% | book 52.4% | edge +8.6% | rules as written 55.6%
+     Projects 2.3 catches against 2.5: 14% of about 28 team targets (14% this season, 15% over
+     his last 3), at a 60% catch rate. Their run rate was 44% over five games as 3.3-point
+     underdogs on average; as 10.5-point underdogs it is set at 42%.
+     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
+     limited Fri, limited Sat, limited Sun, limited Mon)
+     flag: on hold: receptions unders went 5-14 in A tier through week 13
+     flag: snap share moved 15% to 74%
+  9. Mack Hollins (NE WR, NE@KC) over 27.5 receiving yards  FD -113
+     model 56.5% | book 50.0% | edge +6.6% | rules as written 74.0%
      A typical game is about 32 yards against 27.5: 21% of about 28 team targets (19% this
      season, 24% over his last 3) at 7.4 a target (his 7.9 blended with the 6.5 KC allow).
-     Volume moved 50% of the way to the market: 3.5 catches to 3.2 (the book's line says 3.0).
+     Volume moved 50% of the way to the market: 3.5 catches to 3.3 (the book's line says 3.0).
      Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point
      underdogs it is set at 42%.
      flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
      limited Fri, limited Sat, limited Sun, limited Mon)
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
-  11. Travis Kelce (KC TE, NE@KC) over 3.5 receptions  FD -130
+  10. Emmett Johnson (KC RB, NE@KC) anytime TD  DK +550
+     model 19.4% | book 13.1% | edge +6.4% | rules as written 31.2%
+     The formula gives 26% to score: 13% of KC's red-zone chances (his own 14% over 35 red-zone
+     plays, pulled toward the 9% an RB2 usually gets) and 12% of their touches, with KC priced
+     for 2.6 touchdowns. Moved 50% of the way to the books' 13%: 19%.
+     flag: longshot TD: longer than +500
+     flag: snap share moved 69% to 19%
+  11. Romeo Doubs (NE WR, NE@KC) over 25.5 receiving yards  DK -112
+     model 55.9% | book 50.0% | edge +5.9% | rules as written 61.9%
+     A typical game is about 30 yards against 25.5: 14% of about 28 team targets (14% this
+     season, 15% over his last 3) at 8.3 a target (his 9.5 blended with the 6.5 KC allow).
+     Volume moved 50% of the way to the market: 2.3 catches to 2.5 (the book's line says 2.7).
+     Their run rate was 44% over five games as 3.3-point underdogs on average; as 10.5-point
+     underdogs it is set at 42%.
+     flag: QB Tommy DeVito questionable (Chest; practice: dnp Tue, limited Thu, limited Fri,
+     limited Fri, limited Sat, limited Sun, limited Mon)
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+     flag: snap share moved 15% to 74%
+  12. Travis Kelce (KC TE, NE@KC) over 3.5 receptions  FD -130
      model 58.4% | book 52.8% | edge +5.6% | rules as written 81.8%
      Projects 4.2 catches against 3.5: 21% of about 33 team targets (19% this season, 25% over
      his last 3), at a 69% catch rate. Their run rate was 40% over five games as 2.1-point
@@ -150,37 +160,33 @@ B TIER (edge 5% to 8%, or any flag): 11
      flag: on hold: receptions overs went 14-23 through week 13
 
 SKIPS: 5
-  [popular] Rhamondre Stevenson anytime TD (FD +175): Model gives 26% to score, the price
-  implies 32% after vig.
-  [popular] Rhamondre Stevenson over 52.5 rush yards (DK -112): Model gives the over 46%, the
-  price implies 50% after vig: a typical game is about 49.6 against a line of 52.5.
-  [blowout] Travis Kelce under 43.5 receiving yards (DK -115): Blowout rule: KC are favoured by
+  [popular] Rhamondre Stevenson over 53.5 rush yards (DK -109): Model gives the over 45%, the
+  price implies 49% after vig: a typical game is about 49.5 against a line of 53.5.
+  [popular] Rhamondre Stevenson anytime TD (FD +195): Model gives 26% to score, the price
+  implies 30% after vig.
+  [blowout] Travis Kelce under 44.5 receiving yards (DK -114): Blowout rule: KC are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
-  [blowout] Kenneth Walker III under 87.5 rush yards (DK -111): Blowout rule: KC are favoured by
+  [blowout] Kenneth Walker III under 89.5 rush yards (DK -112): Blowout rule: KC are favoured by
   10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5%
   edge was priced; the first-half version is the other option if your book has it.
-  [not trusted] Xavier Worthy over 1.5 receptions (FD +154): Model edge of 30% is too large to
+  [not trusted] Xavier Worthy over 1.5 receptions (FD +148): Model edge of 29% is too large to
   trust; the book probably knows something the model does not. calibration flips the literal
   lean; on hold: receptions overs went 14-23 through week 13.
 
 WHAT CHANGED
-  1 removed, 2 line moved, 5 price moved since Mon Dec 21 6:38 AM MST.
-  Removed: Kenneth Walker III anytime TD (DK -165), the edge fell from 5.6% to 4.2%.
-  Line moved: DeMario Douglas receiving yards 23.5 to 22.5 (FD); still over, edge 9.4%.
-  Line moved: Josh Downs receptions 4.5 to 3.5 (DK); still under, edge 16.7%.
-  Price moved: Rhamondre Stevenson under 3.5 receptions was FD -148, now DK -115; edge 13.3%.
-  Price moved: DeMario Douglas over 2.5 receptions was DK +120, now FD +112; edge 9.4%.
-  Price moved: Emmett Johnson anytime TD was DK +500, now DK +550; edge 6.6%.
-  Price moved: Romeo Doubs under 2.5 receptions was FD -114, now DK -119; edge 9.7%.
-  Price moved: Xavier Worthy over 9.5 receiving yards (alt line) was FD -174, now DK -161; edge
-  9.6%.
+  1 added, 1 line moved since Mon Dec 21 3:38 PM MST.
+  Added: Romeo Doubs over 25.5 receiving yards (DK -112), B tier, because the edge is now 5.9%.
+  Line moved: Josh Downs receptions 3.5 to 4.5 (DK); still under, edge 15.7%.
 
 NOTES
   - 17 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
-  - 2 legs on this board carry the flag "calibration flips the literal lean": the calibrated
+  - 1 leg on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.
+  - Inactives for NE@KC are not used: no source of the official list is trusted yet (ESPN's
+  game-day roster named players who then played), so nobody is marked out from a list and
+  questionable players keep their flag.

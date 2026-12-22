@@ -1,9 +1,9 @@
 NFL PROP BOARD
-Updated Tue Dec 22 6:38 AM MST | Odds API credits: 8 this run, 17,590 used, 2,410 left
+Updated Tue Dec 22 3:38 PM MST | Odds API credits: 8 this run, 17,598 used, 2,402 left
 Window: games kicking off in the next 60 hours | calibration on
 
   HOU@PHI  Thu Dec 24 6:15 PM MST   PHI +7, total 36.5
-           weather: 51F, wind 11 mph (gusts 28), rain 97%, 0.49 in  WEATHER FLAG: rain likely
+           weather: 51F, wind 15 mph (gusts 32), rain 99%, 0.41 in  WEATHER FLAG: rain likely
   Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
 12 legs: 8 overs, 3 unders, 1 TD
@@ -12,13 +12,13 @@ BOOSTS
   Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts
   and rush yards overs are on hold), then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    FD about +232: model 26% against 22% implied, expected -14% a unit staked [HOU@PHI: HOU ahead]
-      - Woody Marks anytime TD (+160)  (flagged)
+    FD about +239: model 25% against 21% implied, expected -14% a unit staked [HOU@PHI: HOU ahead]
+      - Woody Marks anytime TD (+165)  (flagged)
       - HOU moneyline (-360)  [anchor: the book's own odds, no model edge]
-      with the boost about +348
+      with the boost about +358
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
     No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is
-    +1285 at DK: Woody Marks under 11.5 rush attempts + Jawhar Jordan under 8.5 rush attempts +
+    +1161 at DK: Woody Marks under 11.5 rush attempts + Jawhar Jordan under 33.5 rush yards +
     PHI moneyline.
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
@@ -26,142 +26,135 @@ BOOSTS
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +619: model 18% against 13% implied, expected +26% a unit staked [HOU@PHI: PHI ahead]
-    - Woody Marks under 11.5 rush attempts (-114)  (flagged)
-    - PHI moneyline (+283)  [anchor: the book's own odds, no model edge]
-  DK about +638: model 14% against 12% implied, expected +4% a unit staked [HOU@PHI: PHI ahead]
-    - Jawhar Jordan under 8.5 rush attempts (-108)  (flagged)
-    - PHI moneyline (+283)  [anchor: the book's own odds, no model edge]
-  FD about +232: model 26% against 22% implied, expected -14% a unit staked [HOU@PHI: HOU ahead]
-    - Woody Marks anytime TD (+160)  (flagged)
+  DK about +577: model 17% against 13% implied, expected +17% a unit staked [HOU@PHI: PHI ahead]
+    - Woody Marks under 11.5 rush attempts (-135)  (flagged)
+    - PHI moneyline (+289)  [anchor: the book's own odds, no model edge]
+  DK about +636: model 16% against 12% implied, expected +17% a unit staked [HOU@PHI: PHI ahead]
+    - Jawhar Jordan under 9.5 rush attempts (-112)  (flagged)
+    - PHI moneyline (+289)  [anchor: the book's own odds, no model edge]
+  FD about +239: model 25% against 21% implied, expected -14% a unit staked [HOU@PHI: HOU ahead]
+    - Woody Marks anytime TD (+165)  (flagged)
     - HOU moneyline (-360)  [anchor: the book's own odds, no model edge]
+  DK about +232: model 25% against 21% implied, expected -16% a unit staked [HOU@PHI: HOU ahead]
+    - Woody Marks anytime TD (+160)  (flagged)
+    - HOU moneyline (-362)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +1285: model 10% against 6% implied, expected +36% a unit staked [HOU@PHI: PHI ahead]
-    - Woody Marks under 11.5 rush attempts (-114)  (flagged)
-    - Jawhar Jordan under 8.5 rush attempts (-108)  (flagged)
-    - PHI moneyline (+283)  [anchor: the book's own odds, no model edge]
+  DK about +1182: model 11% against 7% implied, expected +42% a unit staked [HOU@PHI: PHI ahead]
+    - Woody Marks under 11.5 rush attempts (-135)  (flagged)
+    - Jawhar Jordan under 9.5 rush attempts (-112)  (flagged)
+    - PHI moneyline (+289)  [anchor: the book's own odds, no model edge]
+  DK about +1161: model 10% against 7% implied, expected +22% a unit staked [HOU@PHI: PHI ahead]
+    - Woody Marks under 11.5 rush attempts (-135)  (flagged)
+    - Jawhar Jordan under 33.5 rush yards (-116)  (flagged)
+    - PHI moneyline (+289)  [anchor: the book's own odds, no model edge]
 
 A TIER (edge 8% or more, no flags): 0
 
 B TIER (edge 5% to 8%, or any flag): 12
-  1. Woody Marks (HOU RB, HOU@PHI) under 11.5 rush attempts  DK -114
-     model 70.0% | book 50.3% | edge +19.6% | rules as written 75.3%
-     Projects 9.5 carries against 11.5: HOU run about 22 times and he has taken 44% of them over
-     his last 3 games.
-     flag: role change: David Montgomery is out but played in 1 of the last 3 games
-  2. Dalton Schultz (HOU TE, HOU@PHI) over 2.5 receptions  DK -115
-     model 67.8% | book 50.4% | edge +17.3% | rules as written 79.7%
+  1. Dalton Schultz (HOU TE, HOU@PHI) over 2.5 receptions  DK -114
+     model 67.8% | book 50.2% | edge +17.6% | rules as written 79.7%
      Projects 3.7 catches against 2.5: 15% of about 40 team targets (15% this season, 15% over
      his last 3), at a 69% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
-  3. Xavier Hutchinson (HOU WR, HOU@PHI) over 29.5 receiving yards  DK -109
-     model 61.7% | book 49.4% | edge +12.3% | rules as written 74.1% | QUESTIONABLE
-     A typical game is about 39 yards against 29.5: 17% of about 40 team targets (17% this
+  2. Woody Marks (HOU RB, HOU@PHI) under 11.5 rush attempts  DK -135
+     model 70.0% | book 54.2% | edge +15.8% | rules as written 75.3%
+     Projects 9.5 carries against 11.5: HOU run about 22 times and he has taken 44% of them over
+     his last 3 games.
+     flag: role change: David Montgomery is out but played in 1 of the last 3 games
+  3. Jawhar Jordan (HOU RB, HOU@PHI) under 9.5 rush attempts  DK -112
+     model 64.2% | book 49.8% | edge +14.4% | rules as written 68.9%
+     Projects 8.5 carries against 9.5: HOU run about 22 times and he has taken 38% of them over
+     his last 3 games.
+     flag: role change: David Montgomery is out but played in 1 of the last 3 games
+  4. Xavier Hutchinson (HOU WR, HOU@PHI) over 27.5 receiving yards  FD -114
+     model 63.7% | book 50.0% | edge +13.7% | rules as written 75.8% | QUESTIONABLE
+     A typical game is about 39 yards against 27.5: 17% of about 40 team targets (17% this
      season, 17% over his last 3) at 7.5 a target (his 6.7 blended with the 8.6 PHI allow).
-     Volume moved 50% of the way to the market: 3.5 catches to 3.4 (the book's line says 3.3).
+     Volume moved 50% of the way to the market: 3.5 catches to 3.3 (the book's line says 3.2).
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
      flag: questionable (Hip; practice: limited Mon)
-  4. Dalton Schultz (HOU TE, HOU@PHI) over 22.5 receiving yards  DK -116
-     model 61.4% | book 50.8% | edge +10.6% | rules as written 75.2%
-     A typical game is about 31 yards against 22.5: 15% of about 40 team targets (15% this
+  5. Dalton Schultz (HOU TE, HOU@PHI) over 21.5 receiving yards  FD -114
+     model 62.7% | book 50.0% | edge +12.7% | rules as written 76.1%
+     A typical game is about 31 yards against 21.5: 15% of about 40 team targets (15% this
      season, 15% over his last 3) at 7.2 a target (his 6.8 blended with the 7.8 PHI allow).
      Volume moved 50% of the way to the market: 3.7 catches to 3.3 (the book's line says 2.9).
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
-  5. Tank Dell (HOU WR, HOU@PHI) over 2.5 receptions  DK -114
-     model 59.5% | book 50.3% | edge +9.2% | rules as written 66.4% | QUESTIONABLE
+  6. Tank Dell (HOU WR, HOU@PHI) over 2.5 receptions  DK -111
+     model 59.5% | book 49.6% | edge +9.9% | rules as written 66.4% | QUESTIONABLE
      Projects 3.2 catches against 2.5: 13% of about 40 team targets (13% this season, 13% over
      his last 3), at a 66% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
      flag: questionable (Abdomen; practice: limited Mon)
      flag: snap share moved 36% to 57%
-  6. Tank Dell (HOU WR, HOU@PHI) over 29.5 receiving yards  DK -114
-     model 57.9% | book 50.4% | edge +7.5% | rules as written 69.0% | QUESTIONABLE
-     A typical game is about 36 yards against 29.5: 13% of about 40 team targets (13% this
+  7. Marvin Harrison Jr. (HOU WR, HOU@PHI) over 2.5 receptions  FD -114
+     model 59.5% | book 50.0% | edge +9.5% | rules as written 73.0%
+     Projects 3.2 catches against 2.5: 13% of about 40 team targets (13% this season, 14% over
+     his last 3), at a 65% catch rate.
+     flag: on hold: receptions overs went 14-23 through week 13
+  8. Marvin Harrison Jr. (HOU WR, HOU@PHI) over 26.5 receiving yards  FD -114
+     model 59.2% | book 50.0% | edge +9.2% | rules as written 73.5%
+     A typical game is about 34 yards against 26.5: 13% of about 40 team targets (13% this
+     season, 14% over his last 3) at 8.3 a target (his 8.0 blended with the 8.6 PHI allow).
+     Volume moved 50% of the way to the market: 3.2 catches to 3.0 (the book's line says 2.8).
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+  9. Tank Dell (HOU WR, HOU@PHI) over 30.5 receiving yards  DK -110
+     model 56.5% | book 49.6% | edge +7.0% | rules as written 68.0% | QUESTIONABLE
+     A typical game is about 36 yards against 30.5: 13% of about 40 team targets (13% this
      season, 13% over his last 3) at 9.0 a target (his 9.2 blended with the 8.6 PHI allow).
      Volume moved 50% of the way to the market: 3.2 catches to 3.0 (the book's line says 2.8).
      flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
      tier)
      flag: questionable (Abdomen; practice: limited Mon)
      flag: snap share moved 36% to 57%
-  7. Jawhar Jordan (HOU RB, HOU@PHI) under 8.5 rush attempts  DK -108
-     model 56.1% | book 49.0% | edge +7.1% | rules as written 56.2%
-     Projects 8.5 carries against 8.5: HOU run about 22 times and he has taken 38% of them over
-     his last 3 games.
-     flag: role change: David Montgomery is out but played in 1 of the last 3 games
-  8. Marvin Harrison Jr. (HOU WR, HOU@PHI) over 28.5 receiving yards  DK -114
-     model 57.4% | book 50.4% | edge +7.0% | rules as written 71.5%
-     A typical game is about 34 yards against 28.5: 13% of about 40 team targets (13% this
-     season, 14% over his last 3) at 8.3 a target (his 8.0 blended with the 8.6 PHI allow).
-     Volume moved 50% of the way to the market: 3.2 catches to 3.1 (the book's line says 2.9).
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  9. Marvin Harrison Jr. (HOU WR, HOU@PHI) over 2.5 receptions  DK -127
-     model 59.5% | book 52.8% | edge +6.7% | rules as written 73.0%
-     Projects 3.2 catches against 2.5: 13% of about 40 team targets (13% this season, 14% over
-     his last 3), at a 65% catch rate.
-     flag: on hold: receptions overs went 14-23 through week 13
-  10. Nico Collins (HOU WR, HOU@PHI) under 4.5 receptions  FD +118
-     model 48.8% | book 42.8% | edge +6.0% | rules as written 48.0%
-     Projects 4.8 catches against 4.5: 21% of about 40 team targets (22% this season, 18% over
-     his last 3), at a 66% catch rate.
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  11. Woody Marks (HOU RB, HOU@PHI) anytime TD  FD +160
-     model 34.5% | book 28.6% | edge +5.8% | rules as written 56.5%
-     The formula gives 40% to score: 28% of HOU's red-zone chances (his own 36% over 33 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 24% of their touches, with HOU priced
-     for 2.3 touchdowns. Moved 50% of the way to the books' 29%: 34%. Volume moved 50% of the
-     way to the market: 9.5 carries to 10.8 (the book's line says 12.1); 2.6 catches to 2.6 (the
-     book's line says 2.7).
-     flag: role change: David Montgomery is out but played in 1 of the last 3 games
-  12. Xavier Hutchinson (HOU WR, HOU@PHI) over 2.5 receptions  DK -168
-     model 64.2% | book 59.2% | edge +5.0% | rules as written 75.5% | QUESTIONABLE
+  10. Xavier Hutchinson (HOU WR, HOU@PHI) over 2.5 receptions  FD -166
+     model 64.2% | book 58.3% | edge +5.9% | rules as written 75.5% | QUESTIONABLE
      Projects 3.5 catches against 2.5: 17% of about 40 team targets (17% this season, 17% over
      his last 3), at a 56% catch rate.
      flag: on hold: receptions overs went 14-23 through week 13
      flag: questionable (Hip; practice: limited Mon)
-     flag: books differ: DK 2.5, FD 3.5
+  11. Jawhar Jordan (HOU RB, HOU@PHI) under 33.5 rush yards  FD -114
+     model 55.9% | book 50.0% | edge +5.9% | rules as written 52.0%
+     A typical game is about 30 yards against 33.5: 9.3 carries at 3.9 a carry (his 3.8 blended
+     with the 4.0 PHI allow). Volume moved 50% of the way to the market: 8.5 carries to 9.3 (the
+     book's line says 10.2).
+     flag: role change: David Montgomery is out but played in 1 of the last 3 games
+  12. Woody Marks (HOU RB, HOU@PHI) anytime TD  DK +160
+     model 33.6% | book 27.8% | edge +5.8% | rules as written 56.5%
+     The formula gives 39% to score: 28% of HOU's red-zone chances (his own 36% over 33 red-zone
+     plays, pulled toward the 9% an RB2 usually gets) and 24% of their touches, with HOU priced
+     for 2.3 touchdowns. Moved 50% of the way to the books' 28%: 34%. Volume moved 50% of the
+     way to the market: 9.5 carries to 10.6 (the book's line says 11.6).
+     flag: role change: David Montgomery is out but played in 1 of the last 3 games
 
-SKIPS: 3
+SKIPS: 5
+  [popular] Nico Collins anytime TD (FD +155): Model gives 26% to score, the price implies 29%
+  after vig.
+  [popular] Woody Marks over 36.5 rush yards (DK -113): Model gives the over 47%, the price
+  implies 50% after vig: a typical game is about 34.7 against a line of 36.5.
   [injury] DeVonta Smith anytime TD (FD +230): Injury gate: starting QB Joe Milton III is
   doubtful.
-  [injury] DeVonta Smith over 54.5 receiving yards (DK -112): Injury gate: starting QB Joe
+  [injury] DeVonta Smith over 55.5 receiving yards (DK -112): Injury gate: starting QB Joe
   Milton III is doubtful.
-  [injury] DeVonta Smith under 5.5 receptions (FD -166): Injury gate: starting QB Joe Milton III
+  [injury] DeVonta Smith under 4.5 receptions (FD +118): Injury gate: starting QB Joe Milton III
   is doubtful.
 
 WHAT CHANGED
-  12 added, 3 status changed since Mon Dec 21 9:08 PM MST.
-  Ruled out: Darius Cooper is questionable and has not practised this week. Legs that depend on
-  it are off the board.
-  Ruled out: Will Shipley is questionable and has not practised this week. Legs that depend on
-  it are off the board.
-  Ruled out: starting QB Joe Milton III is doubtful. Legs that depend on it are off the board.
-  Added: Woody Marks under 11.5 rush attempts (DK -114), B tier, because its game is now inside
-  the window.
-  Added: Dalton Schultz over 2.5 receptions (DK -115), B tier, because its game is now inside
-  the window.
-  Added: Xavier Hutchinson over 29.5 receiving yards (DK -109), B tier, because its game is now
-  inside the window.
-  Added: Dalton Schultz over 22.5 receiving yards (DK -116), B tier, because its game is now
-  inside the window.
-  Added: Tank Dell over 2.5 receptions (DK -114), B tier, because its game is now inside the
-  window.
-  Added: Tank Dell over 29.5 receiving yards (DK -114), B tier, because its game is now inside
-  the window.
-  Added: Jawhar Jordan under 8.5 rush attempts (DK -108), B tier, because its game is now inside
-  the window.
-  Added: Marvin Harrison Jr. over 28.5 receiving yards (DK -114), B tier, because its game is
-  now inside the window.
-  Added: Marvin Harrison Jr. over 2.5 receptions (DK -127), B tier, because its game is now
-  inside the window.
-  Added: Nico Collins under 4.5 receptions (FD +118), B tier, because its game is now inside the
-  window.
-  Added: Woody Marks anytime TD (FD +160), B tier, because its game is now inside the window.
-  Added: Xavier Hutchinson over 2.5 receptions (DK -168), B tier, because its game is now inside
-  the window.
+  1 added, 1 removed, 5 line moved, 4 price moved since Tue Dec 22 6:38 AM MST.
+  Removed: Nico Collins under 4.5 receptions (FD +118), the edge fell from 6.0% to 4.0%.
+  Added: Jawhar Jordan under 33.5 rush yards (FD -114), B tier, because the edge is now 5.9%.
+  Line moved: Jawhar Jordan rush attempts 8.5 to 9.5 (DK); still under, edge 14.4%.
+  Line moved: Marvin Harrison Jr. receiving yards 28.5 to 26.5 (FD); still over, edge 9.2%.
+  Line moved: Xavier Hutchinson receiving yards 29.5 to 27.5 (FD); still over, edge 13.7%.
+  Line moved: Tank Dell receiving yards 29.5 to 30.5 (DK); still over, edge 7.0%.
+  Line moved: Dalton Schultz receiving yards 22.5 to 21.5 (FD); still over, edge 12.7%.
+  Price moved: Woody Marks under 11.5 rush attempts was DK -114, now DK -135; edge 15.8%.
+  Price moved: Woody Marks anytime TD was FD +160, now DK +160; edge 5.8%.
+  Price moved: Marvin Harrison Jr. over 2.5 receptions was DK -127, now FD -114; edge 9.5%.
+  Price moved: Xavier Hutchinson over 2.5 receptions was DK -168, now FD -166; edge 5.9%.
 
 NOTES
   - 10 posted props were not priced because the player's role is too small to trust (under 6

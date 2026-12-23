@@ -1,56 +1,417 @@
 {
- "generated_utc": "2026-12-23T04:08:37+00:00",
- "generated_arizona": "Tue Dec 22 9:08 PM MST",
- "previous_utc": "2026-12-22T22:38:38+00:00",
- "previous_arizona": "Tue Dec 22 3:38 PM MST",
- "headline": "1 added, 1 line moved, 1 price moved, 1 status changed since Tue Dec 22 3:38 PM MST.",
+ "generated_utc": "2026-12-23T13:38:35+00:00",
+ "generated_arizona": "Wed Dec 23 6:38 AM MST",
+ "previous_utc": "2026-12-23T04:08:37+00:00",
+ "previous_arizona": "Tue Dec 22 9:08 PM MST",
+ "headline": "35 added, 1 removed, 1 line moved, 1 price moved, 2 status changed since Tue Dec 22 9:08 PM MST.",
  "added": [
   {
+   "id": "00-0037248|player_rush_attempts|under",
+   "text": "Added: James Cook under 18.5 rush attempts (DK -121), A tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "James Cook",
+   "bet": "under 18.5 rush attempts",
+   "old": null,
+   "new": "DK -121",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0036275|player_rush_attempts|under",
+   "text": "Added: D'Andre Swift under 11.5 rush attempts (DK -111), A tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "D'Andre Swift",
+   "bet": "under 11.5 rush attempts",
+   "old": null,
+   "new": "DK -111",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0037248|player_rush_yds|under",
+   "text": "Added: James Cook under 88.5 rush yards (DK -110), A tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "James Cook",
+   "bet": "under 88.5 rush yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0036275|player_rush_yds|under",
+   "text": "Added: D'Andre Swift under 47.5 rush yards (DK -110), A tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "D'Andre Swift",
+   "bet": "under 47.5 rush yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0038543|player_reception_yds|under",
+   "text": "Added: Jaxon Smith-Njigba under 96.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "LA@SEA",
+   "player": "Jaxon Smith-Njigba",
+   "bet": "under 96.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040667|player_receptions|under",
+   "text": "Added: Matthew Golden under 5.5 receptions (DK -154), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Matthew Golden",
+   "bet": "under 5.5 receptions",
+   "old": null,
+   "new": "DK -154",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0039901|player_receptions|over",
+   "text": "Added: Keon Coleman over 1.5 receptions (DK -112), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Keon Coleman",
+   "bet": "over 1.5 receptions",
+   "old": null,
+   "new": "DK -112",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0035700|player_receptions|under",
+   "text": "Added: Josh Jacobs under 3.5 receptions (DK -167), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Josh Jacobs",
+   "bet": "under 3.5 receptions",
+   "old": null,
+   "new": "DK -167",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0039919|player_receptions|under",
+   "text": "Added: Rome Odunze under 4.5 receptions (FD -160), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Rome Odunze",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "FD -160",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040730|player_receptions|over",
+   "text": "Added: RJ Harvey over 3.5 receptions (DK -146), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "RJ Harvey",
+   "bet": "over 3.5 receptions",
+   "old": null,
+   "new": "DK -146",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040134|player_receptions|under",
+   "text": "Added: Pat Bryant under 4.5 receptions (FD -106), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Pat Bryant",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "FD -106",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040009|player_receptions|under",
+   "text": "Added: Savion Williams under 2.5 receptions (FD +112), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Savion Williams",
+   "bet": "under 2.5 receptions",
+   "old": null,
+   "new": "FD +112",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0037261|player_receptions|under",
+   "text": "Added: Khalil Shakir under 4.5 receptions (FD -118), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Khalil Shakir",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "FD -118",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040735|player_receptions|under",
+   "text": "Added: Luther Burden III under 4.5 receptions (DK -110), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Luther Burden III",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "DK -110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0039919|player_reception_yds|under",
+   "text": "Added: Rome Odunze under 59.5 receiving yards (DK -110), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Rome Odunze",
+   "bet": "under 59.5 receiving yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0033908|player_receptions|under",
+   "text": "Added: Cooper Kupp under 2.5 receptions (DK -134), B tier, because its game is now inside the window.",
+   "game": "LA@SEA",
+   "player": "Cooper Kupp",
+   "bet": "under 2.5 receptions",
+   "old": null,
+   "new": "DK -134",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0033881|player_reception_yds|over",
+   "text": "Added: Evan Engram over 13.5 receiving yards (DK -117), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Evan Engram",
+   "bet": "over 13.5 receiving yards",
+   "old": null,
+   "new": "DK -117",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040134|player_reception_yds|under",
+   "text": "Added: Pat Bryant under 59.5 receiving yards (DK -110), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Pat Bryant",
+   "bet": "under 59.5 receiving yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0034827|player_receptions|under",
+   "text": "Added: DJ Moore under 4.5 receptions (DK -129), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "DJ Moore",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "DK -129",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040236|player_anytime_td|yes",
+   "text": "Added: Kyle Monangai anytime TD (DK +145), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Kyle Monangai",
+   "bet": "anytime TD",
+   "old": null,
+   "new": "DK +145",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0039901|player_reception_yds|over",
+   "text": "Added: Keon Coleman over 16.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Keon Coleman",
+   "bet": "over 16.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040667|player_reception_yds|under",
+   "text": "Added: Matthew Golden under 73.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Matthew Golden",
+   "bet": "under 73.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0037840|player_receptions|under",
+   "text": "Added: Kyren Williams under 2.5 receptions (DK -111), B tier, because its game is now inside the window.",
+   "game": "LA@SEA",
+   "player": "Kyren Williams",
+   "bet": "under 2.5 receptions",
+   "old": null,
+   "new": "DK -111",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0035700|player_rush_attempts|under",
+   "text": "Added: Josh Jacobs under 16.5 rush attempts (DK -127), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Josh Jacobs",
+   "bet": "under 16.5 rush attempts",
+   "old": null,
+   "new": "DK -127",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0038124|player_reception_yds|under",
+   "text": "Added: Christian Watson under 75.5 receiving yards (DK -112), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Christian Watson",
+   "bet": "under 75.5 receiving yards",
+   "old": null,
+   "new": "DK -112",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0034348|player_reception_yds|over",
+   "text": "Added: Courtland Sutton over 19.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Courtland Sutton",
+   "bet": "over 19.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0041496|player_rush_yds|under",
+   "text": "Added: Jonah Coleman under 57.5 rush yards (DK -114), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Jonah Coleman",
+   "bet": "under 57.5 rush yards",
+   "old": null,
+   "new": "DK -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040735|player_reception_yds|under",
+   "text": "Added: Luther Burden III under 55.5 receiving yards (DK -114), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Luther Burden III",
+   "bet": "under 55.5 receiving yards",
+   "old": null,
+   "new": "DK -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0032464|player_reception_yds|over",
+   "text": "Added: Kalif Raymond over 24.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Kalif Raymond",
+   "bet": "over 24.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0040236|player_rush_attempts|over",
+   "text": "Added: Kyle Monangai over 10.5 rush attempts (DK -134), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Kyle Monangai",
+   "bet": "over 10.5 rush attempts",
+   "old": null,
+   "new": "DK -134",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0034827|player_reception_yds|under",
+   "text": "Added: DJ Moore under 54.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "DJ Moore",
+   "bet": "under 54.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0036275|player_anytime_td|yes",
+   "text": "Added: D'Andre Swift anytime TD (DK +110), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "D'Andre Swift",
+   "bet": "anytime TD",
+   "old": null,
+   "new": "DK +110",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0037261|player_reception_yds|under",
+   "text": "Added: Khalil Shakir under 53.5 receiving yards (FD -114), B tier, because its game is now inside the window.",
+   "game": "BUF@DEN",
+   "player": "Khalil Shakir",
+   "bet": "under 53.5 receiving yards",
+   "old": null,
+   "new": "FD -114",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0038124|player_receptions|under",
+   "text": "Added: Christian Watson under 4.5 receptions (DK +117), B tier, because its game is now inside the window.",
+   "game": "GB@CHI",
+   "player": "Christian Watson",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "DK +117",
+   "why": "its game is now inside the window"
+  },
+  {
+   "id": "00-0039738|player_rush_attempts|over",
+   "text": "Added: Blake Corum over 18.5 rush attempts (DK -101), B tier, because its game is now inside the window.",
+   "game": "LA@SEA",
+   "player": "Blake Corum",
+   "bet": "over 18.5 rush attempts",
+   "old": null,
+   "new": "DK -101",
+   "why": "its game is now inside the window"
+  }
+ ],
+ "removed": [
+  {
    "id": "00-0039405|player_anytime_td|yes",
-   "text": "Added: Jawhar Jordan anytime TD (DK +350), B tier, because the edge is now 5.3%.",
+   "text": "Removed: Jawhar Jordan anytime TD (DK +350), the edge fell from 5.3% to 4.5%.",
    "game": "HOU@PHI",
    "player": "Jawhar Jordan",
    "bet": "anytime TD",
-   "old": null,
-   "new": "DK +350",
-   "why": "the edge is now 5.3%"
+   "old": "DK +350",
+   "new": null,
+   "why": "the edge fell from 5.3% to 4.5%"
   }
  ],
- "removed": [],
  "line_moved": [
   {
    "id": "00-0038977|player_reception_yds|over",
-   "text": "Line moved: Tank Dell receiving yards 30.5 to 29.5 (DK); still over, edge 7.1%.",
+   "text": "Line moved: Tank Dell receiving yards 29.5 to 30.5 (DK); still over, edge 7.2%.",
    "game": "HOU@PHI",
    "player": "Tank Dell",
-   "bet": "over 29.5 receiving yards",
-   "old": "30.5",
-   "new": "29.5",
+   "bet": "over 30.5 receiving yards",
+   "old": "29.5",
+   "new": "30.5",
    "why": null
   }
  ],
  "price_moved": [
   {
    "id": "00-0039405|player_rush_yds|under",
-   "text": "Price moved: Jawhar Jordan under 33.5 rush yards was FD -114, now DK -111; edge 6.1%.",
+   "text": "Price moved: Jawhar Jordan under 33.5 rush yards was DK -111, now FD -114; edge 5.4%.",
    "game": "HOU@PHI",
    "player": "Jawhar Jordan",
    "bet": "under 33.5 rush yards",
-   "old": "FD -114",
-   "new": "DK -111",
+   "old": "DK -111",
+   "new": "FD -114",
    "why": null
   }
  ],
  "status_changed": [
   {
-   "id": "00-0038618|player_receptions|over",
-   "text": "Status changed: Xavier Hutchinson was questionable, now active.",
-   "game": "HOU@PHI",
-   "player": "Xavier Hutchinson",
-   "bet": "over 2.5 receptions",
-   "old": "questionable",
-   "new": "active",
-   "why": null
+   "id": null,
+   "text": "Ruled out: Davante Adams is out. Legs that depend on it are off the board.",
+   "game": "LA@SEA",
+   "player": "Davante Adams",
+   "bet": null,
+   "old": null,
+   "new": null,
+   "why": "Davante Adams is out"
+  },
+  {
+   "id": null,
+   "text": "Ruled out: Zach Charbonnet is questionable and has not practised this week. Legs that depend on it are off the board.",
+   "game": "LA@SEA",
+   "player": "Zach Charbonnet",
+   "bet": null,
+   "old": null,
+   "new": null,
+   "why": "Zach Charbonnet is questionable and has not practised this week"
   }
  ],
  "tier_changed": [],

@@ -1,128 +1,58 @@
 {
- "generated_utc": "2026-12-22T22:38:38+00:00",
- "generated_arizona": "Tue Dec 22 3:38 PM MST",
- "previous_utc": "2026-12-22T13:38:12+00:00",
- "previous_arizona": "Tue Dec 22 6:38 AM MST",
- "headline": "1 added, 1 removed, 5 line moved, 4 price moved since Tue Dec 22 6:38 AM MST.",
+ "generated_utc": "2026-12-23T04:08:37+00:00",
+ "generated_arizona": "Tue Dec 22 9:08 PM MST",
+ "previous_utc": "2026-12-22T22:38:38+00:00",
+ "previous_arizona": "Tue Dec 22 3:38 PM MST",
+ "headline": "1 added, 1 line moved, 1 price moved, 1 status changed since Tue Dec 22 3:38 PM MST.",
  "added": [
   {
-   "id": "00-0039405|player_rush_yds|under",
-   "text": "Added: Jawhar Jordan under 33.5 rush yards (FD -114), B tier, because the edge is now 5.9%.",
+   "id": "00-0039405|player_anytime_td|yes",
+   "text": "Added: Jawhar Jordan anytime TD (DK +350), B tier, because the edge is now 5.3%.",
    "game": "HOU@PHI",
    "player": "Jawhar Jordan",
-   "bet": "under 33.5 rush yards",
+   "bet": "anytime TD",
    "old": null,
-   "new": "FD -114",
-   "why": "the edge is now 5.9%"
+   "new": "DK +350",
+   "why": "the edge is now 5.3%"
   }
  ],
- "removed": [
-  {
-   "id": "00-0036554|player_receptions|under",
-   "text": "Removed: Nico Collins under 4.5 receptions (FD +118), the edge fell from 6.0% to 4.0%.",
-   "game": "HOU@PHI",
-   "player": "Nico Collins",
-   "bet": "under 4.5 receptions",
-   "old": "FD +118",
-   "new": null,
-   "why": "the edge fell from 6.0% to 4.0%"
-  }
- ],
+ "removed": [],
  "line_moved": [
   {
-   "id": "00-0039405|player_rush_attempts|under",
-   "text": "Line moved: Jawhar Jordan rush attempts 8.5 to 9.5 (DK); still under, edge 14.4%.",
-   "game": "HOU@PHI",
-   "player": "Jawhar Jordan",
-   "bet": "under 9.5 rush attempts",
-   "old": "8.5",
-   "new": "9.5",
-   "why": null
-  },
-  {
-   "id": "00-0039849|player_reception_yds|over",
-   "text": "Line moved: Marvin Harrison Jr. receiving yards 28.5 to 26.5 (FD); still over, edge 9.2%.",
-   "game": "HOU@PHI",
-   "player": "Marvin Harrison Jr.",
-   "bet": "over 26.5 receiving yards",
-   "old": "28.5",
-   "new": "26.5",
-   "why": null
-  },
-  {
-   "id": "00-0038618|player_reception_yds|over",
-   "text": "Line moved: Xavier Hutchinson receiving yards 29.5 to 27.5 (FD); still over, edge 13.7%.",
-   "game": "HOU@PHI",
-   "player": "Xavier Hutchinson",
-   "bet": "over 27.5 receiving yards",
-   "old": "29.5",
-   "new": "27.5",
-   "why": null
-  },
-  {
    "id": "00-0038977|player_reception_yds|over",
-   "text": "Line moved: Tank Dell receiving yards 29.5 to 30.5 (DK); still over, edge 7.0%.",
+   "text": "Line moved: Tank Dell receiving yards 30.5 to 29.5 (DK); still over, edge 7.1%.",
    "game": "HOU@PHI",
    "player": "Tank Dell",
-   "bet": "over 30.5 receiving yards",
-   "old": "29.5",
-   "new": "30.5",
-   "why": null
-  },
-  {
-   "id": "00-0034383|player_reception_yds|over",
-   "text": "Line moved: Dalton Schultz receiving yards 22.5 to 21.5 (FD); still over, edge 12.7%.",
-   "game": "HOU@PHI",
-   "player": "Dalton Schultz",
-   "bet": "over 21.5 receiving yards",
-   "old": "22.5",
-   "new": "21.5",
+   "bet": "over 29.5 receiving yards",
+   "old": "30.5",
+   "new": "29.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0040583|player_rush_attempts|under",
-   "text": "Price moved: Woody Marks under 11.5 rush attempts was DK -114, now DK -135; edge 15.8%.",
+   "id": "00-0039405|player_rush_yds|under",
+   "text": "Price moved: Jawhar Jordan under 33.5 rush yards was FD -114, now DK -111; edge 6.1%.",
    "game": "HOU@PHI",
-   "player": "Woody Marks",
-   "bet": "under 11.5 rush attempts",
-   "old": "DK -114",
-   "new": "DK -135",
-   "why": null
-  },
-  {
-   "id": "00-0040583|player_anytime_td|yes",
-   "text": "Price moved: Woody Marks anytime TD was FD +160, now DK +160; edge 5.8%.",
-   "game": "HOU@PHI",
-   "player": "Woody Marks",
-   "bet": "anytime TD",
-   "old": "FD +160",
-   "new": "DK +160",
-   "why": null
-  },
-  {
-   "id": "00-0039849|player_receptions|over",
-   "text": "Price moved: Marvin Harrison Jr. over 2.5 receptions was DK -127, now FD -114; edge 9.5%.",
-   "game": "HOU@PHI",
-   "player": "Marvin Harrison Jr.",
-   "bet": "over 2.5 receptions",
-   "old": "DK -127",
-   "new": "FD -114",
-   "why": null
-  },
-  {
-   "id": "00-0038618|player_receptions|over",
-   "text": "Price moved: Xavier Hutchinson over 2.5 receptions was DK -168, now FD -166; edge 5.9%.",
-   "game": "HOU@PHI",
-   "player": "Xavier Hutchinson",
-   "bet": "over 2.5 receptions",
-   "old": "DK -168",
-   "new": "FD -166",
+   "player": "Jawhar Jordan",
+   "bet": "under 33.5 rush yards",
+   "old": "FD -114",
+   "new": "DK -111",
    "why": null
   }
  ],
- "status_changed": [],
+ "status_changed": [
+  {
+   "id": "00-0038618|player_receptions|over",
+   "text": "Status changed: Xavier Hutchinson was questionable, now active.",
+   "game": "HOU@PHI",
+   "player": "Xavier Hutchinson",
+   "bet": "over 2.5 receptions",
+   "old": "questionable",
+   "new": "active",
+   "why": null
+  }
+ ],
  "tier_changed": [],
  "kicked_off": 0
 }

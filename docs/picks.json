@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-22T22:38:38+00:00",
- "generated_arizona": "Tue Dec 22 3:38 PM MST",
+ "generated_utc": "2026-12-23T04:08:37+00:00",
+ "generated_arizona": "Tue Dec 22 9:08 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,8 +9,8 @@
    "moneylines": {
     "PHI": {
      "DK": {
-      "price": 289,
-      "fair": 0.247
+      "price": 291,
+      "fair": 0.2459
      },
      "FD": {
       "price": 290,
@@ -19,8 +19,8 @@
     },
     "HOU": {
      "DK": {
-      "price": -362,
-      "fair": 0.753
+      "price": -364,
+      "fair": 0.7541
      },
      "FD": {
       "price": -360,
@@ -160,36 +160,12 @@
      "injury": null
     },
     {
-     "player": "Xavier Hutchinson",
-     "team": "HOU",
-     "position": "WR",
-     "status": "questionable",
-     "designation": "Questionable",
-     "injury": "Hip"
-    },
-    {
-     "player": "Dallas Goedert",
-     "team": "PHI",
-     "position": "TE",
-     "status": "questionable",
-     "designation": "Questionable",
-     "injury": "Shoulder"
-    },
-    {
      "player": "Darius Cooper",
      "team": "PHI",
      "position": "WR",
      "status": "questionable",
      "designation": "Questionable",
      "injury": "Knee"
-    },
-    {
-     "player": "DeVonta Smith",
-     "team": "PHI",
-     "position": "WR",
-     "status": "questionable",
-     "designation": "Questionable",
-     "injury": "Lower Body"
     },
     {
      "player": "Eli Stowers",
@@ -218,15 +194,15 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "51\u00b0F \u00b7 wind 15 mph (gusts 32) \u00b7 rain 99%, 0.41 in",
+    "line": "52\u00b0F \u00b7 wind 15 mph (gusts 29) \u00b7 rain 100%, 0.25 in",
     "flag": "rain likely",
-    "pulled_utc": "2026-12-22T22:38:37+00:00",
-    "temp_f": 51,
+    "pulled_utc": "2026-12-23T04:08:37+00:00",
+    "temp_f": 52,
     "wind_mph": 15,
-    "gust_mph": 32,
-    "wind_avg_mph": 14,
-    "precip_chance": 99,
-    "precip_in": 0.41,
+    "gust_mph": 29,
+    "wind_avg_mph": 12,
+    "precip_chance": 100,
+    "precip_in": 0.25,
     "snow_in": 0.0,
     "precip": "rain",
     "note": null
@@ -234,12 +210,12 @@
   }
  ],
  "summary": {
-  "legs": 12,
+  "legs": 13,
   "overs": 8,
   "unders": 3,
-  "tds": 1,
-  "under_share": 0.25,
-  "line": "12 legs: 8 overs, 3 unders, 1 TD",
+  "tds": 2,
+  "under_share": 0.231,
+  "line": "13 legs: 8 overs, 3 unders, 2 TDs",
   "warning": null
  },
  "legs": [
@@ -387,8 +363,8 @@
    "books": {
     "DK": {
      "line": 29.5,
-     "over": -115.0,
-     "under": -109.0
+     "over": -109.0,
+     "under": -115.0
     },
     "FD": {
      "line": 27.5,
@@ -404,12 +380,11 @@
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
-    "questionable (Hip; practice: limited Mon)"
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
    ],
    "tags": [],
    "rooting_conflict": false,
-   "status": "questionable",
+   "status": "active",
    "correlation_group": "HOU@PHI: PHI ahead",
    "correlation_role": "target_volume",
    "reasoning": "A typical game is about 39 yards against 27.5: 17% of about 40 team targets (17% this season, 17% over his last 3) at 7.5 a target (his 6.7 blended with the 8.6 PHI allow). Volume moved 50% of the way to the market: 3.5 catches to 3.3 (the book's line says 3.2)."
@@ -433,8 +408,8 @@
    "books": {
     "DK": {
      "line": 23.5,
-     "over": -108.0,
-     "under": -116.0
+     "over": -112.0,
+     "under": -112.0
     },
     "FD": {
      "line": 21.5,
@@ -496,7 +471,7 @@
    "tier": "B",
    "flags": [
     "on hold: receptions overs went 14-23 through week 13",
-    "questionable (Abdomen; practice: limited Mon)",
+    "questionable (Abdomen; practice: limited Mon, limited Tue)",
     "snap share moved 36% to 57%"
    ],
    "tags": [],
@@ -525,8 +500,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -125.0,
-     "under": -102.0
+     "over": -129.0,
+     "under": 101.0
     },
     "FD": {
      "line": 2.5,
@@ -579,10 +554,10 @@
      "under": -114.0
     }
    },
-   "projection": 33.61,
-   "model_prob": 0.5921,
+   "projection": 33.7,
+   "model_prob": 0.5932,
    "implied_prob": 0.5,
-   "edge": 0.0921,
+   "edge": 0.0932,
    "literal_prob": 0.735,
    "literal_agrees": true,
    "tier": "B",
@@ -609,14 +584,14 @@
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "over",
-   "line": 30.5,
+   "line": 29.5,
    "book": "DK",
-   "price": -110,
+   "price": -115,
    "books": {
     "DK": {
-     "line": 30.5,
-     "over": -110.0,
-     "under": -114.0
+     "line": 29.5,
+     "over": -115.0,
+     "under": -109.0
     },
     "FD": {
      "line": 31.5,
@@ -625,15 +600,15 @@
     }
    },
    "projection": 35.68,
-   "model_prob": 0.5653,
-   "implied_prob": 0.4958,
-   "edge": 0.0696,
-   "literal_prob": 0.6799,
+   "model_prob": 0.5778,
+   "implied_prob": 0.5063,
+   "edge": 0.0715,
+   "literal_prob": 0.6905,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
     "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
-    "questionable (Abdomen; practice: limited Mon)",
+    "questionable (Abdomen; practice: limited Mon, limited Tue)",
     "snap share moved 36% to 57%"
    ],
    "tags": [],
@@ -641,7 +616,95 @@
    "status": "questionable",
    "correlation_group": "HOU@PHI: PHI ahead",
    "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 36 yards against 30.5: 13% of about 40 team targets (13% this season, 13% over his last 3) at 9.0 a target (his 9.2 blended with the 8.6 PHI allow). Volume moved 50% of the way to the market: 3.2 catches to 3.0 (the book's line says 2.8)."
+   "reasoning": "A typical game is about 36 yards against 29.5: 13% of about 40 team targets (13% this season, 13% over his last 3) at 9.0 a target (his 9.2 blended with the 8.6 PHI allow). Volume moved 50% of the way to the market: 3.2 catches to 3.0 (the book's line says 2.8)."
+  },
+  {
+   "id": "00-0040583|player_anytime_td|yes",
+   "game": "HOU@PHI",
+   "game_id": "2026_16_HOU_PHI",
+   "kickoff_utc": "2026-12-25T01:15+00:00",
+   "player": "Woody Marks",
+   "player_id": "00-0040583",
+   "position": "RB",
+   "team": "HOU",
+   "opponent": "PHI",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 160,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 160.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 165.0
+    }
+   },
+   "projection": 0.5,
+   "model_prob": 0.3412,
+   "implied_prob": 0.2789,
+   "edge": 0.0624,
+   "literal_prob": 0.5653,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "role change: David Montgomery is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "HOU@PHI: HOU ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 39% to score: 28% of HOU's red-zone chances (his own 36% over 33 red-zone plays, pulled toward the 9% an RB2 usually gets) and 24% of their touches, with HOU priced for 2.3 touchdowns. Moved 50% of the way to the books' 29%: 34%. Volume moved 50% of the way to the market: 9.5 carries to 10.6 (the book's line says 11.6)."
+  },
+  {
+   "id": "00-0039405|player_rush_yds|under",
+   "game": "HOU@PHI",
+   "game_id": "2026_16_HOU_PHI",
+   "kickoff_utc": "2026-12-25T01:15+00:00",
+   "player": "Jawhar Jordan",
+   "player_id": "00-0039405",
+   "position": "RB",
+   "team": "HOU",
+   "opponent": "PHI",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
+   "side": "under",
+   "line": 33.5,
+   "book": "DK",
+   "price": -111,
+   "books": {
+    "DK": {
+     "line": 33.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 33.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 29.67,
+   "model_prob": 0.5586,
+   "implied_prob": 0.4979,
+   "edge": 0.0607,
+   "literal_prob": 0.5197,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "role change: David Montgomery is out but played in 1 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "HOU@PHI: PHI ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "A typical game is about 30 yards against 33.5: 9.3 carries at 3.9 a carry (his 3.8 blended with the 4.0 PHI allow). Volume moved 50% of the way to the market: 8.5 carries to 9.3 (the book's line says 10.2)."
   },
   {
    "id": "00-0038618|player_receptions|over",
@@ -679,18 +742,17 @@
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "on hold: receptions overs went 14-23 through week 13",
-    "questionable (Hip; practice: limited Mon)"
+    "on hold: receptions overs went 14-23 through week 13"
    ],
    "tags": [],
    "rooting_conflict": false,
-   "status": "questionable",
+   "status": "active",
    "correlation_group": "HOU@PHI: PHI ahead",
    "correlation_role": "target_volume",
    "reasoning": "Projects 3.5 catches against 2.5: 17% of about 40 team targets (17% this season, 17% over his last 3), at a 56% catch rate."
   },
   {
-   "id": "00-0039405|player_rush_yds|under",
+   "id": "00-0039405|player_anytime_td|yes",
    "game": "HOU@PHI",
    "game_id": "2026_16_HOU_PHI",
    "kickoff_utc": "2026-12-25T01:15+00:00",
@@ -699,75 +761,32 @@
    "position": "RB",
    "team": "HOU",
    "opponent": "PHI",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "under",
-   "line": 33.5,
-   "book": "FD",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 33.5,
-     "over": -109.0,
-     "under": -116.0
-    },
-    "FD": {
-     "line": 33.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 29.67,
-   "model_prob": 0.5586,
-   "implied_prob": 0.5,
-   "edge": 0.0586,
-   "literal_prob": 0.5197,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: David Montgomery is out but played in 1 of the last 3 games"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "HOU@PHI: PHI ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 30 yards against 33.5: 9.3 carries at 3.9 a carry (his 3.8 blended with the 4.0 PHI allow). Volume moved 50% of the way to the market: 8.5 carries to 9.3 (the book's line says 10.2)."
-  },
-  {
-   "id": "00-0040583|player_anytime_td|yes",
-   "game": "HOU@PHI",
-   "game_id": "2026_16_HOU_PHI",
-   "kickoff_utc": "2026-12-25T01:15+00:00",
-   "player": "Woody Marks",
-   "player_id": "00-0040583",
-   "position": "RB",
-   "team": "HOU",
-   "opponent": "PHI",
    "market": "anytime TD",
    "market_key": "player_anytime_td",
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": 160,
+   "price": 350,
    "books": {
     "DK": {
      "line": null,
-     "yes": 160.0
+     "yes": 350.0
     },
     "FD": {
      "line": null,
-     "yes": 165.0
+     "yes": 350.0
     }
    },
-   "projection": 0.5,
-   "model_prob": 0.336,
-   "implied_prob": 0.2779,
-   "edge": 0.0581,
-   "literal_prob": 0.5653,
-   "literal_agrees": true,
+   "projection": 0.3,
+   "model_prob": 0.2138,
+   "implied_prob": 0.1611,
+   "edge": 0.0527,
+   "literal_prob": 0.0325,
+   "literal_agrees": false,
    "tier": "B",
    "flags": [
+    "calibration flips the literal lean",
+    "unproven TD price range (+200 to +500): the model has not beaten the book there",
     "role change: David Montgomery is out but played in 1 of the last 3 games"
    ],
    "tags": [],
@@ -775,7 +794,7 @@
    "status": "active",
    "correlation_group": "HOU@PHI: HOU ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 39% to score: 28% of HOU's red-zone chances (his own 36% over 33 red-zone plays, pulled toward the 9% an RB2 usually gets) and 24% of their touches, with HOU priced for 2.3 touchdowns. Moved 50% of the way to the books' 28%: 34%. Volume moved 50% of the way to the market: 9.5 carries to 10.6 (the book's line says 11.6)."
+   "reasoning": "The formula gives 26% to score: 4% of HOU's red-zone chances (his own 1% over 29 red-zone plays, pulled toward the 9% an RB2 usually gets) and 18% of their touches, with HOU priced for 2.3 touchdowns. Moved 50% of the way to the books' 17%: 21%. Volume moved 50% of the way to the market: 8.5 carries to 9.3 (the book's line says 10.2)."
   }
  ],
  "skips": [
@@ -789,13 +808,13 @@
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": 155,
+   "price": 150,
    "projection": 0.28,
-   "model_prob": 0.2618,
-   "implied_prob": 0.2938,
-   "edge": -0.032,
+   "model_prob": 0.2726,
+   "implied_prob": 0.3208,
+   "edge": -0.0482,
    "kind": "popular",
-   "reason": "Model gives 26% to score, the price implies 29% after vig."
+   "reason": "Model gives 27% to score, the price implies 32% after vig."
   },
   {
    "id": "00-0040583|player_rush_yds|under",
@@ -816,24 +835,6 @@
    "reason": "Model gives the over 47%, the price implies 50% after vig: a typical game is about 34.7 against a line of 36.5."
   },
   {
-   "id": "00-0036912|player_anytime_td|yes",
-   "game": "HOU@PHI",
-   "player": "DeVonta Smith",
-   "team": "PHI",
-   "position": "WR",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 230,
-   "projection": 0.17,
-   "model_prob": 0.1931,
-   "implied_prob": 0.227,
-   "edge": -0.034,
-   "kind": "injury",
-   "reason": "Injury gate: starting QB Joe Milton III is doubtful."
-  },
-  {
    "id": "00-0036912|player_reception_yds|over",
    "game": "HOU@PHI",
    "player": "DeVonta Smith",
@@ -843,11 +844,11 @@
    "side": "over",
    "line": 55.5,
    "book": "DK",
-   "price": -112,
-   "projection": 59.3,
-   "model_prob": 0.5354,
-   "implied_prob": 0.5,
-   "edge": 0.0354,
+   "price": -111,
+   "projection": 59.35,
+   "model_prob": 0.5358,
+   "implied_prob": 0.4979,
+   "edge": 0.038,
    "kind": "injury",
    "reason": "Injury gate: starting QB Joe Milton III is doubtful."
   },
@@ -961,8 +962,8 @@
       "player": "PHI",
       "team": "PHI",
       "bet": "moneyline",
-      "price": 289,
-      "model_prob": 0.247,
+      "price": 291,
+      "model_prob": 0.2459,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -976,11 +977,11 @@
     ],
     "anchor": "HOU@PHI|moneyline|PHI",
     "anchor_player": "PHI",
-    "decimal": 6.771,
-    "price": 577,
-    "model_prob": 0.1728,
-    "implied_prob": 0.1339,
-    "value": 0.17,
+    "decimal": 6.806,
+    "price": 581,
+    "model_prob": 0.172,
+    "implied_prob": 0.1333,
+    "value": 0.1707,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1009,8 +1010,8 @@
       "player": "PHI",
       "team": "PHI",
       "bet": "moneyline",
-      "price": 289,
-      "model_prob": 0.247,
+      "price": 291,
+      "model_prob": 0.2459,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1024,59 +1025,11 @@
     ],
     "anchor": "HOU@PHI|moneyline|PHI",
     "anchor_player": "PHI",
-    "decimal": 7.363,
-    "price": 636,
-    "model_prob": 0.1585,
-    "implied_prob": 0.123,
-    "value": 0.1669,
-    "rooting_conflict": false,
-    "flagged_legs": 1,
-    "boostable": true
-   },
-   {
-    "size": 2,
-    "group": "HOU@PHI: HOU ahead",
-    "game": "HOU@PHI",
-    "book": "FD",
-    "legs": [
-     {
-      "id": "00-0040583|player_anytime_td|yes",
-      "player": "Woody Marks",
-      "team": "HOU",
-      "bet": "anytime TD",
-      "price": 165,
-      "model_prob": 0.336,
-      "edge": 0.0533,
-      "tier": "B",
-      "flagged": true,
-      "anchor": false,
-      "moneyline": false
-     },
-     {
-      "id": "HOU@PHI|moneyline|HOU",
-      "player": "HOU",
-      "team": "HOU",
-      "bet": "moneyline",
-      "price": -360,
-      "model_prob": 0.7532,
-      "edge": 0.0,
-      "tier": null,
-      "flagged": false,
-      "anchor": true,
-      "moneyline": true
-     }
-    ],
-    "leg_ids": [
-     "00-0040583|player_anytime_td|yes",
-     "HOU@PHI|moneyline|HOU"
-    ],
-    "anchor": "HOU@PHI|moneyline|HOU",
-    "anchor_player": "HOU",
-    "decimal": 3.386,
-    "price": 239,
-    "model_prob": 0.2531,
-    "implied_prob": 0.2129,
-    "value": -0.1431,
+    "decimal": 7.401,
+    "price": 640,
+    "model_prob": 0.1578,
+    "implied_prob": 0.1224,
+    "value": 0.1677,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1093,8 +1046,8 @@
       "team": "HOU",
       "bet": "anytime TD",
       "price": 160,
-      "model_prob": 0.336,
-      "edge": 0.0581,
+      "model_prob": 0.3412,
+      "edge": 0.0624,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1105,8 +1058,8 @@
       "player": "HOU",
       "team": "HOU",
       "bet": "moneyline",
-      "price": -362,
-      "model_prob": 0.753,
+      "price": -364,
+      "model_prob": 0.7541,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1120,11 +1073,11 @@
     ],
     "anchor": "HOU@PHI|moneyline|HOU",
     "anchor_player": "HOU",
-    "decimal": 3.318,
-    "price": 232,
-    "model_prob": 0.253,
-    "implied_prob": 0.2093,
-    "value": -0.1605,
+    "decimal": 3.314,
+    "price": 231,
+    "model_prob": 0.2573,
+    "implied_prob": 0.2103,
+    "value": -0.1472,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -1168,8 +1121,8 @@
       "player": "PHI",
       "team": "PHI",
       "bet": "moneyline",
-      "price": 289,
-      "model_prob": 0.247,
+      "price": 291,
+      "model_prob": 0.2459,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1184,11 +1137,11 @@
     ],
     "anchor": "HOU@PHI|moneyline|PHI",
     "anchor_player": "PHI",
-    "decimal": 12.817,
-    "price": 1182,
-    "model_prob": 0.1109,
-    "implied_prob": 0.0667,
-    "value": 0.4209,
+    "decimal": 12.883,
+    "price": 1188,
+    "model_prob": 0.1104,
+    "implied_prob": 0.0664,
+    "value": 0.4218,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true
@@ -1217,9 +1170,9 @@
       "player": "Jawhar Jordan",
       "team": "HOU",
       "bet": "under 33.5 rush yards",
-      "price": -116,
+      "price": -111,
       "model_prob": 0.5586,
-      "edge": 0.0513,
+      "edge": 0.0607,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1230,8 +1183,8 @@
       "player": "PHI",
       "team": "PHI",
       "bet": "moneyline",
-      "price": 289,
-      "model_prob": 0.247,
+      "price": 291,
+      "model_prob": 0.2459,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1246,11 +1199,11 @@
     ],
     "anchor": "HOU@PHI|moneyline|PHI",
     "anchor_player": "PHI",
-    "decimal": 12.609,
-    "price": 1161,
-    "model_prob": 0.0965,
-    "implied_prob": 0.0679,
-    "value": 0.2169,
+    "decimal": 12.938,
+    "price": 1194,
+    "model_prob": 0.0961,
+    "implied_prob": 0.0664,
+    "value": 0.2431,
     "rooting_conflict": false,
     "flagged_legs": 2,
     "boostable": true
@@ -1284,8 +1237,8 @@
        "player": "PHI",
        "team": "PHI",
        "bet": "moneyline",
-       "price": 289,
-       "model_prob": 0.247,
+       "price": 291,
+       "model_prob": 0.2459,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1299,11 +1252,11 @@
      ],
      "anchor": "HOU@PHI|moneyline|PHI",
      "anchor_player": "PHI",
-     "decimal": 6.771,
-     "price": 577,
-     "model_prob": 0.1728,
-     "implied_prob": 0.1339,
-     "value": 0.17,
+     "decimal": 6.806,
+     "price": 581,
+     "model_prob": 0.172,
+     "implied_prob": 0.1333,
+     "value": 0.1707,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -1332,8 +1285,8 @@
        "player": "PHI",
        "team": "PHI",
        "bet": "moneyline",
-       "price": 289,
-       "model_prob": 0.247,
+       "price": 291,
+       "model_prob": 0.2459,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1347,11 +1300,11 @@
      ],
      "anchor": "HOU@PHI|moneyline|PHI",
      "anchor_player": "PHI",
-     "decimal": 7.363,
-     "price": 636,
-     "model_prob": 0.1585,
-     "implied_prob": 0.123,
-     "value": 0.1669,
+     "decimal": 7.401,
+     "price": 640,
+     "model_prob": 0.1578,
+     "implied_prob": 0.1224,
+     "value": 0.1677,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -1395,8 +1348,8 @@
        "player": "PHI",
        "team": "PHI",
        "bet": "moneyline",
-       "price": 289,
-       "model_prob": 0.247,
+       "price": 291,
+       "model_prob": 0.2459,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1411,11 +1364,11 @@
      ],
      "anchor": "HOU@PHI|moneyline|PHI",
      "anchor_player": "PHI",
-     "decimal": 12.817,
-     "price": 1182,
-     "model_prob": 0.1109,
-     "implied_prob": 0.0667,
-     "value": 0.4209,
+     "decimal": 12.883,
+     "price": 1188,
+     "model_prob": 0.1104,
+     "implied_prob": 0.0664,
+     "value": 0.4218,
      "rooting_conflict": false,
      "flagged_legs": 2,
      "boostable": true
@@ -1444,9 +1397,9 @@
        "player": "Jawhar Jordan",
        "team": "HOU",
        "bet": "under 33.5 rush yards",
-       "price": -116,
+       "price": -111,
        "model_prob": 0.5586,
-       "edge": 0.0513,
+       "edge": 0.0607,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -1457,8 +1410,8 @@
        "player": "PHI",
        "team": "PHI",
        "bet": "moneyline",
-       "price": 289,
-       "model_prob": 0.247,
+       "price": 291,
+       "model_prob": 0.2459,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -1473,11 +1426,11 @@
      ],
      "anchor": "HOU@PHI|moneyline|PHI",
      "anchor_player": "PHI",
-     "decimal": 12.609,
-     "price": 1161,
-     "model_prob": 0.0965,
-     "implied_prob": 0.0679,
-     "value": 0.2169,
+     "decimal": 12.938,
+     "price": 1194,
+     "model_prob": 0.0961,
+     "implied_prob": 0.0664,
+     "value": 0.2431,
      "rooting_conflict": false,
      "flagged_legs": 2,
      "boostable": true
@@ -1498,16 +1451,16 @@
     "size": 2,
     "group": "HOU@PHI: HOU ahead",
     "game": "HOU@PHI",
-    "book": "FD",
+    "book": "DK",
     "legs": [
      {
       "id": "00-0040583|player_anytime_td|yes",
       "player": "Woody Marks",
       "team": "HOU",
       "bet": "anytime TD",
-      "price": 165,
-      "model_prob": 0.336,
-      "edge": 0.0533,
+      "price": 160,
+      "model_prob": 0.3412,
+      "edge": 0.0624,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -1518,8 +1471,8 @@
       "player": "HOU",
       "team": "HOU",
       "bet": "moneyline",
-      "price": -360,
-      "model_prob": 0.7532,
+      "price": -364,
+      "model_prob": 0.7541,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1533,16 +1486,16 @@
     ],
     "anchor": "HOU@PHI|moneyline|HOU",
     "anchor_player": "HOU",
-    "decimal": 3.386,
-    "price": 239,
-    "model_prob": 0.2531,
-    "implied_prob": 0.2129,
-    "value": -0.1431,
+    "decimal": 3.314,
+    "price": 231,
+    "model_prob": 0.2573,
+    "implied_prob": 0.2103,
+    "value": -0.1472,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true,
-    "boosted_price": 358,
-    "boosted_value": 0.1589
+    "boosted_price": 347,
+    "boosted_value": 0.1504
    },
    "alternative": null,
    "note": null
@@ -1556,32 +1509,28 @@
    "pick": "best expected value",
    "ticket": null,
    "alternative": null,
-   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +1161 at DK: Woody Marks under 11.5 rush attempts + Jawhar Jordan under 33.5 rush yards + PHI moneyline."
+   "note": "No 3-leg anchored same-script ticket is priced +300 to +400 on this slate. The nearest is +1188 at DK: Woody Marks under 11.5 rush attempts + Jawhar Jordan under 9.5 rush attempts + PHI moneyline."
   }
  ],
  "anchor_rule": true,
  "credits": {
   "this_run": 8,
-  "used": 17598,
-  "remaining": 2402
+  "used": 17606,
+  "remaining": 2394
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-22T22:38:35+00:00",
-  "status_generated_utc": "2026-12-22T22:38:36+00:00",
+  "odds_pulled_utc": "2026-12-23T04:08:35+00:00",
+  "status_generated_utc": "2026-12-23T04:08:36+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-22T22:38:35+00:00",
+  "nflverse_fetched_utc": "2026-12-23T04:08:34+00:00",
   "last_completed_week": 15
  },
  "notes": [
   "10 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
-  "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores"
+  "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
+  "1 leg on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-23T04:07+00:00",
-   "arizona": "Tue Dec 22 9:07 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-23T13:37+00:00",
    "arizona": "Wed Dec 23 6:37 AM MST",
@@ -1600,6 +1549,11 @@
   {
    "utc": "2026-12-24T13:37+00:00",
    "arizona": "Thu Dec 24 6:37 AM MST",
+   "why": "daily run"
+  },
+  {
+   "utc": "2026-12-24T22:37+00:00",
+   "arizona": "Thu Dec 24 3:37 PM MST",
    "why": "daily run"
   }
  ],

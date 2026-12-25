@@ -1,208 +1,148 @@
 {
- "generated_utc": "2026-12-25T00:02:23+00:00",
- "generated_arizona": "Thu Dec 24 5:02 PM MST",
- "previous_utc": "2026-12-24T22:39:22+00:00",
- "previous_arizona": "Thu Dec 24 3:39 PM MST",
- "headline": "2 added, 4 removed, 10 line moved, 3 price moved since Thu Dec 24 3:39 PM MST.",
- "added": [
-  {
-   "id": "00-0038608|player_receptions|over",
-   "text": "Added: Kayshon Boutte over 1.5 receptions (FD +116), B tier, because the edge is now 18.2%.",
-   "game": "HOU@PHI",
-   "player": "Kayshon Boutte",
-   "bet": "over 1.5 receptions",
-   "old": null,
-   "new": "FD +116",
-   "why": "the edge is now 18.2%"
-  },
-  {
-   "id": "00-0038608|player_reception_yds|over",
-   "text": "Added: Kayshon Boutte over 15.5 receiving yards (FD -113), B tier, because the edge is now 12.1%.",
-   "game": "HOU@PHI",
-   "player": "Kayshon Boutte",
-   "bet": "over 15.5 receiving yards",
-   "old": null,
-   "new": "FD -113",
-   "why": "the edge is now 12.1%"
-  }
- ],
+ "generated_utc": "2026-12-25T04:09:12+00:00",
+ "generated_arizona": "Thu Dec 24 9:09 PM MST",
+ "previous_utc": "2026-12-25T00:02:23+00:00",
+ "previous_arizona": "Thu Dec 24 5:02 PM MST",
+ "headline": "2 removed, 9 line moved, 1 price moved, 1 tier changed since Thu Dec 24 5:02 PM MST. 10 earlier legs dropped off because the game kicked off.",
+ "added": [],
  "removed": [
   {
-   "id": "00-0038977|player_receptions|over",
-   "text": "Removed: Tank Dell over 2.5 receptions (FD -114), the books no longer offer it.",
-   "game": "HOU@PHI",
-   "player": "Tank Dell",
-   "bet": "over 2.5 receptions",
+   "id": "00-0038543|player_reception_yds|under",
+   "text": "Removed: Jaxon Smith-Njigba under 96.5 receiving yards (FD -114), the model's edge grew to 20%, which is too large to trust.",
+   "game": "LA@SEA",
+   "player": "Jaxon Smith-Njigba",
+   "bet": "under 96.5 receiving yards",
    "old": "FD -114",
    "new": null,
-   "why": "the books no longer offer it"
+   "why": "the model's edge grew to 20%, which is too large to trust"
   },
   {
-   "id": "00-0038977|player_reception_yds|over",
-   "text": "Removed: Tank Dell over 29.5 receiving yards (DK -109), the books no longer offer it.",
-   "game": "HOU@PHI",
-   "player": "Tank Dell",
-   "bet": "over 29.5 receiving yards",
-   "old": "DK -109",
+   "id": "00-0036223|player_anytime_td|yes",
+   "text": "Removed: Jonathan Taylor anytime TD (DK -150), the edge fell from 5.4% to 2.5%.",
+   "game": "CIN@IND",
+   "player": "Jonathan Taylor",
+   "bet": "anytime TD",
+   "old": "DK -150",
    "new": null,
-   "why": "the books no longer offer it"
-  },
-  {
-   "id": "00-0039849|player_receptions|over",
-   "text": "Removed: Marvin Harrison Jr. over 2.5 receptions (DK -125), the edge fell from 7.3% to 2.5%.",
-   "game": "HOU@PHI",
-   "player": "Marvin Harrison Jr.",
-   "bet": "over 2.5 receptions",
-   "old": "DK -125",
-   "new": null,
-   "why": "the edge fell from 7.3% to 2.5%"
-  },
-  {
-   "id": "00-0039849|player_reception_yds|over",
-   "text": "Removed: Marvin Harrison Jr. over 28.5 receiving yards (FD -113), line moved 28.5 to 37.5 and the edge is now 3.0%.",
-   "game": "HOU@PHI",
-   "player": "Marvin Harrison Jr.",
-   "bet": "over 28.5 receiving yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "line moved 28.5 to 37.5 and the edge is now 3.0%"
+   "why": "the edge fell from 5.4% to 2.5%"
   }
  ],
  "line_moved": [
   {
-   "id": "00-0033881|player_reception_yds|over",
-   "text": "Line moved: Evan Engram receiving yards 14.5 to 15.5 (DK); still over, edge 8.8%.",
-   "game": "BUF@DEN",
-   "player": "Evan Engram",
-   "bet": "over 15.5 receiving yards",
-   "old": "14.5",
-   "new": "15.5",
+   "id": "00-0036244|player_receptions|under",
+   "text": "Line moved: Colby Parkinson receptions 4.5 to 3.5 (DK); still under, edge 17.6%.",
+   "game": "LA@SEA",
+   "player": "Colby Parkinson",
+   "bet": "under 3.5 receptions",
+   "old": "4.5",
+   "new": "3.5",
    "why": null
   },
   {
-   "id": "00-0040583|player_rush_yds|under",
-   "text": "Line moved: Woody Marks rush yards 52.5 to 53.5 (DK); still under, edge 13.3%.",
-   "game": "HOU@PHI",
-   "player": "Woody Marks",
-   "bet": "under 53.5 rush yards",
-   "old": "52.5",
-   "new": "53.5",
-   "why": null
-  },
-  {
-   "id": "00-0038618|player_reception_yds|over",
-   "text": "Line moved: Xavier Hutchinson receiving yards 30.5 to 34.5 (FD); still over, edge 7.2%.",
-   "game": "HOU@PHI",
-   "player": "Xavier Hutchinson",
-   "bet": "over 34.5 receiving yards",
-   "old": "30.5",
-   "new": "34.5",
-   "why": null
-  },
-  {
-   "id": "00-0040735|player_reception_yds|under",
-   "text": "Line moved: Luther Burden III receiving yards 55.5 to 54.5 (DK); still under, edge 7.4%.",
+   "id": "00-0038124|player_reception_yds|under",
+   "text": "Line moved: Christian Watson receiving yards 76.5 to 75.5 (FD); still under, edge 7.9%.",
    "game": "GB@CHI",
-   "player": "Luther Burden III",
-   "bet": "under 54.5 receiving yards",
-   "old": "55.5",
-   "new": "54.5",
-   "why": null
-  },
-  {
-   "id": "00-0040867|player_reception_yds|over",
-   "text": "Line moved: Makai Lemon receiving yards 26.5 to 28.5 (FD); still over, edge 5.8%.",
-   "game": "HOU@PHI",
-   "player": "Makai Lemon",
-   "bet": "over 28.5 receiving yards",
-   "old": "26.5",
-   "new": "28.5",
+   "player": "Christian Watson",
+   "bet": "under 75.5 receiving yards",
+   "old": "76.5",
+   "new": "75.5",
    "why": null
   },
   {
    "id": "00-0038933|player_reception_yds|under",
-   "text": "Line moved: Dalton Kincaid receiving yards 41.5 to 42.5 (DK); still under, edge 8.0%.",
+   "text": "Line moved: Dalton Kincaid receiving yards 42.5 to 41.5 (DK); still under, edge 7.4%.",
    "game": "BUF@DEN",
    "player": "Dalton Kincaid",
-   "bet": "under 42.5 receiving yards",
-   "old": "41.5",
-   "new": "42.5",
+   "bet": "under 41.5 receiving yards",
+   "old": "42.5",
+   "new": "41.5",
    "why": null
   },
   {
-   "id": "00-0034383|player_reception_yds|over",
-   "text": "Line moved: Dalton Schultz receiving yards 21.5 to 23.5 (FD); still over, edge 10.9%.",
-   "game": "HOU@PHI",
-   "player": "Dalton Schultz",
-   "bet": "over 23.5 receiving yards",
-   "old": "21.5",
-   "new": "23.5",
-   "why": null
-  },
-  {
-   "id": "00-0040009|player_reception_yds|under",
-   "text": "Line moved: Savion Williams receiving yards 35.5 to 36.5 (DK); still under, edge 6.7%.",
+   "id": "00-0040735|player_reception_yds|under",
+   "text": "Line moved: Luther Burden III receiving yards 54.5 to 53.5 (DK); still under, edge 6.0%.",
    "game": "GB@CHI",
-   "player": "Savion Williams",
-   "bet": "under 36.5 receiving yards",
-   "old": "35.5",
-   "new": "36.5",
+   "player": "Luther Burden III",
+   "bet": "under 53.5 receiving yards",
+   "old": "54.5",
+   "new": "53.5",
    "why": null
   },
   {
-   "id": "00-0036912|player_receptions|under",
-   "text": "Line moved: DeVonta Smith receptions 4.5 to 5.5 (DK); still under, edge 16.4%.",
-   "game": "HOU@PHI",
-   "player": "DeVonta Smith",
-   "bet": "under 5.5 receptions",
-   "old": "4.5",
-   "new": "5.5",
+   "id": "00-0036410|player_reception_yds|under",
+   "text": "Line moved: Tee Higgins receiving yards 76.5 to 75.5 (DK); still under, edge 16.0%.",
+   "game": "CIN@IND",
+   "player": "Tee Higgins",
+   "bet": "under 75.5 receiving yards",
+   "old": "76.5",
+   "new": "75.5",
    "why": null
   },
   {
-   "id": "00-0034827|player_reception_yds|under",
-   "text": "Line moved: DJ Moore receiving yards 55.5 to 56.5 (DK); still under, edge 8.9%.",
-   "game": "BUF@DEN",
-   "player": "DJ Moore",
-   "bet": "under 56.5 receiving yards",
-   "old": "55.5",
-   "new": "56.5",
+   "id": "00-0040667|player_reception_yds|under",
+   "text": "Line moved: Matthew Golden receiving yards 76.5 to 75.5 (DK); still under, edge 11.0%.",
+   "game": "GB@CHI",
+   "player": "Matthew Golden",
+   "bet": "under 75.5 receiving yards",
+   "old": "76.5",
+   "new": "75.5",
+   "why": null
+  },
+  {
+   "id": "00-0036275|player_rush_yds|under",
+   "text": "Line moved: D'Andre Swift rush yards 48.5 to 47.5 (DK); still under, edge 7.1%.",
+   "game": "GB@CHI",
+   "player": "D'Andre Swift",
+   "bet": "under 47.5 rush yards",
+   "old": "48.5",
+   "new": "47.5",
+   "why": null
+  },
+  {
+   "id": "00-0039919|player_reception_yds|under",
+   "text": "Line moved: Rome Odunze receiving yards 59.5 to 58.5 (DK); still under, edge 10.9%.",
+   "game": "GB@CHI",
+   "player": "Rome Odunze",
+   "bet": "under 58.5 receiving yards",
+   "old": "59.5",
+   "new": "58.5",
+   "why": null
+  },
+  {
+   "id": "00-0035700|player_receptions|under",
+   "text": "Line moved: Josh Jacobs receptions 3.5 to 2.5 (DK); still under, edge 15.0%.",
+   "game": "GB@CHI",
+   "player": "Josh Jacobs",
+   "bet": "under 2.5 receptions",
+   "old": "3.5",
+   "new": "2.5",
    "why": null
   }
  ],
  "price_moved": [
   {
-   "id": "00-0040134|player_reception_yds|under",
-   "text": "Price moved: Pat Bryant under 60.5 receiving yards was DK -112, now FD -113; edge 10.4%.",
-   "game": "BUF@DEN",
-   "player": "Pat Bryant",
-   "bet": "under 60.5 receiving yards",
-   "old": "DK -112",
-   "new": "FD -113",
-   "why": null
-  },
-  {
-   "id": "00-0040236|player_anytime_td|yes",
-   "text": "Price moved: Kyle Monangai anytime TD was FD +135, now DK +130; edge 7.8%.",
-   "game": "GB@CHI",
-   "player": "Kyle Monangai",
-   "bet": "anytime TD",
-   "old": "FD +135",
-   "new": "DK +130",
-   "why": null
-  },
-  {
-   "id": "00-0040867|player_receptions|under",
-   "text": "Price moved: Makai Lemon under 3.5 receptions was FD -138, now DK -133; edge 9.0%.",
-   "game": "HOU@PHI",
-   "player": "Makai Lemon",
+   "id": "00-0037809|player_receptions|under",
+   "text": "Price moved: Chig Okonkwo under 3.5 receptions was DK -122, now FD -130; edge 15.1%.",
+   "game": "WAS@MIN",
+   "player": "Chig Okonkwo",
    "bet": "under 3.5 receptions",
-   "old": "FD -138",
-   "new": "DK -133",
+   "old": "DK -122",
+   "new": "FD -130",
    "why": null
   }
  ],
  "status_changed": [],
- "tier_changed": [],
- "kicked_off": 0
+ "tier_changed": [
+  {
+   "id": "00-0036275|player_rush_yds|under",
+   "text": "Tier changed: D'Andre Swift under 47.5 rush yards went from A to B (edge 8.6% to 7.1%).",
+   "game": "GB@CHI",
+   "player": "D'Andre Swift",
+   "bet": "under 47.5 rush yards",
+   "old": "A",
+   "new": "B",
+   "why": "edge 8.6% to 7.1%"
+  }
+ ],
+ "kicked_off": 10
 }

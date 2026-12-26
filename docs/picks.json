@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-25T22:38:49+00:00",
- "generated_arizona": "Fri Dec 25 3:38 PM MST",
+ "generated_utc": "2026-12-26T00:02:29+00:00",
+ "generated_arizona": "Fri Dec 25 5:02 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,8 +9,8 @@
    "moneylines": {
     "SEA": {
      "DK": {
-      "price": -211,
-      "fair": 0.6519
+      "price": -203,
+      "fair": 0.644
      },
      "FD": {
       "price": -200,
@@ -19,8 +19,8 @@
     },
     "LA": {
      "DK": {
-      "price": 176,
-      "fair": 0.3481
+      "price": 170,
+      "fair": 0.356
      },
      "FD": {
       "price": 168,
@@ -35,15 +35,15 @@
    "away": "LA",
    "home": "SEA",
    "kickoff_utc": "2026-12-26T01:15+00:00",
-   "home_spread": -4.0,
+   "home_spread": -3.5,
    "total": 38.5,
    "fav": {
-    "SEA": 4.0,
-    "LA": -4.0
+    "SEA": 3.5,
+    "LA": -3.5
    },
    "implied_points": {
-    "SEA": 21.25,
-    "LA": 17.25
+    "SEA": 21.0,
+    "LA": 17.5
    },
    "blowout": false,
    "favorite": "SEA",
@@ -55,6 +55,14 @@
    "temp": null,
    "wind": null,
    "injuries": [
+    {
+     "player": "Brennan Presley",
+     "team": "LA",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
+    },
     {
      "player": "Dan Villari",
      "team": "LA",
@@ -120,6 +128,14 @@
      "injury": null
     },
     {
+     "player": "Ty Simpson",
+     "team": "LA",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Coach's Decision"
+    },
+    {
      "player": "Drew Lock",
      "team": "SEA",
      "position": "QB",
@@ -142,6 +158,14 @@
      "status": "out",
      "designation": "Injured Reserve",
      "injury": "Knee - MCL"
+    },
+    {
+     "player": "Irv Charles",
+     "team": "SEA",
+     "position": "WR",
+     "status": "out",
+     "designation": "Out",
+     "injury": "Ribs"
     },
     {
      "player": "Jacardia Wright",
@@ -168,6 +192,14 @@
      "injury": null
     },
     {
+     "player": "Nick Mullens",
+     "team": "SEA",
+     "position": "QB",
+     "status": "out",
+     "designation": "Out",
+     "injury": null
+    },
+    {
      "player": "Robbie Ouzts",
      "team": "SEA",
      "position": "RB",
@@ -182,25 +214,17 @@
      "status": "out",
      "designation": "Out",
      "injury": "Concussion"
-    },
-    {
-     "player": "Irv Charles",
-     "team": "SEA",
-     "position": "WR",
-     "status": "questionable",
-     "designation": "Questionable",
-     "injury": "Ribs"
     }
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "43\u00b0F \u00b7 wind 5 mph \u00b7 rain 0%",
+    "line": "44\u00b0F \u00b7 wind 6 mph (gusts 20) \u00b7 rain 0%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
-    "temp_f": 43,
-    "wind_mph": 5,
-    "gust_mph": 18,
-    "wind_avg_mph": 5,
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
+    "temp_f": 44,
+    "wind_mph": 6,
+    "gust_mph": 20,
+    "wind_avg_mph": 6,
     "precip_chance": 0,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -212,8 +236,8 @@
    "moneylines": {
     "IND": {
      "DK": {
-      "price": 335,
-      "fair": 0.2209
+      "price": 338,
+      "fair": 0.2195
      },
      "FD": {
       "price": 330,
@@ -222,8 +246,8 @@
     },
     "CIN": {
      "DK": {
-      "price": -428,
-      "fair": 0.7791
+      "price": -432,
+      "fair": 0.7805
      },
      "FD": {
       "price": -420,
@@ -351,8 +375,8 @@
    "moneylines": {
     "MIN": {
      "DK": {
-      "price": -328,
-      "fair": 0.7366
+      "price": -331,
+      "fair": 0.7381
      },
      "FD": {
       "price": -335,
@@ -361,8 +385,8 @@
     },
     "WAS": {
      "DK": {
-      "price": 265,
-      "fair": 0.2634
+      "price": 267,
+      "fair": 0.2619
      },
      "FD": {
       "price": 270,
@@ -507,7 +531,7 @@
     "NO": {
      "DK": {
       "price": -271,
-      "fair": 0.7017
+      "fair": 0.7023
      },
      "FD": {
       "price": -300,
@@ -516,8 +540,8 @@
     },
     "ARI": {
      "DK": {
-      "price": 222,
-      "fair": 0.2983
+      "price": 223,
+      "fair": 0.2977
      },
      "FD": {
       "price": 250,
@@ -953,11 +977,11 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "44\u00b0F \u00b7 wind 7 mph \u00b7 rain 33%",
+    "line": "44\u00b0F \u00b7 wind 6 mph \u00b7 rain 33%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
     "temp_f": 44,
-    "wind_mph": 7,
+    "wind_mph": 6,
     "gust_mph": 15,
     "wind_avg_mph": 6,
     "precip_chance": 33,
@@ -1100,13 +1124,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "47\u00b0F \u00b7 wind 5 mph \u00b7 rain 14%",
+    "line": "46\u00b0F \u00b7 wind 6 mph \u00b7 rain 14%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
-    "temp_f": 47,
-    "wind_mph": 5,
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
+    "temp_f": 46,
+    "wind_mph": 6,
     "gust_mph": 8,
-    "wind_avg_mph": 4,
+    "wind_avg_mph": 5,
     "precip_chance": 14,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -1247,13 +1271,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "76\u00b0F \u00b7 wind 6 mph \u00b7 rain 13%",
+    "line": "78\u00b0F \u00b7 wind 4 mph \u00b7 rain 13%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
-    "temp_f": 76,
-    "wind_mph": 6,
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
+    "temp_f": 78,
+    "wind_mph": 4,
     "gust_mph": 8,
-    "wind_avg_mph": 6,
+    "wind_avg_mph": 4,
     "precip_chance": 13,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -1402,15 +1426,15 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "46\u00b0F \u00b7 wind 4 mph \u00b7 rain 20%, 0.01 in",
+    "line": "46\u00b0F \u00b7 wind 4 mph \u00b7 rain 20%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
     "temp_f": 46,
     "wind_mph": 4,
     "gust_mph": 10,
-    "wind_avg_mph": 3,
+    "wind_avg_mph": 4,
     "precip_chance": 20,
-    "precip_in": 0.01,
+    "precip_in": 0.0,
     "snow_in": 0.0,
     "precip": "rain",
     "note": null
@@ -1420,8 +1444,8 @@
    "moneylines": {
     "LV": {
      "DK": {
-      "price": -155,
-      "fair": 0.583
+      "price": -157,
+      "fair": 0.5874
      },
      "FD": {
       "price": -154,
@@ -1430,8 +1454,8 @@
     },
     "TEN": {
      "DK": {
-      "price": 130,
-      "fair": 0.417
+      "price": 133,
+      "fair": 0.4126
      },
      "FD": {
       "price": 130,
@@ -1510,8 +1534,8 @@
      "player": "Michael Mayer",
      "team": "LV",
      "position": "TE",
-     "status": "questionable",
-     "designation": "Questionable",
+     "status": "out",
+     "designation": "Out",
      "injury": "Knee"
     }
    ],
@@ -1535,22 +1559,22 @@
    "moneylines": {
     "KC": {
      "DK": {
-      "price": 137,
-      "fair": 0.405
+      "price": 131,
+      "fair": 0.416
      },
      "FD": {
-      "price": 154,
-      "fair": 0.378
+      "price": 134,
+      "fair": 0.411
      }
     },
     "SF": {
      "DK": {
-      "price": -163,
-      "fair": 0.595
+      "price": -155,
+      "fair": 0.584
      },
      "FD": {
-      "price": -184,
-      "fair": 0.622
+      "price": -158,
+      "fair": 0.589
      }
     }
    },
@@ -1561,15 +1585,15 @@
    "away": "SF",
    "home": "KC",
    "kickoff_utc": "2026-12-27T21:25+00:00",
-   "home_spread": 3.0,
-   "total": 47.5,
+   "home_spread": 2.5,
+   "total": 47.0,
    "fav": {
-    "KC": -3.0,
-    "SF": 3.0
+    "KC": -2.5,
+    "SF": 2.5
    },
    "implied_points": {
     "KC": 22.25,
-    "SF": 25.25
+    "SF": 24.75
    },
    "blowout": false,
    "favorite": "SF",
@@ -1704,13 +1728,13 @@
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "47\u00b0F \u00b7 wind 5 mph \u00b7 rain 0%",
+    "line": "45\u00b0F \u00b7 wind 3 mph \u00b7 rain 0%",
     "flag": null,
-    "pulled_utc": "2026-12-25T22:38:48+00:00",
-    "temp_f": 47,
-    "wind_mph": 5,
+    "pulled_utc": "2026-12-26T00:02:29+00:00",
+    "temp_f": 45,
+    "wind_mph": 3,
     "gust_mph": 12,
-    "wind_avg_mph": 5,
+    "wind_avg_mph": 4,
     "precip_chance": 0,
     "precip_in": 0.0,
     "snow_in": 0.0,
@@ -1851,12 +1875,12 @@
   }
  ],
  "summary": {
-  "legs": 109,
-  "overs": 26,
+  "legs": 108,
+  "overs": 25,
   "unders": 74,
   "tds": 9,
-  "under_share": 0.679,
-  "line": "109 legs: 26 overs, 74 unders, 9 TDs",
+  "under_share": 0.685,
+  "line": "108 legs: 25 overs, 74 unders, 9 TDs",
   "warning": null
  },
  "legs": [
@@ -2032,19 +2056,19 @@
    "side": "under",
    "line": 14.5,
    "book": "DK",
-   "price": -124,
+   "price": -120,
    "books": {
     "DK": {
      "line": 14.5,
-     "over": -103.0,
-     "under": -124.0
+     "over": -106.0,
+     "under": -120.0
     }
    },
-   "projection": 13.44,
-   "model_prob": 0.6156,
-   "implied_prob": 0.5218,
-   "edge": 0.0939,
-   "literal_prob": 0.5418,
+   "projection": 13.4,
+   "model_prob": 0.6181,
+   "implied_prob": 0.5146,
+   "edge": 0.1036,
+   "literal_prob": 0.5466,
    "literal_agrees": true,
    "tier": "A",
    "flags": [],
@@ -2053,7 +2077,7 @@
    "status": "active",
    "correlation_group": "SF@KC: KC ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 13.4 carries against 14.5: SF run about 30 times and he has taken 47% of them over his last 3 games."
+   "reasoning": "Projects 13.4 carries against 14.5: SF run about 30 times and he has taken 47% of them over his last 3 games. Their run rate was 48% over five games as 5.9-point favourites on average; as 2.5-point favourites it is set at 47%."
   },
   {
    "id": "00-0033921|player_reception_yds|over",
@@ -2165,9 +2189,9 @@
    "price": -113,
    "books": {
     "DK": {
-     "line": 95.5,
-     "over": -112.0,
-     "under": -112.0
+     "line": 97.5,
+     "over": -111.0,
+     "under": -113.0
     },
     "FD": {
      "line": 97.5,
@@ -2175,11 +2199,11 @@
      "under": -113.0
     }
    },
-   "projection": 72.47,
-   "model_prob": 0.6951,
+   "projection": 72.32,
+   "model_prob": 0.6964,
    "implied_prob": 0.5,
-   "edge": 0.1951,
-   "literal_prob": 0.7364,
+   "edge": 0.1964,
+   "literal_prob": 0.7342,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -2190,7 +2214,7 @@
    "status": "active",
    "correlation_group": "LA@SEA: SEA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 72 yards against 97.5: 35% of about 22 team targets (36% this season, 33% over his last 3) at 9.8 a target (his 11.2 blended with the 7.6 LA allow). Volume moved 50% of the way to the market: 4.9 catches to 6.0 (the book's line says 7.1). Their run rate was 55% over five games as 8.1-point favourites on average; as 4-point favourites it is set at 54%."
+   "reasoning": "A typical game is about 72 yards against 97.5: 35% of about 22 team targets (36% this season, 33% over his last 3) at 9.8 a target (his 11.2 blended with the 7.6 LA allow). Volume moved 50% of the way to the market: 4.9 catches to 6.0 (the book's line says 7.1). Their run rate was 55% over five games as 8.1-point favourites on average; as 3.5-point favourites it is set at 54%."
   },
   {
    "id": "00-0040666|player_rush_attempts|under",
@@ -2247,12 +2271,12 @@
    "side": "under",
    "line": 2.5,
    "book": "DK",
-   "price": 123,
+   "price": 121,
    "books": {
     "DK": {
      "line": 2.5,
-     "over": -158.0,
-     "under": 123.0
+     "over": -154.0,
+     "under": 121.0
     },
     "FD": {
      "line": 2.5,
@@ -2260,11 +2284,11 @@
      "under": 116.0
     }
    },
-   "projection": 2.3,
-   "model_prob": 0.6083,
-   "implied_prob": 0.4227,
-   "edge": 0.1855,
-   "literal_prob": 0.547,
+   "projection": 2.29,
+   "model_prob": 0.6097,
+   "implied_prob": 0.4274,
+   "edge": 0.1823,
+   "literal_prob": 0.549,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -2275,54 +2299,52 @@
    "status": "active",
    "correlation_group": "LA@SEA: LA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.3 catches against 2.5: 13% of about 28 team targets (13% this season, 13% over his last 3), at a 66% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
+   "reasoning": "Projects 2.3 catches against 2.5: 13% of about 28 team targets (13% this season, 13% over his last 3), at a 66% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
   },
   {
-   "id": "00-0033288|player_reception_yds|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "George Kittle",
-   "player_id": "00-0033288",
-   "position": "TE",
-   "team": "SF",
-   "opponent": "KC",
+   "id": "00-0036410|player_reception_yds|under",
+   "game": "CIN@IND",
+   "game_id": "2026_16_CIN_IND",
+   "kickoff_utc": "2026-12-26T21:30+00:00",
+   "player": "Tee Higgins",
+   "player_id": "00-0036410",
+   "position": "WR",
+   "team": "CIN",
+   "opponent": "IND",
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "under",
-   "line": 66.5,
+   "line": 78.5,
    "book": "DK",
-   "price": -110,
+   "price": -114,
    "books": {
     "DK": {
-     "line": 66.5,
-     "over": -114.0,
-     "under": -110.0
+     "line": 78.5,
+     "over": -110.0,
+     "under": -114.0
     },
     "FD": {
-     "line": 65.5,
-     "over": -114.0,
-     "under": -114.0
+     "line": 74.5,
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 48.76,
-   "model_prob": 0.6809,
-   "implied_prob": 0.4958,
-   "edge": 0.1851,
-   "literal_prob": 0.7888,
+   "projection": 58.24,
+   "model_prob": 0.6842,
+   "implied_prob": 0.5042,
+   "edge": 0.18,
+   "literal_prob": 0.6851,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "role change: Mike Evans is out but played in 3 of the last 3 games",
-    "role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games",
-    "book disagrees on his volume"
+    "books differ: DK 78.5, FD 74.5"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "SF@KC: SF ahead",
+   "correlation_group": "CIN@IND: CIN ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 49 yards against 66.5: 20% of about 32 team targets (21% this season, 17% over his last 3) at 7.8 a target (his 8.3 blended with the 7.0 KC allow). Volume moved 50% of the way to the market: 3.9 catches to 4.8 (the book's line says 5.7)."
+   "reasoning": "A typical game is about 58 yards against 78.5: 20% of about 34 team targets (21% this season, 18% over his last 3) at 9.9 a target (his 10.6 blended with the 8.9 IND allow). Volume moved 50% of the way to the market: 4.2 catches to 4.6 (the book's line says 5.1). Their run rate was 39% over five games as 3.6-point favourites on average; as 8-point favourites it is set at 40%."
   },
   {
    "id": "00-0036139|player_rush_attempts|under",
@@ -2365,49 +2387,51 @@
    "reasoning": "Projects 8.2 carries against 9.5: PIT run about 28 times and he has taken 28% of them over his last 3 games."
   },
   {
-   "id": "00-0036410|player_reception_yds|under",
-   "game": "CIN@IND",
-   "game_id": "2026_16_CIN_IND",
-   "kickoff_utc": "2026-12-26T21:30+00:00",
-   "player": "Tee Higgins",
-   "player_id": "00-0036410",
-   "position": "WR",
-   "team": "CIN",
-   "opponent": "IND",
+   "id": "00-0033288|player_reception_yds|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "George Kittle",
+   "player_id": "00-0033288",
+   "position": "TE",
+   "team": "SF",
+   "opponent": "KC",
    "market": "receiving yards",
    "market_key": "player_reception_yds",
    "side": "under",
-   "line": 77.5,
+   "line": 66.5,
    "book": "DK",
-   "price": -111,
+   "price": -114,
    "books": {
     "DK": {
-     "line": 77.5,
-     "over": -113.0,
-     "under": -111.0
+     "line": 66.5,
+     "over": -110.0,
+     "under": -114.0
     },
     "FD": {
-     "line": 74.5,
-     "over": -113.0,
-     "under": -113.0
+     "line": 65.5,
+     "over": -114.0,
+     "under": -114.0
     }
    },
-   "projection": 58.24,
-   "model_prob": 0.6757,
-   "implied_prob": 0.4979,
+   "projection": 48.66,
+   "model_prob": 0.682,
+   "implied_prob": 0.5042,
    "edge": 0.1778,
-   "literal_prob": 0.6759,
+   "literal_prob": 0.7874,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "books differ: DK 77.5, FD 74.5"
+    "role change: Mike Evans is out but played in 3 of the last 3 games",
+    "role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games",
+    "book disagrees on his volume"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "CIN@IND: CIN ahead",
+   "correlation_group": "SF@KC: SF ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 58 yards against 77.5: 20% of about 34 team targets (21% this season, 18% over his last 3) at 9.9 a target (his 10.6 blended with the 8.9 IND allow). Volume moved 50% of the way to the market: 4.2 catches to 4.6 (the book's line says 5.1). Their run rate was 39% over five games as 3.6-point favourites on average; as 8-point favourites it is set at 40%."
+   "reasoning": "A typical game is about 49 yards against 66.5: 20% of about 32 team targets (21% this season, 17% over his last 3) at 7.8 a target (his 8.3 blended with the 7.0 KC allow). Volume moved 50% of the way to the market: 3.9 catches to 4.8 (the book's line says 5.6). Their run rate was 48% over five games as 5.9-point favourites on average; as 2.5-point favourites it is set at 47%."
   },
   {
    "id": "00-0038951|player_rush_yds|under",
@@ -2704,8 +2728,8 @@
    "books": {
     "DK": {
      "line": 3.5,
-     "over": -128.0,
-     "under": 100.0
+     "over": -135.0,
+     "under": 106.0
     },
     "FD": {
      "line": 3.5,
@@ -2713,11 +2737,11 @@
      "under": 116.0
     }
    },
-   "projection": 3.27,
-   "model_prob": 0.5962,
+   "projection": 3.26,
+   "model_prob": 0.598,
    "implied_prob": 0.433,
-   "edge": 0.1632,
-   "literal_prob": 0.1696,
+   "edge": 0.165,
+   "literal_prob": 0.1713,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -2729,7 +2753,7 @@
    "status": "active",
    "correlation_group": "LA@SEA: LA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.3 catches against 3.5: 16% of about 28 team targets (12% this season, 27% over his last 3), at a 77% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
+   "reasoning": "Projects 3.3 catches against 3.5: 16% of about 28 team targets (12% this season, 27% over his last 3), at a 77% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
   },
   {
    "id": "00-0041547|player_receptions|under",
@@ -3093,6 +3117,52 @@
    "reasoning": "Projects 9.9 carries against 7.5: JAX run about 34 times and he has taken 30% of them over his last 2 games."
   },
   {
+   "id": "00-0030506|player_receptions|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Travis Kelce",
+   "player_id": "00-0030506",
+   "position": "TE",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 5.5,
+   "book": "DK",
+   "price": -152,
+   "books": {
+    "DK": {
+     "line": 5.5,
+     "over": 119.0,
+     "under": -152.0
+    },
+    "FD": {
+     "line": 5.5,
+     "over": 134.0,
+     "under": -180.0
+    }
+   },
+   "projection": 4.4,
+   "model_prob": 0.7079,
+   "implied_prob": 0.5691,
+   "edge": 0.1388,
+   "literal_prob": 0.4246,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: KC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 4.4 catches against 5.5: 23% of about 32 team targets (20% this season, 28% over his last 3), at a 68% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
+  },
+  {
    "id": "00-0035261|player_receptions|under",
    "game": "TEN@LV",
    "game_id": "2026_16_TEN_LV",
@@ -3139,6 +3209,52 @@
    "reasoning": "Projects 2.6 catches against 3.5: 11% of about 33 team targets (11% this season, 12% over his last 3), at a 76% catch rate."
   },
   {
+   "id": "00-0040590|player_reception_yds|under",
+   "game": "LA@SEA",
+   "game_id": "2026_16_LA_SEA",
+   "kickoff_utc": "2026-12-26T01:15+00:00",
+   "player": "Konata Mumpfield",
+   "player_id": "00-0040590",
+   "position": "WR",
+   "team": "LA",
+   "opponent": "SEA",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 42.5,
+   "book": "FD",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 41.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 42.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 32.21,
+   "model_prob": 0.6348,
+   "implied_prob": 0.5,
+   "edge": 0.1348,
+   "literal_prob": 0.4621,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "LA@SEA: LA ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 32 yards against 42.5: 14% of about 28 team targets (10% this season, 21% over his last 3) at 7.9 a target (his 8.7 blended with the 6.6 SEA allow). Volume moved 50% of the way to the market: 2.3 catches to 3.0 (the book's line says 3.7). Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
+  },
+  {
    "id": "00-0040663|player_receptions|under",
    "game": "CLE@BAL",
    "game_id": "2026_16_CLE_BAL",
@@ -3183,52 +3299,6 @@
    "correlation_group": "CLE@BAL: CLE ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 4.4 catches against 4.5: 24% of about 27 team targets (22% this season, 31% over his last 3), at a 73% catch rate."
-  },
-  {
-   "id": "00-0040590|player_reception_yds|under",
-   "game": "LA@SEA",
-   "game_id": "2026_16_LA_SEA",
-   "kickoff_utc": "2026-12-26T01:15+00:00",
-   "player": "Konata Mumpfield",
-   "player_id": "00-0040590",
-   "position": "WR",
-   "team": "LA",
-   "opponent": "SEA",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 42.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 41.5,
-     "over": -114.0,
-     "under": -110.0
-    },
-    "FD": {
-     "line": 42.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 32.4,
-   "model_prob": 0.632,
-   "implied_prob": 0.5,
-   "edge": 0.132,
-   "literal_prob": 0.4606,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LA@SEA: LA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 32 yards against 42.5: 14% of about 28 team targets (10% this season, 21% over his last 3) at 7.9 a target (his 8.7 blended with the 6.6 SEA allow). Volume moved 50% of the way to the market: 2.3 catches to 3.0 (the book's line says 3.7). Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
   },
   {
    "id": "00-0036358|player_reception_yds|under",
@@ -3321,53 +3391,6 @@
    "reasoning": "The formula gives 35% to score: 31% of CLE's red-zone chances (his own 41% over 30 red-zone plays, pulled toward the 9% an RB2 usually gets) and 25% of their touches, with CLE priced for 1.9 touchdowns. Moved 50% of the way to the books' 10%: 22%."
   },
   {
-   "id": "00-0030506|player_receptions|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Travis Kelce",
-   "player_id": "00-0030506",
-   "position": "TE",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 4.5,
-   "book": "DK",
-   "price": 119,
-   "books": {
-    "DK": {
-     "line": 4.5,
-     "over": -151.0,
-     "under": 119.0
-    },
-    "FD": {
-     "line": 5.5,
-     "over": 134.0,
-     "under": -180.0
-    }
-   },
-   "projection": 4.41,
-   "model_prob": 0.5592,
-   "implied_prob": 0.4315,
-   "edge": 0.1277,
-   "literal_prob": 0.2657,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "books differ: DK 4.5, FD 5.5"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@KC: KC ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 4.4 catches against 4.5: 23% of about 32 team targets (20% this season, 28% over his last 3), at a 68% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
-  },
-  {
    "id": "00-0036223|player_receptions|under",
    "game": "CIN@IND",
    "game_id": "2026_16_CIN_IND",
@@ -3411,52 +3434,6 @@
    "correlation_group": "CIN@IND: IND ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 2.9 catches against 3.5: 14% of about 28 team targets (14% this season, 16% over his last 3), at a 76% catch rate. Their run rate was 50% over five games as 3.6-point underdogs on average; as 8-point underdogs it is set at 49%."
-  },
-  {
-   "id": "00-0039894|player_reception_yds|over",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Xavier Worthy",
-   "player_id": "00-0039894",
-   "position": "WR",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 12.5,
-   "book": "FD",
-   "price": -108,
-   "books": {
-    "DK": {
-     "line": 13.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 12.5,
-     "over": -108.0,
-     "under": -120.0
-    }
-   },
-   "projection": 19.33,
-   "model_prob": 0.6133,
-   "implied_prob": 0.4877,
-   "edge": 0.1256,
-   "literal_prob": 0.5968,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@KC: SF ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 19 yards against 12.5: 13% of about 32 team targets (15% this season, 8% over his last 3) at 6.9 a target (his 6.5 blended with the 7.5 SF allow). Volume moved 50% of the way to the market: 2.4 catches to 1.9 (the book's line says 1.5). Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
   },
   {
    "id": "00-0041048|player_receptions|under",
@@ -3503,6 +3480,52 @@
    "correlation_group": "TB@ATL: TB ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 2.8 catches against 3.5: 15% of about 35 team targets (14% this season, 19% over his last 3), at a 56% catch rate."
+  },
+  {
+   "id": "00-0039894|player_reception_yds|over",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Xavier Worthy",
+   "player_id": "00-0039894",
+   "position": "WR",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 12.5,
+   "book": "FD",
+   "price": -108,
+   "books": {
+    "DK": {
+     "line": 12.5,
+     "over": -117.0,
+     "under": -107.0
+    },
+    "FD": {
+     "line": 12.5,
+     "over": -108.0,
+     "under": -120.0
+    }
+   },
+   "projection": 19.22,
+   "model_prob": 0.6118,
+   "implied_prob": 0.4877,
+   "edge": 0.1241,
+   "literal_prob": 0.5961,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: SF ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 19 yards against 12.5: 13% of about 32 team targets (15% this season, 8% over his last 3) at 6.9 a target (his 6.5 blended with the 7.5 SF allow). Volume moved 50% of the way to the market: 2.4 catches to 1.9 (the book's line says 1.5). Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
   },
   {
    "id": "00-0039410|player_receptions|under",
@@ -3905,7 +3928,8 @@
    "tier": "B",
    "flags": [
     "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13"
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "role change: Michael Mayer is out but played in 3 of the last 3 games"
    ],
    "tags": [],
    "rooting_conflict": false,
@@ -4049,51 +4073,6 @@
    "reasoning": "Projects 2.1 catches against 2.5: 11% of about 29 team targets (11% this season, 13% over his last 3), at a 66% catch rate. Their run rate was 45% over five games as 6.2-point underdogs on average; as 2.75-point underdogs it is set at 46%."
   },
   {
-   "id": "00-0038997|player_receptions|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Josh Downs",
-   "player_id": "00-0038997",
-   "position": "WR",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "DK",
-   "price": -139,
-   "books": {
-    "DK": {
-     "line": 3.5,
-     "over": 109.0,
-     "under": -139.0
-    },
-    "FD": {
-     "line": 3.5,
-     "over": 120.0,
-     "under": -160.0
-    }
-   },
-   "projection": 2.97,
-   "model_prob": 0.6552,
-   "implied_prob": 0.5486,
-   "edge": 0.1066,
-   "literal_prob": 0.6314,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions unders went 5-14 in A tier through week 13"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@KC: KC ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.0 catches against 3.5: 16% of about 32 team targets (16% this season, 15% over his last 3), at a 63% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
-  },
-  {
    "id": "00-0035261|player_rush_attempts|over",
    "game": "TEN@LV",
    "game_id": "2026_16_TEN_LV",
@@ -4134,6 +4113,51 @@
    "reasoning": "Projects 22.9 carries against 20.5: TEN run about 31 times and he has taken 83% of them over his last 3 games."
   },
   {
+   "id": "00-0030506|player_reception_yds|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Travis Kelce",
+   "player_id": "00-0030506",
+   "position": "TE",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 59.5,
+   "book": "DK",
+   "price": -112,
+   "books": {
+    "DK": {
+     "line": 59.5,
+     "over": -112.0,
+     "under": -112.0
+    },
+    "FD": {
+     "line": 58.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 49.35,
+   "model_prob": 0.6052,
+   "implied_prob": 0.5,
+   "edge": 0.1052,
+   "literal_prob": 0.3959,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: KC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 49 yards against 59.5: 23% of about 32 team targets (20% this season, 28% over his last 3) at 7.9 a target (his 8.9 blended with the 6.4 SF allow). Volume moved 50% of the way to the market: 4.4 catches to 4.8 (the book's line says 5.2). Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
+  },
+  {
    "id": "00-0039738|player_rush_attempts|over",
    "game": "LA@SEA",
    "game_id": "2026_16_LA_SEA",
@@ -4148,19 +4172,19 @@
    "side": "over",
    "line": 17.5,
    "book": "DK",
-   "price": -102,
+   "price": -104,
    "books": {
     "DK": {
      "line": 17.5,
-     "over": -102.0,
-     "under": -126.0
+     "over": -104.0,
+     "under": -123.0
     }
    },
-   "projection": 19.53,
-   "model_prob": 0.5802,
-   "implied_prob": 0.4753,
-   "edge": 0.1049,
-   "literal_prob": 0.8137,
+   "projection": 19.58,
+   "model_prob": 0.5832,
+   "implied_prob": 0.4803,
+   "edge": 0.1029,
+   "literal_prob": 0.8173,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -4172,7 +4196,7 @@
    "status": "active",
    "correlation_group": "LA@SEA: LA ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "Projects 19.5 carries against 17.5: LA run about 31 times and he has taken 70% of them over his last 3 games. Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
+   "reasoning": "Projects 19.6 carries against 17.5: LA run about 31 times and he has taken 70% of them over his last 3 games. Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
   },
   {
    "id": "00-0038994|player_receptions|under",
@@ -4269,46 +4293,6 @@
    "reasoning": "Projects 2.5 catches against 2.5: 12% of about 27 team targets (12% this season, 13% over his last 3), at a 77% catch rate."
   },
   {
-   "id": "00-0038134|player_rush_attempts|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Kenneth Walker III",
-   "player_id": "00-0038134",
-   "position": "RB",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "under",
-   "line": 19.5,
-   "book": "DK",
-   "price": -125,
-   "books": {
-    "DK": {
-     "line": 19.5,
-     "over": -102.0,
-     "under": -125.0
-    }
-   },
-   "projection": 18.01,
-   "model_prob": 0.624,
-   "implied_prob": 0.5239,
-   "edge": 0.1002,
-   "literal_prob": 0.4851,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@KC: SF ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 18.0 carries against 19.5: KC run about 26 times and he has taken 76% of them over his last 3 games. Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
-  },
-  {
    "id": "00-0036555|player_receptions|under",
    "game": "CAR@PIT",
    "game_id": "2026_16_CAR_PIT",
@@ -4355,6 +4339,91 @@
    "reasoning": "Projects 2.8 catches against 2.5: 12% of about 30 team targets (12% this season, 14% over his last 3), at a 80% catch rate. Their run rate was 47% over five games as 1.2-point underdogs on average; as 3-point favourites it is set at 49%."
   },
   {
+   "id": "00-0038997|player_receptions|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Josh Downs",
+   "player_id": "00-0038997",
+   "position": "WR",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": -144,
+   "books": {
+    "DK": {
+     "line": 3.5,
+     "over": 113.0,
+     "under": -144.0
+    },
+    "FD": {
+     "line": 3.5,
+     "over": 120.0,
+     "under": -160.0
+    }
+   },
+   "projection": 2.96,
+   "model_prob": 0.6566,
+   "implied_prob": 0.5569,
+   "edge": 0.0996,
+   "literal_prob": 0.6332,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: KC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 3.0 catches against 3.5: 16% of about 32 team targets (16% this season, 15% over his last 3), at a 63% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
+  },
+  {
+   "id": "00-0038134|player_rush_attempts|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Kenneth Walker III",
+   "player_id": "00-0038134",
+   "position": "RB",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 19.5,
+   "book": "DK",
+   "price": -125,
+   "books": {
+    "DK": {
+     "line": 19.5,
+     "over": -102.0,
+     "under": -125.0
+    }
+   },
+   "projection": 18.07,
+   "model_prob": 0.6207,
+   "implied_prob": 0.5239,
+   "edge": 0.0968,
+   "literal_prob": 0.4788,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: SF ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 18.1 carries against 19.5: KC run about 26 times and he has taken 76% of them over his last 3 games. Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
+  },
+  {
    "id": "00-0033908|player_receptions|under",
    "game": "LA@SEA",
    "game_id": "2026_16_LA_SEA",
@@ -4373,8 +4442,8 @@
    "books": {
     "DK": {
      "line": 2.5,
-     "over": 118.0,
-     "under": -151.0
+     "over": 122.0,
+     "under": -156.0
     },
     "FD": {
      "line": 2.5,
@@ -4383,10 +4452,10 @@
     }
    },
    "projection": 2.11,
-   "model_prob": 0.6525,
+   "model_prob": 0.6511,
    "implied_prob": 0.5548,
-   "edge": 0.0977,
-   "literal_prob": 0.4972,
+   "edge": 0.0963,
+   "literal_prob": 0.495,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -4398,98 +4467,53 @@
    "status": "active",
    "correlation_group": "LA@SEA: SEA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.1 catches against 2.5: 14% of about 22 team targets (13% this season, 18% over his last 3), at a 68% catch rate. Their run rate was 55% over five games as 8.1-point favourites on average; as 4-point favourites it is set at 54%."
+   "reasoning": "Projects 2.1 catches against 2.5: 14% of about 22 team targets (13% this season, 18% over his last 3), at a 68% catch rate. Their run rate was 55% over five games as 8.1-point favourites on average; as 3.5-point favourites it is set at 54%."
   },
   {
-   "id": "00-0037252|player_receptions|under",
-   "game": "LAC@MIA",
-   "game_id": "2026_16_LAC_MIA",
-   "kickoff_utc": "2026-12-27T18:00+00:00",
-   "player": "Greg Dulcich",
-   "player_id": "00-0037252",
-   "position": "TE",
-   "team": "MIA",
-   "opponent": "LAC",
-   "market": "receptions",
-   "market_key": "player_receptions",
+   "id": "00-0038797|player_rush_yds|under",
+   "game": "LA@SEA",
+   "game_id": "2026_16_LA_SEA",
+   "kickoff_utc": "2026-12-26T01:15+00:00",
+   "player": "Emanuel Wilson",
+   "player_id": "00-0038797",
+   "position": "RB",
+   "team": "SEA",
+   "opponent": "LA",
+   "market": "rush yards",
+   "market_key": "player_rush_yds",
    "side": "under",
-   "line": 2.5,
-   "book": "DK",
-   "price": 115,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -146.0,
-     "under": 115.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -138.0,
-     "under": 104.0
-    }
-   },
-   "projection": 2.61,
-   "model_prob": 0.537,
-   "implied_prob": 0.4394,
-   "edge": 0.0976,
-   "literal_prob": 0.4876,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LAC@MIA: MIA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.6 catches against 2.5: 15% of about 25 team targets (16% this season, 15% over his last 3), at a 71% catch rate. Their run rate was 41% over five games as 14.2-point underdogs on average; as 4-point underdogs it is set at 44%."
-  },
-  {
-   "id": "00-0030506|player_reception_yds|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Travis Kelce",
-   "player_id": "00-0030506",
-   "position": "TE",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 58.5,
+   "line": 50.5,
    "book": "FD",
-   "price": -114,
+   "price": -113,
    "books": {
     "DK": {
-     "line": 57.5,
-     "over": -113.0,
-     "under": -111.0
+     "line": 49.5,
+     "over": -109.0,
+     "under": -115.0
     },
     "FD": {
-     "line": 58.5,
-     "over": -114.0,
-     "under": -114.0
+     "line": 50.5,
+     "over": -113.0,
+     "under": -113.0
     }
    },
-   "projection": 49.13,
-   "model_prob": 0.5976,
+   "projection": 43.65,
+   "model_prob": 0.595,
    "implied_prob": 0.5,
-   "edge": 0.0976,
-   "literal_prob": 0.3857,
-   "literal_agrees": false,
+   "edge": 0.095,
+   "literal_prob": 0.6339,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean"
+    "role change: Zach Charbonnet is out but played in 3 of the last 3 games",
+    "book disagrees on his volume"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "SF@KC: KC ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 49 yards against 58.5: 23% of about 32 team targets (20% this season, 28% over his last 3) at 7.9 a target (his 8.9 blended with the 6.4 SF allow). Volume moved 50% of the way to the market: 4.4 catches to 4.8 (the book's line says 5.2). Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
+   "correlation_group": "LA@SEA: LA ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "A typical game is about 44 yards against 50.5: 12.2 carries at 4.0 a carry (his 4.2 blended with the 3.6 LA allow). Volume moved 50% of the way to the market: 10.0 carries to 12.2 (the book's line says 14.3). Their run rate was 55% over five games as 8.1-point favourites on average; as 3.5-point favourites it is set at 54%."
   },
   {
    "id": "00-0036223|player_rush_attempts|over",
@@ -4560,10 +4584,10 @@
     }
    },
    "projection": 3.39,
-   "model_prob": 0.5715,
+   "model_prob": 0.5731,
    "implied_prob": 0.4833,
-   "edge": 0.0882,
-   "literal_prob": 0.542,
+   "edge": 0.0898,
+   "literal_prob": 0.5439,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -4574,7 +4598,7 @@
    "status": "active",
    "correlation_group": "SF@KC: KC ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 3.4 catches against 3.5: 16% of about 32 team targets (17% this season, 15% over his last 3), at a 70% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
+   "reasoning": "Projects 3.4 catches against 3.5: 16% of about 32 team targets (17% this season, 15% over his last 3), at a 70% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
   },
   {
    "id": "00-0038606|player_reception_yds|under",
@@ -4715,6 +4739,52 @@
    "reasoning": "A typical game is about 33 yards against 38.5: 9.3 carries at 4.3 a carry (his 3.9 blended with the 4.8 CAR allow). Volume moved 50% of the way to the market: 8.2 carries to 9.3 (the book's line says 10.3)."
   },
   {
+   "id": "00-0037252|player_receptions|under",
+   "game": "LAC@MIA",
+   "game_id": "2026_16_LAC_MIA",
+   "kickoff_utc": "2026-12-27T18:00+00:00",
+   "player": "Greg Dulcich",
+   "player_id": "00-0037252",
+   "position": "TE",
+   "team": "MIA",
+   "opponent": "LAC",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": 109,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -140.0,
+     "under": 109.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -138.0,
+     "under": 104.0
+    }
+   },
+   "projection": 2.61,
+   "model_prob": 0.537,
+   "implied_prob": 0.4506,
+   "edge": 0.0863,
+   "literal_prob": 0.4876,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "LAC@MIA: MIA ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.6 catches against 2.5: 15% of about 25 team targets (16% this season, 15% over his last 3), at a 71% catch rate. Their run rate was 41% over five games as 14.2-point underdogs on average; as 4-point underdogs it is set at 44%."
+  },
+  {
    "id": "00-0037740|player_receptions|under",
    "game": "NE@NYJ",
    "game_id": "2026_16_NE_NYJ",
@@ -4758,6 +4828,52 @@
    "correlation_group": "NE@NYJ: NYJ ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 4.3 catches against 4.5: 27% of about 27 team targets (28% this season, 27% over his last 3), at a 64% catch rate."
+  },
+  {
+   "id": "00-0038563|player_receptions|under",
+   "game": "TEN@LV",
+   "game_id": "2026_16_TEN_LV",
+   "kickoff_utc": "2026-12-27T21:05+00:00",
+   "player": "Tre Tucker",
+   "player_id": "00-0038563",
+   "position": "WR",
+   "team": "LV",
+   "opponent": "TEN",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": -113,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -113.0,
+     "under": -113.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -106.0,
+     "under": -125.0
+    }
+   },
+   "projection": 2.39,
+   "model_prob": 0.586,
+   "implied_prob": 0.5,
+   "edge": 0.086,
+   "literal_prob": 0.6663,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "role change: Michael Mayer is out but played in 3 of the last 3 games"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "TEN@LV: LV ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.4 catches against 2.5: 16% of about 27 team targets (17% this season, 13% over his last 3), at a 57% catch rate. Their run rate was 45% over five games as 4.6-point underdogs on average; as 3-point favourites it is set at 47%."
   },
   {
    "id": "00-0040128|player_receptions|under",
@@ -4853,6 +4969,46 @@
    "reasoning": "A typical game is about 37 yards against 43.5: 18% of about 25 team targets (17% this season, 22% over his last 3) at 8.2 a target (his 8.5 blended with the 7.7 MIN allow). Volume moved 50% of the way to the market: 3.0 catches to 3.6 (the book's line says 4.2). Their run rate was 50% over five games as 2.1-point favourites on average; as 7-point underdogs it is set at 48%."
   },
   {
+   "id": "00-0038597|player_rush_attempts|under",
+   "game": "CIN@IND",
+   "game_id": "2026_16_CIN_IND",
+   "kickoff_utc": "2026-12-26T21:30+00:00",
+   "player": "Chase Brown",
+   "player_id": "00-0038597",
+   "position": "RB",
+   "team": "CIN",
+   "opponent": "IND",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "under",
+   "line": 13.5,
+   "book": "DK",
+   "price": -123,
+   "books": {
+    "DK": {
+     "line": 13.5,
+     "over": -104.0,
+     "under": -123.0
+    }
+   },
+   "projection": 12.68,
+   "model_prob": 0.6033,
+   "implied_prob": 0.5197,
+   "edge": 0.0836,
+   "literal_prob": 0.5352,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "questionable (Ankle; practice: limited Tue, limited Wed, limited Wed, limited Thu, full Fri)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "questionable",
+   "correlation_group": "CIN@IND: IND ahead",
+   "correlation_role": "rb_volume_under",
+   "reasoning": "Projects 12.7 carries against 13.5: CIN run about 25 times and he has taken 53% of them over his last 3 games. Their run rate was 39% over five games as 3.6-point favourites on average; as 8-point favourites it is set at 40%."
+  },
+  {
    "id": "00-0036997|player_rush_attempts|under",
    "game": "JAX@DAL",
    "game_id": "2026_16_JAX_DAL",
@@ -4894,44 +5050,50 @@
    "reasoning": "Projects 16.2 carries against 16.5: DAL run about 28 times and he has taken 64% of them over his last 3 games."
   },
   {
-   "id": "00-0038597|player_rush_attempts|under",
-   "game": "CIN@IND",
-   "game_id": "2026_16_CIN_IND",
-   "kickoff_utc": "2026-12-26T21:30+00:00",
-   "player": "Chase Brown",
-   "player_id": "00-0038597",
+   "id": "00-0037840|player_receptions|under",
+   "game": "LA@SEA",
+   "game_id": "2026_16_LA_SEA",
+   "kickoff_utc": "2026-12-26T01:15+00:00",
+   "player": "Kyren Williams",
+   "player_id": "00-0037840",
    "position": "RB",
-   "team": "CIN",
-   "opponent": "IND",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
+   "team": "LA",
+   "opponent": "SEA",
+   "market": "receptions",
+   "market_key": "player_receptions",
    "side": "under",
-   "line": 13.5,
+   "line": 2.5,
    "book": "DK",
-   "price": -123,
+   "price": -116,
    "books": {
     "DK": {
-     "line": 13.5,
-     "over": -103.0,
-     "under": -123.0
+     "line": 2.5,
+     "over": -110.0,
+     "under": -116.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -106.0,
+     "under": -125.0
     }
    },
-   "projection": 12.68,
-   "model_prob": 0.6033,
-   "implied_prob": 0.5209,
-   "edge": 0.0824,
-   "literal_prob": 0.5352,
+   "projection": 2.38,
+   "model_prob": 0.5887,
+   "implied_prob": 0.5062,
+   "edge": 0.0825,
+   "literal_prob": 0.736,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "questionable (Ankle; practice: limited Tue, limited Wed, limited Wed, limited Thu, full Fri)"
+    "on hold: receptions unders went 5-14 in A tier through week 13",
+    "snap share moved 64% to 42%"
    ],
    "tags": [],
    "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "CIN@IND: IND ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "Projects 12.7 carries against 13.5: CIN run about 25 times and he has taken 53% of them over his last 3 games. Their run rate was 39% over five games as 3.6-point favourites on average; as 8-point favourites it is set at 40%."
+   "status": "active",
+   "correlation_group": "LA@SEA: LA ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.4 catches against 2.5: 12% of about 28 team targets (13% this season, 8% over his last 3), at a 75% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
   },
   {
    "id": "00-0037228|player_receptions|under",
@@ -5160,136 +5322,6 @@
    "reasoning": "A typical game is about 31 yards against 36.5: 13% of about 31 team targets (12% this season, 15% over his last 3) at 7.9 a target (his 8.2 blended with the 7.5 CLE allow). Volume moved 50% of the way to the market: 2.2 catches to 2.5 (the book's line says 2.9). Their run rate was 41% over five games as 1.5-point underdogs on average; as 3-point favourites it is set at 42%."
   },
   {
-   "id": "00-0040122|player_rush_attempts|over",
-   "game": "TEN@LV",
-   "game_id": "2026_16_TEN_LV",
-   "kickoff_utc": "2026-12-27T21:05+00:00",
-   "player": "Ashton Jeanty",
-   "player_id": "00-0040122",
-   "position": "RB",
-   "team": "LV",
-   "opponent": "TEN",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 12.5,
-   "book": "DK",
-   "price": -105,
-   "books": {
-    "DK": {
-     "line": 12.5,
-     "over": -105.0,
-     "under": -121.0
-    }
-   },
-   "projection": 13.96,
-   "model_prob": 0.5559,
-   "implied_prob": 0.4833,
-   "edge": 0.0725,
-   "literal_prob": 0.7246,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "TEN@LV: LV ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 14.0 carries against 12.5: LV run about 30 times and he has taken 49% of them over his last 3 games. Their run rate was 45% over five games as 4.6-point underdogs on average; as 3-point favourites it is set at 47%."
-  },
-  {
-   "id": "00-0038797|player_rush_yds|under",
-   "game": "LA@SEA",
-   "game_id": "2026_16_LA_SEA",
-   "kickoff_utc": "2026-12-26T01:15+00:00",
-   "player": "Emanuel Wilson",
-   "player_id": "00-0038797",
-   "position": "RB",
-   "team": "SEA",
-   "opponent": "LA",
-   "market": "rush yards",
-   "market_key": "player_rush_yds",
-   "side": "under",
-   "line": 48.5,
-   "book": "FD",
-   "price": -113,
-   "books": {
-    "DK": {
-     "line": 48.5,
-     "over": -109.0,
-     "under": -115.0
-    },
-    "FD": {
-     "line": 48.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 43.39,
-   "model_prob": 0.5723,
-   "implied_prob": 0.5,
-   "edge": 0.0723,
-   "literal_prob": 0.6067,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Zach Charbonnet is out but played in 3 of the last 3 games",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LA@SEA: LA ahead",
-   "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 43 yards against 48.5: 12.1 carries at 4.0 a carry (his 4.2 blended with the 3.6 LA allow). Volume moved 50% of the way to the market: 10.0 carries to 12.1 (the book's line says 14.2). Their run rate was 55% over five games as 8.1-point favourites on average; as 4-point favourites it is set at 54%."
-  },
-  {
-   "id": "00-0037263|player_anytime_td|yes",
-   "game": "ARI@NO",
-   "game_id": "2026_16_ARI_NO",
-   "kickoff_utc": "2026-12-27T18:00+00:00",
-   "player": "Tyler Allgeier",
-   "player_id": "00-0037263",
-   "position": "RB",
-   "team": "ARI",
-   "opponent": "NO",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 205,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 205.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 155.0
-    }
-   },
-   "projection": 0.49,
-   "model_prob": 0.3385,
-   "implied_prob": 0.2665,
-   "edge": 0.072,
-   "literal_prob": 0.2095,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "unproven TD price range (+200 to +500): the model has not beaten the book there"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "ARI@NO: ARI ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 39% to score: 22% of ARI's red-zone chances (his own 13% over 28 red-zone plays, pulled toward the 30% an RB1 usually gets) and 35% of their touches, with ARI priced for 1.8 touchdowns. Moved 50% of the way to the books' 29%: 34%."
-  },
-  {
    "id": "00-0039794|player_anytime_td|yes",
    "game": "NE@NYJ",
    "game_id": "2026_16_NE_NYJ",
@@ -5375,52 +5407,6 @@
    "correlation_group": "CAR@PIT: CAR ahead",
    "correlation_role": "target_volume",
    "reasoning": "A typical game is about 32 yards against 26.5: 17% of about 30 team targets (16% this season, 19% over his last 3) at 7.3 a target (his 6.9 blended with the 8.1 CAR allow). Volume moved 50% of the way to the market: 3.1 catches to 3.2 (the book's line says 3.4)."
-  },
-  {
-   "id": "00-0037840|player_receptions|under",
-   "game": "LA@SEA",
-   "game_id": "2026_16_LA_SEA",
-   "kickoff_utc": "2026-12-26T01:15+00:00",
-   "player": "Kyren Williams",
-   "player_id": "00-0037840",
-   "position": "RB",
-   "team": "LA",
-   "opponent": "SEA",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "DK",
-   "price": -122,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -105.0,
-     "under": -122.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -106.0,
-     "under": -125.0
-    }
-   },
-   "projection": 2.39,
-   "model_prob": 0.5873,
-   "implied_prob": 0.5176,
-   "edge": 0.0697,
-   "literal_prob": 0.7346,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions unders went 5-14 in A tier through week 13",
-    "snap share moved 64% to 42%"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LA@SEA: LA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.4 catches against 2.5: 12% of about 28 team targets (13% this season, 8% over his last 3), at a 75% catch rate. Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
   },
   {
    "id": "00-0038935|player_reception_yds|under",
@@ -5527,13 +5513,13 @@
    "market_key": "player_rush_yds",
    "side": "over",
    "line": 87.5,
-   "book": "DK",
-   "price": -112,
+   "book": "FD",
+   "price": -114,
    "books": {
     "DK": {
-     "line": 87.5,
-     "over": -112.0,
-     "under": -112.0
+     "line": 88.5,
+     "over": -113.0,
+     "under": -111.0
     },
     "FD": {
      "line": 87.5,
@@ -5648,51 +5634,6 @@
    "reasoning": "The formula gives 26% to score: 11% of CLE's red-zone chances and 21% of their touches, with CLE priced for 1.9 touchdowns. Moved 50% of the way to the books' 13%: 20%."
   },
   {
-   "id": "00-0038563|player_receptions|under",
-   "game": "TEN@LV",
-   "game_id": "2026_16_TEN_LV",
-   "kickoff_utc": "2026-12-27T21:05+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "TEN",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
-   "book": "FD",
-   "price": -125,
-   "books": {
-    "DK": {
-     "line": 2.5,
-     "over": -102.0,
-     "under": -125.0
-    },
-    "FD": {
-     "line": 2.5,
-     "over": -106.0,
-     "under": -125.0
-    }
-   },
-   "projection": 2.39,
-   "model_prob": 0.586,
-   "implied_prob": 0.5192,
-   "edge": 0.0668,
-   "literal_prob": 0.6663,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receptions unders went 5-14 in A tier through week 13"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "TEN@LV: LV ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.4 catches against 2.5: 16% of about 27 team targets (17% this season, 13% over his last 3), at a 57% catch rate. Their run rate was 45% over five games as 4.6-point underdogs on average; as 3-point favourites it is set at 47%."
-  },
-  {
    "id": "00-0039794|player_rush_yds|over",
    "game": "NE@NYJ",
    "game_id": "2026_16_NE_NYJ",
@@ -5783,6 +5724,52 @@
    "reasoning": "A typical game is about 30 yards against 25.5: 15% of about 35 team targets (16% this season, 14% over his last 3) at 7.0 a target (his 6.9 blended with the 7.2 ATL allow)."
   },
   {
+   "id": "00-0038134|player_receptions|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Kenneth Walker III",
+   "player_id": "00-0038134",
+   "position": "RB",
+   "team": "KC",
+   "opponent": "SF",
+   "market": "receptions",
+   "market_key": "player_receptions",
+   "side": "under",
+   "line": 2.5,
+   "book": "DK",
+   "price": 121,
+   "books": {
+    "DK": {
+     "line": 2.5,
+     "over": -155.0,
+     "under": 121.0
+    },
+    "FD": {
+     "line": 2.5,
+     "over": -140.0,
+     "under": 106.0
+    }
+   },
+   "projection": 2.81,
+   "model_prob": 0.4914,
+   "implied_prob": 0.4267,
+   "edge": 0.0647,
+   "literal_prob": 0.5148,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "on hold: receptions unders went 5-14 in A tier through week 13"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: KC ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "Projects 2.8 catches against 2.5: 13% of about 32 team targets (13% this season, 11% over his last 3), at a 74% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 2.5-point underdogs it is set at 42%."
+  },
+  {
    "id": "00-0038597|player_anytime_td|yes",
    "game": "CIN@IND",
    "game_id": "2026_16_CIN_IND",
@@ -5809,9 +5796,9 @@
     }
    },
    "projection": 0.96,
-   "model_prob": 0.5542,
+   "model_prob": 0.5538,
    "implied_prob": 0.4896,
-   "edge": 0.0646,
+   "edge": 0.0642,
    "literal_prob": 0.303,
    "literal_agrees": false,
    "tier": "B",
@@ -5825,49 +5812,6 @@
    "correlation_group": "CIN@IND: CIN ahead",
    "correlation_role": "rb_td",
    "reasoning": "The formula gives 62% to score: 19% of CIN's red-zone chances (his own 9% over 40 red-zone plays, pulled toward the 30% an RB1 usually gets) and 32% of their touches, with CIN priced for 3.9 touchdowns. Moved 50% of the way to the books' 49%: 55%. Volume moved 50% of the way to the market: 12.7 carries to 13.3 (the book's line says 13.9); 3.5 catches to 3.6 (the book's line says 3.7)."
-  },
-  {
-   "id": "00-0033110|player_reception_yds|under",
-   "game": "LA@SEA",
-   "game_id": "2026_16_LA_SEA",
-   "kickoff_utc": "2026-12-26T01:15+00:00",
-   "player": "Tyler Higbee",
-   "player_id": "00-0033110",
-   "position": "TE",
-   "team": "LA",
-   "opponent": "SEA",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 28.5,
-   "book": "DK",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 28.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 26.5,
-     "over": -113.0,
-     "under": -113.0
-    }
-   },
-   "projection": 24.01,
-   "model_prob": 0.5687,
-   "implied_prob": 0.5042,
-   "edge": 0.0645,
-   "literal_prob": 0.5643,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LA@SEA: LA ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 24 yards against 28.5: 13% of about 28 team targets (13% this season, 13% over his last 3) at 6.5 a target (his 6.8 blended with the 6.1 SEA allow). Volume moved 50% of the way to the market: 2.3 catches to 2.7 (the book's line says 3.1). Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
   },
   {
    "id": "00-0036322|player_receptions|under",
@@ -5915,50 +5859,134 @@
    "reasoning": "Projects 6.8 catches against 6.5: 33% of about 38 team targets (32% this season, 33% over his last 3), at a 64% catch rate."
   },
   {
-   "id": "00-0038134|player_receptions|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Kenneth Walker III",
-   "player_id": "00-0038134",
+   "id": "00-0039874|player_anytime_td|yes",
+   "game": "LAC@MIA",
+   "game_id": "2026_16_LAC_MIA",
+   "kickoff_utc": "2026-12-27T18:00+00:00",
+   "player": "Jaylen Wright",
+   "player_id": "00-0039874",
    "position": "RB",
-   "team": "KC",
-   "opponent": "SF",
-   "market": "receptions",
-   "market_key": "player_receptions",
-   "side": "under",
-   "line": 2.5,
+   "team": "MIA",
+   "opponent": "LAC",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
    "book": "DK",
-   "price": 121,
+   "price": 500,
    "books": {
     "DK": {
-     "line": 2.5,
-     "over": -155.0,
-     "under": 121.0
+     "line": null,
+     "yes": 500.0
     },
     "FD": {
-     "line": 2.5,
-     "over": -140.0,
-     "under": 106.0
+     "line": null,
+     "yes": 490.0
     }
    },
-   "projection": 2.82,
-   "model_prob": 0.49,
-   "implied_prob": 0.4267,
-   "edge": 0.0633,
-   "literal_prob": 0.5131,
+   "projection": 0.29,
+   "model_prob": 0.196,
+   "implied_prob": 0.133,
+   "edge": 0.063,
+   "literal_prob": 0.1287,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
     "calibration flips the literal lean",
-    "on hold: receptions unders went 5-14 in A tier through week 13"
+    "unproven TD price range (+200 to +500): the model has not beaten the book there",
+    "role change: Ollie Gordon II missed the last 2 and may return"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "SF@KC: KC ahead",
+   "correlation_group": "LAC@MIA: MIA ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 25% to score: 8% of MIA's red-zone chances and 21% of their touches, with MIA priced for 1.8 touchdowns. Moved 50% of the way to the books' 14%: 20%."
+  },
+  {
+   "id": "00-0036244|player_reception_yds|under",
+   "game": "LA@SEA",
+   "game_id": "2026_16_LA_SEA",
+   "kickoff_utc": "2026-12-26T01:15+00:00",
+   "player": "Colby Parkinson",
+   "player_id": "00-0036244",
+   "position": "TE",
+   "team": "LA",
+   "opponent": "SEA",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 31.5,
+   "book": "DK",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 31.5,
+     "over": -110.0,
+     "under": -114.0
+    },
+    "FD": {
+     "line": 30.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 26.89,
+   "model_prob": 0.567,
+   "implied_prob": 0.5042,
+   "edge": 0.0627,
+   "literal_prob": 0.329,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "LA@SEA: LA ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 2.8 catches against 2.5: 13% of about 32 team targets (13% this season, 11% over his last 3), at a 74% catch rate. Their run rate was 44% over five games as 4.5-point favourites on average; as 3-point underdogs it is set at 42%."
+   "reasoning": "A typical game is about 27 yards against 31.5: 16% of about 28 team targets (12% this season, 27% over his last 3) at 6.2 a target (his 6.2 blended with the 6.1 SEA allow). Volume moved 50% of the way to the market: 3.3 catches to 3.7 (the book's line says 4.1). Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
+  },
+  {
+   "id": "00-0040122|player_rush_attempts|over",
+   "game": "TEN@LV",
+   "game_id": "2026_16_TEN_LV",
+   "kickoff_utc": "2026-12-27T21:05+00:00",
+   "player": "Ashton Jeanty",
+   "player_id": "00-0040122",
+   "position": "RB",
+   "team": "LV",
+   "opponent": "TEN",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 12.5,
+   "book": "DK",
+   "price": -110,
+   "books": {
+    "DK": {
+     "line": 12.5,
+     "over": -110.0,
+     "under": -116.0
+    }
+   },
+   "projection": 13.96,
+   "model_prob": 0.5559,
+   "implied_prob": 0.4938,
+   "edge": 0.0621,
+   "literal_prob": 0.7246,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "TEN@LV: LV ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 14.0 carries against 12.5: LV run about 30 times and he has taken 49% of them over his last 3 games. Their run rate was 45% over five games as 4.6-point underdogs on average; as 3-point favourites it is set at 47%."
   },
   {
    "id": "00-0038935|player_receptions|under",
@@ -6007,6 +6035,49 @@
    "reasoning": "Projects 2.6 catches against 2.5: 12% of about 29 team targets (13% this season, 9% over his last 3), at a 78% catch rate."
   },
   {
+   "id": "00-0037263|player_anytime_td|yes",
+   "game": "ARI@NO",
+   "game_id": "2026_16_ARI_NO",
+   "kickoff_utc": "2026-12-27T18:00+00:00",
+   "player": "Tyler Allgeier",
+   "player_id": "00-0037263",
+   "position": "RB",
+   "team": "ARI",
+   "opponent": "NO",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 185,
+   "books": {
+    "DK": {
+     "line": null,
+     "yes": 185.0
+    },
+    "FD": {
+     "line": null,
+     "yes": 155.0
+    }
+   },
+   "projection": 0.49,
+   "model_prob": 0.3422,
+   "implied_prob": 0.2813,
+   "edge": 0.0609,
+   "literal_prob": 0.2095,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "ARI@NO: ARI ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 39% to score: 22% of ARI's red-zone chances (his own 13% over 28 red-zone plays, pulled toward the 30% an RB1 usually gets) and 35% of their touches, with ARI priced for 1.8 touchdowns. Moved 50% of the way to the books' 30%: 34%."
+  },
+  {
    "id": "00-0039064|player_reception_yds|under",
    "game": "CLE@BAL",
    "game_id": "2026_16_CLE_BAL",
@@ -6050,6 +6121,49 @@
    "correlation_group": "CLE@BAL: BAL ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "A typical game is about 64 yards against 70.5: 29% of about 31 team targets (28% this season, 29% over his last 3) at 8.6 a target (his 9.4 blended with the 7.5 CLE allow). Volume moved 50% of the way to the market: 5.2 catches to 5.6 (the book's line says 5.9). Their run rate was 41% over five games as 1.5-point underdogs on average; as 3-point favourites it is set at 42%."
+  },
+  {
+   "id": "00-0033110|player_reception_yds|under",
+   "game": "LA@SEA",
+   "game_id": "2026_16_LA_SEA",
+   "kickoff_utc": "2026-12-26T01:15+00:00",
+   "player": "Tyler Higbee",
+   "player_id": "00-0033110",
+   "position": "TE",
+   "team": "LA",
+   "opponent": "SEA",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 27.5,
+   "book": "DK",
+   "price": -110,
+   "books": {
+    "DK": {
+     "line": 27.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 26.5,
+     "over": -113.0,
+     "under": -113.0
+    }
+   },
+   "projection": 23.93,
+   "model_prob": 0.5548,
+   "implied_prob": 0.4958,
+   "edge": 0.059,
+   "literal_prob": 0.5495,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "LA@SEA: LA ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 24 yards against 27.5: 13% of about 28 team targets (13% this season, 13% over his last 3) at 6.5 a target (his 6.8 blended with the 6.1 SEA allow). Volume moved 50% of the way to the market: 2.3 catches to 2.7 (the book's line says 3.1). Their run rate was 52% over five games as 1.6-point favourites on average; as 3.5-point underdogs it is set at 50%."
   },
   {
    "id": "00-0041489|player_receptions|under",
@@ -6098,51 +6212,6 @@
    "correlation_group": "CAR@PIT: PIT ahead",
    "correlation_role": "target_volume_under",
    "reasoning": "Projects 3.1 catches against 3.5: 17% of about 30 team targets (16% this season, 19% over his last 3), at a 67% catch rate."
-  },
-  {
-   "id": "00-0039874|player_anytime_td|yes",
-   "game": "LAC@MIA",
-   "game_id": "2026_16_LAC_MIA",
-   "kickoff_utc": "2026-12-27T18:00+00:00",
-   "player": "Jaylen Wright",
-   "player_id": "00-0039874",
-   "position": "RB",
-   "team": "MIA",
-   "opponent": "LAC",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": 490,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": 500.0
-    },
-    "FD": {
-     "line": null,
-     "yes": 490.0
-    }
-   },
-   "projection": 0.29,
-   "model_prob": 0.1982,
-   "implied_prob": 0.1413,
-   "edge": 0.0569,
-   "literal_prob": 0.1287,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean",
-    "unproven TD price range (+200 to +500): the model has not beaten the book there",
-    "role change: Ollie Gordon II missed the last 2 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LAC@MIA: MIA ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 25% to score: 8% of MIA's red-zone chances and 21% of their touches, with MIA priced for 1.8 touchdowns. Moved 50% of the way to the books' 14%: 20%."
   },
   {
    "id": "00-0040878|player_rush_yds|under",
@@ -6327,98 +6396,6 @@
    "reasoning": "A typical game is about 36 yards against 31.5: 20% of about 29 team targets (19% this season, 22% over his last 3) at 7.6 a target (his 7.6 blended with the 7.6 NYJ allow). Their run rate was 45% over five games as 6.2-point underdogs on average; as 2.75-point underdogs it is set at 46%."
   },
   {
-   "id": "00-0038563|player_reception_yds|over",
-   "game": "TEN@LV",
-   "game_id": "2026_16_TEN_LV",
-   "kickoff_utc": "2026-12-27T21:05+00:00",
-   "player": "Tre Tucker",
-   "player_id": "00-0038563",
-   "position": "WR",
-   "team": "LV",
-   "opponent": "TEN",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 29.5,
-   "book": "DK",
-   "price": -115,
-   "books": {
-    "DK": {
-     "line": 29.5,
-     "over": -115.0,
-     "under": -109.0
-    },
-    "FD": {
-     "line": 30.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 34.31,
-   "model_prob": 0.5619,
-   "implied_prob": 0.5063,
-   "edge": 0.0556,
-   "literal_prob": 0.5401,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "TEN@LV: TEN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 34 yards against 29.5: 16% of about 27 team targets (17% this season, 13% over his last 3) at 9.1 a target (his 8.8 blended with the 9.5 TEN allow). Volume moved 50% of the way to the market: 2.4 catches to 2.5 (the book's line says 2.7). Their run rate was 45% over five games as 4.6-point underdogs on average; as 3-point favourites it is set at 47%."
-  },
-  {
-   "id": "00-0030279|player_reception_yds|under",
-   "game": "SF@KC",
-   "game_id": "2026_16_SF_KC",
-   "kickoff_utc": "2026-12-27T21:25+00:00",
-   "player": "Keenan Allen",
-   "player_id": "00-0030279",
-   "position": "WR",
-   "team": "SF",
-   "opponent": "KC",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 39.5,
-   "book": "DK",
-   "price": -111,
-   "books": {
-    "DK": {
-     "line": 39.5,
-     "over": -113.0,
-     "under": -111.0
-    },
-    "FD": {
-     "line": 38.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 35.3,
-   "model_prob": 0.5533,
-   "implied_prob": 0.4979,
-   "edge": 0.0554,
-   "literal_prob": 0.6308,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Mike Evans is out but played in 3 of the last 3 games",
-    "role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games",
-    "book disagrees on his volume"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "SF@KC: SF ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 35 yards against 39.5: 14% of about 32 team targets (15% this season, 12% over his last 3) at 7.9 a target (his 8.8 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 3.0 catches to 3.6 (the book's line says 4.3)."
-  },
-  {
    "id": "00-0032764|player_rush_yds|under",
    "game": "CLE@BAL",
    "game_id": "2026_16_CLE_BAL",
@@ -6462,49 +6439,94 @@
    "reasoning": "A typical game is about 56 yards against 60.5: 14.5 carries at 4.2 a carry (his 3.9 blended with the 4.6 CLE allow). Volume moved 50% of the way to the market: 12.9 carries to 14.5 (the book's line says 16.0). Their run rate was 41% over five games as 1.5-point underdogs on average; as 3-point favourites it is set at 42%."
   },
   {
-   "id": "00-0036244|player_reception_yds|under",
-   "game": "LA@SEA",
-   "game_id": "2026_16_LA_SEA",
-   "kickoff_utc": "2026-12-26T01:15+00:00",
-   "player": "Colby Parkinson",
-   "player_id": "00-0036244",
-   "position": "TE",
-   "team": "LA",
-   "opponent": "SEA",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 30.5,
-   "book": "FD",
-   "price": -113,
+   "id": "00-0040666|player_anytime_td|yes",
+   "game": "LAC@MIA",
+   "game_id": "2026_16_LAC_MIA",
+   "kickoff_utc": "2026-12-27T18:00+00:00",
+   "player": "Omarion Hampton",
+   "player_id": "00-0040666",
+   "position": "RB",
+   "team": "LAC",
+   "opponent": "MIA",
+   "market": "anytime TD",
+   "market_key": "player_anytime_td",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": -130,
    "books": {
     "DK": {
-     "line": 29.5,
-     "over": -115.0,
-     "under": -109.0
+     "line": null,
+     "yes": -130.0
     },
     "FD": {
-     "line": 30.5,
-     "over": -113.0,
-     "under": -113.0
+     "line": null,
+     "yes": -125.0
     }
    },
-   "projection": 26.79,
-   "model_prob": 0.5541,
-   "implied_prob": 0.5,
-   "edge": 0.0541,
-   "literal_prob": 0.3171,
-   "literal_agrees": false,
+   "projection": 0.81,
+   "model_prob": 0.5061,
+   "implied_prob": 0.451,
+   "edge": 0.0551,
+   "literal_prob": 0.5999,
+   "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "calibration flips the literal lean"
+    "role change: Kimani Vidal missed the last 3 and may return"
    ],
    "tags": [],
    "rooting_conflict": false,
    "status": "active",
-   "correlation_group": "LA@SEA: LA ahead",
+   "correlation_group": "LAC@MIA: LAC ahead",
+   "correlation_role": "rb_td",
+   "reasoning": "The formula gives 56% to score: 33% of LAC's red-zone chances (his own 36% over 45 red-zone plays, pulled toward the 30% an RB1 usually gets) and 39% of their touches, with LAC priced for 2.5 touchdowns. Moved 50% of the way to the books' 46%: 51%. Volume moved 50% of the way to the market: 15.8 carries to 17.4 (the book's line says 19.0); 1.7 catches to 2.0 (the book's line says 2.3)."
+  },
+  {
+   "id": "00-0030279|player_reception_yds|under",
+   "game": "SF@KC",
+   "game_id": "2026_16_SF_KC",
+   "kickoff_utc": "2026-12-27T21:25+00:00",
+   "player": "Keenan Allen",
+   "player_id": "00-0030279",
+   "position": "WR",
+   "team": "SF",
+   "opponent": "KC",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 39.5,
+   "book": "DK",
+   "price": -111,
+   "books": {
+    "DK": {
+     "line": 39.5,
+     "over": -113.0,
+     "under": -111.0
+    },
+    "FD": {
+     "line": 38.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 35.34,
+   "model_prob": 0.5528,
+   "implied_prob": 0.4979,
+   "edge": 0.0549,
+   "literal_prob": 0.6294,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "role change: Mike Evans is out but played in 3 of the last 3 games",
+    "role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "SF@KC: SF ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 27 yards against 30.5: 16% of about 28 team targets (12% this season, 27% over his last 3) at 6.2 a target (his 6.2 blended with the 6.1 SEA allow). Volume moved 50% of the way to the market: 3.3 catches to 3.7 (the book's line says 4.0). Their run rate was 52% over five games as 1.6-point favourites on average; as 4-point underdogs it is set at 50%."
+   "reasoning": "A typical game is about 35 yards against 39.5: 14% of about 32 team targets (15% this season, 12% over his last 3) at 7.9 a target (his 8.8 blended with the 6.5 KC allow). Volume moved 50% of the way to the market: 3.0 catches to 3.6 (the book's line says 4.3). Their run rate was 48% over five games as 5.9-point favourites on average; as 2.5-point favourites it is set at 47%."
   },
   {
    "id": "00-0036555|player_anytime_td|yes",
@@ -6611,9 +6633,9 @@
    "price": -114,
    "books": {
     "DK": {
-     "line": 27.5,
-     "over": -111.0,
-     "under": -113.0
+     "line": 26.5,
+     "over": -116.0,
+     "under": -109.0
     },
     "FD": {
      "line": 27.5,
@@ -6621,11 +6643,11 @@
      "under": -114.0
     }
    },
-   "projection": 24.7,
-   "model_prob": 0.551,
+   "projection": 24.66,
+   "model_prob": 0.5518,
    "implied_prob": 0.5,
-   "edge": 0.051,
-   "literal_prob": 0.4833,
+   "edge": 0.0518,
+   "literal_prob": 0.4846,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -6636,7 +6658,7 @@
    "status": "active",
    "correlation_group": "SF@KC: KC ahead",
    "correlation_role": "rb_volume_under",
-   "reasoning": "A typical game is about 25 yards against 27.5: 7.6 carries at 4.1 a carry (his 4.4 blended with the 3.7 KC allow). Volume moved 50% of the way to the market: 7.5 carries to 7.6 (the book's line says 7.7)."
+   "reasoning": "A typical game is about 25 yards against 27.5: 7.6 carries at 4.1 a carry (his 4.4 blended with the 3.7 KC allow). Volume moved 50% of the way to the market: 7.4 carries to 7.6 (the book's line says 7.7). Their run rate was 48% over five games as 5.9-point favourites on average; as 2.5-point favourites it is set at 47%."
   },
   {
    "id": "00-0039410|player_reception_yds|over",
@@ -6682,49 +6704,6 @@
    "correlation_group": "JAX@DAL: JAX ahead",
    "correlation_role": "target_volume",
    "reasoning": "A typical game is about 32 yards against 28.5: 15% of about 29 team targets (13% this season, 17% over his last 3) at 8.4 a target (his 8.2 blended with the 8.6 JAX allow). Volume moved 50% of the way to the market: 2.8 catches to 3.0 (the book's line says 3.3)."
-  },
-  {
-   "id": "00-0040666|player_anytime_td|yes",
-   "game": "LAC@MIA",
-   "game_id": "2026_16_LAC_MIA",
-   "kickoff_utc": "2026-12-27T18:00+00:00",
-   "player": "Omarion Hampton",
-   "player_id": "00-0040666",
-   "position": "RB",
-   "team": "LAC",
-   "opponent": "MIA",
-   "market": "anytime TD",
-   "market_key": "player_anytime_td",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": -125,
-   "books": {
-    "DK": {
-     "line": null,
-     "yes": -130.0
-    },
-    "FD": {
-     "line": null,
-     "yes": -125.0
-    }
-   },
-   "projection": 0.81,
-   "model_prob": 0.5136,
-   "implied_prob": 0.4632,
-   "edge": 0.0504,
-   "literal_prob": 0.5999,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "role change: Kimani Vidal missed the last 3 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "LAC@MIA: LAC ahead",
-   "correlation_role": "rb_td",
-   "reasoning": "The formula gives 56% to score: 33% of LAC's red-zone chances (his own 36% over 45 red-zone plays, pulled toward the 30% an RB1 usually gets) and 39% of their touches, with LAC priced for 2.5 touchdowns. Moved 50% of the way to the books' 47%: 51%. Volume moved 50% of the way to the market: 15.8 carries to 17.4 (the book's line says 19.0); 1.7 catches to 2.0 (the book's line says 2.3)."
   }
  ],
  "skips": [
@@ -6739,30 +6718,12 @@
    "line": null,
    "book": "FD",
    "price": 100,
-   "projection": 0.34,
-   "model_prob": 0.3694,
-   "implied_prob": 0.4639,
+   "projection": 0.33,
+   "model_prob": 0.3706,
+   "implied_prob": 0.4651,
    "edge": -0.0945,
    "kind": "popular",
-   "reason": "Model gives 37% to score, the price implies 46% after vig."
-  },
-  {
-   "id": "00-0037744|player_anytime_td|yes",
-   "game": "ARI@NO",
-   "player": "Trey McBride",
-   "team": "ARI",
-   "position": "TE",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": 135,
-   "projection": 0.26,
-   "model_prob": 0.281,
-   "implied_prob": 0.3458,
-   "edge": -0.0649,
-   "kind": "popular",
-   "reason": "Model gives 28% to score, the price implies 35% after vig."
+   "reason": "Model gives 37% to score, the price implies 47% after vig."
   },
   {
    "id": "00-0033288|player_anytime_td|yes",
@@ -6775,12 +6736,12 @@
    "line": null,
    "book": "DK",
    "price": 120,
-   "projection": 0.34,
-   "model_prob": 0.3443,
-   "implied_prob": 0.4074,
-   "edge": -0.0632,
+   "projection": 0.33,
+   "model_prob": 0.3362,
+   "implied_prob": 0.4023,
+   "edge": -0.0661,
    "kind": "popular",
-   "reason": "Model gives 34% to score, the price implies 41% after vig."
+   "reason": "Model gives 34% to score, the price implies 40% after vig."
   },
   {
    "id": "00-0036322|player_anytime_td|yes",
@@ -6792,13 +6753,31 @@
    "side": "yes",
    "line": null,
    "book": "FD",
-   "price": -130,
+   "price": -135,
    "projection": 0.47,
-   "model_prob": 0.4252,
-   "implied_prob": 0.482,
-   "edge": -0.0568,
+   "model_prob": 0.4271,
+   "implied_prob": 0.4907,
+   "edge": -0.0636,
    "kind": "popular",
-   "reason": "Model gives 43% to score, the price implies 48% after vig."
+   "reason": "Model gives 43% to score, the price implies 49% after vig."
+  },
+  {
+   "id": "00-0037744|player_anytime_td|yes",
+   "game": "ARI@NO",
+   "player": "Trey McBride",
+   "team": "ARI",
+   "position": "TE",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": 140,
+   "projection": 0.26,
+   "model_prob": 0.278,
+   "implied_prob": 0.334,
+   "edge": -0.056,
+   "kind": "popular",
+   "reason": "Model gives 28% to score, the price implies 33% after vig."
   },
   {
    "id": "00-0036970|player_anytime_td|yes",
@@ -6812,11 +6791,29 @@
    "book": "FD",
    "price": 210,
    "projection": 0.18,
-   "model_prob": 0.2141,
+   "model_prob": 0.2129,
    "implied_prob": 0.2672,
-   "edge": -0.0531,
+   "edge": -0.0543,
    "kind": "popular",
    "reason": "Model gives 21% to score, the price implies 27% after vig."
+  },
+  {
+   "id": "00-0041523|player_reception_yds|under",
+   "game": "LAC@MIA",
+   "player": "Caleb Douglas",
+   "team": "MIA",
+   "position": "WR",
+   "market": "receiving yards",
+   "side": "over",
+   "line": 46.5,
+   "book": "DK",
+   "price": -111,
+   "projection": 42.0,
+   "model_prob": 0.4481,
+   "implied_prob": 0.4979,
+   "edge": -0.0498,
+   "kind": "popular",
+   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 42.0 against a line of 46.5."
   },
   {
    "id": "00-0037228|player_rush_attempts|under",
@@ -6847,48 +6844,12 @@
    "line": 58.5,
    "book": "FD",
    "price": -114,
-   "projection": 55.33,
-   "model_prob": 0.4508,
+   "projection": 55.49,
+   "model_prob": 0.4532,
    "implied_prob": 0.5,
-   "edge": -0.0492,
+   "edge": -0.0468,
    "kind": "popular",
-   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 55.3 against a line of 58.5."
-  },
-  {
-   "id": "00-0036358|player_anytime_td|yes",
-   "game": "JAX@DAL",
-   "player": "CeeDee Lamb",
-   "team": "DAL",
-   "position": "WR",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": -115,
-   "projection": 0.47,
-   "model_prob": 0.4216,
-   "implied_prob": 0.4708,
-   "edge": -0.0492,
-   "kind": "popular",
-   "reason": "Model gives 42% to score, the price implies 47% after vig."
-  },
-  {
-   "id": "00-0038951|player_anytime_td|yes",
-   "game": "TB@ATL",
-   "player": "Sean Tucker",
-   "team": "TB",
-   "position": "RB",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "FD",
-   "price": -140,
-   "projection": 0.51,
-   "model_prob": 0.4343,
-   "implied_prob": 0.4832,
-   "edge": -0.0489,
-   "kind": "popular",
-   "reason": "Model gives 43% to score, the price implies 48% after vig."
+   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 55.5 against a line of 58.5."
   },
   {
    "id": "00-0040666|player_rush_yds|under",
@@ -6907,6 +6868,60 @@
    "edge": -0.0467,
    "kind": "popular",
    "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 66.8 against a line of 70.5."
+  },
+  {
+   "id": "00-0039338|player_anytime_td|yes",
+   "game": "TEN@LV",
+   "player": "Brock Bowers",
+   "team": "LV",
+   "position": "TE",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "DK",
+   "price": -105,
+   "projection": 0.41,
+   "model_prob": 0.3731,
+   "implied_prob": 0.4186,
+   "edge": -0.0455,
+   "kind": "popular",
+   "reason": "Model gives 37% to score, the price implies 42% after vig."
+  },
+  {
+   "id": "00-0036358|player_anytime_td|yes",
+   "game": "JAX@DAL",
+   "player": "CeeDee Lamb",
+   "team": "DAL",
+   "position": "WR",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": -115,
+   "projection": 0.47,
+   "model_prob": 0.42,
+   "implied_prob": 0.4647,
+   "edge": -0.0447,
+   "kind": "popular",
+   "reason": "Model gives 42% to score, the price implies 46% after vig."
+  },
+  {
+   "id": "00-0038951|player_anytime_td|yes",
+   "game": "TB@ATL",
+   "player": "Sean Tucker",
+   "team": "TB",
+   "position": "RB",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": -140,
+   "projection": 0.51,
+   "model_prob": 0.4396,
+   "implied_prob": 0.4832,
+   "edge": -0.0436,
+   "kind": "popular",
+   "reason": "Model gives 44% to score, the price implies 48% after vig."
   },
   {
    "id": "00-0036555|player_rush_attempts|under",
@@ -6935,32 +6950,14 @@
    "market": "anytime TD",
    "side": "yes",
    "line": null,
-   "book": "DK",
-   "price": -200,
+   "book": "FD",
+   "price": -195,
    "projection": 0.65,
-   "model_prob": 0.5217,
-   "implied_prob": 0.5647,
-   "edge": -0.043,
+   "model_prob": 0.5211,
+   "implied_prob": 0.5633,
+   "edge": -0.0422,
    "kind": "popular",
    "reason": "Model gives 52% to score, the price implies 56% after vig."
-  },
-  {
-   "id": "00-0039338|player_anytime_td|yes",
-   "game": "TEN@LV",
-   "player": "Brock Bowers",
-   "team": "LV",
-   "position": "TE",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
-   "book": "DK",
-   "price": -105,
-   "projection": 0.41,
-   "model_prob": 0.3751,
-   "implied_prob": 0.4175,
-   "edge": -0.0425,
-   "kind": "popular",
-   "reason": "Model gives 38% to score, the price implies 42% after vig."
   },
   {
    "id": "00-0040129|player_receptions|under",
@@ -6989,32 +6986,14 @@
    "market": "anytime TD",
    "side": "yes",
    "line": null,
-   "book": "DK",
+   "book": "FD",
    "price": 150,
    "projection": 0.3,
-   "model_prob": 0.2989,
-   "implied_prob": 0.3402,
-   "edge": -0.0413,
+   "model_prob": 0.2937,
+   "implied_prob": 0.3335,
+   "edge": -0.0398,
    "kind": "popular",
-   "reason": "Model gives 30% to score, the price implies 34% after vig."
-  },
-  {
-   "id": "00-0041523|player_reception_yds|under",
-   "game": "LAC@MIA",
-   "player": "Caleb Douglas",
-   "team": "MIA",
-   "position": "WR",
-   "market": "receiving yards",
-   "side": "over",
-   "line": 44.5,
-   "book": "DK",
-   "price": -114,
-   "projection": 41.51,
-   "model_prob": 0.4653,
-   "implied_prob": 0.5042,
-   "edge": -0.039,
-   "kind": "popular",
-   "reason": "Model gives the over 47%, the price implies 50% after vig: a typical game is about 41.5 against a line of 44.5."
+   "reason": "Model gives 29% to score, the price implies 33% after vig."
   },
   {
    "id": "00-0041048|player_reception_yds|under",
@@ -7053,24 +7032,6 @@
    "reason": "Model gives the over 44%, the price implies 48% after vig: a typical game is about 12.4 against a line of 12.5."
   },
   {
-   "id": "00-0038597|player_rush_yds|under",
-   "game": "CIN@IND",
-   "player": "Chase Brown",
-   "team": "CIN",
-   "position": "RB",
-   "market": "rush yards",
-   "side": "over",
-   "line": 54.5,
-   "book": "DK",
-   "price": -112,
-   "projection": 51.73,
-   "model_prob": 0.4635,
-   "implied_prob": 0.5,
-   "edge": -0.0365,
-   "kind": "popular",
-   "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 51.7 against a line of 54.5."
-  },
-  {
    "id": "00-0040663|player_reception_yds|under",
    "game": "CLE@BAL",
    "player": "Harold Fannin Jr.",
@@ -7089,22 +7050,22 @@
    "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 49.1 against a line of 52.5."
   },
   {
-   "id": "00-0040198|player_anytime_td|yes",
-   "game": "LAC@MIA",
-   "player": "Ollie Gordon II",
-   "team": "MIA",
+   "id": "00-0038597|player_rush_yds|under",
+   "game": "CIN@IND",
+   "player": "Chase Brown",
+   "team": "CIN",
    "position": "RB",
-   "market": "anytime TD",
-   "side": "yes",
-   "line": null,
+   "market": "rush yards",
+   "side": "over",
+   "line": 54.5,
    "book": "DK",
-   "price": 115,
-   "projection": 0.4,
-   "model_prob": 0.3608,
-   "implied_prob": 0.3956,
-   "edge": -0.0348,
+   "price": -112,
+   "projection": 51.76,
+   "model_prob": 0.464,
+   "implied_prob": 0.5,
+   "edge": -0.036,
    "kind": "popular",
-   "reason": "Model gives 36% to score, the price implies 40% after vig."
+   "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 51.8 against a line of 54.5."
   },
   {
    "id": "00-0034960|player_receptions|under",
@@ -7141,6 +7102,24 @@
    "edge": -0.0342,
    "kind": "popular",
    "reason": "Model gives the over 46%, the price implies 50% after vig: a typical game is about 42.3 against a line of 45.5."
+  },
+  {
+   "id": "00-0040198|player_anytime_td|yes",
+   "game": "LAC@MIA",
+   "player": "Ollie Gordon II",
+   "team": "MIA",
+   "position": "RB",
+   "market": "anytime TD",
+   "side": "yes",
+   "line": null,
+   "book": "FD",
+   "price": 115,
+   "projection": 0.4,
+   "model_prob": 0.3547,
+   "implied_prob": 0.3878,
+   "edge": -0.0331,
+   "kind": "popular",
+   "reason": "Model gives 35% to score, the price implies 39% after vig."
   },
   {
    "id": "00-0040124|player_anytime_td|yes",
@@ -7208,9 +7187,9 @@
    "book": "DK",
    "price": 140,
    "projection": 0.38,
-   "model_prob": 0.3275,
-   "implied_prob": 0.3386,
-   "edge": -0.0111,
+   "model_prob": 0.3263,
+   "implied_prob": 0.334,
+   "edge": -0.0077,
    "kind": "injury",
    "reason": "Injury gate: starting QB Tyler Shough is out."
   },
@@ -7316,9 +7295,9 @@
    "book": "FD",
    "price": -105,
    "projection": 0.78,
-   "model_prob": 0.4731,
+   "model_prob": 0.4787,
    "implied_prob": 0.4045,
-   "edge": 0.0686,
+   "edge": 0.0742,
    "kind": "injury",
    "reason": "Injury gate: starting QB Tyler Shough is out."
   },
@@ -7458,13 +7437,31 @@
    "side": "under",
    "line": 6.5,
    "book": "DK",
-   "price": 111,
-   "projection": 4.88,
-   "model_prob": 0.7613,
-   "implied_prob": 0.4468,
-   "edge": 0.3145,
+   "price": 106,
+   "projection": 4.89,
+   "model_prob": 0.7594,
+   "implied_prob": 0.4572,
+   "edge": 0.3022,
    "kind": "not trusted",
-   "reason": "Model edge of 31% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
+   "reason": "Model edge of 30% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
+  },
+  {
+   "id": "00-0038797|player_rush_attempts|under",
+   "game": "LA@SEA",
+   "player": "Emanuel Wilson",
+   "team": "SEA",
+   "position": "RB",
+   "market": "rush attempts",
+   "side": "under",
+   "line": 13.5,
+   "book": "DK",
+   "price": -107,
+   "projection": 10.01,
+   "model_prob": 0.7801,
+   "implied_prob": 0.4875,
+   "edge": 0.2926,
+   "kind": "not trusted",
+   "reason": "Model edge of 29% is too large to trust; the book probably knows something the model does not. role change: Zach Charbonnet is out but played in 3 of the last 3 games."
   },
   {
    "id": "00-0033288|player_receptions|under",
@@ -7477,30 +7474,12 @@
    "line": 5.5,
    "book": "FD",
    "price": -114,
-   "projection": 3.88,
-   "model_prob": 0.7831,
+   "projection": 3.89,
+   "model_prob": 0.7817,
    "implied_prob": 0.5,
-   "edge": 0.2831,
+   "edge": 0.2817,
    "kind": "not trusted",
    "reason": "Model edge of 28% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; role change: Mike Evans is out but played in 3 of the last 3 games; role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games."
-  },
-  {
-   "id": "00-0038797|player_rush_attempts|under",
-   "game": "LA@SEA",
-   "player": "Emanuel Wilson",
-   "team": "SEA",
-   "position": "RB",
-   "market": "rush attempts",
-   "side": "under",
-   "line": 13.5,
-   "book": "DK",
-   "price": -112,
-   "projection": 10.03,
-   "model_prob": 0.7787,
-   "implied_prob": 0.4979,
-   "edge": 0.2808,
-   "kind": "not trusted",
-   "reason": "Model edge of 28% is too large to trust; the book probably knows something the model does not. role change: Zach Charbonnet is out but played in 3 of the last 3 games."
   },
   {
    "id": "00-0040590|player_receptions|under",
@@ -7514,9 +7493,9 @@
    "book": "FD",
    "price": -114,
    "projection": 2.34,
-   "model_prob": 0.775,
+   "model_prob": 0.7762,
    "implied_prob": 0.5,
-   "edge": 0.275,
+   "edge": 0.2762,
    "kind": "not trusted",
    "reason": "Model edge of 28% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13."
   },
@@ -7536,7 +7515,7 @@
    "implied_prob": 0.4394,
    "edge": 0.2744,
    "kind": "not trusted",
-   "reason": "Model edge of 27% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; snap share moved 36% to 83%."
+   "reason": "Model edge of 27% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; snap share moved 36% to 83%; role change: Michael Mayer is out but played in 3 of the last 3 games."
   },
   {
    "id": "00-0033921|player_receptions|over",
@@ -7568,11 +7547,29 @@
    "book": "FD",
    "price": 140,
    "projection": 2.37,
-   "model_prob": 0.6457,
+   "model_prob": 0.6446,
    "implied_prob": 0.3896,
-   "edge": 0.2561,
+   "edge": 0.255,
    "kind": "not trusted",
-   "reason": "Model edge of 26% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions overs went 14-23 through week 13."
+   "reason": "Model edge of 25% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions overs went 14-23 through week 13."
+  },
+  {
+   "id": "00-0039338|player_reception_yds|under",
+   "game": "TEN@LV",
+   "player": "Brock Bowers",
+   "team": "LV",
+   "position": "TE",
+   "market": "receiving yards",
+   "side": "under",
+   "line": 79.5,
+   "book": "DK",
+   "price": -111,
+   "projection": 53.22,
+   "model_prob": 0.7451,
+   "implied_prob": 0.4979,
+   "edge": 0.2472,
+   "kind": "not trusted",
+   "reason": "Model edge of 25% is too large to trust; the book probably knows something the model does not. snap share moved 36% to 83%; role change: Michael Mayer is out but played in 3 of the last 3 games."
   },
   {
    "id": "00-0040162|player_rush_yds|over",
@@ -7611,24 +7608,6 @@
    "reason": "Model edge of 24% is too large to trust; the book probably knows something the model does not. on hold: rush yards overs went 55-65 in the two-season back-test (7-14 in A tier); role change: Quinshon Judkins missed the last 2 and may return."
   },
   {
-   "id": "00-0039338|player_reception_yds|under",
-   "game": "TEN@LV",
-   "player": "Brock Bowers",
-   "team": "LV",
-   "position": "TE",
-   "market": "receiving yards",
-   "side": "under",
-   "line": 78.5,
-   "book": "DK",
-   "price": -111,
-   "projection": 53.22,
-   "model_prob": 0.737,
-   "implied_prob": 0.4979,
-   "edge": 0.2391,
-   "kind": "not trusted",
-   "reason": "Model edge of 24% is too large to trust; the book probably knows something the model does not. snap share moved 36% to 83%."
-  },
-  {
    "id": "00-0030279|player_receptions|under",
    "game": "SF@KC",
    "player": "Keenan Allen",
@@ -7639,10 +7618,10 @@
    "line": 3.5,
    "book": "DK",
    "price": 127,
-   "projection": 2.98,
-   "model_prob": 0.6527,
+   "projection": 2.99,
+   "model_prob": 0.6512,
    "implied_prob": 0.4155,
-   "edge": 0.2373,
+   "edge": 0.2358,
    "kind": "not trusted",
    "reason": "Model edge of 24% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; books differ: DK 3.5, FD 4.5; role change: Mike Evans is out but played in 3 of the last 3 games; role change: Deebo Samuel Sr. is out but played in 3 of the last 3 games."
   },
@@ -7663,6 +7642,24 @@
    "edge": 0.2323,
    "kind": "not trusted",
    "reason": "Model edge of 23% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13; snap share moved 77% to 44%."
+  },
+  {
+   "id": "00-0041523|player_receptions|under",
+   "game": "LAC@MIA",
+   "player": "Caleb Douglas",
+   "team": "MIA",
+   "position": "WR",
+   "market": "receptions",
+   "side": "under",
+   "line": 3.5,
+   "book": "DK",
+   "price": -121,
+   "projection": 2.54,
+   "model_prob": 0.7375,
+   "implied_prob": 0.5167,
+   "edge": 0.2209,
+   "kind": "not trusted",
+   "reason": "Model edge of 22% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
   },
   {
    "id": "00-0041070|player_receptions|under",
@@ -7699,24 +7696,6 @@
    "edge": 0.215,
    "kind": "not trusted",
    "reason": "Model edge of 22% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
-  },
-  {
-   "id": "00-0041523|player_receptions|under",
-   "game": "LAC@MIA",
-   "player": "Caleb Douglas",
-   "team": "MIA",
-   "position": "WR",
-   "market": "receptions",
-   "side": "under",
-   "line": 3.5,
-   "book": "FD",
-   "price": -130,
-   "projection": 2.54,
-   "model_prob": 0.7375,
-   "implied_prob": 0.5282,
-   "edge": 0.2094,
-   "kind": "not trusted",
-   "reason": "Model edge of 21% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13."
   },
   {
    "id": "00-0039855|player_receptions|under",
@@ -7948,27 +7927,6 @@
    "team": "PIT",
    "market": "anytime TD",
    "reason": "Pat Freiermuth is questionable and has not practised this week"
-  },
-  {
-   "id": "00-0039066|player_receptions|under",
-   "player": "Michael Mayer",
-   "team": "LV",
-   "market": "receptions",
-   "reason": "Michael Mayer is questionable and has not practised this week"
-  },
-  {
-   "id": "00-0039066|player_reception_yds|under",
-   "player": "Michael Mayer",
-   "team": "LV",
-   "market": "receiving yards",
-   "reason": "Michael Mayer is questionable and has not practised this week"
-  },
-  {
-   "id": "00-0039066|player_anytime_td|yes",
-   "player": "Michael Mayer",
-   "team": "LV",
-   "market": "anytime TD",
-   "reason": "Michael Mayer is questionable and has not practised this week"
   }
  ],
  "sgps": {
@@ -8368,10 +8326,10 @@
        "id": "00-0033110|player_reception_yds|under",
        "player": "Tyler Higbee",
        "team": "LA",
-       "bet": "under 28.5 receiving yards",
-       "price": -114,
-       "model_prob": 0.5687,
-       "edge": 0.0645,
+       "bet": "under 27.5 receiving yards",
+       "price": -110,
+       "model_prob": 0.5548,
+       "edge": 0.059,
        "tier": "B",
        "flagged": false,
        "anchor": false,
@@ -8382,8 +8340,8 @@
        "player": "LA",
        "team": "LA",
        "bet": "moneyline",
-       "price": 176,
-       "model_prob": 0.3481,
+       "price": 170,
+       "model_prob": 0.356,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -8397,11 +8355,11 @@
      ],
      "anchor": "LA@SEA|moneyline|LA",
      "anchor_player": "LA",
-     "decimal": 5.181,
-     "price": 418,
-     "model_prob": 0.198,
-     "implied_prob": 0.1755,
-     "value": 0.0257,
+     "decimal": 5.155,
+     "price": 415,
+     "model_prob": 0.1975,
+     "implied_prob": 0.1765,
+     "value": 0.0181,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -8421,10 +8379,10 @@
        "id": "00-0036410|player_reception_yds|under",
        "player": "Tee Higgins",
        "team": "CIN",
-       "bet": "under 77.5 receiving yards",
-       "price": -111,
-       "model_prob": 0.6757,
-       "edge": 0.1778,
+       "bet": "under 78.5 receiving yards",
+       "price": -114,
+       "model_prob": 0.6842,
+       "edge": 0.18,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -8435,8 +8393,8 @@
        "player": "CIN",
        "team": "CIN",
        "bet": "moneyline",
-       "price": -428,
-       "model_prob": 0.7791,
+       "price": -432,
+       "model_prob": 0.7805,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -8450,10 +8408,10 @@
      ],
      "anchor": "CIN@IND|moneyline|CIN",
      "anchor_player": "CIN",
-     "decimal": 2.345,
-     "price": 135,
-     "model_prob": 0.5264,
-     "implied_prob": 0.3879,
+     "decimal": 2.312,
+     "price": 131,
+     "model_prob": 0.534,
+     "implied_prob": 0.3935,
      "value": 0.2345,
      "rooting_conflict": false,
      "flagged_legs": 1,
@@ -8536,8 +8494,8 @@
        "player": "WAS",
        "team": "WAS",
        "bet": "moneyline",
-       "price": 265,
-       "model_prob": 0.2634,
+       "price": 267,
+       "model_prob": 0.2619,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -8551,11 +8509,11 @@
      ],
      "anchor": "WAS@MIN|moneyline|WAS",
      "anchor_player": "WAS",
-     "decimal": 6.999,
-     "price": 600,
-     "model_prob": 0.1601,
-     "implied_prob": 0.13,
-     "value": 0.1206,
+     "decimal": 7.037,
+     "price": 604,
+     "model_prob": 0.1592,
+     "implied_prob": 0.1293,
+     "value": 0.1203,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -8584,8 +8542,8 @@
        "player": "MIN",
        "team": "MIN",
        "bet": "moneyline",
-       "price": -328,
-       "model_prob": 0.7366,
+       "price": -331,
+       "model_prob": 0.7381,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -8599,11 +8557,11 @@
      ],
      "anchor": "WAS@MIN|moneyline|MIN",
      "anchor_player": "MIN",
-     "decimal": 2.301,
+     "decimal": 2.296,
      "price": 130,
-     "model_prob": 0.485,
-     "implied_prob": 0.3942,
-     "value": 0.1159,
+     "model_prob": 0.486,
+     "implied_prob": 0.395,
+     "value": 0.1158,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -8637,8 +8595,8 @@
        "player": "ARI",
        "team": "ARI",
        "bet": "moneyline",
-       "price": 222,
-       "model_prob": 0.2983,
+       "price": 223,
+       "model_prob": 0.2977,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -8652,11 +8610,11 @@
      ],
      "anchor": "ARI@NO|moneyline|ARI",
      "anchor_player": "ARI",
-     "decimal": 6.07,
-     "price": 507,
-     "model_prob": 0.172,
-     "implied_prob": 0.1498,
-     "value": 0.0438,
+     "decimal": 6.088,
+     "price": 509,
+     "model_prob": 0.1716,
+     "implied_prob": 0.1495,
+     "value": 0.0449,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -9160,16 +9118,16 @@
      "size": 2,
      "group": "LAC@MIA: LAC ahead",
      "game": "LAC@MIA",
-     "book": "FD",
+     "book": "DK",
      "legs": [
       {
        "id": "00-0040666|player_anytime_td|yes",
        "player": "Omarion Hampton",
        "team": "LAC",
        "bet": "anytime TD",
-       "price": -125,
-       "model_prob": 0.5136,
-       "edge": 0.0504,
+       "price": -130,
+       "model_prob": 0.5061,
+       "edge": 0.0551,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -9180,8 +9138,8 @@
        "player": "LAC",
        "team": "LAC",
        "bet": "moneyline",
-       "price": -220,
-       "model_prob": 0.6613,
+       "price": -213,
+       "model_prob": 0.6542,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -9195,11 +9153,11 @@
      ],
      "anchor": "LAC@MIA|moneyline|LAC",
      "anchor_player": "LAC",
-     "decimal": 2.618,
-     "price": 162,
-     "model_prob": 0.3396,
-     "implied_prob": 0.3063,
-     "value": -0.1108,
+     "decimal": 2.6,
+     "price": 160,
+     "model_prob": 0.3311,
+     "implied_prob": 0.295,
+     "value": -0.1392,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -9325,9 +9283,9 @@
        "player": "Christian McCaffrey",
        "team": "SF",
        "bet": "under 14.5 rush attempts",
-       "price": -124,
-       "model_prob": 0.6156,
-       "edge": 0.0939,
+       "price": -120,
+       "model_prob": 0.6181,
+       "edge": 0.1036,
        "tier": "A",
        "flagged": false,
        "anchor": false,
@@ -9338,8 +9296,8 @@
        "player": "KC",
        "team": "KC",
        "bet": "moneyline",
-       "price": 137,
-       "model_prob": 0.405,
+       "price": 131,
+       "model_prob": 0.416,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -9353,11 +9311,11 @@
      ],
      "anchor": "SF@KC|moneyline|KC",
      "anchor_player": "KC",
-     "decimal": 4.281,
-     "price": 328,
-     "model_prob": 0.2493,
-     "implied_prob": 0.2113,
-     "value": 0.0674,
+     "decimal": 4.235,
+     "price": 324,
+     "model_prob": 0.2571,
+     "implied_prob": 0.2141,
+     "value": 0.0889,
      "rooting_conflict": false,
      "flagged_legs": 0,
      "boostable": true
@@ -9559,18 +9517,18 @@
  "anchor_rule": true,
  "credits": {
   "this_run": 63,
-  "used": 18079,
-  "remaining": 1921
+  "used": 18142,
+  "remaining": 1858
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-25T22:38:28+00:00",
-  "status_generated_utc": "2026-12-25T22:38:36+00:00",
+  "odds_pulled_utc": "2026-12-26T00:02:16+00:00",
+  "status_generated_utc": "2026-12-26T00:02:23+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-25T22:38:28+00:00",
+  "nflverse_fetched_utc": "2026-12-26T00:02:15+00:00",
   "last_completed_week": 16
  },
  "notes": [
-  "218 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "217 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "22 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
   "ARI@NO: Zonovan Knight matches no player on either team",
   "CAR@PIT: Riley Nowakowski has no games with PIT this season, so he is not priced",
@@ -9578,7 +9536,6 @@
   "CIN@IND: Drew Ogletree matches no player on either team",
   "CLE@BAL: Adam Randall has no games with BAL this season, so he is not priced",
   "JAX@DAL: Travis Hunter has no games with JAX this season, so he is not priced",
-  "LA@SEA: Irv Charles matches no player on either team",
   "LAC@MIA: Justin Joly has no games with MIA this season, so he is not priced",
   "NE@NYJ: Andrew Beck has no games with NYJ this season, so he is not priced",
   "NE@NYJ: Jack Westover has no games with NE this season, so he is not priced",
@@ -9587,14 +9544,10 @@
   "TB@ATL: Daniel Jones has no games with ATL this season, so he is not priced",
   "TEN@LV: Connor Heyward has no games with LV this season, so he is not priced",
   "TEN@LV: Dont'e Thornton Jr. has no games with LV this season, so he is not priced",
-  "35 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "35 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket.",
+  "Inactives for LA@SEA are not used: no source of the official list is trusted yet (ESPN's game-day roster named players who then played), so nobody is marked out from a list and questionable players keep their flag."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-26T00:00+00:00",
-   "arizona": "Fri Dec 25 5:00 PM MST",
-   "why": "after inactives for LA@SEA"
-  },
   {
    "utc": "2026-12-26T04:07+00:00",
    "arizona": "Fri Dec 25 9:07 PM MST",
@@ -9614,6 +9567,11 @@
    "utc": "2026-12-26T22:37+00:00",
    "arizona": "Sat Dec 26 3:37 PM MST",
    "why": "daily run"
+  },
+  {
+   "utc": "2026-12-26T23:45+00:00",
+   "arizona": "Sat Dec 26 4:45 PM MST",
+   "why": "after inactives for WAS@MIN"
   }
  ],
  "schedule": {

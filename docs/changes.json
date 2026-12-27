@@ -1,45 +1,66 @@
 {
- "generated_utc": "2026-12-27T20:05:03+00:00",
- "generated_arizona": "Sun Dec 27 1:05 PM MST",
- "previous_utc": "2026-12-27T19:46:59+00:00",
- "previous_arizona": "Sun Dec 27 12:46 PM MST",
- "headline": "3 line moved since Sun Dec 27 12:46 PM MST.",
+ "generated_utc": "2026-12-27T22:38:35+00:00",
+ "generated_arizona": "Sun Dec 27 3:38 PM MST",
+ "previous_utc": "2026-12-27T20:05:03+00:00",
+ "previous_arizona": "Sun Dec 27 1:05 PM MST",
+ "headline": "1 removed, 4 line moved since Sun Dec 27 1:05 PM MST. 19 earlier legs dropped off because the game kicked off.",
  "added": [],
- "removed": [],
+ "removed": [
+  {
+   "id": "00-0040719|player_rush_yds|under",
+   "text": "Removed: Bhayshul Tuten under 69.5 rush yards (FD -113), the edge fell from 5.1% to 4.5%.",
+   "game": "JAX@DAL",
+   "player": "Bhayshul Tuten",
+   "bet": "under 69.5 rush yards",
+   "old": "FD -113",
+   "new": null,
+   "why": "the edge fell from 5.1% to 4.5%"
+  }
+ ],
  "line_moved": [
   {
+   "id": "00-0041100|player_reception_yds|over",
+   "text": "Line moved: Josh Cameron receiving yards 15.5 to 16.5 (DK); still over, edge 11.3%.",
+   "game": "JAX@DAL",
+   "player": "Josh Cameron",
+   "bet": "over 16.5 receiving yards",
+   "old": "15.5",
+   "new": "16.5",
+   "why": null
+  },
+  {
    "id": "00-0036358|player_reception_yds|under",
-   "text": "Line moved: CeeDee Lamb receiving yards 91.5 to 92.5 (DK); still under, edge 15.0%.",
+   "text": "Line moved: CeeDee Lamb receiving yards 92.5 to 91.5 (DK); still under, edge 14.7%.",
    "game": "JAX@DAL",
    "player": "CeeDee Lamb",
-   "bet": "under 92.5 receiving yards",
-   "old": "91.5",
-   "new": "92.5",
+   "bet": "under 91.5 receiving yards",
+   "old": "92.5",
+   "new": "91.5",
    "why": null
   },
   {
-   "id": "00-0039139|player_rush_yds|under",
-   "text": "Line moved: Jahmyr Gibbs rush yards 107.5 to 106.5 (DK); still under, edge 10.3%.",
-   "game": "NYG@DET",
-   "player": "Jahmyr Gibbs",
-   "bet": "under 106.5 rush yards",
-   "old": "107.5",
-   "new": "106.5",
+   "id": "00-0038935|player_reception_yds|under",
+   "text": "Line moved: Brenton Strange receiving yards 29.5 to 30.5 (DK); still under, edge 8.3%.",
+   "game": "JAX@DAL",
+   "player": "Brenton Strange",
+   "bet": "under 30.5 receiving yards",
+   "old": "29.5",
+   "new": "30.5",
    "why": null
   },
   {
-   "id": "00-0033280|player_rush_yds|under",
-   "text": "Line moved: Christian McCaffrey rush yards 59.5 to 58.5 (DK); still under, edge 5.7%.",
-   "game": "SF@KC",
-   "player": "Christian McCaffrey",
-   "bet": "under 58.5 rush yards",
-   "old": "59.5",
-   "new": "58.5",
+   "id": "00-0038606|player_reception_yds|under",
+   "text": "Line moved: Parker Washington receiving yards 79.5 to 80.5 (DK); still under, edge 13.1%.",
+   "game": "JAX@DAL",
+   "player": "Parker Washington",
+   "bet": "under 80.5 receiving yards",
+   "old": "79.5",
+   "new": "80.5",
    "why": null
   }
  ],
  "price_moved": [],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 0
+ "kicked_off": 19
 }

@@ -1,208 +1,218 @@
 {
- "generated_utc": "2026-12-26T23:46:58+00:00",
- "generated_arizona": "Sat Dec 26 4:46 PM MST",
- "previous_utc": "2026-12-26T22:39:03+00:00",
- "previous_arizona": "Sat Dec 26 3:39 PM MST",
- "headline": "2 added, 10 line moved, 6 price moved, 1 tier changed since Sat Dec 26 3:39 PM MST.",
+ "generated_utc": "2026-12-27T04:08:49+00:00",
+ "generated_arizona": "Sat Dec 26 9:08 PM MST",
+ "previous_utc": "2026-12-26T23:46:58+00:00",
+ "previous_arizona": "Sat Dec 26 4:46 PM MST",
+ "headline": "2 added, 6 removed, 8 line moved, 4 price moved since Sat Dec 26 4:46 PM MST. 10 earlier legs dropped off because the game kicked off.",
  "added": [
   {
-   "id": "00-0037816|player_receptions|under",
-   "text": "Added: Romeo Doubs under 2.5 receptions (DK -151), B tier, because the edge is now 5.3%.",
-   "game": "NE@NYJ",
-   "player": "Romeo Doubs",
-   "bet": "under 2.5 receptions",
+   "id": "00-0040198|player_rush_attempts|under",
+   "text": "Added: Ollie Gordon II under 15.5 rush attempts (DK -127), B tier, because the edge is now 19.8%.",
+   "game": "LAC@MIA",
+   "player": "Ollie Gordon II",
+   "bet": "under 15.5 rush attempts",
    "old": null,
-   "new": "DK -151",
-   "why": "the edge is now 5.3%"
+   "new": "DK -127",
+   "why": "the edge is now 19.8%"
   },
   {
-   "id": "00-0040666|player_rush_yds|under",
-   "text": "Added: Omarion Hampton under 70.5 rush yards (FD -113), B tier, because the edge is now 5.1%.",
-   "game": "LAC@MIA",
-   "player": "Omarion Hampton",
-   "bet": "under 70.5 rush yards",
+   "id": "00-0041027|player_rush_yds|over",
+   "text": "Added: Jeremiyah Love over 26.5 rush yards (FD -113), B tier, because the edge is now 12.4%.",
+   "game": "ARI@NO",
+   "player": "Jeremiyah Love",
+   "bet": "over 26.5 rush yards",
    "old": null,
    "new": "FD -113",
-   "why": "the edge is now 5.1%"
+   "why": "the edge is now 12.4%"
   }
  ],
- "removed": [],
- "line_moved": [
+ "removed": [
+  {
+   "id": "00-0040736|player_receptions|under",
+   "text": "Removed: Mason Taylor under 2.5 receptions (FD +100), the edge fell from 10.0% to 4.8%.",
+   "game": "NE@NYJ",
+   "player": "Mason Taylor",
+   "bet": "under 2.5 receptions",
+   "old": "FD +100",
+   "new": null,
+   "why": "the edge fell from 10.0% to 4.8%"
+  },
+  {
+   "id": "00-0040878|player_rush_yds|under",
+   "text": "Removed: Mike Washington Jr. under 38.5 rush yards (DK -109), line moved 38.5 to 37.5 and the edge is now 4.3%.",
+   "game": "TEN@LV",
+   "player": "Mike Washington Jr.",
+   "bet": "under 38.5 rush yards",
+   "old": "DK -109",
+   "new": null,
+   "why": "line moved 38.5 to 37.5 and the edge is now 4.3%"
+  },
+  {
+   "id": "00-0036555|player_rush_attempts|under",
+   "text": "Removed: Chuba Hubbard under 19.5 rush attempts (DK -122), the edge fell from 5.5% to 4.8%.",
+   "game": "CAR@PIT",
+   "player": "Chuba Hubbard",
+   "bet": "under 19.5 rush attempts",
+   "old": "DK -122",
+   "new": null,
+   "why": "the edge fell from 5.5% to 4.8%"
+  },
+  {
+   "id": "00-0039064|player_reception_yds|under",
+   "text": "Removed: Zay Flowers under 69.5 receiving yards (DK -110), the edge fell from 5.5% to 4.8%.",
+   "game": "CLE@BAL",
+   "player": "Zay Flowers",
+   "bet": "under 69.5 receiving yards",
+   "old": "DK -110",
+   "new": null,
+   "why": "the edge fell from 5.5% to 4.8%"
+  },
   {
    "id": "00-0039410|player_reception_yds|over",
-   "text": "Line moved: Ryan Flournoy receiving yards 28.5 to 27.5 (DK); still over, edge 5.4%.",
+   "text": "Removed: Ryan Flournoy over 27.5 receiving yards (DK -115), line moved 27.5 to 28.5 and the edge is now 4.7%.",
    "game": "JAX@DAL",
    "player": "Ryan Flournoy",
    "bet": "over 27.5 receiving yards",
+   "old": "DK -115",
+   "new": null,
+   "why": "line moved 27.5 to 28.5 and the edge is now 4.7%"
+  },
+  {
+   "id": "00-0037263|player_anytime_td|yes",
+   "text": "Removed: Tyler Allgeier anytime TD (FD +170), the edge fell from 5.3% to 4.0%.",
+   "game": "ARI@NO",
+   "player": "Tyler Allgeier",
+   "bet": "anytime TD",
+   "old": "FD +170",
+   "new": null,
+   "why": "the edge fell from 5.3% to 4.0%"
+  }
+ ],
+ "line_moved": [
+  {
+   "id": "00-0040666|player_rush_yds|under",
+   "text": "Line moved: Omarion Hampton rush yards 70.5 to 71.5 (DK); still under, edge 5.5%.",
+   "game": "LAC@MIA",
+   "player": "Omarion Hampton",
+   "bet": "under 71.5 rush yards",
+   "old": "70.5",
+   "new": "71.5",
+   "why": null
+  },
+  {
+   "id": "00-0038935|player_reception_yds|under",
+   "text": "Line moved: Brenton Strange receiving yards 28.5 to 29.5 (DK); still under, edge 7.0%.",
+   "game": "JAX@DAL",
+   "player": "Brenton Strange",
+   "bet": "under 29.5 receiving yards",
+   "old": "28.5",
+   "new": "29.5",
+   "why": null
+  },
+  {
+   "id": "00-0037263|player_rush_yds|over",
+   "text": "Line moved: Tyler Allgeier rush yards 48.5 to 46.5 (DK); still over, edge 5.2%.",
+   "game": "ARI@NO",
+   "player": "Tyler Allgeier",
+   "bet": "over 46.5 rush yards",
+   "old": "48.5",
+   "new": "46.5",
+   "why": null
+  },
+  {
+   "id": "00-0036358|player_reception_yds|under",
+   "text": "Line moved: CeeDee Lamb receiving yards 88.5 to 89.5 (DK); still under, edge 13.0%.",
+   "game": "JAX@DAL",
+   "player": "CeeDee Lamb",
+   "bet": "under 89.5 receiving yards",
+   "old": "88.5",
+   "new": "89.5",
+   "why": null
+  },
+  {
+   "id": "00-0041052|player_rush_yds|under",
+   "text": "Line moved: Kaelon Black rush yards 28.5 to 27.5 (DK); still under, edge 6.0%.",
+   "game": "SF@KC",
+   "player": "Kaelon Black",
+   "bet": "under 27.5 rush yards",
    "old": "28.5",
    "new": "27.5",
    "why": null
   },
   {
-   "id": "00-0037744|player_reception_yds|under",
-   "text": "Line moved: Trey McBride receiving yards 63.5 to 61.5 (FD); still under, edge 6.8%.",
-   "game": "ARI@NO",
-   "player": "Trey McBride",
-   "bet": "under 61.5 receiving yards",
-   "old": "63.5",
-   "new": "61.5",
-   "why": null
-  },
-  {
-   "id": "00-0040170|player_reception_yds|under",
-   "text": "Line moved: Elic Ayomanor receiving yards 52.5 to 53.5 (DK); still under, edge 10.3%.",
-   "game": "TEN@LV",
-   "player": "Elic Ayomanor",
-   "bet": "under 53.5 receiving yards",
-   "old": "52.5",
-   "new": "53.5",
-   "why": null
-  },
-  {
-   "id": "00-0038935|player_reception_yds|under",
-   "text": "Line moved: Brenton Strange receiving yards 29.5 to 28.5 (DK); still under, edge 6.1%.",
-   "game": "JAX@DAL",
-   "player": "Brenton Strange",
-   "bet": "under 28.5 receiving yards",
-   "old": "29.5",
-   "new": "28.5",
-   "why": null
-  },
-  {
    "id": "00-0038606|player_reception_yds|under",
-   "text": "Line moved: Parker Washington receiving yards 75.5 to 74.5 (DK); still under, edge 8.6%.",
+   "text": "Line moved: Parker Washington receiving yards 74.5 to 75.5 (DK); still under, edge 9.0%.",
    "game": "JAX@DAL",
    "player": "Parker Washington",
-   "bet": "under 74.5 receiving yards",
-   "old": "75.5",
-   "new": "74.5",
+   "bet": "under 75.5 receiving yards",
+   "old": "74.5",
+   "new": "75.5",
    "why": null
   },
   {
-   "id": "00-0038994|player_reception_yds|under",
-   "text": "Line moved: Jordan Addison receiving yards 50.5 to 51.5 (DK); still under, edge 6.1%.",
-   "game": "WAS@MIN",
-   "player": "Jordan Addison",
-   "bet": "under 51.5 receiving yards",
-   "old": "50.5",
-   "new": "51.5",
-   "why": null
-  },
-  {
-   "id": "00-0041052|player_rush_yds|under",
-   "text": "Line moved: Kaelon Black rush yards 27.5 to 28.5 (DK); still under, edge 6.1%.",
-   "game": "SF@KC",
-   "player": "Kaelon Black",
-   "bet": "under 28.5 rush yards",
-   "old": "27.5",
-   "new": "28.5",
+   "id": "00-0040870|player_reception_yds|under",
+   "text": "Line moved: Ja'Kobi Lane receiving yards 40.5 to 39.5 (DK); still under, edge 10.2%.",
+   "game": "CLE@BAL",
+   "player": "Ja'Kobi Lane",
+   "bet": "under 39.5 receiving yards",
+   "old": "40.5",
+   "new": "39.5",
    "why": null
   },
   {
    "id": "00-0039915|player_reception_yds|under",
-   "text": "Line moved: Ladd McConkey receiving yards 62.5 to 61.5 (DK); still under, edge 10.4%.",
+   "text": "Line moved: Ladd McConkey receiving yards 61.5 to 62.5 (DK); still under, edge 10.5%.",
    "game": "LAC@MIA",
    "player": "Ladd McConkey",
-   "bet": "under 61.5 receiving yards",
-   "old": "62.5",
-   "new": "61.5",
-   "why": null
-  },
-  {
-   "id": "00-0037263|player_rush_yds|over",
-   "text": "Line moved: Tyler Allgeier rush yards 49.5 to 48.5 (DK); still over, edge 8.7%.",
-   "game": "ARI@NO",
-   "player": "Tyler Allgeier",
-   "bet": "over 48.5 rush yards",
-   "old": "49.5",
-   "new": "48.5",
-   "why": null
-  },
-  {
-   "id": "00-0036358|player_reception_yds|under",
-   "text": "Line moved: CeeDee Lamb receiving yards 89.5 to 88.5 (DK); still under, edge 12.8%.",
-   "game": "JAX@DAL",
-   "player": "CeeDee Lamb",
-   "bet": "under 88.5 receiving yards",
-   "old": "89.5",
-   "new": "88.5",
+   "bet": "under 62.5 receiving yards",
+   "old": "61.5",
+   "new": "62.5",
    "why": null
   }
  ],
  "price_moved": [
   {
+   "id": "00-0040466|player_anytime_td|yes",
+   "text": "Price moved: Raheim Sanders anytime TD was DK +750, now DK +700; edge 12.2%.",
+   "game": "CLE@BAL",
+   "player": "Raheim Sanders",
+   "bet": "anytime TD",
+   "old": "DK +750",
+   "new": "DK +700",
+   "why": null
+  },
+  {
+   "id": "00-0038951|player_rush_yds|under",
+   "text": "Price moved: Sean Tucker under 75.5 rush yards was FD -113, now DK -112; edge 16.7%.",
+   "game": "TB@ATL",
+   "player": "Sean Tucker",
+   "bet": "under 75.5 rush yards",
+   "old": "FD -113",
+   "new": "DK -112",
+   "why": null
+  },
+  {
+   "id": "00-0036970|player_receptions|under",
+   "text": "Price moved: Kyle Pitts under 4.5 receptions was DK -108, now FD -118; edge 17.0%.",
+   "game": "TB@ATL",
+   "player": "Kyle Pitts",
+   "bet": "under 4.5 receptions",
+   "old": "DK -108",
+   "new": "FD -118",
+   "why": null
+  },
+  {
    "id": "00-0041368|player_receptions|under",
-   "text": "Price moved: Harrison Wallace III under 4.5 receptions was FD +100, now DK +102; edge 16.4%.",
+   "text": "Price moved: Harrison Wallace III under 4.5 receptions was DK +102, now FD +100; edge 16.1%.",
    "game": "ARI@NO",
    "player": "Harrison Wallace III",
    "bet": "under 4.5 receptions",
-   "old": "FD +100",
-   "new": "DK +102",
-   "why": null
-  },
-  {
-   "id": "00-0039874|player_anytime_td|yes",
-   "text": "Price moved: Jaylen Wright anytime TD was DK +800, now FD +800; edge 8.1%.",
-   "game": "LAC@MIA",
-   "player": "Jaylen Wright",
-   "bet": "anytime TD",
-   "old": "DK +800",
-   "new": "FD +800",
-   "why": null
-  },
-  {
-   "id": "00-0041525|player_receptions|under",
-   "text": "Price moved: Chris Bell under 2.5 receptions was DK +104, now DK -101; edge 17.5%.",
-   "game": "LAC@MIA",
-   "player": "Chris Bell",
-   "bet": "under 2.5 receptions",
-   "old": "DK +104",
-   "new": "DK -101",
-   "why": null
-  },
-  {
-   "id": "00-0040162|player_anytime_td|yes",
-   "text": "Price moved: Dylan Sampson anytime TD was FD +550, now FD +600; edge 7.4%.",
-   "game": "CLE@BAL",
-   "player": "Dylan Sampson",
-   "bet": "anytime TD",
-   "old": "FD +550",
-   "new": "FD +600",
-   "why": null
-  },
-  {
-   "id": "00-0041096|player_anytime_td|yes",
-   "text": "Price moved: Kaytron Allen anytime TD was DK +1300, now FD +1300; edge 7.8%.",
-   "game": "LAC@MIA",
-   "player": "Kaytron Allen",
-   "bet": "anytime TD",
-   "old": "DK +1300",
-   "new": "FD +1300",
-   "why": null
-  },
-  {
-   "id": "00-0038994|player_receptions|under",
-   "text": "Price moved: Jordan Addison under 3.5 receptions was FD +118, now DK +122; edge 7.9%.",
-   "game": "WAS@MIN",
-   "player": "Jordan Addison",
-   "bet": "under 3.5 receptions",
-   "old": "FD +118",
-   "new": "DK +122",
+   "old": "DK +102",
+   "new": "FD +100",
    "why": null
   }
  ],
  "status_changed": [],
- "tier_changed": [
-  {
-   "id": "00-0037744|player_reception_yds|under",
-   "text": "Tier changed: Trey McBride under 61.5 receiving yards went from A to B (edge 8.4% to 6.8%).",
-   "game": "ARI@NO",
-   "player": "Trey McBride",
-   "bet": "under 61.5 receiving yards",
-   "old": "A",
-   "new": "B",
-   "why": "edge 8.4% to 6.8%"
-  }
- ],
- "kicked_off": 0
+ "tier_changed": [],
+ "kicked_off": 10
 }

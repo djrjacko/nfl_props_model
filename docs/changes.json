@@ -1,66 +1,77 @@
 {
- "generated_utc": "2026-12-27T22:38:35+00:00",
- "generated_arizona": "Sun Dec 27 3:38 PM MST",
- "previous_utc": "2026-12-27T20:05:03+00:00",
- "previous_arizona": "Sun Dec 27 1:05 PM MST",
- "headline": "1 removed, 4 line moved since Sun Dec 27 1:05 PM MST. 19 earlier legs dropped off because the game kicked off.",
- "added": [],
- "removed": [
+ "generated_utc": "2026-12-28T00:02:45+00:00",
+ "generated_arizona": "Sun Dec 27 5:02 PM MST",
+ "previous_utc": "2026-12-27T22:38:35+00:00",
+ "previous_arizona": "Sun Dec 27 3:38 PM MST",
+ "headline": "1 added, 3 line moved, 2 price moved since Sun Dec 27 3:38 PM MST.",
+ "added": [
   {
    "id": "00-0040719|player_rush_yds|under",
-   "text": "Removed: Bhayshul Tuten under 69.5 rush yards (FD -113), the edge fell from 5.1% to 4.5%.",
+   "text": "Added: Bhayshul Tuten under 71.5 rush yards (DK -110), B tier, because the edge is now 7.5%.",
    "game": "JAX@DAL",
    "player": "Bhayshul Tuten",
-   "bet": "under 69.5 rush yards",
-   "old": "FD -113",
-   "new": null,
-   "why": "the edge fell from 5.1% to 4.5%"
+   "bet": "under 71.5 rush yards",
+   "old": null,
+   "new": "DK -110",
+   "why": "the edge is now 7.5%"
   }
  ],
+ "removed": [],
  "line_moved": [
   {
-   "id": "00-0041100|player_reception_yds|over",
-   "text": "Line moved: Josh Cameron receiving yards 15.5 to 16.5 (DK); still over, edge 11.3%.",
+   "id": "00-0038606|player_reception_yds|under",
+   "text": "Line moved: Parker Washington receiving yards 80.5 to 81.5 (DK); still under, edge 13.4%.",
    "game": "JAX@DAL",
-   "player": "Josh Cameron",
-   "bet": "over 16.5 receiving yards",
-   "old": "15.5",
-   "new": "16.5",
-   "why": null
-  },
-  {
-   "id": "00-0036358|player_reception_yds|under",
-   "text": "Line moved: CeeDee Lamb receiving yards 92.5 to 91.5 (DK); still under, edge 14.7%.",
-   "game": "JAX@DAL",
-   "player": "CeeDee Lamb",
-   "bet": "under 91.5 receiving yards",
-   "old": "92.5",
-   "new": "91.5",
+   "player": "Parker Washington",
+   "bet": "under 81.5 receiving yards",
+   "old": "80.5",
+   "new": "81.5",
    "why": null
   },
   {
    "id": "00-0038935|player_reception_yds|under",
-   "text": "Line moved: Brenton Strange receiving yards 29.5 to 30.5 (DK); still under, edge 8.3%.",
+   "text": "Line moved: Brenton Strange receiving yards 30.5 to 29.5 (FD); still under, edge 6.1%.",
    "game": "JAX@DAL",
    "player": "Brenton Strange",
-   "bet": "under 30.5 receiving yards",
-   "old": "29.5",
-   "new": "30.5",
+   "bet": "under 29.5 receiving yards",
+   "old": "30.5",
+   "new": "29.5",
    "why": null
   },
   {
-   "id": "00-0038606|player_reception_yds|under",
-   "text": "Line moved: Parker Washington receiving yards 79.5 to 80.5 (DK); still under, edge 13.1%.",
+   "id": "00-0036358|player_reception_yds|under",
+   "text": "Line moved: CeeDee Lamb receiving yards 91.5 to 92.5 (DK); still under, edge 15.7%.",
    "game": "JAX@DAL",
-   "player": "Parker Washington",
-   "bet": "under 80.5 receiving yards",
-   "old": "79.5",
-   "new": "80.5",
+   "player": "CeeDee Lamb",
+   "bet": "under 92.5 receiving yards",
+   "old": "91.5",
+   "new": "92.5",
    "why": null
   }
  ],
- "price_moved": [],
+ "price_moved": [
+  {
+   "id": "00-0039410|player_receptions|under",
+   "text": "Price moved: Ryan Flournoy under 2.5 receptions was FD +148, now DK +137; edge 10.0%.",
+   "game": "JAX@DAL",
+   "player": "Ryan Flournoy",
+   "bet": "under 2.5 receptions",
+   "old": "FD +148",
+   "new": "DK +137",
+   "why": null
+  },
+  {
+   "id": "00-0039364|player_anytime_td|yes",
+   "text": "Price moved: Sione Vaki anytime TD was DK +700, now FD +700; edge 11.4%.",
+   "game": "NYG@DET",
+   "player": "Sione Vaki",
+   "bet": "anytime TD",
+   "old": "DK +700",
+   "new": "FD +700",
+   "why": null
+  }
+ ],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 19
+ "kicked_off": 0
 }

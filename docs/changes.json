@@ -1,46 +1,178 @@
 {
- "generated_utc": "2026-12-28T04:09:11+00:00",
- "generated_arizona": "Sun Dec 27 9:09 PM MST",
- "previous_utc": "2026-12-28T00:02:45+00:00",
- "previous_arizona": "Sun Dec 27 5:02 PM MST",
- "headline": "2 line moved, 1 price moved since Sun Dec 27 5:02 PM MST. 12 earlier legs dropped off because the game kicked off.",
- "added": [],
- "removed": [],
- "line_moved": [
+ "generated_utc": "2026-12-28T13:38:40+00:00",
+ "generated_arizona": "Mon Dec 28 6:38 AM MST",
+ "previous_utc": "2026-12-28T04:09:11+00:00",
+ "previous_arizona": "Sun Dec 27 9:09 PM MST",
+ "headline": "4 added, 3 removed, 4 line moved, 5 price moved since Sun Dec 27 9:09 PM MST.",
+ "added": [
   {
-   "id": "00-0039139|player_rush_yds|under",
-   "text": "Line moved: Jahmyr Gibbs rush yards 106.5 to 107.5 (DK); still under, edge 10.8%.",
+   "id": "00-0037240|player_receptions|under",
+   "text": "Added: Jameson Williams under 4.5 receptions (DK -144), B tier, because the edge is now 15.2%.",
+   "game": "NYG@DET",
+   "player": "Jameson Williams",
+   "bet": "under 4.5 receptions",
+   "old": null,
+   "new": "DK -144",
+   "why": "the edge is now 15.2%"
+  },
+  {
+   "id": "00-0037240|player_reception_yds|under",
+   "text": "Added: Jameson Williams under 64.5 receiving yards (FD -113), B tier, because the edge is now 14.8%.",
+   "game": "NYG@DET",
+   "player": "Jameson Williams",
+   "bet": "under 64.5 receiving yards",
+   "old": null,
+   "new": "FD -113",
+   "why": "the edge is now 14.8%"
+  },
+  {
+   "id": "00-0039065|player_reception_yds|under",
+   "text": "Added: Sam LaPorta under 44.5 receiving yards (DK -112), B tier, because the edge is now 8.0%.",
+   "game": "NYG@DET",
+   "player": "Sam LaPorta",
+   "bet": "under 44.5 receiving yards",
+   "old": null,
+   "new": "DK -112",
+   "why": "the edge is now 8.0%"
+  },
+  {
+   "id": "00-0039139|player_rush_attempts|under",
+   "text": "Added: Jahmyr Gibbs under 20.5 rush attempts (DK -107), B tier, because the edge is now 6.1%.",
    "game": "NYG@DET",
    "player": "Jahmyr Gibbs",
-   "bet": "under 107.5 rush yards",
-   "old": "106.5",
-   "new": "107.5",
+   "bet": "under 20.5 rush attempts",
+   "old": null,
+   "new": "DK -107",
+   "why": "the edge is now 6.1%"
+  }
+ ],
+ "removed": [
+  {
+   "id": "00-0040715|player_rush_attempts|under",
+   "text": "Removed: Cam Skattebo under 12.5 rush attempts (DK -105), the edge fell from 6.5% to 4.5%.",
+   "game": "NYG@DET",
+   "player": "Cam Skattebo",
+   "bet": "under 12.5 rush attempts",
+   "old": "DK -105",
+   "new": null,
+   "why": "the edge fell from 6.5% to 4.5%"
+  },
+  {
+   "id": "00-0039139|player_anytime_td|yes",
+   "text": "Removed: Jahmyr Gibbs anytime TD (DK -350), the edge fell from 6.1% to 3.6%.",
+   "game": "NYG@DET",
+   "player": "Jahmyr Gibbs",
+   "bet": "anytime TD",
+   "old": "DK -350",
+   "new": null,
+   "why": "the edge fell from 6.1% to 3.6%"
+  },
+  {
+   "id": "00-0039384|player_anytime_td|yes",
+   "text": "Removed: Tyrone Tracy Jr. anytime TD (DK +380), the edge fell from 5.7% to 4.9%.",
+   "game": "NYG@DET",
+   "player": "Tyrone Tracy Jr.",
+   "bet": "anytime TD",
+   "old": "DK +380",
+   "new": null,
+   "why": "the edge fell from 5.7% to 4.9%"
+  }
+ ],
+ "line_moved": [
+  {
+   "id": "00-0036963|player_reception_yds|under",
+   "text": "Line moved: Amon-Ra St. Brown receiving yards 69.5 to 67.5 (DK); still under, edge 9.3%.",
+   "game": "NYG@DET",
+   "player": "Amon-Ra St. Brown",
+   "bet": "under 67.5 receiving yards",
+   "old": "69.5",
+   "new": "67.5",
    "why": null
   },
   {
-   "id": "00-0036963|player_reception_yds|under",
-   "text": "Line moved: Amon-Ra St. Brown receiving yards 70.5 to 69.5 (DK); still under, edge 10.7%.",
+   "id": "00-0039337|player_reception_yds|under",
+   "text": "Line moved: Malik Nabers receiving yards 69.5 to 72.5 (DK); still under, edge 15.8%.",
    "game": "NYG@DET",
-   "player": "Amon-Ra St. Brown",
-   "bet": "under 69.5 receiving yards",
-   "old": "70.5",
-   "new": "69.5",
+   "player": "Malik Nabers",
+   "bet": "under 72.5 receiving yards",
+   "old": "69.5",
+   "new": "72.5",
+   "why": null
+  },
+  {
+   "id": "00-0039139|player_rush_yds|under",
+   "text": "Line moved: Jahmyr Gibbs rush yards 107.5 to 103.5 (FD); still under, edge 7.0%.",
+   "game": "NYG@DET",
+   "player": "Jahmyr Gibbs",
+   "bet": "under 103.5 rush yards",
+   "old": "107.5",
+   "new": "103.5",
+   "why": null
+  },
+  {
+   "id": "00-0037838|player_reception_yds|under",
+   "text": "Line moved: Isaiah Likely receiving yards 55.5 to 54.5 (DK); still under, edge 8.6%.",
+   "game": "NYG@DET",
+   "player": "Isaiah Likely",
+   "bet": "under 54.5 receiving yards",
+   "old": "55.5",
+   "new": "54.5",
    "why": null
   }
  ],
  "price_moved": [
   {
+   "id": "00-0039337|player_receptions|under",
+   "text": "Price moved: Malik Nabers under 5.5 receptions was DK -104, now DK +101; edge 19.7%.",
+   "game": "NYG@DET",
+   "player": "Malik Nabers",
+   "bet": "under 5.5 receptions",
+   "old": "DK -104",
+   "new": "DK +101",
+   "why": null
+  },
+  {
+   "id": "00-0037838|player_receptions|under",
+   "text": "Price moved: Isaiah Likely under 4.5 receptions was DK +104, now FD +112; edge 11.6%.",
+   "game": "NYG@DET",
+   "player": "Isaiah Likely",
+   "bet": "under 4.5 receptions",
+   "old": "DK +104",
+   "new": "FD +112",
+   "why": null
+  },
+  {
+   "id": "00-0039139|player_receptions|under",
+   "text": "Price moved: Jahmyr Gibbs under 4.5 receptions was DK -131, now FD -140; edge 16.4%.",
+   "game": "NYG@DET",
+   "player": "Jahmyr Gibbs",
+   "bet": "under 4.5 receptions",
+   "old": "DK -131",
+   "new": "FD -140",
+   "why": null
+  },
+  {
    "id": "00-0037197|player_anytime_td|yes",
-   "text": "Price moved: Isiah Pacheco anytime TD was DK +700, now FD +700; edge 19.8%.",
+   "text": "Price moved: Isiah Pacheco anytime TD was FD +700, now DK +750; edge 19.8%.",
    "game": "NYG@DET",
    "player": "Isiah Pacheco",
    "bet": "anytime TD",
-   "old": "DK +700",
-   "new": "FD +700",
+   "old": "FD +700",
+   "new": "DK +750",
+   "why": null
+  },
+  {
+   "id": "00-0039364|player_anytime_td|yes",
+   "text": "Price moved: Sione Vaki anytime TD was FD +700, now DK +750; edge 11.7%.",
+   "game": "NYG@DET",
+   "player": "Sione Vaki",
+   "bet": "anytime TD",
+   "old": "FD +700",
+   "new": "DK +750",
    "why": null
   }
  ],
  "status_changed": [],
  "tier_changed": [],
- "kicked_off": 12
+ "kicked_off": 0
 }

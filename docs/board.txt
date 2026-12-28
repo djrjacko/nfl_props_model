@@ -1,223 +1,222 @@
 NFL PROP BOARD
-Updated Mon Dec 28 6:38 AM MST | Odds API credits: 8 this run, 18,689 used, 1,311 left
+Updated Mon Dec 28 3:38 PM MST | Odds API credits: 8 this run, 18,697 used, 1,303 left
 Window: games kicking off in the next 60 hours | calibration on
 
-  NYG@DET  Mon Dec 28 6:15 PM MST   DET -6.5, total 50.5
+  NYG@DET  Mon Dec 28 6:15 PM MST   DET -7, total 50.5
 
-16 legs: 0 overs, 14 unders, 2 TDs
-WARNING: 88% of this board is unders. The calibration may be shrinking too hard for this slate.
+15 legs: 1 over, 13 unders, 1 TD
+WARNING: 87% of this board is unders. The calibration may be shrinking too hard for this slate.
 
 BOOSTS
   Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts
   and rush yards overs are on hold), then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
     No 2-leg anchored same-script ticket is priced +150 to +250 on this slate. The nearest is
-    +148 at DK: Amon-Ra St. Brown under 67.5 receiving yards + DET moneyline. Tickets holding an
+    +147 at DK: Sam LaPorta under 46.5 receiving yards + DET moneyline. Tickets holding an
     anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not
     beaten the book at those prices.
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
-    No 3-leg anchored same-script ticket on this slate can take a boost. Tickets holding an
-    anytime TD priced +200 to +500 or over +500 are not offered for a boost: the model has not
-    beaten the book at those prices.
+    DK about +364: model 26% against 19% implied, expected +20% a unit staked [NYG@DET: DET ahead]
+      - Sam LaPorta under 46.5 receiving yards (-113)  (flagged)
+      - Amon-Ra St. Brown under 66.5 receiving yards (-114)  (flagged)
+      - DET moneyline (-322)  [anchor: the book's own odds, no model edge]
+      with the boost about +727
   Ticket prices are the legs multiplied together. A book prices a same-game parlay shorter than
   that when the legs move together, so check the real price is still in range before boosting.
   No boost uses an anytime TD priced +200 to +500 or over +500: the model has not beaten the
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +1008: model 22% against 8% implied, expected +145% a unit staked [NYG@DET: DET ahead]
-    - Isiah Pacheco anytime TD (+750)  (flagged)
-    - DET moneyline (-329)  [anchor: the book's own odds, no model edge]
-  FD about +942: model 22% against 8% implied, expected +130% a unit staked [NYG@DET: DET ahead]
-    - Isiah Pacheco anytime TD (+700)  (flagged)
-    - DET moneyline (-330)  [anchor: the book's own odds, no model edge]
-  DK about +585: model 17% against 13% implied, expected +19% a unit staked [NYG@DET: NYG ahead]
-    - Malik Nabers under 72.5 receiving yards (-114)
-    - NYG moneyline (+265)  [anchor: the book's own odds, no model edge]
-  FD about +588: model 17% against 13% implied, expected +18% a unit staked [NYG@DET: NYG ahead]
-    - Malik Nabers under 71.5 receiving yards (-113)
-    - NYG moneyline (+265)  [anchor: the book's own odds, no model edge]
+  DK about +1014: model 16% against 7% implied, expected +81% a unit staked [NYG@DET: DET ahead]
+    - Sione Vaki anytime TD (+750)  (flagged)
+    - DET moneyline (-322)  [anchor: the book's own odds, no model edge]
+  FD about +939: model 16% against 8% implied, expected +70% a unit staked [NYG@DET: DET ahead]
+    - Sione Vaki anytime TD (+700)  (flagged)
+    - DET moneyline (-335)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
-  DK about +9321: model 5% against 1% implied, expected +356% a unit staked [NYG@DET: DET ahead]
-    - Isiah Pacheco anytime TD (+750)  (flagged)
+  DK about +2000: model 10% against 4% implied, expected +109% a unit staked [NYG@DET: DET ahead]
     - Sione Vaki anytime TD (+750)  (flagged)
-    - DET moneyline (-329)  [anchor: the book's own odds, no model edge]
-  FD about +8239: model 5% against 1% implied, expected +304% a unit staked [NYG@DET: DET ahead]
-    - Isiah Pacheco anytime TD (+700)  (flagged)
-    - Sione Vaki anytime TD (+700)  (flagged)
-    - DET moneyline (-330)  [anchor: the book's own odds, no model edge]
+    - Sam LaPorta under 46.5 receiving yards (-113)  (flagged)
+    - DET moneyline (-322)  [anchor: the book's own odds, no model edge]
+  DK about +1991: model 9% against 4% implied, expected +95% a unit staked [NYG@DET: DET ahead]
+    - Sione Vaki anytime TD (+750)  (flagged)
+    - Amon-Ra St. Brown under 66.5 receiving yards (-114)  (flagged)
+    - DET moneyline (-322)  [anchor: the book's own odds, no model edge]
 
-A TIER (edge 8% or more, no flags): 1
-  1. Malik Nabers (NYG WR, NYG@DET) under 72.5 receiving yards  DK -114
-     model 66.2% | book 50.4% | edge +15.8% | rules as written 55.9%
-     A typical game is about 55 yards against 72.5: 30% of about 27 team targets (29% this
-     season, 32% over his last 3) at 7.8 a target (his 8.0 blended with the 7.3 DET allow).
-     Volume moved 50% of the way to the market: 4.7 catches to 5.3 (the book's line says 5.9).
-     Their run rate was 49% over five games as 2.9-point underdogs on average; as 6.5-point
-     underdogs it is set at 48%.
+A TIER (edge 8% or more, no flags): 0
 
 B TIER (edge 5% to 8%, or any flag): 15
-  1. Isiah Pacheco (DET RB, NYG@DET) anytime TD  DK +750
-     model 30.0% | book 10.2% | edge +19.8% | rules as written 20.1% | QUESTIONABLE
-     The formula gives 49% to score: 7% of DET's red-zone chances (his own 6% over 17 red-zone
-     plays, pulled toward the 9% an RB2 usually gets) and 27% of their touches, with DET priced
-     for 3.5 touchdowns. Moved 50% of the way to the books' 11%: 30%.
-     flag: longshot TD: longer than +500
-     flag: questionable (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat,
-     limited Sun, limited Mon)
-     flag: only 1 game of history with DET
-     flag: did not play in DET's last 1 game
-     flag: role change: Sione Vaki missed the last 1 and may return
-  2. Malik Nabers (NYG WR, NYG@DET) under 5.5 receptions  DK +101
-     model 66.6% | book 46.9% | edge +19.7% | rules as written 50.6%
-     Projects 4.7 catches against 5.5: 30% of about 27 team targets (29% this season, 32% over
-     his last 3), at a 66% catch rate. Their run rate was 49% over five games as 2.9-point
-     underdogs on average; as 6.5-point underdogs it is set at 48%.
+  1. Sam LaPorta (DET TE, NYG@DET) under 4.5 receptions  DK -125
+     model 72.2% | book 52.4% | edge +19.9% | rules as written 54.2%
+     Projects 3.5 catches against 4.5: 20% of about 29 team targets (18% this season, 23% over
+     his last 3), at a 66% catch rate. Their run rate was 49% over five games as 2.7-point
+     favourites on average; as 7-point favourites it is set at 50%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  3. Amon-Ra St. Brown (DET WR, NYG@DET) under 6.5 receptions  DK -149
-     model 73.2% | book 56.4% | edge +16.9% | rules as written 72.9% | QUESTIONABLE
+  2. Jameson Williams (DET WR, NYG@DET) under 71.5 receiving yards  DK -112
+     model 69.3% | book 50.0% | edge +19.3% | rules as written 52.3%
+     A typical game is about 52 yards against 71.5: 21% of about 29 team targets (19% this
+     season, 26% over his last 3) at 9.2 a target (his 10.1 blended with the 7.8 NYG allow).
+     Volume moved 50% of the way to the market: 3.5 catches to 4.1 (the book's line says 4.7).
+     Their run rate was 49% over five games as 2.7-point favourites on average; as 7-point
+     favourites it is set at 50%.
+     flag: books differ: DK 71.5, FD 66.5
+     flag: book disagrees on his volume
+  3. Amon-Ra St. Brown (DET WR, NYG@DET) under 6.5 receptions  DK -144
+     model 73.4% | book 55.7% | edge +17.7% | rules as written 73.2% | QUESTIONABLE
      Projects 5.1 catches against 6.5: 28% of about 29 team targets (29% this season, 25% over
      his last 3), at a 71% catch rate. Their run rate was 49% over five games as 2.7-point
-     favourites on average; as 6.5-point favourites it is set at 50%.
+     favourites on average; as 7-point favourites it is set at 50%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: questionable (Ribs; practice: limited Fri, dnp Fri, limited Sat, limited Sun, limited
      Mon)
      flag: snap share moved 86% to 42%
-  4. Jahmyr Gibbs (DET RB, NYG@DET) under 4.5 receptions  FD -140
-     model 71.0% | book 54.6% | edge +16.4% | rules as written 69.4%
+  4. Jahmyr Gibbs (DET RB, NYG@DET) under 4.5 receptions  DK -132
+     model 71.2% | book 53.6% | edge +17.6% | rules as written 69.6%
      Projects 3.5 catches against 4.5: 17% of about 29 team targets (17% this season, 16% over
      his last 3), at a 80% catch rate. Their run rate was 49% over five games as 2.7-point
-     favourites on average; as 6.5-point favourites it is set at 50%.
+     favourites on average; as 7-point favourites it is set at 50%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  5. Jameson Williams (DET WR, NYG@DET) under 4.5 receptions  DK -144
-     model 70.9% | book 55.7% | edge +15.2% | rules as written 47.6%
-     Projects 3.5 catches against 4.5: 21% of about 29 team targets (19% this season, 26% over
-     his last 3), at a 64% catch rate. Their run rate was 49% over five games as 2.7-point
-     favourites on average; as 6.5-point favourites it is set at 50%.
+  5. Malik Nabers (NYG WR, NYG@DET) under 75.5 receiving yards  DK -113
+     model 66.6% | book 50.2% | edge +16.4% | rules as written 58.5%
+     A typical game is about 58 yards against 75.5: 30% of about 27 team targets (29% this
+     season, 32% over his last 3) at 7.8 a target (his 8.0 blended with the 7.3 DET allow).
+     Volume moved 50% of the way to the market: 4.7 catches to 5.5 (the book's line says 6.3).
+     Their run rate was 49% over five games as 2.9-point underdogs on average; as 7-point
+     underdogs it is set at 48%.
+     flag: book disagrees on his volume
+  6. Isaiah Likely (NYG TE, NYG@DET) under 4.5 receptions  DK +118
+     model 55.5% | book 43.3% | edge +12.2% | rules as written 29.8%
+     Projects 4.4 catches against 4.5: 28% of about 27 team targets (26% this season, 33% over
+     his last 3), at a 66% catch rate. Their run rate was 49% over five games as 2.9-point
+     underdogs on average; as 7-point underdogs it is set at 48%.
      flag: calibration flips the literal lean
      flag: on hold: receptions unders went 5-14 in A tier through week 13
-  6. Jameson Williams (DET WR, NYG@DET) under 64.5 receiving yards  FD -113
-     model 64.8% | book 50.0% | edge +14.8% | rules as written 45.6%
-     A typical game is about 50 yards against 64.5: 21% of about 29 team targets (19% this
-     season, 26% over his last 3) at 9.2 a target (his 10.1 blended with the 7.8 NYG allow).
-     Volume moved 50% of the way to the market: 3.5 catches to 4.0 (the book's line says 4.4).
-     Their run rate was 49% over five games as 2.7-point favourites on average; as 6.5-point
-     favourites it is set at 50%.
-     flag: calibration flips the literal lean
   7. Sione Vaki (DET RB, NYG@DET) anytime TD  DK +750
-     model 21.9% | book 10.2% | edge +11.7% | rules as written 19.4%
-     The formula gives 33% to score: 7% of DET's red-zone chances and 14% of their touches, with
-     DET priced for 3.5 touchdowns. Moved 50% of the way to the books' 11%: 22%.
+     model 22.1% | book 10.1% | edge +12.0% | rules as written 19.6%
+     The formula gives 34% to score: 7% of DET's red-zone chances and 14% of their touches, with
+     DET priced for 3.6 touchdowns. Moved 50% of the way to the books' 11%: 22%.
      flag: longshot TD: longer than +500
      flag: did not play in DET's last 1 game
      flag: role change: Isiah Pacheco missed the last 1 and may return
-  8. Isaiah Likely (NYG TE, NYG@DET) under 4.5 receptions  FD +112
-     model 55.7% | book 44.1% | edge +11.6% | rules as written 30.0%
-     Projects 4.4 catches against 4.5: 28% of about 27 team targets (26% this season, 33% over
-     his last 3), at a 66% catch rate. Their run rate was 49% over five games as 2.9-point
-     underdogs on average; as 6.5-point underdogs it is set at 48%.
+  8. Sam LaPorta (DET TE, NYG@DET) under 46.5 receiving yards  DK -113
+     model 61.4% | book 50.2% | edge +11.2% | rules as written 50.2%
+     A typical game is about 37 yards against 46.5: 20% of about 29 team targets (18% this
+     season, 23% over his last 3) at 6.9 a target (his 7.1 blended with the 6.6 NYG allow).
+     Volume moved 50% of the way to the market: 3.5 catches to 4.0 (the book's line says 4.5).
+     Their run rate was 49% over five games as 2.7-point favourites on average; as 7-point
+     favourites it is set at 50%.
+     flag: books differ: DK 46.5, FD 43.5
+  9. Jahmyr Gibbs (DET RB, NYG@DET) under 107.5 rush yards  DK -111
+     model 60.6% | book 49.8% | edge +10.8% | rules as written 48.2%
+     A typical game is about 96 yards against 107.5: 20.8 carries at 4.8 a carry (his 5.0
+     blended with the 4.5 NYG allow). Volume moved 50% of the way to the market: 20.4 carries to
+     20.8 (the book's line says 21.2). Their run rate was 49% over five games as 2.7-point
+     favourites on average; as 7-point favourites it is set at 50%.
      flag: calibration flips the literal lean
-     flag: on hold: receptions unders went 5-14 in A tier through week 13
-  9. Tyrone Tracy Jr. (NYG RB, NYG@DET) under 23.5 rush yards  DK -110
-     model 59.5% | book 49.6% | edge +9.9% | rules as written 45.8%
-     A typical game is about 17 yards against 23.5: 7.5 carries at 3.7 a carry (his 3.6 blended
-     with the 3.8 DET allow). Volume moved 50% of the way to the market: 7.6 carries to 7.5 (the
-     book's line says 7.4). Their run rate was 49% over five games as 2.9-point underdogs on
-     average; as 6.5-point underdogs it is set at 48%.
+     flag: books differ: DK 107.5, FD 103.5
+     flag: role change: Sione Vaki missed the last 1 and may return
+     flag: role change: Isiah Pacheco missed the last 1 and may return
+  10. Tyrone Tracy Jr. (NYG RB, NYG@DET) under 22.5 rush yards  FD -113
+     model 59.5% | book 50.0% | edge +9.5% | rules as written 44.5%
+     A typical game is about 16 yards against 22.5: 7.3 carries at 3.7 a carry (his 3.6 blended
+     with the 3.8 DET allow). Volume moved 50% of the way to the market: 7.6 carries to 7.3 (the
+     book's line says 6.9). Their run rate was 49% over five games as 2.9-point underdogs on
+     average; as 7-point underdogs it is set at 48%.
      flag: calibration flips the literal lean
      flag: role change: Phil Mafah missed the last 2 and may return
-  10. Amon-Ra St. Brown (DET WR, NYG@DET) under 67.5 receiving yards  DK -111
-     model 59.1% | book 49.8% | edge +9.3% | rules as written 57.5% | QUESTIONABLE
-     A typical game is about 58 yards against 67.5: 28% of about 29 team targets (29% this
+  11. Amon-Ra St. Brown (DET WR, NYG@DET) under 68.5 receiving yards  FD -113
+     model 59.4% | book 50.0% | edge +9.4% | rules as written 58.7% | QUESTIONABLE
+     A typical game is about 58 yards against 68.5: 28% of about 29 team targets (29% this
      season, 25% over his last 3) at 8.2 a target (his 8.5 blended with the 7.8 NYG allow).
-     Volume moved 50% of the way to the market: 5.1 catches to 5.7 (the book's line says 6.2).
-     Their run rate was 49% over five games as 2.7-point favourites on average; as 6.5-point
+     Volume moved 50% of the way to the market: 5.1 catches to 5.7 (the book's line says 6.3).
+     Their run rate was 49% over five games as 2.7-point favourites on average; as 7-point
      favourites it is set at 50%.
      flag: questionable (Ribs; practice: limited Fri, dnp Fri, limited Sat, limited Sun, limited
      Mon)
      flag: snap share moved 86% to 42%
-  11. Malachi Fields (NYG WR, NYG@DET) under 39.5 receiving yards  FD -113
-     model 59.0% | book 50.0% | edge +9.0% | rules as written 62.5%
-     A typical game is about 33 yards against 39.5: 15% of about 27 team targets (15% this
+  12. Malachi Fields (NYG WR, NYG@DET) under 37.5 receiving yards  DK -110
+     model 56.6% | book 49.6% | edge +7.0% | rules as written 59.5%
+     A typical game is about 33 yards against 37.5: 15% of about 27 team targets (15% this
      season, 15% over his last 3) at 7.9 a target (his 8.3 blended with the 7.3 DET allow).
-     Volume moved 50% of the way to the market: 2.0 catches to 2.5 (the book's line says 3.0).
-     Their run rate was 49% over five games as 2.9-point underdogs on average; as 6.5-point
+     Volume moved 50% of the way to the market: 2.0 catches to 2.5 (the book's line says 2.9).
+     Their run rate was 49% over five games as 2.9-point underdogs on average; as 7-point
      underdogs it is set at 48%.
      flag: book disagrees on his volume
-  12. Isaiah Likely (NYG TE, NYG@DET) under 54.5 receiving yards  DK -114
-     model 59.0% | book 50.4% | edge +8.6% | rules as written 40.7%
-     A typical game is about 46 yards against 54.5: 28% of about 27 team targets (26% this
+  13. Isaiah Likely (NYG TE, NYG@DET) under 52.5 receiving yards  DK -110
+     model 56.5% | book 49.6% | edge +6.9% | rules as written 38.7%
+     A typical game is about 46 yards against 52.5: 28% of about 27 team targets (26% this
      season, 33% over his last 3) at 7.1 a target (his 7.0 blended with the 7.4 DET allow).
-     Volume moved 50% of the way to the market: 4.4 catches to 4.8 (the book's line says 5.1).
-     Their run rate was 49% over five games as 2.9-point underdogs on average; as 6.5-point
+     Volume moved 50% of the way to the market: 4.4 catches to 4.8 (the book's line says 5.2).
+     Their run rate was 49% over five games as 2.9-point underdogs on average; as 7-point
      underdogs it is set at 48%.
      flag: calibration flips the literal lean
-  13. Sam LaPorta (DET TE, NYG@DET) under 44.5 receiving yards  DK -112
-     model 58.0% | book 50.0% | edge +8.0% | rules as written 47.6%
-     A typical game is about 38 yards against 44.5: 20% of about 29 team targets (18% this
-     season, 23% over his last 3) at 6.9 a target (his 7.1 blended with the 6.6 NYG allow).
-     Volume moved 50% of the way to the market: 3.5 catches to 4.1 (the book's line says 4.7).
-     Their run rate was 49% over five games as 2.7-point favourites on average; as 6.5-point
-     favourites it is set at 50%.
+  14. Cam Skattebo (NYG RB, NYG@DET) under 12.5 rush attempts  DK -104
+     model 54.9% | book 48.1% | edge +6.8% | rules as written 45.2%
+     Projects 12.5 carries against 12.5: NYG run about 28 times and he has taken 47% of them
+     over his last 3 games. Their run rate was 49% over five games as 2.9-point underdogs on
+     average; as 7-point underdogs it is set at 48%.
      flag: calibration flips the literal lean
-     flag: book disagrees on his volume
-  14. Jahmyr Gibbs (DET RB, NYG@DET) under 103.5 rush yards  FD -113
-     model 57.0% | book 50.0% | edge +7.0% | rules as written 44.7%
-     A typical game is about 96 yards against 103.5: 20.8 carries at 4.8 a carry (his 5.0
-     blended with the 4.5 NYG allow). Volume moved 50% of the way to the market: 20.3 carries to
-     20.8 (the book's line says 21.4). Their run rate was 49% over five games as 2.7-point
-     favourites on average; as 6.5-point favourites it is set at 50%.
-     flag: calibration flips the literal lean
-     flag: role change: Sione Vaki missed the last 1 and may return
-     flag: role change: Isiah Pacheco missed the last 1 and may return
-  15. Jahmyr Gibbs (DET RB, NYG@DET) under 20.5 rush attempts  DK -107
-     model 54.8% | book 48.8% | edge +6.1% | rules as written 33.8%
-     Projects 20.3 carries against 20.5: DET run about 31 times and he has taken 73% of them
-     over his last 3 games. Their run rate was 49% over five games as 2.7-point favourites on
-     average; as 6.5-point favourites it is set at 50%.
-     flag: calibration flips the literal lean
-     flag: role change: Sione Vaki missed the last 1 and may return
-     flag: role change: Isiah Pacheco missed the last 1 and may return
+     flag: role change: Phil Mafah missed the last 2 and may return
+  15. Tyrone Tracy Jr. (NYG RB, NYG@DET) over 6.5 rush attempts  DK -103
+     model 53.8% | book 47.8% | edge +6.0% | rules as written 56.7%
+     Projects 7.6 carries against 6.5: NYG run about 28 times and he has taken 25% of them over
+     his last 3 games. Their run rate was 49% over five games as 2.9-point underdogs on average;
+     as 7-point underdogs it is set at 48%.
+     flag: on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)
+     flag: role change: Phil Mafah missed the last 2 and may return
 
-SKIPS: 4
-  [popular] Amon-Ra St. Brown anytime TD (FD -115): Model gives 42% to score, the price implies
+SKIPS: 6
+  [popular] Jahmyr Gibbs over 20.5 rush attempts (DK -115): Model gives the over 45%, the price
+  implies 50% after vig: a typical game is about 20.4 against a line of 20.5.
+  [popular] Amon-Ra St. Brown anytime TD (FD -110): Model gives 42% to score, the price implies
   47% after vig.
-  [popular] Cam Skattebo over 12.5 rush attempts (DK -112): Model gives the over 45%, the price
-  implies 50% after vig: a typical game is about 12.5 against a line of 12.5.
-  [not trusted] Malachi Fields under 2.5 receptions (FD +108): Model edge of 23% is too large to
+  [not trusted] Malik Nabers under 6.5 receptions (FD -148): Model edge of 23% is too large to
   trust; the book probably knows something the model does not. on hold: receptions unders went
   5-14 in A tier through week 13.
-  [not trusted] Sam LaPorta under 4.5 receptions (DK -114): Model edge of 22% is too large to
+  [not trusted] Jameson Williams under 4.5 receptions (DK -108): Model edge of 22% is too large
+  to trust; the book probably knows something the model does not. calibration flips the literal
+  lean; on hold: receptions unders went 5-14 in A tier through week 13.
+  [not trusted] Malachi Fields under 2.5 receptions (DK +106): Model edge of 22% is too large to
   trust; the book probably knows something the model does not. on hold: receptions unders went
   5-14 in A tier through week 13.
+  [not trusted] Isiah Pacheco anytime TD (DK +750): Model edge of 20% is too large to trust; the
+  book probably knows something the model does not. longshot TD: longer than +500; questionable
+  (Ankle; practice: limited Thu, limited Fri, limited Fri, limited Sat, limited Sun, limited
+  Mon); only 1 game of history with DET; did not play in DET's last 1 game; role change: Sione
+  Vaki missed the last 1 and may return.
 
 WHAT CHANGED
-  4 added, 3 removed, 4 line moved, 5 price moved since Sun Dec 27 9:09 PM MST.
-  Removed: Cam Skattebo under 12.5 rush attempts (DK -105), the edge fell from 6.5% to 4.5%.
-  Removed: Jahmyr Gibbs anytime TD (DK -350), the edge fell from 6.1% to 3.6%.
-  Removed: Tyrone Tracy Jr. anytime TD (DK +380), the edge fell from 5.7% to 4.9%.
-  Added: Jameson Williams under 4.5 receptions (DK -144), B tier, because the edge is now 15.2%.
-  Added: Jameson Williams under 64.5 receiving yards (FD -113), B tier, because the edge is now
-  14.8%.
-  Added: Sam LaPorta under 44.5 receiving yards (DK -112), B tier, because the edge is now 8.0%.
-  Added: Jahmyr Gibbs under 20.5 rush attempts (DK -107), B tier, because the edge is now 6.1%.
-  Line moved: Amon-Ra St. Brown receiving yards 69.5 to 67.5 (DK); still under, edge 9.3%.
-  Line moved: Malik Nabers receiving yards 69.5 to 72.5 (DK); still under, edge 15.8%.
-  Line moved: Jahmyr Gibbs rush yards 107.5 to 103.5 (FD); still under, edge 7.0%.
-  Line moved: Isaiah Likely receiving yards 55.5 to 54.5 (DK); still under, edge 8.6%.
-  Price moved: Malik Nabers under 5.5 receptions was DK -104, now DK +101; edge 19.7%.
-  Price moved: Isaiah Likely under 4.5 receptions was DK +104, now FD +112; edge 11.6%.
-  Price moved: Jahmyr Gibbs under 4.5 receptions was DK -131, now FD -140; edge 16.4%.
-  Price moved: Isiah Pacheco anytime TD was FD +700, now DK +750; edge 19.8%.
-  Price moved: Sione Vaki anytime TD was FD +700, now DK +750; edge 11.7%.
+  3 added, 4 removed, 8 line moved, 2 price moved, 1 tier changed since Mon Dec 28 6:38 AM MST.
+  Removed: Isiah Pacheco anytime TD (DK +750), the model's edge grew to 20%, which is too large
+  to trust.
+  Removed: Malik Nabers under 5.5 receptions (DK +101), the model's edge grew to 23%, which is
+  too large to trust.
+  Removed: Jameson Williams under 4.5 receptions (DK -144), the model's edge grew to 22%, which
+  is too large to trust.
+  Removed: Jahmyr Gibbs under 20.5 rush attempts (DK -107), the edge fell from 6.1% to 4.9%.
+  Added: Sam LaPorta under 4.5 receptions (DK -125), B tier, because the edge is now 19.9%.
+  Added: Cam Skattebo under 12.5 rush attempts (DK -104), B tier, because the edge is now 6.8%.
+  Added: Tyrone Tracy Jr. over 6.5 rush attempts (DK -103), B tier, because the edge is now
+  6.0%.
+  Line moved: Sam LaPorta receiving yards 44.5 to 46.5 (DK); still under, edge 11.2%.
+  Line moved: Isaiah Likely receiving yards 54.5 to 52.5 (DK); still under, edge 6.9%.
+  Line moved: Malachi Fields receiving yards 39.5 to 37.5 (DK); still under, edge 7.0%.
+  Line moved: Amon-Ra St. Brown receiving yards 67.5 to 68.5 (FD); still under, edge 9.4%.
+  Line moved: Malik Nabers receiving yards 72.5 to 75.5 (DK); still under, edge 16.4%.
+  Line moved: Jameson Williams receiving yards 64.5 to 71.5 (DK); still under, edge 19.3%.
+  Line moved: Jahmyr Gibbs rush yards 103.5 to 107.5 (DK); still under, edge 10.8%.
+  Line moved: Tyrone Tracy Jr. rush yards 23.5 to 22.5 (FD); still under, edge 9.5%.
+  Price moved: Jahmyr Gibbs under 4.5 receptions was FD -140, now DK -132; edge 17.6%.
+  Price moved: Isaiah Likely under 4.5 receptions was FD +112, now DK +118; edge 12.2%.
+  Tier changed: Malik Nabers under 75.5 receiving yards went from A to B (new flag: book
+  disagrees on his volume).
 
 NOTES
-  - 12 posted props were not priced because the player's role is too small to trust (under 6
+  - 14 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - 3 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
-  - NYG@DET: DeAndre Carter matches no player on either team
-  - 8 legs on this board carry the flag "calibration flips the literal lean": the calibrated
+  - 5 legs on this board carry the flag "calibration flips the literal lean": the calibrated
   model and the rules as written point opposite ways, so they sit in B tier and are left out of
   every ticket.

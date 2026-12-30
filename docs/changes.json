@@ -1,58 +1,67 @@
 {
- "generated_utc": "2026-12-30T13:39:13+00:00",
- "generated_arizona": "Wed Dec 30 6:39 AM MST",
- "previous_utc": "2026-12-30T04:08:18+00:00",
- "previous_arizona": "Tue Dec 29 9:08 PM MST",
- "headline": "1 added, 1 removed, 1 line moved, 1 price moved since Tue Dec 29 9:08 PM MST.",
+ "generated_utc": "2026-12-30T22:38:38+00:00",
+ "generated_arizona": "Wed Dec 30 3:38 PM MST",
+ "previous_utc": "2026-12-30T13:39:13+00:00",
+ "previous_arizona": "Wed Dec 30 6:39 AM MST",
+ "headline": "1 added, 3 line moved, 1 status changed since Wed Dec 30 6:39 AM MST.",
  "added": [
   {
-   "id": "00-0041069|player_anytime_td|yes",
-   "text": "Added: Colbie Young anytime TD (FD +1900), B tier, because the edge is now 5.5%.",
+   "id": "00-0040870|player_reception_yds|under",
+   "text": "Added: Ja'Kobi Lane under 50.5 receiving yards (FD -114), B tier, because the edge is now 9.6%.",
    "game": "BAL@CIN",
-   "player": "Colbie Young",
-   "bet": "anytime TD",
+   "player": "Ja'Kobi Lane",
+   "bet": "under 50.5 receiving yards",
    "old": null,
-   "new": "FD +1900",
-   "why": "the edge is now 5.5%"
+   "new": "FD -114",
+   "why": "the edge is now 9.6%"
   }
  ],
- "removed": [
-  {
-   "id": "00-0038597|player_receptions|under",
-   "text": "Removed: Chase Brown under 3.5 receptions (DK -155), the edge fell from 5.5% to 2.8%.",
-   "game": "BAL@CIN",
-   "player": "Chase Brown",
-   "bet": "under 3.5 receptions",
-   "old": "DK -155",
-   "new": null,
-   "why": "the edge fell from 5.5% to 2.8%"
-  }
- ],
+ "removed": [],
  "line_moved": [
   {
+   "id": "00-0034975|player_rush_attempts|over",
+   "text": "Line moved: Justice Hill rush attempts 8.5 to 7.5 (DK); still over, edge 8.2%.",
+   "game": "BAL@CIN",
+   "player": "Justice Hill",
+   "bet": "over 7.5 rush attempts",
+   "old": "8.5",
+   "new": "7.5",
+   "why": null
+  },
+  {
    "id": "00-0034753|player_reception_yds|over",
-   "text": "Line moved: Mark Andrews receiving yards 24.5 to 25.5 (FD); still over, edge 5.8%.",
+   "text": "Line moved: Mark Andrews receiving yards 25.5 to 26.5 (DK); still over, edge 5.3%.",
    "game": "BAL@CIN",
    "player": "Mark Andrews",
-   "bet": "over 25.5 receiving yards",
-   "old": "24.5",
-   "new": "25.5",
+   "bet": "over 26.5 receiving yards",
+   "old": "25.5",
+   "new": "26.5",
    "why": null
-  }
- ],
- "price_moved": [
+  },
   {
    "id": "00-0033526|player_rush_attempts|over",
-   "text": "Price moved: Samaje Perine over 9.5 rush attempts was DK -127, now DK -103; edge 12.0%.",
+   "text": "Line moved: Samaje Perine rush attempts 9.5 to 8.5 (DK); still over, edge 14.1%.",
    "game": "BAL@CIN",
    "player": "Samaje Perine",
-   "bet": "over 9.5 rush attempts",
-   "old": "DK -127",
-   "new": "DK -103",
+   "bet": "over 8.5 rush attempts",
+   "old": "9.5",
+   "new": "8.5",
    "why": null
   }
  ],
- "status_changed": [],
+ "price_moved": [],
+ "status_changed": [
+  {
+   "id": "00-0033526|player_anytime_td|yes",
+   "text": "Status changed: Samaje Perine was questionable, now active.",
+   "game": "BAL@CIN",
+   "player": "Samaje Perine",
+   "bet": "anytime TD",
+   "old": "questionable",
+   "new": "active",
+   "why": null
+  }
+ ],
  "tier_changed": [],
  "kicked_off": 0
 }

@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-30T13:39:13+00:00",
- "generated_arizona": "Wed Dec 30 6:39 AM MST",
+ "generated_utc": "2026-12-30T22:38:38+00:00",
+ "generated_arizona": "Wed Dec 30 3:38 PM MST",
  "repo": "djrjacko/nfl_props_model",
  "window_hours": 60.0,
  "season": 2026,
@@ -9,22 +9,22 @@
    "moneylines": {
     "CIN": {
      "DK": {
-      "price": -541,
-      "fair": 0.8115
+      "price": -567,
+      "fair": 0.8172
      },
      "FD": {
-      "price": -670,
-      "fair": 0.837
+      "price": -750,
+      "fair": 0.8475
      }
     },
     "BAL": {
      "DK": {
-      "price": 410,
-      "fair": 0.1885
+      "price": 426,
+      "fair": 0.1828
      },
      "FD": {
-      "price": 490,
-      "fair": 0.163
+      "price": 530,
+      "fair": 0.1525
      }
     }
    },
@@ -35,14 +35,14 @@
    "away": "BAL",
    "home": "CIN",
    "kickoff_utc": "2027-01-01T01:16+00:00",
-   "home_spread": -10.5,
-   "total": 51.5,
+   "home_spread": -11.0,
+   "total": 52.0,
    "fav": {
-    "CIN": 10.5,
-    "BAL": -10.5
+    "CIN": 11.0,
+    "BAL": -11.0
    },
    "implied_points": {
-    "CIN": 31.0,
+    "CIN": 31.5,
     "BAL": 20.5
    },
    "blowout": true,
@@ -118,26 +118,18 @@
      "status": "out",
      "designation": "Injured Reserve",
      "injury": null
-    },
-    {
-     "player": "Samaje Perine",
-     "team": "CIN",
-     "position": "RB",
-     "status": "questionable",
-     "designation": "Questionable",
-     "injury": "Knee"
     }
    ],
    "weather": {
     "roof": "outdoors",
-    "line": "34\u00b0F \u00b7 wind 3 mph \u00b7 rain 0%",
+    "line": "34\u00b0F \u00b7 wind 3 mph \u00b7 rain 1%",
     "flag": null,
-    "pulled_utc": "2026-12-30T13:39:13+00:00",
+    "pulled_utc": "2026-12-30T22:38:38+00:00",
     "temp_f": 34,
     "wind_mph": 3,
-    "gust_mph": 12,
-    "wind_avg_mph": 3,
-    "precip_chance": 0,
+    "gust_mph": 8,
+    "wind_avg_mph": 2,
+    "precip_chance": 1,
     "precip_in": 0.0,
     "snow_in": 0.0,
     "precip": "rain",
@@ -146,15 +138,57 @@
   }
  ],
  "summary": {
-  "legs": 9,
+  "legs": 10,
   "overs": 4,
-  "unders": 2,
+  "unders": 3,
   "tds": 3,
-  "under_share": 0.222,
-  "line": "9 legs: 4 overs, 2 unders, 3 TDs",
+  "under_share": 0.3,
+  "line": "10 legs: 4 overs, 3 unders, 3 TDs",
   "warning": null
  },
  "legs": [
+  {
+   "id": "00-0033526|player_rush_attempts|over",
+   "game": "BAL@CIN",
+   "game_id": "2026_17_BAL_CIN",
+   "kickoff_utc": "2027-01-01T01:16+00:00",
+   "player": "Samaje Perine",
+   "player_id": "00-0033526",
+   "position": "RB",
+   "team": "CIN",
+   "opponent": "BAL",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 8.5,
+   "book": "DK",
+   "price": -133,
+   "books": {
+    "DK": {
+     "line": 8.5,
+     "over": -133.0,
+     "under": 105.0
+    }
+   },
+   "projection": 11.45,
+   "model_prob": 0.6798,
+   "implied_prob": 0.5392,
+   "edge": 0.1406,
+   "literal_prob": 0.8352,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)",
+    "snap share moved 30% to 72%",
+    "role change: Chase Brown missed the last 1 and may return"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "BAL@CIN: CIN ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 11.5 carries against 8.5: CIN run about 28 times and he has taken 42% of them over his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on average; as 11-point favourites it is set at 46%."
+  },
   {
    "id": "00-0038597|player_rush_attempts|over",
    "game": "BAL@CIN",
@@ -170,19 +204,19 @@
    "side": "over",
    "line": 11.5,
    "book": "DK",
-   "price": -112,
+   "price": -124,
    "books": {
     "DK": {
      "line": 11.5,
-     "over": -112.0,
-     "under": -114.0
+     "over": -124.0,
+     "under": -103.0
     }
    },
-   "projection": 14.15,
-   "model_prob": 0.6389,
-   "implied_prob": 0.4979,
-   "edge": 0.141,
-   "literal_prob": 0.8241,
+   "projection": 14.19,
+   "model_prob": 0.6416,
+   "implied_prob": 0.5218,
+   "edge": 0.1198,
+   "literal_prob": 0.8272,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -194,50 +228,7 @@
    "status": "active",
    "correlation_group": "BAL@CIN: CIN ahead",
    "correlation_role": "rb_volume",
-   "reasoning": "Projects 14.2 carries against 11.5: CIN run about 28 times and he has taken 53% of them over his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on average; as 10.5-point favourites it is set at 46%."
-  },
-  {
-   "id": "00-0033526|player_rush_attempts|over",
-   "game": "BAL@CIN",
-   "game_id": "2026_17_BAL_CIN",
-   "kickoff_utc": "2027-01-01T01:16+00:00",
-   "player": "Samaje Perine",
-   "player_id": "00-0033526",
-   "position": "RB",
-   "team": "CIN",
-   "opponent": "BAL",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 9.5,
-   "book": "DK",
-   "price": -103,
-   "books": {
-    "DK": {
-     "line": 9.5,
-     "over": -103.0,
-     "under": -124.0
-    }
-   },
-   "projection": 11.42,
-   "model_prob": 0.5986,
-   "implied_prob": 0.4782,
-   "edge": 0.1204,
-   "literal_prob": 0.7411,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)",
-    "questionable (Knee; practice: limited Mon, limited Tue, limited Wed)",
-    "snap share moved 30% to 72%",
-    "role change: Chase Brown missed the last 1 and may return"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "questionable",
-   "correlation_group": "BAL@CIN: CIN ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 11.4 carries against 9.5: CIN run about 28 times and he has taken 42% of them over his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on average; as 10.5-point favourites it is set at 46%."
+   "reasoning": "Projects 14.2 carries against 11.5: CIN run about 28 times and he has taken 53% of them over his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on average; as 11-point favourites it is set at 46%."
   },
   {
    "id": "00-0039064|player_receptions|under",
@@ -258,8 +249,8 @@
    "books": {
     "DK": {
      "line": 5.5,
-     "over": -133.0,
-     "under": 104.0
+     "over": -136.0,
+     "under": 107.0
     },
     "FD": {
      "line": 6.5,
@@ -267,11 +258,11 @@
      "under": -160.0
     }
    },
-   "projection": 5.44,
-   "model_prob": 0.6857,
+   "projection": 5.45,
+   "model_prob": 0.6839,
    "implied_prob": 0.5752,
-   "edge": 0.1105,
-   "literal_prob": 0.5341,
+   "edge": 0.1087,
+   "literal_prob": 0.5315,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -283,47 +274,7 @@
    "status": "active",
    "correlation_group": "BAL@CIN: BAL ahead",
    "correlation_role": "target_volume_under",
-   "reasoning": "Projects 5.4 catches against 6.5: 29% of about 33 team targets (29% this season, 31% over his last 3), at a 65% catch rate. Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point underdogs it is set at 41%."
-  },
-  {
-   "id": "00-0034975|player_rush_attempts|over",
-   "game": "BAL@CIN",
-   "game_id": "2026_17_BAL_CIN",
-   "kickoff_utc": "2027-01-01T01:16+00:00",
-   "player": "Justice Hill",
-   "player_id": "00-0034975",
-   "position": "RB",
-   "team": "BAL",
-   "opponent": "CIN",
-   "market": "rush attempts",
-   "market_key": "player_rush_attempts",
-   "side": "over",
-   "line": 8.5,
-   "book": "DK",
-   "price": 109,
-   "books": {
-    "DK": {
-     "line": 8.5,
-     "over": 109.0,
-     "under": -138.0
-    }
-   },
-   "projection": 9.79,
-   "model_prob": 0.5531,
-   "implied_prob": 0.4521,
-   "edge": 0.101,
-   "literal_prob": 0.648,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "BAL@CIN: BAL ahead",
-   "correlation_role": "rb_volume",
-   "reasoning": "Projects 9.8 carries against 8.5: BAL run about 27 times and he has taken 37% of them over his last 3 games. Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point underdogs it is set at 41%."
+   "reasoning": "Projects 5.5 catches against 6.5: 29% of about 33 team targets (29% this season, 31% over his last 3), at a 65% catch rate. Their run rate was 44% over five games as 0.2-point underdogs on average; as 11-point underdogs it is set at 41%."
   },
   {
    "id": "00-0033526|player_anytime_td|yes",
@@ -340,35 +291,121 @@
    "side": "yes",
    "line": null,
    "book": "DK",
-   "price": 120,
+   "price": 125,
    "books": {
     "DK": {
      "line": null,
-     "yes": 120.0
+     "yes": 125.0
     },
     "FD": {
      "line": null,
      "yes": 115.0
     }
    },
-   "projection": 0.81,
-   "model_prob": 0.4715,
-   "implied_prob": 0.3807,
-   "edge": 0.0908,
-   "literal_prob": 0.7304,
+   "projection": 0.82,
+   "model_prob": 0.4729,
+   "implied_prob": 0.374,
+   "edge": 0.0989,
+   "literal_prob": 0.7381,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
-    "questionable (Knee; practice: limited Mon, limited Tue, limited Wed)",
     "snap share moved 30% to 72%",
     "role change: Chase Brown missed the last 1 and may return"
    ],
    "tags": [],
    "rooting_conflict": false,
-   "status": "questionable",
+   "status": "active",
    "correlation_group": "BAL@CIN: CIN ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 56% to score: 29% of CIN's red-zone chances (his own 33% over 55 red-zone plays, pulled toward the 9% an RB2 usually gets) and 22% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 39%: 47%. Volume moved 50% of the way to the market: 11.4 carries to 10.7 (the book's line says 9.9); 1.6 catches to 1.7 (the book's line says 1.8)."
+   "reasoning": "The formula gives 56% to score: 29% of CIN's red-zone chances (his own 33% over 55 red-zone plays, pulled toward the 9% an RB2 usually gets) and 22% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 39%: 47%. Volume moved 50% of the way to the market: 11.5 carries to 10.5 (the book's line says 9.6)."
+  },
+  {
+   "id": "00-0040870|player_reception_yds|under",
+   "game": "BAL@CIN",
+   "game_id": "2026_17_BAL_CIN",
+   "kickoff_utc": "2027-01-01T01:16+00:00",
+   "player": "Ja'Kobi Lane",
+   "player_id": "00-0040870",
+   "position": "WR",
+   "team": "BAL",
+   "opponent": "CIN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 50.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 47.5,
+     "over": -114.0,
+     "under": -110.0
+    },
+    "FD": {
+     "line": 50.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 42.08,
+   "model_prob": 0.5963,
+   "implied_prob": 0.5,
+   "edge": 0.0963,
+   "literal_prob": 0.4501,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean",
+    "books differ: DK 47.5, FD 50.5",
+    "book disagrees on his volume"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "BAL@CIN: BAL ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 42 yards against 50.5: 15% of about 33 team targets (13% this season, 20% over his last 3) at 8.5 a target (his 8.5 blended with the 8.4 CIN allow). Volume moved 50% of the way to the market: 2.7 catches to 3.3 (the book's line says 4.0). Their run rate was 44% over five games as 0.2-point underdogs on average; as 11-point underdogs it is set at 41%."
+  },
+  {
+   "id": "00-0034975|player_rush_attempts|over",
+   "game": "BAL@CIN",
+   "game_id": "2026_17_BAL_CIN",
+   "kickoff_utc": "2027-01-01T01:16+00:00",
+   "player": "Justice Hill",
+   "player_id": "00-0034975",
+   "position": "RB",
+   "team": "BAL",
+   "opponent": "CIN",
+   "market": "rush attempts",
+   "market_key": "player_rush_attempts",
+   "side": "over",
+   "line": 7.5,
+   "book": "DK",
+   "price": -143,
+   "books": {
+    "DK": {
+     "line": 7.5,
+     "over": -143.0,
+     "under": 112.0
+    }
+   },
+   "projection": 9.76,
+   "model_prob": 0.6372,
+   "implied_prob": 0.5551,
+   "edge": 0.0821,
+   "literal_prob": 0.7609,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "BAL@CIN: BAL ahead",
+   "correlation_role": "rb_volume",
+   "reasoning": "Projects 9.8 carries against 7.5: BAL run about 27 times and he has taken 37% of them over his last 3 games. Their run rate was 44% over five games as 0.2-point underdogs on average; as 11-point underdogs it is set at 41%."
   },
   {
    "id": "00-0038597|player_anytime_td|yes",
@@ -389,18 +426,18 @@
    "books": {
     "DK": {
      "line": null,
-     "yes": -125.0
+     "yes": -130.0
     },
     "FD": {
      "line": null,
      "yes": -120.0
     }
    },
-   "projection": 0.95,
-   "model_prob": 0.5372,
-   "implied_prob": 0.4586,
-   "edge": 0.0786,
-   "literal_prob": 0.3058,
+   "projection": 0.98,
+   "model_prob": 0.5482,
+   "implied_prob": 0.4683,
+   "edge": 0.0799,
+   "literal_prob": 0.3115,
    "literal_agrees": false,
    "tier": "B",
    "flags": [
@@ -412,97 +449,7 @@
    "status": "active",
    "correlation_group": "BAL@CIN: CIN ahead",
    "correlation_role": "rb_td",
-   "reasoning": "The formula gives 61% to score: 19% of CIN's red-zone chances (his own 9% over 40 red-zone plays, pulled toward the 30% an RB1 usually gets) and 31% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 46%: 54%. Volume moved 50% of the way to the market: 14.2 carries to 13.1 (the book's line says 12.1); 3.1 catches to 3.2 (the book's line says 3.2)."
-  },
-  {
-   "id": "00-0034753|player_reception_yds|over",
-   "game": "BAL@CIN",
-   "game_id": "2026_17_BAL_CIN",
-   "kickoff_utc": "2027-01-01T01:16+00:00",
-   "player": "Mark Andrews",
-   "player_id": "00-0034753",
-   "position": "TE",
-   "team": "BAL",
-   "opponent": "CIN",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "over",
-   "line": 25.5,
-   "book": "FD",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 25.5,
-     "over": -114.0,
-     "under": -110.0
-    },
-    "FD": {
-     "line": 25.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 29.66,
-   "model_prob": 0.5577,
-   "implied_prob": 0.5,
-   "edge": 0.0577,
-   "literal_prob": 0.6177,
-   "literal_agrees": true,
-   "tier": "B",
-   "flags": [
-    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "BAL@CIN: CIN ahead",
-   "correlation_role": "target_volume",
-   "reasoning": "A typical game is about 30 yards against 25.5: 15% of about 33 team targets (16% this season, 14% over his last 3) at 7.3 a target (his 6.5 blended with the 8.4 CIN allow). Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point underdogs it is set at 41%."
-  },
-  {
-   "id": "00-0039064|player_reception_yds|under",
-   "game": "BAL@CIN",
-   "game_id": "2026_17_BAL_CIN",
-   "kickoff_utc": "2027-01-01T01:16+00:00",
-   "player": "Zay Flowers",
-   "player_id": "00-0039064",
-   "position": "WR",
-   "team": "BAL",
-   "opponent": "CIN",
-   "market": "receiving yards",
-   "market_key": "player_reception_yds",
-   "side": "under",
-   "line": 76.5,
-   "book": "FD",
-   "price": -114,
-   "books": {
-    "DK": {
-     "line": 75.5,
-     "over": -110.0,
-     "under": -114.0
-    },
-    "FD": {
-     "line": 76.5,
-     "over": -114.0,
-     "under": -114.0
-    }
-   },
-   "projection": 69.71,
-   "model_prob": 0.5565,
-   "implied_prob": 0.5,
-   "edge": 0.0565,
-   "literal_prob": 0.4082,
-   "literal_agrees": false,
-   "tier": "B",
-   "flags": [
-    "calibration flips the literal lean"
-   ],
-   "tags": [],
-   "rooting_conflict": false,
-   "status": "active",
-   "correlation_group": "BAL@CIN: BAL ahead",
-   "correlation_role": "target_volume_under",
-   "reasoning": "A typical game is about 70 yards against 76.5: 29% of about 33 team targets (29% this season, 31% over his last 3) at 8.9 a target (his 9.1 blended with the 8.4 CIN allow). Volume moved 50% of the way to the market: 5.4 catches to 5.8 (the book's line says 6.1). Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point underdogs it is set at 41%."
+   "reasoning": "The formula gives 62% to score: 19% of CIN's red-zone chances (his own 9% over 40 red-zone plays, pulled toward the 30% an RB1 usually gets) and 32% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 47%: 55%. Volume moved 50% of the way to the market: 14.2 carries to 13.3 (the book's line says 12.5); 3.1 catches to 3.2 (the book's line says 3.3)."
   },
   {
    "id": "00-0041069|player_anytime_td|yes",
@@ -530,11 +477,11 @@
      "yes": 1900.0
     }
    },
-   "projection": 0.15,
-   "model_prob": 0.097,
-   "implied_prob": 0.042,
-   "edge": 0.055,
-   "literal_prob": 0.1871,
+   "projection": 0.16,
+   "model_prob": 0.0988,
+   "implied_prob": 0.0429,
+   "edge": 0.0558,
+   "literal_prob": 0.1908,
    "literal_agrees": true,
    "tier": "B",
    "flags": [
@@ -547,7 +494,97 @@
    "status": "active",
    "correlation_group": "BAL@CIN: CIN ahead",
    "correlation_role": "td",
-   "reasoning": "The formula gives 14% to score: 5% of CIN's red-zone chances and 2% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 5%: 10%."
+   "reasoning": "The formula gives 15% to score: 5% of CIN's red-zone chances and 2% of their touches, with CIN priced for 4.0 touchdowns. Moved 50% of the way to the books' 5%: 10%."
+  },
+  {
+   "id": "00-0039064|player_reception_yds|under",
+   "game": "BAL@CIN",
+   "game_id": "2026_17_BAL_CIN",
+   "kickoff_utc": "2027-01-01T01:16+00:00",
+   "player": "Zay Flowers",
+   "player_id": "00-0039064",
+   "position": "WR",
+   "team": "BAL",
+   "opponent": "CIN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "under",
+   "line": 76.5,
+   "book": "FD",
+   "price": -114,
+   "books": {
+    "DK": {
+     "line": 76.5,
+     "over": -110.0,
+     "under": -114.0
+    },
+    "FD": {
+     "line": 76.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 69.92,
+   "model_prob": 0.5547,
+   "implied_prob": 0.5,
+   "edge": 0.0547,
+   "literal_prob": 0.4066,
+   "literal_agrees": false,
+   "tier": "B",
+   "flags": [
+    "calibration flips the literal lean"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "BAL@CIN: BAL ahead",
+   "correlation_role": "target_volume_under",
+   "reasoning": "A typical game is about 70 yards against 76.5: 29% of about 33 team targets (29% this season, 31% over his last 3) at 8.9 a target (his 9.1 blended with the 8.4 CIN allow). Volume moved 50% of the way to the market: 5.5 catches to 5.8 (the book's line says 6.2). Their run rate was 44% over five games as 0.2-point underdogs on average; as 11-point underdogs it is set at 41%."
+  },
+  {
+   "id": "00-0034753|player_reception_yds|over",
+   "game": "BAL@CIN",
+   "game_id": "2026_17_BAL_CIN",
+   "kickoff_utc": "2027-01-01T01:16+00:00",
+   "player": "Mark Andrews",
+   "player_id": "00-0034753",
+   "position": "TE",
+   "team": "BAL",
+   "opponent": "CIN",
+   "market": "receiving yards",
+   "market_key": "player_reception_yds",
+   "side": "over",
+   "line": 26.5,
+   "book": "DK",
+   "price": -109,
+   "books": {
+    "DK": {
+     "line": 26.5,
+     "over": -109.0,
+     "under": -115.0
+    },
+    "FD": {
+     "line": 27.5,
+     "over": -114.0,
+     "under": -114.0
+    }
+   },
+   "projection": 29.84,
+   "model_prob": 0.5463,
+   "implied_prob": 0.4937,
+   "edge": 0.0526,
+   "literal_prob": 0.6053,
+   "literal_agrees": true,
+   "tier": "B",
+   "flags": [
+    "on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A tier)"
+   ],
+   "tags": [],
+   "rooting_conflict": false,
+   "status": "active",
+   "correlation_group": "BAL@CIN: CIN ahead",
+   "correlation_role": "target_volume",
+   "reasoning": "A typical game is about 30 yards against 26.5: 15% of about 33 team targets (16% this season, 14% over his last 3) at 7.3 a target (his 6.5 blended with the 8.4 CIN allow). Their run rate was 44% over five games as 0.2-point underdogs on average; as 11-point underdogs it is set at 41%."
   }
  ],
  "skips": [
@@ -562,30 +599,12 @@
    "line": null,
    "book": "FD",
    "price": -120,
-   "projection": 0.43,
-   "model_prob": 0.3927,
-   "implied_prob": 0.4586,
-   "edge": -0.0659,
+   "projection": 0.44,
+   "model_prob": 0.4037,
+   "implied_prob": 0.4683,
+   "edge": -0.0646,
    "kind": "popular",
-   "reason": "Model gives 39% to score, the price implies 46% after vig."
-  },
-  {
-   "id": "00-0040870|player_reception_yds|under",
-   "game": "BAL@CIN",
-   "player": "Ja'Kobi Lane",
-   "team": "BAL",
-   "position": "WR",
-   "market": "receiving yards",
-   "side": "over",
-   "line": 46.5,
-   "book": "FD",
-   "price": -114,
-   "projection": 42.27,
-   "model_prob": 0.4514,
-   "implied_prob": 0.5,
-   "edge": -0.0486,
-   "kind": "popular",
-   "reason": "Model gives the over 45%, the price implies 50% after vig: a typical game is about 42.3 against a line of 46.5."
+   "reason": "Model gives 40% to score, the price implies 47% after vig."
   },
   {
    "id": "00-0036900|player_anytime_td|yes",
@@ -598,30 +617,12 @@
    "line": null,
    "book": "FD",
    "price": -160,
-   "projection": 0.61,
-   "model_prob": 0.486,
-   "implied_prob": 0.5174,
-   "edge": -0.0313,
+   "projection": 0.62,
+   "model_prob": 0.4934,
+   "implied_prob": 0.5283,
+   "edge": -0.0349,
    "kind": "popular",
-   "reason": "Model gives 49% to score, the price implies 52% after vig."
-  },
-  {
-   "id": "00-0032764|player_rush_attempts|under",
-   "game": "BAL@CIN",
-   "player": "Derrick Henry",
-   "team": "BAL",
-   "position": "RB",
-   "market": "rush attempts",
-   "side": "over",
-   "line": 12.5,
-   "book": "DK",
-   "price": -104,
-   "projection": 12.46,
-   "model_prob": 0.4495,
-   "implied_prob": 0.4803,
-   "edge": -0.0309,
-   "kind": "popular",
-   "reason": "Model gives the over 45%, the price implies 48% after vig: a typical game is about 12.5 against a line of 12.5."
+   "reason": "Model gives 49% to score, the price implies 53% after vig."
   },
   {
    "id": "00-0038597|player_rush_yds|over",
@@ -631,15 +632,15 @@
    "position": "RB",
    "market": "rush yards",
    "side": "over",
-   "line": 43.5,
+   "line": 45.5,
    "book": "FD",
    "price": -114,
-   "projection": 46.18,
-   "model_prob": 0.5394,
+   "projection": 46.89,
+   "model_prob": 0.5201,
    "implied_prob": 0.5,
-   "edge": 0.0394,
+   "edge": 0.0201,
    "kind": "blowout",
-   "reason": "Blowout rule: CIN are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
+   "reason": "Blowout rule: CIN are favoured by 11, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
   {
    "id": "00-0033526|player_rush_yds|under",
@@ -649,15 +650,15 @@
    "position": "RB",
    "market": "rush yards",
    "side": "under",
-   "line": 35.5,
-   "book": "DK",
-   "price": -113,
-   "projection": 29.58,
-   "model_prob": 0.5653,
-   "implied_prob": 0.5021,
-   "edge": 0.0632,
+   "line": 34.5,
+   "book": "FD",
+   "price": -114,
+   "projection": 29.19,
+   "model_prob": 0.5596,
+   "implied_prob": 0.5,
+   "edge": 0.0596,
    "kind": "blowout",
-   "reason": "Blowout rule: CIN are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
+   "reason": "Blowout rule: CIN are favoured by 11, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
   {
    "id": "00-0036900|player_reception_yds|under",
@@ -669,13 +670,13 @@
    "side": "under",
    "line": 89.5,
    "book": "DK",
-   "price": -112,
-   "projection": 72.52,
-   "model_prob": 0.6353,
-   "implied_prob": 0.5,
-   "edge": 0.1353,
+   "price": -114,
+   "projection": 71.83,
+   "model_prob": 0.6415,
+   "implied_prob": 0.5042,
+   "edge": 0.1373,
    "kind": "blowout",
-   "reason": "Blowout rule: CIN are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
+   "reason": "Blowout rule: CIN are favoured by 11, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
   {
    "id": "00-0036410|player_reception_yds|under",
@@ -686,14 +687,14 @@
    "market": "receiving yards",
    "side": "under",
    "line": 70.5,
-   "book": "FD",
-   "price": -114,
-   "projection": 51.92,
-   "model_prob": 0.682,
-   "implied_prob": 0.5,
-   "edge": 0.182,
+   "book": "DK",
+   "price": -111,
+   "projection": 51.96,
+   "model_prob": 0.6815,
+   "implied_prob": 0.4979,
+   "edge": 0.1836,
    "kind": "blowout",
-   "reason": "Blowout rule: CIN are favoured by 10.5, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
+   "reason": "Blowout rule: CIN are favoured by 11, so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was priced; the first-half version is the other option if your book has it."
   },
   {
    "id": "00-0036900|player_receptions|under",
@@ -703,13 +704,13 @@
    "position": "WR",
    "market": "receptions",
    "side": "under",
-   "line": 7.5,
-   "book": "DK",
-   "price": -127,
-   "projection": 5.23,
-   "model_prob": 0.8167,
-   "implied_prob": 0.5268,
-   "edge": 0.2899,
+   "line": 6.5,
+   "book": "FD",
+   "price": 118,
+   "projection": 5.22,
+   "model_prob": 0.7159,
+   "implied_prob": 0.4283,
+   "edge": 0.2877,
    "kind": "not trusted",
    "reason": "Model edge of 29% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; books differ: DK 7.5, FD 6.5; role change: Chase Brown missed the last 1 and may return."
   },
@@ -723,13 +724,13 @@
    "side": "under",
    "line": 3.5,
    "book": "FD",
-   "price": 106,
+   "price": 104,
    "projection": 2.69,
-   "model_prob": 0.7097,
-   "implied_prob": 0.4542,
-   "edge": 0.2555,
+   "model_prob": 0.7085,
+   "implied_prob": 0.4581,
+   "edge": 0.2504,
    "kind": "not trusted",
-   "reason": "Model edge of 26% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13."
+   "reason": "Model edge of 25% is too large to trust; the book probably knows something the model does not. calibration flips the literal lean; on hold: receptions unders went 5-14 in A tier through week 13."
   },
   {
    "id": "00-0036410|player_receptions|under",
@@ -742,12 +743,12 @@
    "line": 4.5,
    "book": "FD",
    "price": -104,
-   "projection": 3.53,
-   "model_prob": 0.7105,
+   "projection": 3.52,
+   "model_prob": 0.712,
    "implied_prob": 0.4759,
-   "edge": 0.2346,
+   "edge": 0.2361,
    "kind": "not trusted",
-   "reason": "Model edge of 23% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; role change: Chase Brown missed the last 1 and may return."
+   "reason": "Model edge of 24% is too large to trust; the book probably knows something the model does not. on hold: receptions unders went 5-14 in A tier through week 13; role change: Chase Brown missed the last 1 and may return."
   }
  ],
  "gated": [],
@@ -764,9 +765,9 @@
       "player": "Samaje Perine",
       "team": "CIN",
       "bet": "anytime TD",
-      "price": 120,
-      "model_prob": 0.4715,
-      "edge": 0.0908,
+      "price": 125,
+      "model_prob": 0.4729,
+      "edge": 0.0989,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -777,8 +778,8 @@
       "player": "CIN",
       "team": "CIN",
       "bet": "moneyline",
-      "price": -541,
-      "model_prob": 0.8115,
+      "price": -567,
+      "model_prob": 0.8172,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -792,11 +793,11 @@
     ],
     "anchor": "BAL@CIN|moneyline|CIN",
     "anchor_player": "CIN",
-    "decimal": 2.607,
-    "price": 161,
-    "model_prob": 0.3826,
-    "implied_prob": 0.3089,
-    "value": -0.0026,
+    "decimal": 2.647,
+    "price": 165,
+    "model_prob": 0.3865,
+    "implied_prob": 0.3056,
+    "value": 0.0229,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -813,8 +814,8 @@
       "team": "CIN",
       "bet": "anytime TD",
       "price": 115,
-      "model_prob": 0.4715,
-      "edge": 0.0805,
+      "model_prob": 0.4729,
+      "edge": 0.0736,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -825,8 +826,8 @@
       "player": "CIN",
       "team": "CIN",
       "bet": "moneyline",
-      "price": -670,
-      "model_prob": 0.837,
+      "price": -750,
+      "model_prob": 0.8475,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -840,11 +841,11 @@
     ],
     "anchor": "BAL@CIN|moneyline|CIN",
     "anchor_player": "CIN",
-    "decimal": 2.471,
-    "price": 147,
-    "model_prob": 0.3946,
-    "implied_prob": 0.3273,
-    "value": -0.0249,
+    "decimal": 2.437,
+    "price": 144,
+    "model_prob": 0.4008,
+    "implied_prob": 0.3384,
+    "value": -0.0234,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true
@@ -866,9 +867,9 @@
        "player": "Samaje Perine",
        "team": "CIN",
        "bet": "anytime TD",
-       "price": 120,
-       "model_prob": 0.4715,
-       "edge": 0.0908,
+       "price": 125,
+       "model_prob": 0.4729,
+       "edge": 0.0989,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -879,8 +880,8 @@
        "player": "CIN",
        "team": "CIN",
        "bet": "moneyline",
-       "price": -541,
-       "model_prob": 0.8115,
+       "price": -567,
+       "model_prob": 0.8172,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -894,11 +895,11 @@
      ],
      "anchor": "BAL@CIN|moneyline|CIN",
      "anchor_player": "CIN",
-     "decimal": 2.607,
-     "price": 161,
-     "model_prob": 0.3826,
-     "implied_prob": 0.3089,
-     "value": -0.0026,
+     "decimal": 2.647,
+     "price": 165,
+     "model_prob": 0.3865,
+     "implied_prob": 0.3056,
+     "value": 0.0229,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -915,8 +916,8 @@
        "team": "CIN",
        "bet": "anytime TD",
        "price": 115,
-       "model_prob": 0.4715,
-       "edge": 0.0805,
+       "model_prob": 0.4729,
+       "edge": 0.0736,
        "tier": "B",
        "flagged": true,
        "anchor": false,
@@ -927,8 +928,8 @@
        "player": "CIN",
        "team": "CIN",
        "bet": "moneyline",
-       "price": -670,
-       "model_prob": 0.837,
+       "price": -750,
+       "model_prob": 0.8475,
        "edge": 0.0,
        "tier": null,
        "flagged": false,
@@ -942,11 +943,11 @@
      ],
      "anchor": "BAL@CIN|moneyline|CIN",
      "anchor_player": "CIN",
-     "decimal": 2.471,
-     "price": 147,
-     "model_prob": 0.3946,
-     "implied_prob": 0.3273,
-     "value": -0.0249,
+     "decimal": 2.437,
+     "price": 144,
+     "model_prob": 0.4008,
+     "implied_prob": 0.3384,
+     "value": -0.0234,
      "rooting_conflict": false,
      "flagged_legs": 1,
      "boostable": true
@@ -975,9 +976,9 @@
       "player": "Samaje Perine",
       "team": "CIN",
       "bet": "anytime TD",
-      "price": 120,
-      "model_prob": 0.4715,
-      "edge": 0.0908,
+      "price": 125,
+      "model_prob": 0.4729,
+      "edge": 0.0989,
       "tier": "B",
       "flagged": true,
       "anchor": false,
@@ -988,8 +989,8 @@
       "player": "CIN",
       "team": "CIN",
       "bet": "moneyline",
-      "price": -541,
-      "model_prob": 0.8115,
+      "price": -567,
+      "model_prob": 0.8172,
       "edge": 0.0,
       "tier": null,
       "flagged": false,
@@ -1003,16 +1004,16 @@
     ],
     "anchor": "BAL@CIN|moneyline|CIN",
     "anchor_player": "CIN",
-    "decimal": 2.607,
-    "price": 161,
-    "model_prob": 0.3826,
-    "implied_prob": 0.3089,
-    "value": -0.0026,
+    "decimal": 2.647,
+    "price": 165,
+    "model_prob": 0.3865,
+    "implied_prob": 0.3056,
+    "value": 0.0229,
     "rooting_conflict": false,
     "flagged_legs": 1,
     "boostable": true,
-    "boosted_price": 241,
-    "boosted_value": 0.3049
+    "boosted_price": 247,
+    "boosted_value": 0.3413
    },
    "alternative": null,
    "note": null
@@ -1032,28 +1033,23 @@
  "anchor_rule": true,
  "credits": {
   "this_run": 10,
-  "used": 18743,
-  "remaining": 1257
+  "used": 18753,
+  "remaining": 1247
  },
  "sources": {
-  "odds_pulled_utc": "2026-12-30T13:39:09+00:00",
-  "status_generated_utc": "2026-12-30T13:39:11+00:00",
+  "odds_pulled_utc": "2026-12-30T22:38:35+00:00",
+  "status_generated_utc": "2026-12-30T22:38:36+00:00",
   "status_source": "espn",
-  "nflverse_fetched_utc": "2026-12-30T13:39:09+00:00",
+  "nflverse_fetched_utc": "2026-12-30T22:38:35+00:00",
   "last_completed_week": 16
  },
  "notes": [
   "2 quarterback anytime TD props were not priced: the touch-share method does not describe how a quarterback scores",
-  "21 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
+  "23 posted props were not priced because the player's role is too small to trust (under 6 carries or 3 targets a game, or under 35% of snaps for a touchdown)",
   "BAL@CIN: Adam Randall has no games with BAL this season, so he is not priced",
-  "2 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
+  "3 legs on this board carry the flag \"calibration flips the literal lean\": the calibrated model and the rules as written point opposite ways, so they sit in B tier and are left out of every ticket."
  ],
  "next_runs": [
-  {
-   "utc": "2026-12-30T22:37+00:00",
-   "arizona": "Wed Dec 30 3:37 PM MST",
-   "why": "daily run"
-  },
   {
    "utc": "2026-12-31T04:07+00:00",
    "arizona": "Wed Dec 30 9:07 PM MST",
@@ -1073,6 +1069,11 @@
    "utc": "2027-01-01T00:00+00:00",
    "arizona": "Thu Dec 31 5:00 PM MST",
    "why": "after inactives for BAL@CIN"
+  },
+  {
+   "utc": "2027-01-01T04:07+00:00",
+   "arizona": "Thu Dec 31 9:07 PM MST",
+   "why": "daily run"
   }
  ],
  "schedule": {

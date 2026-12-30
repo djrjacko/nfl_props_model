@@ -1,32 +1,54 @@
 {
- "generated_utc": "2026-12-30T04:08:18+00:00",
- "generated_arizona": "Tue Dec 29 9:08 PM MST",
- "previous_utc": "2026-12-29T22:39:04+00:00",
- "previous_arizona": "Tue Dec 29 3:39 PM MST",
- "headline": "1 removed, 1 price moved since Tue Dec 29 3:39 PM MST.",
- "added": [],
- "removed": [
+ "generated_utc": "2026-12-30T13:39:13+00:00",
+ "generated_arizona": "Wed Dec 30 6:39 AM MST",
+ "previous_utc": "2026-12-30T04:08:18+00:00",
+ "previous_arizona": "Tue Dec 29 9:08 PM MST",
+ "headline": "1 added, 1 removed, 1 line moved, 1 price moved since Tue Dec 29 9:08 PM MST.",
+ "added": [
   {
-   "id": "00-0034975|player_receptions|over",
-   "text": "Removed: Justice Hill over 2.5 receptions (DK +112), the edge fell from 6.3% to 4.6%.",
+   "id": "00-0041069|player_anytime_td|yes",
+   "text": "Added: Colbie Young anytime TD (FD +1900), B tier, because the edge is now 5.5%.",
    "game": "BAL@CIN",
-   "player": "Justice Hill",
-   "bet": "over 2.5 receptions",
-   "old": "DK +112",
-   "new": null,
-   "why": "the edge fell from 6.3% to 4.6%"
+   "player": "Colbie Young",
+   "bet": "anytime TD",
+   "old": null,
+   "new": "FD +1900",
+   "why": "the edge is now 5.5%"
   }
  ],
- "line_moved": [],
- "price_moved": [
+ "removed": [
+  {
+   "id": "00-0038597|player_receptions|under",
+   "text": "Removed: Chase Brown under 3.5 receptions (DK -155), the edge fell from 5.5% to 2.8%.",
+   "game": "BAL@CIN",
+   "player": "Chase Brown",
+   "bet": "under 3.5 receptions",
+   "old": "DK -155",
+   "new": null,
+   "why": "the edge fell from 5.5% to 2.8%"
+  }
+ ],
+ "line_moved": [
   {
    "id": "00-0034753|player_reception_yds|over",
-   "text": "Price moved: Mark Andrews over 24.5 receiving yards was DK -110, now FD -114; edge 7.3%.",
+   "text": "Line moved: Mark Andrews receiving yards 24.5 to 25.5 (FD); still over, edge 5.8%.",
    "game": "BAL@CIN",
    "player": "Mark Andrews",
-   "bet": "over 24.5 receiving yards",
-   "old": "DK -110",
-   "new": "FD -114",
+   "bet": "over 25.5 receiving yards",
+   "old": "24.5",
+   "new": "25.5",
+   "why": null
+  }
+ ],
+ "price_moved": [
+  {
+   "id": "00-0033526|player_rush_attempts|over",
+   "text": "Price moved: Samaje Perine over 9.5 rush attempts was DK -127, now DK -103; edge 12.0%.",
+   "game": "BAL@CIN",
+   "player": "Samaje Perine",
+   "bet": "over 9.5 rush attempts",
+   "old": "DK -127",
+   "new": "DK -103",
    "why": null
   }
  ],

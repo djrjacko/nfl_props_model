@@ -1,19 +1,21 @@
 NFL PROP BOARD
-Updated Tue Dec 29 3:39 PM MST | Odds API credits: 10 this run, 18,723 used, 1,277 left
+Updated Tue Dec 29 9:08 PM MST | Odds API credits: 10 this run, 18,733 used, 1,267 left
 Window: games kicking off in the next 60 hours | calibration on
 
-  BAL@CIN  Thu Dec 31 6:15 PM MST   CIN -10.5, total 51.5  BLOWOUT RULE ON
-           weather: 34F, wind 4 mph, rain 0%
+  BAL@CIN  Thu Dec 31 6:16 PM MST   CIN -10.5, total 51.5  BLOWOUT RULE ON
+           weather: 34F, wind 5 mph, rain 0%
   Forecast for each kickoff; it is shown here and prices nothing. Weather data by Open-Meteo.com (https://open-meteo.com/)
 
-10 legs: 5 overs, 3 unders, 2 TDs
+9 legs: 4 overs, 3 unders, 2 TDs
 
 BOOSTS
   Anchor rule on: every ticket starts from an anytime TD or a team moneyline (RB rush attempts
   and rush yards overs are on hold), then adds legs on the same game script.
   50% boost ($50 max, 2 legs, +150 to +250, best expected value)
-    No 2-leg anchored same-script ticket is priced +150 to +250 on this slate. The nearest is
-    +149 at DK: Samaje Perine anytime TD + CIN moneyline.
+    DK about +156: model 38% against 31% implied, expected -2% a unit staked [BAL@CIN: CIN ahead]
+      - Samaje Perine anytime TD (+115)  (flagged)
+      - CIN moneyline (-524)  [anchor: the book's own odds, no model edge]
+      with the boost about +234
   100% boost ($25 max, 3 legs, +300 to +400, best expected value)
     No 3-leg anchored same-script ticket can be built from this board's legs. A ticket has to
     start from an anytime TD or a team moneyline (RB rush attempts and rush yards overs are on
@@ -24,11 +26,11 @@ BOOSTS
   book at those prices, so those legs are B tier at most and stay out of boosts.
 
 SAME GAME PARLAYS, 2 LEGS
-  DK about +149: model 39% against 33% implied, expected -2% a unit staked [BAL@CIN: CIN ahead]
-    - Samaje Perine anytime TD (+110)  (flagged)
-    - CIN moneyline (-534)  [anchor: the book's own odds, no model edge]
-  FD about +142: model 39% against 33% implied, expected -5% a unit staked [BAL@CIN: CIN ahead]
-    - Samaje Perine anytime TD (+105)  (flagged)
+  DK about +156: model 38% against 31% implied, expected -2% a unit staked [BAL@CIN: CIN ahead]
+    - Samaje Perine anytime TD (+115)  (flagged)
+    - CIN moneyline (-524)  [anchor: the book's own odds, no model edge]
+  FD about +153: model 39% against 32% implied, expected -2% a unit staked [BAL@CIN: CIN ahead]
+    - Samaje Perine anytime TD (+115)  (flagged)
     - CIN moneyline (-560)  [anchor: the book's own odds, no model edge]
 
 SAME GAME PARLAYS, 3 LEGS
@@ -36,9 +38,9 @@ SAME GAME PARLAYS, 3 LEGS
 
 A TIER (edge 8% or more, no flags): 0
 
-B TIER (edge 5% to 8%, or any flag): 10
-  1. Chase Brown (CIN RB, BAL@CIN) over 11.5 rush attempts  DK -112
-     model 63.9% | book 49.8% | edge +14.1% | rules as written 82.4%
+B TIER (edge 5% to 8%, or any flag): 9
+  1. Chase Brown (CIN RB, BAL@CIN) over 11.5 rush attempts  DK -111
+     model 63.9% | book 49.7% | edge +14.2% | rules as written 82.4%
      Projects 14.2 carries against 11.5: CIN run about 28 times and he has taken 53% of them
      over his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on
      average; as 10.5-point favourites it is set at 46%.
@@ -57,25 +59,34 @@ B TIER (edge 5% to 8%, or any flag): 10
      his last 3 games. Their run rate was 44% over five games as 0.2-point underdogs on average;
      as 10.5-point underdogs it is set at 41%.
      flag: on hold: rush attempts overs went 37-64 in the two-season back-test (8-22 in A tier)
-  4. Chase Brown (CIN RB, BAL@CIN) anytime TD  FD -120
-     model 53.9% | book 45.4% | edge +8.5% | rules as written 30.6%
-     The formula gives 61% to score: 19% of CIN's red-zone chances (his own 9% over 40 red-zone
-     plays, pulled toward the 30% an RB1 usually gets) and 31% of their touches, with CIN priced
-     for 4.0 touchdowns. Moved 50% of the way to the books' 46%: 54%. Volume moved 50% of the
-     way to the market: 14.2 carries to 13.1 (the book's line says 12.1); 3.1 catches to 3.2
-     (the book's line says 3.4).
-     flag: calibration flips the literal lean
-     flag: did not play in CIN's last 1 game
-  5. Samaje Perine (CIN RB, BAL@CIN) anytime TD  DK +110
-     model 48.4% | book 40.6% | edge +7.7% | rules as written 73.0% | QUESTIONABLE
+  4. Samaje Perine (CIN RB, BAL@CIN) anytime TD  DK +115
+     model 47.6% | book 38.7% | edge +8.9% | rules as written 73.0% | QUESTIONABLE
      The formula gives 56% to score: 29% of CIN's red-zone chances (his own 33% over 55 red-zone
      plays, pulled toward the 9% an RB2 usually gets) and 23% of their touches, with CIN priced
-     for 4.0 touchdowns. Moved 50% of the way to the books' 41%: 48%. Volume moved 50% of the
-     way to the market: 11.4 carries to 11.0 (the book's line says 10.5).
+     for 4.0 touchdowns. Moved 50% of the way to the books' 39%: 48%. Volume moved 50% of the
+     way to the market: 11.4 carries to 11.0 (the book's line says 10.5); 1.6 catches to 1.7
+     (the book's line says 1.9).
      flag: questionable (Knee; practice: limited Mon, limited Tue)
      flag: snap share moved 30% to 72%
      flag: role change: Chase Brown missed the last 1 and may return
-  6. Samaje Perine (CIN RB, BAL@CIN) over 9.5 rush attempts  DK -127
+  5. Chase Brown (CIN RB, BAL@CIN) anytime TD  FD -125
+     model 54.0% | book 46.4% | edge +7.6% | rules as written 30.6%
+     The formula gives 61% to score: 19% of CIN's red-zone chances (his own 9% over 40 red-zone
+     plays, pulled toward the 30% an RB1 usually gets) and 31% of their touches, with CIN priced
+     for 4.0 touchdowns. Moved 50% of the way to the books' 47%: 54%. Volume moved 50% of the
+     way to the market: 14.2 carries to 13.1 (the book's line says 12.1); 3.1 catches to 3.2
+     (the book's line says 3.3).
+     flag: calibration flips the literal lean
+     flag: did not play in CIN's last 1 game
+  6. Mark Andrews (BAL TE, BAL@CIN) over 24.5 receiving yards  FD -114
+     model 57.3% | book 50.0% | edge +7.3% | rules as written 63.1%
+     A typical game is about 30 yards against 24.5: 15% of about 33 team targets (16% this
+     season, 14% over his last 3) at 7.3 a target (his 6.5 blended with the 8.4 CIN allow).
+     Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point
+     underdogs it is set at 41%.
+     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
+     tier)
+  7. Samaje Perine (CIN RB, BAL@CIN) over 9.5 rush attempts  DK -127
      model 59.9% | book 52.7% | edge +7.2% | rules as written 74.1% | QUESTIONABLE
      Projects 11.4 carries against 9.5: CIN run about 28 times and he has taken 42% of them over
      his last 3 games. Their run rate was 44% over five games as 5.2-point favourites on
@@ -84,43 +95,27 @@ B TIER (edge 5% to 8%, or any flag): 10
      flag: questionable (Knee; practice: limited Mon, limited Tue)
      flag: snap share moved 30% to 72%
      flag: role change: Chase Brown missed the last 1 and may return
-  7. Mark Andrews (BAL TE, BAL@CIN) over 24.5 receiving yards  DK -110
-     model 56.7% | book 49.6% | edge +7.1% | rules as written 63.1%
-     A typical game is about 29 yards against 24.5: 15% of about 33 team targets (16% this
-     season, 14% over his last 3) at 7.3 a target (his 6.5 blended with the 8.4 CIN allow).
-     Volume moved 50% of the way to the market: 3.4 catches to 3.4 (the book's line says 3.3).
-     Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point
-     underdogs it is set at 41%.
-     flag: on hold: receiving yards overs went 138-181 in the two-season back-test (30-33 in A
-     tier)
-  8. Justice Hill (BAL RB, BAL@CIN) over 2.5 receptions  DK +112
-     model 50.8% | book 44.5% | edge +6.3% | rules as written 54.1%
-     Projects 2.8 catches against 2.5: 12% of about 33 team targets (12% this season, 12% over
-     his last 3), at a 76% catch rate. Their run rate was 44% over five games as 0.2-point
-     underdogs on average; as 10.5-point underdogs it is set at 41%.
-     flag: on hold: receptions overs went 14-23 through week 13
-  9. Chase Brown (CIN RB, BAL@CIN) under 3.5 receptions  DK -153
-     model 62.8% | book 57.1% | edge +5.7% | rules as written 73.9%
+  8. Chase Brown (CIN RB, BAL@CIN) under 3.5 receptions  DK -155
+     model 62.8% | book 57.3% | edge +5.5% | rules as written 73.9%
      Projects 3.1 catches against 3.5: 14% of about 30 team targets (15% this season, 11% over
      his last 3), at a 81% catch rate. Their run rate was 44% over five games as 5.2-point
      favourites on average; as 10.5-point favourites it is set at 46%.
      flag: on hold: receptions unders went 5-14 in A tier through week 13
      flag: did not play in CIN's last 1 game
-  10. Zay Flowers (BAL WR, BAL@CIN) under 76.5 receiving yards  FD -114
-     model 55.6% | book 50.0% | edge +5.6% | rules as written 40.8%
+  9. Zay Flowers (BAL WR, BAL@CIN) under 76.5 receiving yards  FD -114
+     model 55.5% | book 50.0% | edge +5.5% | rules as written 40.8%
      A typical game is about 70 yards against 76.5: 29% of about 33 team targets (29% this
      season, 31% over his last 3) at 8.9 a target (his 9.1 blended with the 8.4 CIN allow).
-     Volume moved 50% of the way to the market: 5.4 catches to 5.8 (the book's line says 6.1).
+     Volume moved 50% of the way to the market: 5.4 catches to 5.8 (the book's line says 6.2).
      Their run rate was 44% over five games as 0.2-point underdogs on average; as 10.5-point
      underdogs it is set at 41%.
      flag: calibration flips the literal lean
-     flag: books differ: DK 72.5, FD 76.5
 
 SKIPS: 9
-  [popular] Ja'Kobi Lane over 45.5 receiving yards (FD -114): Model gives the over 46%, the
-  price implies 50% after vig: a typical game is about 41.7 against a line of 45.5.
   [popular] Tee Higgins anytime TD (FD +100): Model gives 38% to score, the price implies 42%
   after vig.
+  [popular] Ja'Kobi Lane over 45.5 receiving yards (DK -112): Model gives the over 46%, the
+  price implies 50% after vig: a typical game is about 42.2 against a line of 45.5.
   [blowout] Chase Brown over 43.5 rush yards (FD -114): Blowout rule: CIN are favoured by 10.5,
   so starters may sit late and the main yardage line is not used. No alt line with a 5% edge was
   priced; the first-half version is the other option if your book has it.
@@ -140,27 +135,17 @@ SKIPS: 9
   [not trusted] Ja'Kobi Lane under 3.5 receptions (FD +104): Model edge of 25% is too large to
   trust; the book probably knows something the model does not. calibration flips the literal
   lean; on hold: receptions unders went 5-14 in A tier through week 13.
-  [not trusted] Tee Higgins under 4.5 receptions (DK -108): Model edge of 22% is too large to
+  [not trusted] Tee Higgins under 4.5 receptions (DK -102): Model edge of 23% is too large to
   trust; the book probably knows something the model does not. on hold: receptions unders went
   5-14 in A tier through week 13; role change: Chase Brown missed the last 1 and may return.
 
 WHAT CHANGED
-  2 added, 4 removed, 1 line moved, 2 price moved since Tue Dec 29 6:38 AM MST.
-  Removed: Tee Higgins under 67.5 receiving yards (DK -113), the blowout rule now applies to
-  this game.
-  Removed: Ja'Marr Chase under 89.5 receiving yards (DK -113), the blowout rule now applies to
-  this game.
-  Removed: Samaje Perine under 37.5 rush yards (DK -110), the blowout rule now applies to this
-  game.
-  Removed: Derrick Henry under 12.5 rush attempts (DK +104), the edge fell from 7.6% to 1.9%.
-  Added: Justice Hill over 2.5 receptions (DK +112), B tier, because the edge is now 6.3%.
-  Added: Chase Brown under 3.5 receptions (DK -153), B tier, because the edge is now 5.7%.
-  Line moved: Zay Flowers receptions 5.5 to 6.5 (FD); still under, edge 11.1%.
-  Price moved: Mark Andrews over 24.5 receiving yards was FD -114, now DK -110; edge 7.1%.
-  Price moved: Samaje Perine anytime TD was DK +140, now DK +110; edge 7.7%.
+  1 removed, 1 price moved since Tue Dec 29 3:39 PM MST.
+  Removed: Justice Hill over 2.5 receptions (DK +112), the edge fell from 6.3% to 4.6%.
+  Price moved: Mark Andrews over 24.5 receiving yards was DK -110, now FD -114; edge 7.3%.
 
 NOTES
-  - 13 posted props were not priced because the player's role is too small to trust (under 6
+  - 18 posted props were not priced because the player's role is too small to trust (under 6
   carries or 3 targets a game, or under 35% of snaps for a touchdown)
   - 2 quarterback anytime TD props were not priced: the touch-share method does not describe how
   a quarterback scores
